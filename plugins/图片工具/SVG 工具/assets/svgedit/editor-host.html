@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVG 在线编辑器</title>
+<link rel="stylesheet" href="./svgedit.css">
+<link rel="stylesheet" href="./integration.css">
+<style id="styleoverrides" media="screen"></style>
+</head>
+<body>
+<header id="integration-toolbar">
+  <button type="button" data-open disabled>上传 SVG</button>
+  <input type="file" accept=".svg,image/svg+xml" id="integration-file" hidden>
+  <button type="button" data-save disabled>下载 SVG</button>
+  <button type="button" data-png disabled>导出 PNG</button>
+  <label>倍率 <select id="integration-scale"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select></label>
+  <span id="integration-status" role="status" aria-live="polite">正在加载 SVG-Edit 7.4.2…</span>
+</header>
+<div id="container"></div>
+<noscript>请启用 JavaScript。</noscript>
+<script type="module" src="./integration.js"></script>
+</body>
+</html>

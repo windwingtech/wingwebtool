@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图片格式转换 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 格式转换 */
+:where(#pane-1-imgformat) .tool-image-format-convert-wrap {font-size:.9rem}
+:where(#pane-1-imgformat) .tool-image-format-convert-hint {font-size:.8rem;color:#6c757d;margin-bottom:.5rem}
+:where(#pane-1-imgformat) .tool-image-format-convert-upload {height:120px;background:#f8f9fa;border:2px dashed #ced4da;border-radius:.5rem;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-bottom:.5rem;text-align:center;padding:.5rem}
+:where(#pane-1-imgformat) .tool-image-format-convert-upload:hover,
+:where(#pane-1-imgformat) .tool-image-format-convert-upload.tool-image-format-convert-dragover {border-color:#007bff;background:#e9f2ff}
+:where(#pane-1-imgformat) .tool-image-format-convert-upload i {font-size:1.6rem;display:block;margin-bottom:.2rem;color:#6c757d}
+:where(#pane-1-imgformat) .tool-image-format-convert-item {background:#fff;border:1px solid #e9ecef;border-radius:.375rem;padding:.4rem;margin-bottom:.4rem;display:flex;align-items:center;gap:.6rem}
+:where(#pane-1-imgformat) .tool-image-format-convert-item img {flex-shrink:0;width:52px;height:52px;object-fit:cover;border-radius:.25rem}
+:where(#pane-1-imgformat) .tool-image-format-convert-item .tool-image-format-convert-item-info {flex:1;min-width:0;overflow-wrap:anywhere;font-size:.78rem;color:#495057}
+:where(#pane-1-imgformat) .tool-image-format-convert-item .small {color:#6c757d}
+:where(#pane-1-imgformat) .tool-image-format-convert-side {background:#f8f9fa;border:1px solid #e9ecef;border-radius:.375rem;padding:.75rem}
+:where(#pane-1-imgformat) .tool-image-format-convert-side label {font-weight:600;color:#495057;font-size:.82rem;margin-bottom:.15rem}
+:where(#pane-1-imgformat) .tool-image-format-convert-progress {height:3px;background:#e9ecef;border-radius:2px;overflow:hidden;margin-top:.2rem}
+:where(#pane-1-imgformat) .tool-image-format-convert-progress .tool-image-format-convert-bar {height:100%;width:0;background:#007bff}
+:where(#pane-1-imgformat) .tool-image-format-convert-toast {position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:rgba(40,44,52,.95);color:#fff;padding:.5rem 1.1rem;border-radius:20px;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:99999}
+:where(#pane-1-imgformat) .tool-image-format-convert-toast.tool-image-format-convert-toast-show {opacity:1;transform:translateX(-50%) translateY(0)}
+:where(#pane-1-imgformat) .tool-image-format-convert-results {border-top:1px dashed #ced4da;margin-top:1rem;padding-top:1rem;min-width:0}
+:where(#pane-1-imgformat) .tool-image-format-convert-empty {min-height:260px}
+:where(#pane-1-imgformat) .tool-image-format-convert-item .btn {flex-shrink:0}
+@media (min-width:992px) {
+:where(#pane-1-imgformat) .tool-image-format-convert-controls {padding-right:1.5rem}
+:where(#pane-1-imgformat) .tool-image-format-convert-results {border-top:0;border-left:1px dashed #ced4da;margin-top:0;padding-top:0;padding-left:1.5rem}
+:where(#pane-1-imgformat) .tool-image-format-convert-empty {flex:1}
+}
+/* WebP/ICO 互转 */
+:where(#pane-2-imgformat) .converter-card-container { border: 1px solid #e9ecef; border-radius: 8px; overflow: hidden; background: #fff; }
+:where(#pane-2-imgformat) .left-settings { background-color: #f8f9fa; border-right: 1px solid #e9ecef; padding: 1.5rem; }
+:where(#pane-2-imgformat) .right-results { background-color: #ffffff; padding: 1.5rem; min-height: 550px; }
+:where(#pane-2-imgformat) .upload-area {
+        border: 2px dashed #dee2e6;
+        border-radius: 12px;
+        padding: 30px 15px;
+        text-align: center;
+        cursor: pointer;
+        color: #6c757d;
+        background: #fff;
+        transition: all 0.3s ease;
+    }
+:where(#pane-2-imgformat) .upload-area:hover,
+:where(#pane-2-imgformat) .upload-area.dragover {
+        border-color: #007bff;
+        background-color: #f0f7ff;
+        color: #007bff;
+    }
+:where(#pane-2-imgformat) .upload-icon { font-size: 2.5rem; margin-bottom: 0.5rem; color: #6c757d; }
+:where(#pane-2-imgformat) .upload-text { font-size: 0.9rem; margin-bottom: 0.5rem; }
+:where(#pane-2-imgformat) .preview-img {
+        width: 100%;
+        height: 80px; 
+        object-fit: contain; 
+        border-radius: 4px;
+        border: 1px solid #eee;
+        background-color: #fcfcfc;
+    }
+:where(#pane-2-imgformat) .img-item-card {
+        border: 1px solid #eee;
+        border-radius: 6px;
+        padding: 8px;
+        background: #fff;
+        height: 100%;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+:where(#pane-2-imgformat) .img-name {
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 5px;
+        color: #555;
+    }
+:where(#pane-2-imgformat) .download-btn {
+        font-size: 10px;
+        padding: 2px 5px;
+        margin-top: 5px;
+    }
+:where(#pane-2-imgformat) .progress { height: 12px; border-radius: 10px; background-color: #e9ecef; }
+:where(#pane-2-imgformat) .scrollable-content { max-height: 400px; overflow-y: auto; padding-right: 5px; }
+:where(#pane-2-imgformat) .scrollable-content::-webkit-scrollbar { width: 6px; }
+:where(#pane-2-imgformat) .scrollable-content::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+:where(#pane-2-imgformat) .scrollable-content::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
+:where(#pane-2-imgformat) .scrollable-content::-webkit-scrollbar-thumb:hover { background: #555; }
+@media (max-width: 767.98px) {
+:where(#pane-2-imgformat) .left-settings { border-right: none; border-bottom: 1px solid #e9ecef; }
+:where(#pane-2-imgformat) .scrollable-content { max-height: 300px; }
+}
+/* AVIF 转换 */
+:where(#pane-3-imgformat) .converter-card-container { border: 1px solid #e9ecef; border-radius: 8px; overflow: hidden; background: #fff; }
+:where(#pane-3-imgformat) .left-settings { background-color: #f8f9fa; border-right: 1px solid #e9ecef; padding: 2rem; }
+:where(#pane-3-imgformat) .right-results { background-color: #ffffff; padding: 2rem; min-height: 550px; }
+:where(#pane-3-imgformat) .upload-area {
+        border: 2px dashed #dee2e6;
+        border-radius: 12px;
+        padding: 30px 15px;
+        text-align: center;
+        cursor: pointer;
+        color: #6c757d;
+        background: #fff;
+        transition: all 0.3s ease;
+    }
+:where(#pane-3-imgformat) .upload-area:hover,
+:where(#pane-3-imgformat) .upload-area.dragover {
+        border-color: #7c9817ff;
+        background-color: #f0f7ff;
+        color: #7c9817ff;
+    }
+:where(#pane-3-imgformat) .preview-img {
+        width: 100%;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 4px;
+        border: 1px solid #eee;
+    }
+:where(#pane-3-imgformat) .img-item-card {
+        border: 1px solid #eee;
+        border-radius: 6px;
+        padding: 8px;
+        background: #fff;
+        height: 100%;
+    }
+:where(#pane-3-imgformat) .img-name {
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 5px;
+    }
+:where(#pane-3-imgformat) .progress { height: 12px; border-radius: 10px; background-color: #e9ecef; }
+@media (max-width: 767.98px) {
+:where(#pane-3-imgformat) .left-settings { border-right: none; border-bottom: 1px solid #e9ecef; }
+}
+/* HEIC 转换 */
+:where(#pane-4-imgformat) .tool-heic-to-jpg-wrap {font-size:.9rem}
+:where(#pane-4-imgformat) .tool-heic-to-jpg-hint {font-size:.8rem;color:#6c757d;margin-bottom:.5rem}
+:where(#pane-4-imgformat) .tool-heic-to-jpg-area {position:relative;height:200px;background:#f8f9fa;border:2px dashed #ced4da;border-radius:.5rem;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-bottom:.75rem}
+:where(#pane-4-imgformat) .tool-heic-to-jpg-area:hover,
+:where(#pane-4-imgformat) .tool-heic-to-jpg-area.tool-heic-to-jpg-dragover {border-color:#007bff;background:#e9f2ff}
+:where(#pane-4-imgformat) .tool-heic-to-jpg-area i {font-size:2.2rem;display:block;margin-bottom:.4rem;color:#6c757d}
+:where(#pane-4-imgformat) .tool-heic-to-jpg-box {background:#fff;border:1px solid #e9ecef;border-radius:.375rem;padding:.5rem;text-align:center;margin-bottom:.75rem}
+:where(#pane-4-imgformat) .tool-heic-to-jpg-box img {max-width:100%;max-height:300px}
+:where(#pane-4-imgformat) .tool-heic-to-jpg-box .text-muted {font-size:.78rem;padding:.4rem 0}
+:where(#pane-4-imgformat) .tool-heic-to-jpg-side {background:#f8f9fa;border:1px solid #e9ecef;border-radius:.375rem;padding:.75rem}
+:where(#pane-4-imgformat) .tool-heic-to-jpg-side label {font-weight:600;color:#495057;font-size:.82rem;margin-bottom:.15rem}
+:where(#pane-4-imgformat) .tool-heic-to-jpg-range-row {display:flex;align-items:center;gap:.5rem}
+:where(#pane-4-imgformat) .tool-heic-to-jpg-range-row .custom-range {flex:1}
+:where(#pane-4-imgformat) .tool-heic-to-jpg-range-row .tool-heic-to-jpg-range-val {width:52px;text-align:right;font-weight:700;color:#007bff;font-size:.82rem}
+:where(#pane-4-imgformat) .tool-heic-to-jpg-info {font-size:.78rem;color:#6c757d;margin-top:.35rem}
+:where(#pane-4-imgformat) .tool-heic-to-jpg-toast {position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:rgba(40,44,52,.95);color:#fff;padding:.5rem 1.1rem;border-radius:20px;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:99999}
+:where(#pane-4-imgformat) .tool-heic-to-jpg-toast.tool-heic-to-jpg-toast-show {opacity:1;transform:translateX(-50%) translateY(0)}
+/* 深色补丁 · 格式转换 */
+html[data-theme="dark"] #pane-1-imgformat .tool-image-format-convert-hint {color:var(--dim)!important}
+html[data-theme="dark"] #pane-1-imgformat .tool-image-format-convert-upload {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-imgformat .tool-image-format-convert-upload:hover,
+html[data-theme="dark"] #pane-1-imgformat .tool-image-format-convert-upload.tool-image-format-convert-dragover {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-imgformat .tool-image-format-convert-upload i {color:var(--dim)!important}
+html[data-theme="dark"] #pane-1-imgformat .tool-image-format-convert-item {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-imgformat .tool-image-format-convert-item .tool-image-format-convert-item-info {color:var(--dim)!important}
+html[data-theme="dark"] #pane-1-imgformat .tool-image-format-convert-item .small {color:var(--dim)!important}
+html[data-theme="dark"] #pane-1-imgformat .tool-image-format-convert-side {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-imgformat .tool-image-format-convert-side label {color:var(--dim)!important}
+html[data-theme="dark"] #pane-1-imgformat .tool-image-format-convert-progress {background-color:var(--panel-2)!important;color:var(--text)!important}
+/* 深色补丁 · WebP/ICO 互转 */
+html[data-theme="dark"] #pane-2-imgformat .converter-card-container {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-imgformat .left-settings {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-imgformat .right-results {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-imgformat .upload-area {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-imgformat .upload-area:hover,
+html[data-theme="dark"] #pane-2-imgformat .upload-area.dragover {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-imgformat .upload-icon {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-imgformat .preview-img {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-imgformat .img-item-card {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-imgformat .img-name {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-imgformat .progress {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-imgformat .scrollable-content::-webkit-scrollbar-track {background-color:var(--panel-2)!important;color:var(--text)!important}
+/* 深色补丁 · AVIF 转换 */
+html[data-theme="dark"] #pane-3-imgformat .converter-card-container {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-imgformat .left-settings {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-imgformat .right-results {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-imgformat .upload-area {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-imgformat .upload-area:hover,
+html[data-theme="dark"] #pane-3-imgformat .upload-area.dragover {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-imgformat .img-item-card {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-imgformat .progress {background-color:var(--panel-2)!important;color:var(--text)!important}
+/* 深色补丁 · HEIC 转换 */
+html[data-theme="dark"] #pane-4-imgformat .tool-heic-to-jpg-hint {color:var(--dim)!important}
+html[data-theme="dark"] #pane-4-imgformat .tool-heic-to-jpg-area {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-4-imgformat .tool-heic-to-jpg-area:hover,
+html[data-theme="dark"] #pane-4-imgformat .tool-heic-to-jpg-area.tool-heic-to-jpg-dragover {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-4-imgformat .tool-heic-to-jpg-area i {color:var(--dim)!important}
+html[data-theme="dark"] #pane-4-imgformat .tool-heic-to-jpg-box {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-4-imgformat .tool-heic-to-jpg-side {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-4-imgformat .tool-heic-to-jpg-side label {color:var(--dim)!important}
+html[data-theme="dark"] #pane-4-imgformat .tool-heic-to-jpg-info {color:var(--dim)!important}
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>图片格式转换</h1>
+    <p class="tb-lead">WebP / PNG / JPG / BMP / ICO 互转，以及 AVIF、HEIC 转 PNG/JPG。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-imgformat">格式转换</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-imgformat">WebP/ICO 互转</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-3-imgformat">AVIF 转换</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-4-imgformat">HEIC 转换</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-imgformat" data-slug="imgformat-s1" role="tabpanel">
+
+
+<div class="row">
+    <div class="col-md-12">
+                <div class="card">
+            <div class="card-header">
+                <h4><i class="fas fa-exchange-alt mr-1" aria-hidden="true"></i>在线图片格式转换工具</h4>
+            </div>
+            <div class="card-body">
+                <!-- 实现的工具 -->
+                
+
+                <div class="tool-image-format-convert-wrap">
+                    <div class="tool-image-format-convert-hint">
+                        <i class="fa fa-info-circle mr-1" aria-hidden="true"></i>
+                        批量转换为 PNG、JPEG、WebP，保留原始像素尺寸。
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6 tool-image-format-convert-controls">
+                            <div class="tool-image-format-convert-upload" id="tool-image-format-convert-area" role="button" tabindex="0" aria-label="选择图片，支持多选"><div><i class="fa fa-cloud-upload-alt" aria-hidden="true"></i><span class="text-muted">点击/拖拽选择多张图片</span><input type="file" id="tool-image-format-convert-file" accept="image/*" multiple hidden></div></div>
+                            <div class="tool-image-format-convert-side">
+                                <div class="form-group">
+                                    <label for="tool-image-format-convert-fmt">目标格式</label>
+                                    <select class="form-control form-control-sm" id="tool-image-format-convert-fmt">
+                                        <option value="image/png">PNG（支持透明背景）</option>
+                                        <option value="image/jpeg">JPEG（适合照片）</option>
+                                        <option value="image/webp">WebP（支持透明背景）</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" id="tool-image-format-convert-quality" hidden>
+                                    <label for="tool-image-format-convert-q">输出质量 <span id="tool-image-format-convert-qvalue">90%</span></label>
+                                    <input type="range" class="custom-range" id="tool-image-format-convert-q" min="0.1" max="1" step="0.05" value="0.9">
+                                </div>
+                                <div class="form-group" id="tool-image-format-convert-background" hidden>
+                                    <label for="tool-image-format-convert-bg">透明区域填充颜色</label>
+                                    <input type="color" class="form-control form-control-sm" id="tool-image-format-convert-bg" value="#ffffff">
+                                </div>
+                                <p class="small text-muted mb-2" id="tool-image-format-convert-format-hint">PNG 保留透明背景，质量滑块不适用于 PNG。</p>
+                                <p class="small text-muted mb-2">支持浏览器可解码的图片；动画图片仅导出静态画面，不保留动画与原始元数据。HEIC、TIFF 等格式不保证支持。</p>
+                                <button type="button" class="btn btn-primary btn-sm btn-block mb-1" id="tool-image-format-convert-zip" disabled><i class="fa fa-file-archive mr-1" aria-hidden="true"></i>打包下载 ZIP</button>
+                                <div class="small text-muted" id="tool-image-format-convert-summary"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 tool-image-format-convert-results d-flex flex-column">
+                            <div class="tool-image-format-convert-empty d-flex align-items-center justify-content-center text-center text-muted py-4" id="tool-image-format-convert-empty" role="status">
+                                <div>
+                                    <i class="far fa-images fa-3x mb-3" aria-hidden="true"></i>
+                                    <p class="mb-2">暂无图片</p>
+                                    <p class="small mb-1">请点击上传区域或拖拽图片，支持批量添加。</p>
+                                    <p class="small mb-0">添加后自动转换，可逐张下载或打包下载 ZIP。</p>
+                                </div>
+                            </div>
+                            <div id="tool-image-format-convert-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+   
+</div>
+
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-imgformat" data-slug="imgformat-s2" role="tabpanel">
+
+    
+
+
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-light py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 font-weight-bolder text-primary"><i class="fas fa-exchange-alt mr-2"></i>WebP/PNG/JPG/BMP/ICO 互转在线工具</h5>
+            </div>
+    <div class="card-body p-0">
+        <div class="container-fluid converter-card-container">
+            <div class="row">
+                <div class="col-md-5 left-settings">
+                    <h6 class="text-uppercase text-muted font-weight-bold mb-2 border-bottom py-2" style="font-size:1rem; letter-spacing: 1px;">
+                        <i class="fas fa-cog mr-1"></i> 转换配置
+                    </h6>
+
+                    <div id="imgformat2__uploadArea" class="upload-area mb-4">
+                        <i class="upload-icon fas fa-cloud-upload-alt"></i>
+                        <p class="upload-text mb-0">点击或拖拽图片至此</p>
+                        <p class="text-muted small">支持多种主流格式</p>
+                        <button class="btn btn-dark btn-sm px-4" onclick="document.getElementById('imgformat_s2_fileInput').click();">
+                            选择文件
+                        </button>
+                        <input type="file" id="imgformat2__fileInput" accept="image/*" multiple hidden>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label class=" font-weight-bold"><i class="fas fa-file-export mr-1"></i> 输出格式</label>
+                        <div class="d-flex flex-wrap mt-2">
+                            <div class="custom-control custom-radio mr-3 mb-2">
+                                <input type="radio" id="toWebp" name="imgformat2__outputFormat" class="custom-control-input" value="image/webp" checked>
+                                <label class="custom-control-label" for="toWebp">WebP</label>
+                            </div>
+                            <div class="custom-control custom-radio mr-3 mb-2">
+                                <input type="radio" id="imgformat2__toPng" name="imgformat2__outputFormat" class="custom-control-input" value="image/png">
+                                <label class="custom-control-label" for="imgformat2__toPng">PNG</label>
+                            </div>
+                            <div class="custom-control custom-radio mr-3 mb-2">
+                                <input type="radio" id="imgformat2__toJpg" name="imgformat2__outputFormat" class="custom-control-input" value="image/jpeg">
+                                <label class="custom-control-label" for="imgformat2__toJpg">JPG</label>
+                            </div>
+                            <div class="custom-control custom-radio mr-3 mb-2">
+                                <input type="radio" id="toBmp" name="imgformat2__outputFormat" class="custom-control-input" value="image/bmp">
+                                <label class="custom-control-label" for="toBmp">BMP</label>
+                            </div>
+                            <div class="custom-control custom-radio mb-2">
+                                <input type="radio" id="toIco" name="imgformat2__outputFormat" class="custom-control-input" value="image/x-icon">
+                                <label class="custom-control-label" for="toIco">ICO</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4" id="qualitySetting">
+                        <label class=" font-weight-bold"><i class="fas fa-sliders-h mr-1"></i> 质量 (针对 WebP/JPG)</label>
+                        <input type="range" class="custom-range" id="outputQuality" min="10" max="100" value="80">
+                        <small class="form-text text-muted text-right">质量: <span id="qualityValue">80</span>%</small>
+                    </div>
+
+                    <button class="btn btn-success btn-block py-2 font-weight-bold shadow-sm" id="imgformat2__convertBtn">
+                        <i class="fas fa-magic mr-2"></i> 开始转换
+                    </button>
+
+                    <div id="imgformat2__progressWrapper" class="mt-4" style="display:none;">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small text-muted" id="imgformat2__progressText">准备中...</span>
+                            <span class="small font-weight-bold" id="imgformat2__progressPercent">0%</span>
+                        </div>
+                        <div class="progress shadow-sm">
+                            <div id="imgformat2__progressBar" class="progress-bar progress-bar-animated bg-success" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-light border mt-4 small text-muted">
+                        <i class="fas fa-info-circle mr-1"></i> 提示：转 ICO 格式将自动调整为 32x32 分辨率。所有处理均在本地完成。
+                    </div>
+                </div>
+
+                <div class="col-md-7 right-results">
+                    <div id="imgformat2__previewSection">
+                        <h6 class="text-uppercase text-muted font-weight-bold  mb-2 border-bottom py-2" style="font-size:1rem;">
+                            <i class="fas fa-eye mr-1"></i> 待处理预览 (<span id="imgformat2__previewCount">0</span>)
+                        </h6>
+                        <div class="row no-gutters scrollable-content" id="imgformat2__previewContainer">
+                            <div class="col-12 text-center py-5 text-muted opacity-50">
+                                <i class="fas fa-images fa-3x mb-3"></i>
+                                <p>尚未选择任何图片</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div id="imgformat2__resultSection">
+                        <h6 class="text-uppercase text-muted font-weight-bold mb-3" style="font-size:1rem;">
+                            <i class="fas fa-check-circle mr-1 text-success"></i> 转换结果 (<span id="resultCount">0</span>)
+                        </h6>
+                        <div class="row no-gutters scrollable-content" id="imgformat2__resultContainer">
+                            <div class="col-12 text-center py-5 text-muted opacity-50">
+                                <i class="fas fa-file-image fa-3x mb-3"></i>
+                                <p>转换结果将显示在这里</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-3-imgformat" data-slug="imgformat-s3" role="tabpanel">
+
+    
+
+
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center font-weight-bold">
+        <h5 class="mb-0 text-primary"><i class="fas fa-sync-alt mr-2"></i>AVIF 转 PNG，AVIF 转 JPG 在线工具</h5>
+            </div>
+    <div class="card-body p-0">
+        <div class="container-fluid converter-card-container">
+            <div class="row">
+                <div class="col-md-5 left-settings">
+                    <h6 class="text-uppercase text-muted font-weight-bold mb-2 py-2 border-bottom" style="font-size:1rem; letter-spacing: 1px;">
+                        <i class="fas fa-cog mr-1"></i> 转换配置
+                    </h6>
+
+                    <div id="imgformat3__uploadArea" class="upload-area mb-4">
+                        <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
+                        <p class="mb-0 small">拖拽 AVIF 图片至此</p>
+                        <p class="text-muted small">或</p>
+                        <button class="btn btn-primary btn-sm px-4" onclick="document.getElementById('imgformat_s3_fileInput').click();">
+                            选择文件
+                        </button>
+                        <input type="file" id="imgformat3__fileInput" accept=".avif" multiple hidden>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label class="small font-weight-bold"><i class="fas fa-file-export mr-1"></i> 输出格式</label>
+                        <div class="d-flex mt-2">
+                            <div class="custom-control custom-radio mr-4">
+                                <input type="radio" id="imgformat3__toPng" name="imgformat3__outputFormat" class="custom-control-input" value="image/png" checked>
+                                <label class="custom-control-label" for="imgformat3__toPng">PNG</label>
+                            </div>
+                            <div class="custom-control custom-radio">
+                                <input type="radio" id="imgformat3__toJpg" name="imgformat3__outputFormat" class="custom-control-input" value="image/jpeg">
+                                <label class="custom-control-label" for="imgformat3__toJpg">JPG</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary btn-block py-2 font-weight-bold" id="imgformat3__convertBtn">
+                        <i class="fas fa-magic mr-2"></i>立即转换
+                    </button>
+
+                    <div id="imgformat3__progressWrapper" class="mt-4" style="display:none;">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted" id="imgformat3__progressText">准备中...</span>
+                            <span class="small font-weight-bold" id="imgformat3__progressPercent">0%</span>
+                        </div>
+                        <div class="progress">
+                            <div id="imgformat3__progressBar" class="progress-bar  progress-bar-animated bg-warning" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-light border mt-4 small text-muted">
+                        <i class="fas fa-info-circle mr-1"></i> 本工具在浏览器本地运行，图片不会上传到服务器，保护您的隐私。
+                    </div>
+                </div>
+
+                <div class="col-md-7 right-results">
+                    <div id="imgformat3__previewSection">
+                        <h6 class="text-uppercase text-muted font-weight-bold mb-2 py-2 border-bottom" style="font-size:1rem;">
+                            <i class="fas fa-eye mr-1"></i> 待转换预览 (<span id="imgformat3__previewCount">0</span>)
+                        </h6>
+                        <div class="row no-gutters" id="imgformat3__previewContainer">
+                            <div class="col-12 text-center py-5 text-muted opacity-50">
+                                <i class="fas fa-images fa-3x mb-3"></i>
+                                <p>尚未选择任何图片</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div id="imgformat3__resultSection">
+                        <h6 class="text-uppercase text-muted font-weight-bold mb-3" style="font-size:1rem;">
+                            <i class="fas fa-check-circle mr-1 text-success"></i> 转换结果
+                        </h6>
+                        <div class="row no-gutters" id="imgformat3__resultContainer">
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-4-imgformat" data-slug="imgformat-s4" role="tabpanel">
+
+
+<div class="row">
+    <div class="col-md-12">
+                <div class="card">
+            <div class="card-header">
+                <h4><i class="fa fa-mobile mr-1" aria-hidden="true"></i>在线 HEIC 转 JPG 工具</h4>
+            </div>
+            <div class="card-body">
+                <!-- 实现的工具 -->
+                
+
+                <div class="tool-heic-to-jpg-wrap">
+                    <div class="tool-heic-to-jpg-hint">
+                        <i class="fa fa-info-circle mr-1" aria-hidden="true"></i>
+                        把 iPhone 的 <strong>HEIC/HEIF</strong> 照片转换为 JPG/PNG，基于 heic2any 在本地解码。
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="tool-heic-to-jpg-area" id="tool-heic-to-jpg-area">
+                                <div><i class="fa fa-cloud-upload-alt" aria-hidden="true"></i><div class="text-muted">点击/拖拽上传 HEIC 文件</div><input type="file" id="tool-heic-to-jpg-file" accept=".heic,.heif,image/heic,image/heif" hidden></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="tool-heic-to-jpg-side">
+                                <div class="form-group"><label>输出格式</label>
+                                    <select class="form-control form-control-sm" id="tool-heic-to-jpg-fmt"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select>
+                                </div>
+                                <div class="tool-heic-to-jpg-range-row mb-2">
+                                    <label class="font-weight-bold mb-0">质量</label>
+                                    <input type="range" class="custom-range" id="tool-heic-to-jpg-quality" min="0.3" max="1" step="0.05" value="0.9">
+                                    <span class="tool-heic-to-jpg-range-val" id="tool-heic-to-jpg-quality-val">0.90</span>
+                                </div>
+                                <div class="tool-heic-to-jpg-info" id="tool-heic-to-jpg-info">上传 HEIC 后转换</div>
+                                <button type="button" class="btn btn-success btn-sm btn-block" id="tool-heic-to-jpg-download" disabled><i class="fa fa-download mr-1" aria-hidden="true"></i>下载转换结果</button>
+                            </div>
+                            <div class="tool-heic-to-jpg-box"><div id="tool-heic-to-jpg-preview"><span class="text-muted">转换预览</span></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12 mt-2">
+        <div id="about" class="card">
+            <div class="card-header"><h3><i class="fa fa-info-circle mr-1" aria-hidden="true"></i>概述</h3></div>
+            <div class="card-body">
+                <p>HEIC 转 JPG 工具把 iPhone/相机的 HEIC/HEIF 格式照片转换为更通用的 JPG/PNG，在浏览器本地解码，不上传服务器。</p>
+<p>
+HEIC 是 HEVC（H.265）编码的高效图像格式，体积约为同等质量 JPEG 的一半，是 iOS 默认的照片格式，但兼容性差（Windows 老版本、部分网站不支持）。转换为 JPG 后即可随处使用。</p>
+<p>
+上传 HEIC 文件后自动解码并转换为所选格式（JPG/PNG），可选择质量（JPG）控制体积，实时预览并下载。</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="imgformat-s1">[{"code": "\n(function () {\n    'use strict';\n    var prefix = 'tool-image-format-convert-';\n    function $(id) { return document.getElementById(prefix + id); }\n    var items = [], running = false, packing = false, revision = 0, toastTimer;\n    function toast(message) {\n        var el = $('toast');\n        if (!el) { el = document.createElement('div'); el.id = prefix + 'toast'; el.className = prefix + 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }\n        el.textContent = message;\n        requestAnimationFrame(function () { el.classList.add(prefix + 'toast-show'); });\n        clearTimeout(toastTimer);\n        toastTimer = setTimeout(function () { el.classList.remove(prefix + 'toast-show'); }, 2500);\n    }\n    function size(bytes) { return bytes < 1024 ? bytes + ' B' : bytes < 1048576 ? (bytes / 1024).toFixed(1) + ' KB' : (bytes / 1048576).toFixed(2) + ' MB'; }\n    function escape(text) { return String(text).replace(/[&<>\"']/g, function (c) { return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '\"':'&quot;', \"'\":'&#39;'}[c]; }); }\n    function release(it) { if (it.url) URL.revokeObjectURL(it.url); it.url = null; it.blob = null; }\n    function outputName(it) {\n        var base = it.file.name.replace(/\\.[^.]+$/, '').replace(/[\\\\/\\x00-\\x1f]/g, '_') || 'image';\n        return base + '-converted.' + ({'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[it.blob.type]);\n    }\n    function render() {\n        var empty = $('empty');\n        if (items.length && empty) empty.parentNode.removeChild(empty);\n        $('list').innerHTML = items.map(function (it, index) {\n            var done = it.status === 'done';\n            var detail = done ? size(it.file.size) + ' → ' + size(it.blob.size) + ' · ' + it.width + ' × ' + it.height + ' · ' + it.blob.type.split('/')[1].toUpperCase() : it.status === 'error' ? it.error : it.status === 'processing' ? '转换中…' : '等待转换…';\n            return '<div class=\"' + prefix + 'item\">' + (done ? '<img src=\"' + it.url + '\" alt=\"转换结果预览\">' : '<i class=\"far fa-image fa-2x text-muted mx-2\" aria-hidden=\"true\"><\/i>') +\n                '<div class=\"' + prefix + 'item-info\"><strong>' + escape(it.file.name) + '<\/strong><div class=\"small' + (it.status === 'error' ? ' text-danger' : '') + '\">' + escape(detail) + '<\/div><\/div>' +\n                (done ? '<button type=\"button\" class=\"btn btn-outline-primary btn-sm\" data-download=\"' + index + '\">下载<\/button>' : '') + '<\/div>';\n        }).join('');\n        var done = items.filter(function (it) { return it.status === 'done'; }).length;\n        var errors = items.filter(function (it) { return it.status === 'error'; }).length;\n        var pending = items.some(function (it) { return it.status === 'pending' || it.status === 'processing'; });\n        $('summary').textContent = '共 ' + items.length + ' 张 · 已完成 ' + done + (errors ? ' · 失败 ' + errors : '');\n        $('zip').disabled = packing || pending || done === 0;\n    }\n    function decode(file) {\n        return new Promise(function (resolve, reject) {\n            var img = new Image(), url = URL.createObjectURL(file);\n            var timer = setTimeout(function () { finish(new Error('图片解码超时，请换一张图片重试')); }, 30000);\n            function finish(error) { clearTimeout(timer); img.onload = img.onerror = null; URL.revokeObjectURL(url); if (error) { img.src = ''; reject(error); } else resolve(img); }\n            img.onload = function () { finish(); };\n            img.onerror = function () { finish(new Error('无法读取图片，文件可能损坏或浏览器不支持此格式')); };\n            img.src = url;\n        });\n    }\n    async function convert(it, options) {\n        var img = await decode(it.file);\n        var canvas = document.createElement('canvas');\n        try {\n            canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;\n            if (!canvas.width || !canvas.height) throw new Error('图片尺寸无效');\n            var ctx = canvas.getContext('2d');\n            if (!ctx) throw new Error('无法创建画布，请使用较小的图片');\n            if (options.mime === 'image/jpeg') { ctx.fillStyle = options.bg; ctx.fillRect(0, 0, canvas.width, canvas.height); }\n            ctx.drawImage(img, 0, 0);\n            var blob = await new Promise(function (resolve, reject) {\n                var timer = setTimeout(function () { reject(new Error('转换超时，请尝试较小的图片')); }, 30000);\n                try { canvas.toBlob(function (result) { clearTimeout(timer); result ? resolve(result) : reject(new Error('转换失败，图片可能超出浏览器尺寸限制')); }, options.mime, options.quality); }\n                catch (error) { clearTimeout(timer); reject(error); }\n            });\n            if (blob.type !== options.mime) throw new Error('当前浏览器不支持导出此格式，请选择其他格式');\n            return {blob:blob, width:canvas.width, height:canvas.height};\n        } finally { canvas.width = canvas.height = 0; img.src = ''; }\n    }\n    async function pump() {\n        if (running) return;\n        running = true;\n        try {\n            var it;\n            while ((it = items.find(function (item) { return item.status === 'pending'; }))) {\n                var token = revision;\n                var options = {mime:$('fmt').value, quality:parseFloat($('q').value), bg:$('bg').value};\n                it.status = 'processing'; render();\n                try {\n                    var result = await convert(it, options);\n                    if (token !== revision) continue;\n                    release(it); it.blob = result.blob; it.url = URL.createObjectURL(result.blob);\n                    it.width = result.width; it.height = result.height; it.status = 'done';\n                } catch (error) {\n                    if (token !== revision) continue;\n                    it.status = 'error'; it.error = error.message || '转换失败，请重试';\n                }\n                render();\n            }\n        } finally { running = false; render(); }\n    }\n    function settingsChanged() {\n        var mime = $('fmt').value;\n        $('quality').hidden = mime === 'image/png';\n        $('background').hidden = mime !== 'image/jpeg';\n        $('qvalue').textContent = Math.round(parseFloat($('q').value) * 100) + '%';\n        $('format-hint').textContent = mime === 'image/png' ? 'PNG 保留透明背景，质量滑块不适用于 PNG。' : mime === 'image/jpeg' ? 'JPEG 不支持透明背景，透明区域使用所选颜色填充。' : 'WebP 保留透明背景，可通过质量调整文件体积。';\n        revision++;\n        items.forEach(function (it) { release(it); it.status = 'pending'; });\n        render(); pump();\n    }\n    function addFiles(files) {\n        var rejected = 0;\n        Array.prototype.forEach.call(files, function (file) {\n            if (!/^image\\//i.test(file.type) && !/\\.(png|jpe?g|webp|gif|bmp|svg|avif|ico|heic|heif|tiff?)$/i.test(file.name)) { rejected++; return; }\n            items.push({file:file, status:'pending', blob:null, url:null});\n        });\n        if (rejected) toast('已跳过 ' + rejected + ' 个非图片文件');\n        render(); pump();\n    }\n    function download(blob, name) {\n        var url = URL.createObjectURL(blob), a = document.createElement('a');\n        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();\n        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);\n    }\n    $('area').addEventListener('click', function (e) { if (e.target !== $('file')) $('file').click(); });\n    $('area').addEventListener('keydown', function (e) { if (e.target === $('area') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('file').click(); } });\n    $('file').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });\n    ['dragenter','dragover','dragleave','drop'].forEach(function (name) {\n        $('area').addEventListener(name, function (e) { e.preventDefault(); e.stopPropagation(); $('area').classList.toggle(prefix + 'dragover', name === 'dragenter' || name === 'dragover'); if (name === 'drop' && e.dataTransfer) addFiles(e.dataTransfer.files); });\n    });\n    ['fmt','q','bg'].forEach(function (id) { $(id).addEventListener('change', settingsChanged); });\n    $('q').addEventListener('input', function () { $('qvalue').textContent = Math.round(this.value * 100) + '%'; });\n    $('list').addEventListener('click', function (e) { var button = e.target.closest('[data-download]'); if (!button) return; var it = items[Number(button.getAttribute('data-download'))]; if (it && it.status === 'done') download(it.blob, outputName(it)); });\n    $('zip').addEventListener('click', async function () {\n        if (packing || $('zip').disabled) return;\n        if (typeof JSZip === 'undefined') { toast('打包组件未加载，请刷新页面；仍可单张下载'); return; }\n        packing = true; render();\n        $('zip').innerHTML = '<i class=\"fas fa-spinner fa-spin mr-1\" aria-hidden=\"true\"><\/i>打包中…';\n        try {\n            var zip = new JSZip(), names = new Set();\n            items.filter(function (it) { return it.status === 'done'; }).forEach(function (it) {\n                var original = outputName(it), name = original, count = 2;\n                while (names.has(name.toLowerCase())) name = original.replace(/(\\.[^.]+)$/, '-' + count++ + '$1');\n                names.add(name.toLowerCase()); zip.file(name, it.blob);\n            });\n            var blob = await zip.generateAsync({type:'blob'});\n            download(blob, 'converted-images-' + Date.now() + '.zip'); toast('ZIP 下载已开始');\n        } catch (error) { toast('打包失败，请重试或逐张下载'); }\n        finally { packing = false; $('zip').innerHTML = '<i class=\"fas fa-file-archive mr-1\" aria-hidden=\"true\"><\/i>打包下载 ZIP'; render(); }\n    });\n    window.addEventListener('pagehide', function (e) { if (!e.persisted) items.forEach(release); });\n    settingsChanged();\n})();\n"}]</script>
+<script type="application/json" data-tb-scripts="imgformat-s2">[{"code": "\n    const imgformat_s2_fileInput = document.getElementById(\"imgformat2__fileInput\");\n    const imgformat_s2_uploadArea = document.getElementById(\"imgformat2__uploadArea\");\n    const imgformat_s2_previewContainer = document.getElementById(\"imgformat2__previewContainer\");\n    const imgformat_s2_resultContainer = document.getElementById(\"imgformat2__resultContainer\");\n    const imgformat_s2_progressBar = document.getElementById(\"imgformat2__progressBar\");\n    const imgformat_s2_progressPercent = document.getElementById(\"imgformat2__progressPercent\");\n    const progressText = document.getElementById(\"imgformat2__progressText\");\n    const imgformat_s2_progressWrapper = document.getElementById(\"imgformat2__progressWrapper\");\n    const imgformat_s2_convertBtn = document.getElementById(\"imgformat2__convertBtn\");\n    const previewCount = document.getElementById(\"imgformat2__previewCount\");\n    const resultCount = document.getElementById(\"resultCount\");\n    const outputQualityInput = document.getElementById(\"outputQuality\");\n    const qualityValueSpan = document.getElementById(\"qualityValue\");\n    const qualitySetting = document.getElementById(\"qualitySetting\");\n    \n    let filesToConvert = [];\n\n    qualityValueSpan.innerText = outputQualityInput.value;\n    outputQualityInput.addEventListener('input', () => {\n        qualityValueSpan.innerText = outputQualityInput.value;\n    });\n\n    // 格式切换逻辑\n    document.querySelectorAll('input[name=\"outputFormat\"]').forEach(radio => {\n        radio.addEventListener('change', () => {\n            const format = radio.value;\n            // 只有 WebP 和 JPG 支持质量参数调节\n            if (format === 'image/webp' || format === 'image/jpeg') {\n                qualitySetting.style.opacity = '1';\n                outputQualityInput.disabled = false;\n            } else {\n                qualitySetting.style.opacity = '0.5';\n                outputQualityInput.disabled = true;\n            }\n        });\n    });\n\n    imgformat_s2_uploadArea.addEventListener(\"dragover\", (e) => { e.preventDefault(); imgformat_s2_uploadArea.classList.add(\"dragover\"); });\n    imgformat_s2_uploadArea.addEventListener(\"dragleave\", () => { imgformat_s2_uploadArea.classList.remove(\"dragover\"); });\n    imgformat_s2_uploadArea.addEventListener(\"drop\", (e) => {\n        e.preventDefault();\n        imgformat_s2_uploadArea.classList.remove(\"dragover\");\n        imgformat_s2_handleFiles(e.dataTransfer.files);\n    });\n    imgformat_s2_fileInput.addEventListener(\"change\", (e) => { imgformat_s2_handleFiles(e.target.files); });\n\n    function imgformat_s2_handleFiles(selectedFiles) {\n        filesToConvert = Array.from(selectedFiles).filter(f => f.type.startsWith('image/'));\n\n        if (filesToConvert.length === 0) {\n            imgformat_s2_previewContainer.innerHTML = `<div class=\"col-12 text-center py-5 text-muted opacity-50\"><i class=\"fas fa-images fa-3x mb-3\"><\/i><p>尚未选择任何图片<\/p><\/div>`;\n            previewCount.innerText = 0;\n            return;\n        }\n\n        imgformat_s2_previewContainer.innerHTML = \"\";\n        previewCount.innerText = filesToConvert.length;\n        \n        filesToConvert.forEach((file) => {\n            const reader = new FileReader();\n            reader.onload = (e) => {\n                const col = document.createElement(\"div\");\n                col.className = \"col-4 col-sm-3 p-1 mb-2\";\n                col.innerHTML = `<div class=\"img-item-card\"><img src=\"${e.target.result}\" class=\"preview-img\"/><div class=\"img-name text-center\">${file.name}<\/div><\/div>`;\n                imgformat_s2_previewContainer.appendChild(col);\n            };\n            reader.readAsDataURL(file);\n        });\n\n        imgformat_s2_resultContainer.innerHTML = `<div class=\"col-12 text-center py-5 text-muted opacity-50\"><i class=\"fas fa-file-image fa-3x mb-3\"><\/i><p>转换结果将显示在这里<\/p><\/div>`;\n        resultCount.innerText = 0;\n        imgformat_s2_progressWrapper.style.display = \"none\";\n    }\n\n    imgformat_s2_convertBtn.addEventListener(\"click\", async () => {\n        if (filesToConvert.length === 0) {\n            alert(\"请先上传图片\");\n            return;\n        }\n        \n        const outputFormat = document.querySelector(\"input[name='outputFormat']:checked\").value;\n        const quality = parseInt(outputQualityInput.value) / 100;\n        \n        imgformat_s2_resultContainer.innerHTML = \"\";\n        resultCount.innerText = 0;\n        imgformat_s2_progressWrapper.style.display = \"block\";\n        imgformat_s2_convertBtn.disabled = true;\n\n        let convertedCount = 0;\n        for (let i = 0; i < filesToConvert.length; i++) {\n            progressText.innerText = `正在转换 (${i+1}/${filesToConvert.length})`;\n            await imgformat_s2_convertFile(filesToConvert[i], outputFormat, quality);\n            convertedCount++;\n            let percent = Math.round((convertedCount / filesToConvert.length) * 100);\n            imgformat_s2_progressBar.style.width = percent + \"%\";\n            imgformat_s2_progressPercent.innerText = percent + \"%\";\n            resultCount.innerText = convertedCount;\n        }\n        \n        progressText.innerText = \"全部转换完成！\";\n        imgformat_s2_convertBtn.disabled = false;\n    });\n\n    async function imgformat_s2_convertFile(file, outputFormat, quality) {\n        return new Promise((resolve) => {\n            const img = new Image();\n            img.onload = () => {\n                const canvas = document.createElement(\"canvas\");\n                // ICO 特殊处理尺寸\n                if(outputFormat === 'image/x-icon') {\n                    canvas.width = 32;\n                    canvas.height = 32;\n                } else {\n                    canvas.width = img.width;\n                    canvas.height = img.height;\n                }\n                \n                const ctx = canvas.getContext(\"2d\");\n                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);\n\n                const extMap = {\n                    'image/webp': 'webp',\n                    'image/png': 'png',\n                    'image/jpeg': 'jpg',\n                    'image/bmp': 'bmp',\n                    'image/x-icon': 'ico'\n                };\n\n                const newFileName = file.name.split('.')[0] + '.' + extMap[outputFormat];\n\n                canvas.toBlob((blob) => {\n                    const url = URL.createObjectURL(blob);\n                    const col = document.createElement(\"div\");\n                    col.className = \"col-4 col-sm-3 p-1 mb-2\";\n                    col.innerHTML = `\n                        <div class=\"img-item-card text-center\" style=\"border-color: #28a745\">\n                            <img src=\"${url}\" class=\"preview-img mb-2\"/>\n                            <div class=\"img-name\">${newFileName}<\/div>\n                            <a href=\"${url}\" download=\"${newFileName}\" class=\"btn btn-sm btn-success download-btn btn-block\">\n                                <i class=\"fas fa-download\"><\/i> 下载\n                            <\/a>\n                        <\/div>\n                    `;\n                    imgformat_s2_resultContainer.appendChild(col);\n                    resolve();\n                }, outputFormat, quality);\n            };\n            img.src = URL.createObjectURL(file);\n        });\n    }\n"}]</script>
+<script type="application/json" data-tb-scripts="imgformat-s3">[{"code": "\n    const imgformat_s3_fileInput = document.getElementById(\"imgformat3__fileInput\");\n    const imgformat_s3_uploadArea = document.getElementById(\"imgformat3__uploadArea\");\n    const imgformat_s3_previewContainer = document.getElementById(\"imgformat3__previewContainer\");\n    const imgformat_s3_resultContainer = document.getElementById(\"imgformat3__resultContainer\");\n    const imgformat_s3_progressBar = document.getElementById(\"imgformat3__progressBar\");\n    const imgformat_s3_progressPercent = document.getElementById(\"imgformat3__progressPercent\");\n    const imgformat_s3_progressWrapper = document.getElementById(\"imgformat3__progressWrapper\");\n    const imgformat_s3_convertBtn = document.getElementById(\"imgformat3__convertBtn\");\n    let files = [];\n\n    // 拖拽逻辑\n    imgformat_s3_uploadArea.addEventListener(\"dragover\", (e) => { e.preventDefault(); imgformat_s3_uploadArea.classList.add(\"dragover\"); });\n    imgformat_s3_uploadArea.addEventListener(\"dragleave\", () => { imgformat_s3_uploadArea.classList.remove(\"dragover\"); });\n    imgformat_s3_uploadArea.addEventListener(\"drop\", (e) => {\n        e.preventDefault();\n        imgformat_s3_uploadArea.classList.remove(\"dragover\");\n        imgformat_s3_handleFiles(e.dataTransfer.files);\n    });\n    imgformat_s3_fileInput.addEventListener(\"change\", (e) => { imgformat_s3_handleFiles(e.target.files); });\n\n    function imgformat_s3_handleFiles(selectedFiles) {\n        files = Array.from(selectedFiles).filter(f => f.name.toLowerCase().endsWith('.avif'));\n        if(files.length === 0) return;\n\n        imgformat_s3_previewContainer.innerHTML = \"\";\n        document.getElementById('imgformat3__previewCount').innerText = files.length;\n        \n        files.forEach((file) => {\n            const reader = new FileReader();\n            reader.onload = (e) => {\n                const col = document.createElement(\"div\");\n                col.className = \"col-4 col-sm-3 p-1 mb-2\";\n                col.innerHTML = `\n                    <div class=\"img-item-card\">\n                        <img src=\"${e.target.result}\" class=\"preview-img\"/>\n                        <div class=\"img-name\">${file.name}<\/div>\n                    <\/div>\n                `;\n                imgformat_s3_previewContainer.appendChild(col);\n            };\n            reader.readAsDataURL(file);\n        });\n    }\n\n    imgformat_s3_convertBtn.addEventListener(\"click\", async () => {\n        if (files.length === 0) { alert(\"请先上传 AVIF 图片\"); return; }\n        \n        const format = document.querySelector(\"input[name='outputFormat']:checked\").value;\n        const ext = format === 'image/png' ? '.png' : '.jpg';\n        \n        imgformat_s3_resultContainer.innerHTML = \"\";\n        imgformat_s3_progressWrapper.style.display = \"block\";\n        imgformat_s3_convertBtn.disabled = true;\n\n        for (let i = 0; i < files.length; i++) {\n            document.getElementById('imgformat3__progressText').innerText = `正在处理第 ${i+1}/${files.length} 张...`;\n            await imgformat_s3_convertFile(files[i], format, ext);\n            \n            let percent = Math.round(((i + 1) / files.length) * 100);\n            imgformat_s3_progressBar.style.width = percent + \"%\";\n            imgformat_s3_progressPercent.innerText = percent + \"%\";\n        }\n        \n        document.getElementById('imgformat3__progressText').innerText = \"转换完成！\";\n        imgformat_s3_convertBtn.disabled = false;\n    });\n\n    async function imgformat_s3_convertFile(file, format, ext) {\n        return new Promise((resolve) => {\n            const img = new Image();\n            img.onload = () => {\n                const canvas = document.createElement(\"canvas\");\n                canvas.width = img.width;\n                canvas.height = img.height;\n                const ctx = canvas.getContext(\"2d\");\n                ctx.drawImage(img, 0, 0);\n                canvas.toBlob((blob) => {\n                    const url = URL.createObjectURL(blob);\n                    const col = document.createElement(\"div\");\n                    col.className = \"col-4 col-sm-3 p-1 mb-2\";\n                    col.innerHTML = `\n                        <div class=\"img-item-card text-center\" style=\"border-color: #28a745\">\n                            <img src=\"${url}\" class=\"preview-img mb-2\"/>\n                            <a href=\"${url}\" download=\"${file.name.replace(/\\.avif$/i, ext)}\" class=\"btn btn-xs btn-success btn-block\" style=\"font-size:10px; padding:2px\">下载<\/a>\n                        <\/div>\n                    `;\n                    imgformat_s3_resultContainer.appendChild(col);\n                    resolve();\n                }, format, 0.9);\n            };\n            img.src = URL.createObjectURL(file);\n        });\n    }\n"}]</script>
+<script type="application/json" data-tb-scripts="imgformat-s4">[{"code": "\n    (function () {\n        var WRAP = 'tool-heic-to-jpg-';\n        function $(id) { return document.getElementById(WRAP + id); }\n        var resultBlob = null, resultUrl = null, toastTimer = null;\n        function showToast(m) { var t = $('toast'); if (!t) { t = document.createElement('div'); t.id = WRAP + 'toast'; t.className = WRAP + 'toast'; document.body.appendChild(t); } t.textContent = m; requestAnimationFrame(function () { t.classList.add(WRAP + 'toast-show'); }); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove(WRAP + 'toast-show'); }, 2200); }\n        function loadFile(f) {\n            if (!f) return;\n            if (typeof heic2any === 'undefined') { showToast('heic2any 未加载'); return; }\n            $('info').textContent = '解码中…';\n            $('download').disabled = true;\n            heic2any({ blob: f, toType: $('fmt').value, quality: parseFloat($('quality').value) }).then(function (result) {\n                var blob = Array.isArray(result) ? result[0] : result;\n                if (resultUrl) { URL.revokeObjectURL(resultUrl); resultUrl = null; }\n                resultBlob = blob; resultUrl = URL.createObjectURL(blob);\n                $('preview').innerHTML = '<img src=\"' + resultUrl + '\" alt=\"转换结果\">';\n                $('info').textContent = '转换完成 · ' + (blob.size / 1024).toFixed(1) + ' KB';\n                $('download').disabled = false;\n            }).catch(function (err) { showToast('转换失败：' + (err.message || '文件可能不是有效的 HEIC')); $('info').textContent = '转换失败'; });\n        }\n        $('area').addEventListener('click', function () { $('file').click(); });\n        $('file').addEventListener('change', function (e) { if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]); e.target.value = ''; });\n        ['dragenter', 'dragover'].forEach(function (evt) { $('area').addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); $('area').classList.add(WRAP + 'dragover'); }); });\n        ['dragleave', 'drop'].forEach(function (evt) { $('area').addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); $('area').classList.remove(WRAP + 'dragover'); }); });\n        $('area').addEventListener('drop', function (e) { var f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadFile(f); });\n        $('fmt').addEventListener('change', function () { if (resultBlob) loadFile(resultBlob); });\n        $('quality').addEventListener('input', function () { $('quality-val').textContent = parseFloat(this.value).toFixed(2); if (resultBlob) loadFile(resultBlob); });\n        $('download').addEventListener('click', function () {\n            if (!resultBlob) return;\n            var ext = $('fmt').value === 'image/png' ? 'png' : ($('fmt').value === 'image/webp' ? 'webp' : 'jpg');\n            var a = document.createElement('a'); a.href = resultUrl; a.download = 'converted-' + Date.now() + '.' + ext;\n            document.body.appendChild(a); a.click(); document.body.removeChild(a); showToast('下载已开始');\n        });\n    })();\n"}]</script>
+<script src="assets/vendor/jszip.min-a9e5fb6f.js"></script>
+<script src="assets/vendor/heic2any.min-9e05e61f.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

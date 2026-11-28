@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>计时工具 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 秒表 */
+:where(#pane-1-timer) .card-body {
+            background-color: #f8f9fa;
+        }
+:where(#pane-1-timer) .stopwatch-display {
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 3.2rem;
+            font-weight: 600;
+            color: #343a40;
+            letter-spacing: 2px;
+            padding: 30px 20px;
+            background: #fff;
+            border-radius: .75rem;
+            border: 2px solid #dee2e6;
+            text-shadow: 0 1px 2px rgba(0,0,0,.05);
+            transition: color .3s, border-color .3s, text-shadow .3s;
+        }
+:where(#pane-1-timer) .stopwatch-display.running {
+            color: #28a745;
+            border-color: #28a745;
+            text-shadow: 0 0 8px rgba(40,167,69,.25);
+        }
+:where(#pane-1-timer) .lap-list {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: .5rem;
+            border: 1px solid #dee2e6;
+        }
+:where(#pane-1-timer) .lap-list .lap-card {
+            background: #fff;
+            border-radius: .5rem;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,.08);
+            border-left: 4px solid #007bff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.3s ease-out;
+        }
+:where(#pane-1-timer) .lap-list .lap-card:nth-child(1) { border-left-color: #007bff; }
+:where(#pane-1-timer) .lap-list .lap-card:nth-child(2) { border-left-color: #17a2b8; }
+:where(#pane-1-timer) .lap-list .lap-card:nth-child(3) { border-left-color: #28a745; }
+:where(#pane-1-timer) .lap-list .lap-card:nth-child(4) { border-left-color: #ffc107; }
+:where(#pane-1-timer) .lap-list .lap-card:nth-child(5) { border-left-color: #fd7e14; }
+:where(#pane-1-timer) .lap-list .lap-card:nth-child(6) { border-left-color: #e83e8c; }
+:where(#pane-1-timer) .lap-list .lap-card:nth-child(7) { border-left-color: #6f42c1; }
+:where(#pane-1-timer) .lap-list .lap-card:nth-child(8) { border-left-color: #20c997; }
+:where(#pane-1-timer) .lap-list .lap-card:nth-child(9) { border-left-color: #6c757d; }
+:where(#pane-1-timer) .lap-list .lap-card:nth-child(10) { border-left-color: #343a40; }
+@keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+:where(#pane-1-timer) .lap-list .lap-info {
+            display: flex;
+            flex-direction: column;
+        }
+:where(#pane-1-timer) .lap-list .lap-number {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+:where(#pane-1-timer) .lap-list .lap-time-main {
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #343a40;
+        }
+:where(#pane-1-timer) .lap-list .lap-diff {
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            color: #28a745;
+            background: #e8f5e9;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+:where(#pane-1-timer) .lap-empty {
+            text-align: center;
+            color: #6c757d;
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+@media (max-width: 576px) {
+:where(#pane-1-timer) .stopwatch-display {
+                font-size: 2rem;
+                padding: 20px 10px;
+            }
+}
+/* 倒计时 */
+#pane-2-timer {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f4f6f9; /* 页面整体背景，非渐变 */
+            color: #2d3436;
+        }
+:where(#pane-2-timer) .countdown-card-wrapper {
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            font-family: 'Outfit', sans-serif;
+        }
+:where(#pane-2-timer) .countdown-header {
+            background: #ffffff;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0; /* 极浅分隔线 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+:where(#pane-2-timer) .countdown-body {
+            /* 替换为纯色深色背景，突出显示 */
+            background: #2d3436; /* 深灰/接近黑，与字体 rgb(45, 52, 54) 相似 */
+            padding: 40px 20px;
+            color: white; /* 字体颜色与背景形成高对比 */
+            position: relative;
+        }
+:where(#pane-2-timer) .countdown-display {
+            font-family: 'Outfit', sans-serif, 'Courier New', monospace; /* 等宽字体+新字体 */
+            font-size: 5rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 20px 0;
+            text-shadow: none; /* 扁平化设计移除阴影 */
+            line-height: 1;
+            letter-spacing: -2px;
+        }
+:where(#pane-2-timer) .time-input-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            /* 背景简化为浅色透明，融入深色容器 */
+            background: rgba(255, 255, 255, 0.1); 
+            padding: 15px 20px;
+            border-radius: 8px;
+        }
+:where(#pane-2-timer) .time-input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 80px;
+        }
+:where(#pane-2-timer) .time-input-group label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+:where(#pane-2-timer) .custom-num-input {
+            width: 100%;
+            /* 纯白背景，深色文字，高对比度 */
+            background: #ffffff;
+            border: none;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            padding: 8px 0;
+            color: #2d3436; /* 输入数字颜色 */
+            transition: all 0.2s;
+        }
+:where(#pane-2-timer) .custom-num-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px #6366f1; /* 聚焦高亮色 */
+            transform: scale(1.0); /* 移除放大效果，更扁平 */
+        }
+:where(#pane-2-timer) .custom-num-input:disabled {
+            background: rgba(255, 255, 255, 0.5); /* 运行时半透明 */
+            color: #6c757d;
+        }
+:where(#pane-2-timer) .colon-separator {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-top: 25px; 
+            color: rgba(255, 255, 255, 0.7);
+        }
+:where(#pane-2-timer) .progress-container {
+            height: 5px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 3px;
+            margin: 20px auto;
+            max-width: 80%;
+            overflow: hidden;
+        }
+:where(#pane-2-timer) .progress-fill {
+            height: 100%;
+            background: #34d399; /* 亮绿色进度条 */
+            width: 0%;
+            box-shadow: none;
+            transition: width 0.1s linear; 
+        }
+:where(#pane-2-timer) .control-btn {
+            border-radius: 4px; /* 更方正的按钮 */
+            padding: 10px 25px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* 扁平化阴影减弱 */
+            transition: background-color 0.2s;
+            margin: 0 5px;
+        }
+:where(#pane-2-timer) .control-btn:active {
+            transform: none; /* 移除点击下沉效果 */
+        }
+:where(#pane-2-timer) .control-btn-start { background: #10b981; color: white; }
+:where(#pane-2-timer) .control-btn-start:hover { background: #059669; }
+:where(#pane-2-timer) .control-btn-pause { background: #f59e0b; color: white; }
+:where(#pane-2-timer) .control-btn-reset { background: #ef4444; color: white; }
+:where(#pane-2-timer) .control-btn:disabled {
+            background: rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.5);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+:where(#pane-2-timer) .preset-area {
+            margin-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 20px;
+        }
+:where(#pane-2-timer) .btn-preset {
+            background: none; /* 透明背景 */
+            border: 1px solid rgba(255,255,255,0.5);
+            color: white;
+            border-radius: 4px; /* 方正 */
+            padding: 6px 15px;
+            margin: 4px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+:where(#pane-2-timer) .btn-preset:hover {
+            background: #ffffff;
+            color: #2d3436;
+            transform: none; /* 移除位移效果 */
+        }
+@media (max-width: 768px) {
+:where(#pane-2-timer) .countdown-display { font-size: 3.5rem; }
+:where(#pane-2-timer) .time-input-container { padding: 15px 5px; gap: 5px; }
+:where(#pane-2-timer) .time-input-group { width: 60px; }
+:where(#pane-2-timer) .custom-num-input { font-size: 1.2rem; }
+:where(#pane-2-timer) .colon-separator { margin-top: 22px; font-size: 1.5rem; }
+}
+/* 深色补丁 · 秒表 */
+html[data-theme="dark"] #pane-1-timer .card-body {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-timer .stopwatch-display {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-timer .lap-list {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-timer .lap-list .lap-card {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-timer .lap-list .lap-number {color:var(--dim)!important}
+html[data-theme="dark"] #pane-1-timer .lap-list .lap-time-main {color:var(--text)!important}
+html[data-theme="dark"] #pane-1-timer .lap-list .lap-diff {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-timer .lap-empty {color:var(--dim)!important}
+/* 深色补丁 · 倒计时 */
+html[data-theme="dark"] #pane-2-timer {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timer .countdown-card-wrapper {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timer .countdown-header {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timer .custom-num-input {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timer .custom-num-input:disabled {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-timer .progress-container {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timer .control-btn:disabled {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timer .btn-preset:hover {background-color:var(--panel)!important;color:var(--text)!important}
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>计时工具</h1>
+    <p class="tb-lead">秒表计时与倒计时提醒，支持分段计时与声音提示。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-timer">秒表</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-timer">倒计时</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-timer" data-slug="timer-s1" role="tabpanel">
+
+
+    
+
+    <div class="row">
+        <div class="col-md-12">
+                        <div class="card">
+                <div class="card-header d-flex justify-content-start align-items-center">
+                    <h4>
+                    <i class="fas fa-stopwatch"></i> 秒表                    </h4>
+                    <!-- 相关工具 -->
+                                    </div>
+                <div class="card-body">
+                    <!-- 标题区域 -->
+                    <div class="text-center mb-4">
+                        <h5 class="text-secondary mb-1">
+                            <i class="fas fa-stopwatch mr-2"></i>秒表计时器
+                        </h5>
+                        <p class="text-muted small mb-0">精确计时 · 支持计次记录</p>
+                    </div>
+
+                    <!-- 时间显示 -->
+                    <div class="stopwatch-display text-center mx-auto mb-4" id="display" style="max-width: 500px;">
+                        00:00:00.00
+                    </div>
+
+                    <!-- 控制按钮 -->
+                    <div class="d-flex justify-content-center flex-wrap mb-3">
+                        <button class="btn btn-success btn-lg px-4 mx-2 mb-2 shadow-sm" id="timer1__startBtn">
+                            <i class="fas fa-play mr-1"></i> 开始
+                        </button>
+                        <button class="btn btn-warning btn-lg px-4 mx-2 mb-2 shadow-sm" id="timer1__pauseBtn" disabled>
+                            <i class="fas fa-pause mr-1"></i> 暂停
+                        </button>
+                        <button class="btn btn-outline-danger btn-lg px-4 mx-2 mb-2" id="timer1__resetBtn" disabled>
+                            <i class="fas fa-redo mr-1"></i> 重置
+                        </button>
+                        <button class="btn btn-outline-info btn-lg px-4 mx-2 mb-2" id="lapBtn" disabled>
+                            <i class="fas fa-flag mr-1"></i> 计次
+                        </button>
+                        <button class="btn btn-outline-secondary btn-lg px-4 mx-2 mb-2" id="clearLapsBtn">
+                            <i class="fas fa-trash-alt mr-1"></i> 清除计次
+                        </button>
+                    </div>
+
+                    <!-- 计次记录 -->
+                    <div class="lap-list list-group list-group-flush rounded" id="lapList">
+                        <div class="lap-empty">暂无计次记录</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-timer" data-slug="timer-s2" role="tabpanel">
+
+
+    
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card countdown-card-wrapper">
+                
+                <div class="countdown-header">
+                    <h5 class="m-0 text-dark">
+                        <i class="far fa-clock mr-2" style="color:#6366f1;"></i> 
+                        在线倒计时器                    </h5>
+                                    </div>
+
+                <div class="countdown-body">
+                    <div class="container-fluid">
+                        
+                        <div class="countdown-display" id="countdown-display">00:00:00</div>
+
+                        <div class="progress-container">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+
+                        <div class="text-center mb-4">
+                            <button class="control-btn control-btn-start" id="timer2__startBtn">
+                                <i class="fas fa-play mr-2"></i>开始
+                            </button>
+                            <button class="control-btn control-btn-pause" id="timer2__pauseBtn" disabled>
+                                <i class="fas fa-pause mr-2"></i>暂停
+                            </button>
+                            <button class="control-btn control-btn-reset" id="timer2__resetBtn" disabled>
+                                <i class="fas fa-redo mr-2"></i>重置
+                            </button>
+                        </div>
+
+                        <div class="time-input-container">
+                            <div class="time-input-group">
+                                <label>小时</label>
+                                <input type="number" class="custom-num-input" id="hours" min="0" max="99" value="0" placeholder="00">
+                            </div>
+                            <div class="colon-separator">:</div>
+                            <div class="time-input-group">
+                                <label>分钟</label>
+                                <input type="number" class="custom-num-input" id="minutes" min="0" max="59" value="0" placeholder="00">
+                            </div>
+                            <div class="colon-separator">:</div>
+                            <div class="time-input-group">
+                                <label>秒数</label>
+                                <input type="number" class="custom-num-input" id="seconds" min="0" max="59" value="0" placeholder="00">
+                            </div>
+                        </div>
+
+                        <div class="preset-area text-center">
+                            <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 10px;">快速设定时间</p>
+                            <button class="btn btn-preset" data-s="30">30秒</button>
+                            <button class="btn btn-preset" data-m="1">1分钟</button>
+                            <button class="btn btn-preset" data-m="3">3分钟</button>
+                            <button class="btn btn-preset" data-m="5">5分钟</button>
+                            <button class="btn btn-preset" data-m="10">10分钟</button>
+                            <button class="btn btn-preset" data-m="25">25分钟</button>
+                            <button class="btn btn-preset" data-m="45">45分钟</button>
+                            <button class="btn btn-preset" data-h="1">1小时</button>
+                        </div>
+
+                        <audio id="alert-sound" preload="auto">
+                            <source src="assets/vendor/sfx1_MP3-0e0cbe46.mp3" type="audio/mpeg">
+                        </audio>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="timer-s1">[{"code": "\n$(document).ready(function() {\n    let startTime;\n    let elapsedTime = 0;\n    let timerInterval;\n    let isRunning = false;\n    let lapCount = 0;\n    let lapTimes = [];\n\n    // localStorage key\n    const STORAGE_KEY = 'runoob_stopwatch_laps';\n\n    // 从 localStorage 加载计次数据\n    function loadLaps() {\n        const stored = localStorage.getItem(STORAGE_KEY);\n        if (stored) {\n            try {\n                lapTimes = JSON.parse(stored);\n                lapCount = lapTimes.length;\n                renderLaps();\n            } catch (e) {\n                lapTimes = [];\n                lapCount = 0;\n            }\n        }\n    }\n\n    // 保存计次数据到 localStorage\n    function saveLaps() {\n        localStorage.setItem(STORAGE_KEY, JSON.stringify(lapTimes));\n    }\n\n    // 格式化时间显示\n    function formatTime(time) {\n        let date = new Date(time);\n        let hours = date.getUTCHours().toString().padStart(2, '0');\n        let minutes = date.getUTCMinutes().toString().padStart(2, '0');\n        let seconds = date.getUTCSeconds().toString().padStart(2, '0');\n        let milliseconds = Math.floor(date.getUTCMilliseconds() / 10).toString().padStart(2, '0');\n        return `${hours}:${minutes}:${seconds}.${milliseconds}`;\n    }\n\n    // 计算时间差\n    function formatDiff(diff) {\n        if (diff <= 0) return '+0.00s';\n        let seconds = (diff / 1000).toFixed(2);\n        return `+${seconds}s`;\n    }\n\n    // 渲染计次列表\n    function renderLaps() {\n        if (lapTimes.length === 0) {\n            $('#lapList').html('<div class=\"lap-empty\">暂无计次记录<\/div>');\n            return;\n        }\n\n        let html = '';\n        for (let i = lapTimes.length - 1; i >= 0; i--) {\n            const lap = lapTimes[i];\n            const diff = i > 0 ? lap.time - lapTimes[i - 1].time : lap.time;\n            const diffStr = formatDiff(diff);\n\n            html += `\n                <div class=\"lap-card\">\n                    <div class=\"lap-info\">\n                        <span class=\"lap-number\">计次 ${lap.id}<\/span>\n                        <span class=\"lap-time-main\">${formatTime(lap.time)}<\/span>\n                    <\/div>\n                    <span class=\"lap-diff\">${diffStr}<\/span>\n                <\/div>\n            `;\n        }\n        $('#lapList').html(html);\n    }\n\n    // 更新显示\n    function updateDisplay() {\n        $('#display').text(formatTime(elapsedTime));\n    }\n\n    // 开始计时\n    $('#timer1__startBtn').click(function() {\n        if (!isRunning) {\n            startTime = Date.now() - elapsedTime;\n            timerInterval = setInterval(function() {\n                elapsedTime = Date.now() - startTime;\n                updateDisplay();\n            }, 10);\n\n            isRunning = true;\n            $('#display').addClass('running');\n            $('#timer1__startBtn').prop('disabled', true);\n            $('#timer1__pauseBtn').prop('disabled', false);\n            $('#timer1__resetBtn').prop('disabled', false);\n            $('#lapBtn').prop('disabled', false);\n        }\n    });\n\n    // 暂停计时\n    $('#timer1__pauseBtn').click(function() {\n        if (isRunning) {\n            clearInterval(timerInterval);\n            isRunning = false;\n            $('#display').removeClass('running');\n            $('#timer1__startBtn').prop('disabled', false);\n            $('#timer1__pauseBtn').prop('disabled', true);\n        }\n    });\n\n    // 重置计时\n    $('#timer1__resetBtn').click(function() {\n        clearInterval(timerInterval);\n        elapsedTime = 0;\n        updateDisplay();\n        isRunning = false;\n        $('#display').removeClass('running');\n        $('#timer1__startBtn').prop('disabled', false);\n        $('#timer1__pauseBtn').prop('disabled', true);\n        $('#timer1__resetBtn').prop('disabled', true);\n        $('#lapBtn').prop('disabled', true);\n    });\n\n    // 计次功能\n    $('#lapBtn').click(function() {\n        if (elapsedTime > 0) {\n            lapCount++;\n            const lapData = {\n                id: lapCount,\n                time: elapsedTime\n            };\n            lapTimes.push(lapData);\n            saveLaps();\n            renderLaps();\n\n            // 滚动到顶部查看最新计次\n            $('#lapList').scrollTop(0);\n        }\n    });\n\n    // 清除计次功能\n    $('#clearLapsBtn').click(function() {\n        if (lapTimes.length > 0) {\n            if (confirm('确定要清除所有计次记录吗？')) {\n                lapTimes = [];\n                lapCount = 0;\n                saveLaps();\n                renderLaps();\n            }\n        }\n    });\n\n    // 页面加载时恢复计次数据\n    loadLaps();\n});\n"}]</script>
+<script type="application/json" data-tb-scripts="timer-s2">[{"code": "\n        // 保持上一版本中的精准计时器逻辑\n        jQuery(document).ready(function($) {\n            // ... (与上一版本相同的 JavaScript 逻辑)\n            let countdownInterval = null;\n            let totalTimeMs = 0; \n            let endTime = 0;     \n            let remainingMs = 0; \n            let isRunning = false;\n            let originalTitle = document.title; \n\n            const $display = $('#countdown-display');\n            const $inputs = $('.custom-num-input');\n            const $inputH = $('#hours');\n            const $inputM = $('#minutes');\n            const $inputS = $('#seconds');\n            const $bar = $('#progress-fill');\n            const $audio = $('#alert-sound')[0];\n\n            const $btnStart = $('#timer2__startBtn');\n            const $btnPause = $('#timer2__pauseBtn');\n            const $btnReset = $('#timer2__resetBtn');\n\n            function pad(num) {\n                return num < 10 ? '0' + num : num;\n            }\n\n            function updateDisplay(ms) {\n                const totalSeconds = Math.ceil(ms / 1000);\n                const h = Math.floor(totalSeconds / 3600);\n                const m = Math.floor((totalSeconds % 3600) / 60);\n                const s = totalSeconds % 60;\n                \n                const timeStr = `${pad(h)}:${pad(m)}:${pad(s)}`;\n                $display.text(timeStr);\n                \n                if (isRunning) {\n                    document.title = `(${timeStr}) 倒计时中...`;\n                } else if (ms === 0 && totalTimeMs > 0) {\n                    document.title = \"⏰ 时间到！\";\n                } else {\n                    document.title = originalTitle;\n                }\n            }\n\n            function updateProgress(currentMs) {\n                if (totalTimeMs <= 0) {\n                    $bar.css('width', '0%');\n                    return;\n                }\n                const percentage = ((totalTimeMs - currentMs) / totalTimeMs) * 100;\n                $bar.css('width', percentage + '%');\n            }\n\n            function getInputTimeMs() {\n                const h = parseInt($inputH.val()) || 0;\n                const m = parseInt($inputM.val()) || 0;\n                const s = parseInt($inputS.val()) || 0;\n                return (h * 3600 + m * 60 + s) * 1000;\n            }\n\n            function finishCountdown() {\n                clearInterval(countdownInterval);\n                isRunning = false;\n                remainingMs = 0;\n                updateDisplay(0);\n                updateProgress(1); // 确保进度条走完\n                toggleControls('stopped');\n                \n                $audio.currentTime = 0;\n                $audio.play().catch(e => console.log(\"Audio play failed:\", e));\n\n                setTimeout(() => {\n                    alert('时间到！');\n                    document.title = originalTitle; \n                }, 100);\n            }\n\n            function tick() {\n                const now = Date.now();\n                remainingMs = endTime - now;\n\n                if (remainingMs <= 0) {\n                    finishCountdown();\n                } else {\n                    updateDisplay(remainingMs);\n                    updateProgress(remainingMs);\n                }\n            }\n\n            function toggleControls(state) {\n                if (state === 'running') {\n                    $inputs.prop('disabled', true);\n                    $btnStart.prop('disabled', true).hide();\n                    $btnPause.prop('disabled', false).show();\n                    $btnReset.prop('disabled', false);\n                } else if (state === 'paused') {\n                    $inputs.prop('disabled', true); \n                    $btnStart.prop('disabled', false).html('<i class=\"fas fa-play mr-2\"><\/i>继续').show();\n                    $btnPause.prop('disabled', true).hide();\n                    $btnReset.prop('disabled', false);\n                } else { \n                    $inputs.prop('disabled', false);\n                    $btnStart.prop('disabled', false).html('<i class=\"fas fa-play mr-2\"><\/i>开始').show();\n                    $btnPause.prop('disabled', true).hide();\n                    $btnReset.prop('disabled', true);\n                }\n            }\n\n            $inputs.on('input change', function() {\n                let max = parseInt($(this).attr('max'));\n                let val = parseInt($(this).val());\n                if (val > max) $(this).val(max);\n                if (val < 0) $(this).val(0);\n                \n                if (!isRunning && remainingMs === 0) {\n                     updateDisplay(getInputTimeMs());\n                }\n            });\n\n            // 预设按钮点击\n            $('.btn-preset').click(function(e) {\n                e.preventDefault();\n                \n                // 1. 如果计时器正在运行，则停止并重置控制状态\n                if(isRunning) {\n                    clearInterval(countdownInterval);\n                    isRunning = false;\n                    toggleControls('stopped');\n                }\n\n                // 2. 设置输入框值\n                $inputH.val($(this).data('h') || 0);\n                $inputM.val($(this).data('m') || 0);\n                $inputS.val($(this).data('s') || 0);\n                \n                // 3. 计算新的总时间\n                const ms = getInputTimeMs();\n                totalTimeMs = ms; \n                \n                // 4. 【关键修正】将剩余时间设置为新的总时间\n                remainingMs = ms; \n\n                // 5. 更新显示和进度条（进度条显示100%准备就绪）\n                updateDisplay(ms);\n                updateProgress(ms); \n\n                // 6. 确保按钮状态为“停止/准备”状态\n                toggleControls('stopped');\n            });\n\n            $btnStart.click(function() {\n                if (remainingMs > 0 && totalTimeMs > 0) {\n                    endTime = Date.now() + remainingMs;\n                } else {\n                    const ms = getInputTimeMs();\n                    if (ms <= 0) {\n                        alert(\"请先设置时间！\");\n                        return;\n                    }\n                    totalTimeMs = ms;\n                    remainingMs = ms;\n                    endTime = Date.now() + ms;\n                    \n                    $audio.load(); \n                }\n\n                isRunning = true;\n                toggleControls('running');\n                \n                tick();\n                countdownInterval = setInterval(tick, 100); \n            });\n\n            $btnPause.click(function() {\n                if (isRunning) {\n                    clearInterval(countdownInterval);\n                    isRunning = false;\n                    toggleControls('paused');\n                    document.title = \"⏸ 已暂停\";\n                }\n            });\n\n            $btnReset.click(function() {\n                clearInterval(countdownInterval);\n                isRunning = false;\n                remainingMs = 0;\n                totalTimeMs = 0;\n                \n                $inputs.val(0);\n                \n                updateDisplay(0);\n                updateProgress(0);\n                toggleControls('stopped');\n                document.title = originalTitle;\n            });\n\n            updateDisplay(0);\n        });\n    "}]</script>
+
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

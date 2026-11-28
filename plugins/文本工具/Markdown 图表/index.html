@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markdown 图表 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+<link href="assets/vendor/codemirror.min-4fd348d2.css" rel="stylesheet">
+<link href="assets/vendor/mdn-like-1d4b140b.css" type="text/css" rel="stylesheet"/>
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 思维导图 */
+:where(#pane-1-mdchart) .preview-area {
+    min-height: 400px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: auto;
+    position: relative;
+}
+:where(#pane-1-mdchart) .markmap-container {
+    width: 100%;
+    height: 100%;
+    min-height: 400px;
+}
+:where(#pane-1-mdchart) .markmap-container svg {
+    width: 100%;
+    height: 100%;
+}
+:where(#pane-1-mdchart) .zoom-controls {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: white;
+    padding: 8px 12px;
+    border-radius: 25px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+:where(#pane-1-mdchart) .zoom-controls .btn {
+    padding: 0.25rem 0.5rem;
+}
+:where(#pane-1-mdchart) .zoom-controls .zoom-level {
+    min-width: 50px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #495057;
+}
+:where(#pane-1-mdchart) .CodeMirror {
+    height: calc(100vh - 350px);
+    min-height: 400px;
+}
+:where(#pane-1-mdchart) .editor-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+:where(#pane-1-mdchart) .editor-wrapper .CodeMirror {
+    flex: 1;
+    min-height: 0;
+}
+:where(#pane-1-mdchart) .dropdown-item i {
+    width: 20px;
+    text-align: center;
+    margin-right: 8px;
+}
+:where(#pane-1-mdchart) .color-preview {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-right: 8px;
+    border: 1px solid #dee2e6;
+    vertical-align: middle;
+}
+:where(#pane-1-mdchart) .markmap-container {
+    transition: background-color 0.3s ease;
+}
+:where(#pane-1-mdchart) .markmap-dark {
+    background-color: #1a1a2e;
+}
+:where(#pane-1-mdchart) .markmap-dark .markmap-node-circle {
+    fill: #16213e;
+    stroke: #0f3460;
+}
+:where(#pane-1-mdchart) .markmap-dark .markmap-node-text {
+    fill: #e8e8e8;
+}
+:where(#pane-1-mdchart) .markmap-dark .markmap-link {
+    stroke: #4a5568;
+}
+:where(#pane-1-mdchart) .markmap-forest {
+    background-color: #f0fdf4;
+}
+:where(#pane-1-mdchart) .markmap-forest .markmap-node-circle {
+    fill: #dcfce7;
+    stroke: #22c55e;
+}
+:where(#pane-1-mdchart) .markmap-forest .markmap-node-text {
+    fill: #166534;
+}
+:where(#pane-1-mdchart) .markmap-forest .markmap-link {
+    stroke: #86efac;
+}
+:where(#pane-1-mdchart) .markmap-ocean {
+    background-color: #eff6ff;
+}
+:where(#pane-1-mdchart) .markmap-ocean .markmap-node-circle {
+    fill: #dbeafe;
+    stroke: #3b82f6;
+}
+:where(#pane-1-mdchart) .markmap-ocean .markmap-node-text {
+    fill: #1e40af;
+}
+:where(#pane-1-mdchart) .markmap-ocean .markmap-link {
+    stroke: #93c5fd;
+}
+:where(#pane-1-mdchart) .markmap-sunset {
+    background-color: #fff7ed;
+}
+:where(#pane-1-mdchart) .markmap-sunset .markmap-node-circle {
+    fill: #fed7aa;
+    stroke: #f97316;
+}
+:where(#pane-1-mdchart) .markmap-sunset .markmap-node-text {
+    fill: #9a3412;
+}
+:where(#pane-1-mdchart) .markmap-sunset .markmap-link {
+    stroke: #fdba74;
+}
+:where(#pane-1-mdchart) .markmap-violet {
+    background-color: #faf5ff;
+}
+:where(#pane-1-mdchart) .markmap-violet .markmap-node-circle {
+    fill: #e9d5ff;
+    stroke: #a855f7;
+}
+:where(#pane-1-mdchart) .markmap-violet .markmap-node-text {
+    fill: #6b21a8;
+}
+:where(#pane-1-mdchart) .markmap-violet .markmap-link {
+    stroke: #d8b4fe;
+}
+:where(#pane-1-mdchart) .markmap-rose {
+    background-color: #fff1f2;
+}
+:where(#pane-1-mdchart) .markmap-rose .markmap-node-circle {
+    fill: #fecdd3;
+    stroke: #f43f5e;
+}
+:where(#pane-1-mdchart) .markmap-rose .markmap-node-text {
+    fill: #9f1239;
+}
+:where(#pane-1-mdchart) .markmap-rose .markmap-link {
+    stroke: #fda4af;
+}
+:where(#pane-1-mdchart) .markmap-teal {
+    background-color: #f0fdfa;
+}
+:where(#pane-1-mdchart) .markmap-teal .markmap-node-circle {
+    fill: #ccfbf1;
+    stroke: #14b8a6;
+}
+:where(#pane-1-mdchart) .markmap-teal .markmap-node-text {
+    fill: #115e59;
+}
+:where(#pane-1-mdchart) .markmap-teal .markmap-link {
+    stroke: #5eead4;
+}
+:where(#pane-1-mdchart) .markmap-gold {
+    background-color: #fffbeb;
+}
+:where(#pane-1-mdchart) .markmap-gold .markmap-node-circle {
+    fill: #fef3c7;
+    stroke: #f59e0b;
+}
+:where(#pane-1-mdchart) .markmap-gold .markmap-node-text {
+    fill: #92400e;
+}
+:where(#pane-1-mdchart) .markmap-gold .markmap-link {
+    stroke: #fcd34d;
+}
+/* Mermaid 绘图 */
+:where(#pane-2-mdchart) .preview-area {
+    min-height: 400px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: auto;
+    position: relative;
+}
+:where(#pane-2-mdchart) .diagram-container {
+    padding: 20px;
+    transition: transform 0.1s ease-out;
+}
+:where(#pane-2-mdchart) .diagram-container svg {
+    max-width: none;
+}
+:where(#pane-2-mdchart) .zoom-controls {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: white;
+    padding: 8px 12px;
+    border-radius: 25px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+:where(#pane-2-mdchart) .zoom-controls .btn {
+    padding: 0.25rem 0.5rem;
+}
+:where(#pane-2-mdchart) .zoom-controls .zoom-level {
+    min-width: 50px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #495057;
+}
+:where(#pane-2-mdchart) .annotation-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+:where(#pane-2-mdchart) .annotation-layer.active {
+    pointer-events: auto;
+}
+:where(#pane-2-mdchart) .error-msg {
+    background: #fff5f5;
+    border: 1px solid #feb2b2;
+    color: #c53030;
+    padding: 15px;
+    border-radius: 8px;
+}
+:where(#pane-2-mdchart) .CodeMirror {
+    height: calc(100vh - 350px);
+    min-height: 400px;
+}
+:where(#pane-2-mdchart) .editor-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+:where(#pane-2-mdchart) .editor-wrapper .CodeMirror {
+    flex: 1;
+    min-height: 0;
+}
+:where(#pane-2-mdchart) .dropdown-item i {
+    width: 20px;
+    text-align: center;
+    margin-right: 8px;
+}
+:where(#pane-2-mdchart) .color-preview {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-right: 8px;
+    border: 1px solid #dee2e6;
+    vertical-align: middle;
+}
+:where(#pane-2-mdchart) .tool-active {
+    background-color: #007bff !important;
+    color: white !important;
+    border-color: #007bff !important;
+}
+/* Mermaid 绘图 */
+:where(#pane-2-mdchart) #mdchart2__about pre {
+            background-color: #282a36; /* 深色背景 */
+            color: #f8f8f2; /* 浅色文字 */
+            padding: 1.5em; /* 内边距 */
+            border-radius: 2px; /* 圆角 */
+            font-family: 'Fira Code', 'Consolas', 'Monaco', monospace; /* 等宽字体 */
+            font-size: 14px; /* 字体大小 */
+            line-height: 1.5; /* 行高 */
+            overflow-x: auto; /* 水平滚动 */
+            white-space: pre-wrap; /* 保留空白符，自动换行 */
+            word-wrap: break-word; /* 长单词换行 */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* 阴影效果 */
+            border: 1px solid #44475a; /* 边框 */
+        }
+/* 深色补丁 · 思维导图 */
+html[data-theme="dark"] #pane-1-mdchart .preview-area {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-mdchart .zoom-controls {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-mdchart .zoom-controls .zoom-level {color:var(--dim)!important}
+html[data-theme="dark"] #pane-1-mdchart .markmap-forest {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-mdchart .markmap-ocean {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-mdchart .markmap-sunset {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-mdchart .markmap-violet {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-mdchart .markmap-rose {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-mdchart .markmap-teal {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-mdchart .markmap-gold {background-color:var(--panel)!important;color:var(--text)!important}
+/* 深色补丁 · Mermaid 绘图 */
+html[data-theme="dark"] #pane-2-mdchart .preview-area {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-mdchart .zoom-controls {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-mdchart .zoom-controls .zoom-level {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-mdchart .error-msg {background-color:var(--panel)!important;color:var(--text)!important}
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>Markdown 图表</h1>
+    <p class="tb-lead">Markdown 思维导图与 Mermaid 流程图/时序图在线绘制。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-mdchart">思维导图</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-mdchart">Mermaid 绘图</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-mdchart" data-slug="mdchart-s1" role="tabpanel">
+
+
+<div class="row">
+
+	<div class="col-md-12">
+
+				<div class="card">
+			<div class="card-header">
+				<div class="media">
+					<div class="media-body">
+						<!-- 示例下拉菜单 -->
+						<div class="dropdown d-inline-block">
+							<button class="btn btn-outline-dark dropdown-toggle" type="button" data-toggle="dropdown">
+								<i class="fas fa-list"></i> 示例
+							</button>
+							<div class="dropdown-menu" id="examplesMenu">
+								<h6 class="dropdown-header">工作相关</h6>
+								<a class="dropdown-item" href="javascript:void(0);" onclick="loadExample('project')">
+									<i class="fas fa-project-diagram"></i> 项目规划
+								</a>
+								<a class="dropdown-item" href="javascript:void(0);" onclick="loadExample('meeting')">
+									<i class="fas fa-users"></i> 会议记录
+								</a>
+								<a class="dropdown-item" href="javascript:void(0);" onclick="loadExample('swot')">
+									<i class="fas fa-chart-bar"></i> SWOT 分析
+								</a>
+								<div class="dropdown-divider"></div>
+								<h6 class="dropdown-header">学习笔记</h6>
+								<a class="dropdown-item" href="javascript:void(0);" onclick="loadExample('study')">
+									<i class="fas fa-book"></i> 学习笔记
+								</a>
+								<a class="dropdown-item" href="javascript:void(0);" onclick="loadExample('language')">
+									<i class="fas fa-code"></i> 编程语言
+								</a>
+								<a class="dropdown-item" href="javascript:void(0);" onclick="loadExample('webdev')">
+									<i class="fas fa-globe"></i> Web 开发
+								</a>
+								<div class="dropdown-divider"></div>
+								<h6 class="dropdown-header">生活规划</h6>
+								<a class="dropdown-item" href="javascript:void(0);" onclick="loadExample('life')">
+									<i class="fas fa-heart"></i> 人生规划
+								</a>
+								<a class="dropdown-item" href="javascript:void(0);" onclick="loadExample('travel')">
+									<i class="fas fa-plane"></i> 旅行计划
+								</a>
+								<a class="dropdown-item" href="javascript:void(0);" onclick="loadExample('book')">
+									<i class="fas fa-book-open"></i> 读书笔记
+								</a>
+							</div>
+						</div>
+
+						<!-- 主题下拉菜单 -->
+						<div class="dropdown d-inline-block">
+							<button class="btn btn-outline-dark dropdown-toggle" type="button" data-toggle="dropdown">
+								<i class="fas fa-palette"></i> 主题
+							</button>
+							<div class="dropdown-menu" id="themeMenu"></div>
+						</div>
+
+						<!-- Markdown 工具下拉菜单 -->
+						<div class="dropdown d-inline-block">
+							<button class="btn btn-outline-dark dropdown-toggle" type="button" data-toggle="dropdown">
+								<i class="fab fa-markdown"></i> Markdown 工具
+							</button>
+							<div class="dropdown-menu">
+								<a class="dropdown-item" href="/ai-agent/markdown/" target="_blank">
+									<i class="fab fa-markdown text-primary"></i> AI Markdown 生成
+								</a>
+								<a class="dropdown-item" href="https://www.runoob.com/markdown/md-tutorial.html" target="_blank">
+									<i class="fas fa-book text-success"></i> Markdown 教程
+								</a>
+								<a class="dropdown-item" href="/front-end/712/" target="_blank">
+									<i class="fas fa-edit text-info"></i> Markdown 编辑器
+								</a>
+							</div>
+						</div>
+
+						<!-- 导出下拉菜单 -->
+						<div class="dropdown d-inline-block">
+							<button class="btn btn-outline-primary dropdown-toggle" type="button" data-toggle="dropdown">
+								<i class="fas fa-download"></i> 导出
+							</button>
+							<div class="dropdown-menu">
+								
+								<button class="dropdown-item" onclick="exportPNG()">
+									<i class="fas fa-file-image"></i> PNG
+								</button>
+                <button class="dropdown-item" onclick="exportSVG()">
+									<i class="fas fa-file-code"></i> SVG
+								</button>
+							</div>
+						</div>
+
+						<!-- 解析和清空 -->
+						<button class="btn btn-primary" onclick="parseMarkdown()">
+							<i class="fas fa-paper-plane"></i> 解析
+						</button>
+						<button class="btn btn-outline-secondary" onclick="refreshPreview()">
+							<i class="fas fa-sync-alt"></i>
+						</button>
+						<button class="btn btn-outline-danger" onclick="clearEditor()">
+							<i class="fas fa-times"></i>
+						</button>
+
+						<h4 class="media-heading mt-2 mb-2 float-right"><i class="fab fa-markdown"></i> Markdown 思维导图工具</h4>
+					</div>
+				</div>
+			</div>
+			<div class="card-body">
+				<div class="form-row" style="min-height: calc(100vh - 280px);">
+					<!-- 左侧编辑器 -->
+					<div class="col-md-4 border shadow-sm p-3 mb-2 bg-white d-flex flex-column">
+						<div class="form-group mb-2 font-weight-bold text-secondary border-bottom" style="font-size: 16px;">
+							<i class="fas fa-code"></i> Markdown 代码
+						</div>
+						<div class="editor-wrapper flex-grow-1">
+							<textarea class="form-control" id="userInput" rows="5" placeholder="" style="height: 100%;"></textarea>
+						</div>
+						<!-- AI 生成输入 -->
+						<div class="input-group mt-2">
+							<input type="text" class="form-control" id="inputText" placeholder="输入主题，AI 生成思维导图...">
+							<div class="input-group-append">
+								<span class="input-group-text" id="AIMark" style="cursor: pointer;">
+									<i class="fas fa-robot"></i> AI 生成
+								</span>
+							</div>
+						</div>
+						<div class="alert alert-light" role="alert" style="display:none;"></div>
+						<input type="hidden" id="token" name="token" value="">
+					</div>
+
+					<!-- 右侧预览区 -->
+					<div class="col-md-8 border shadow-sm p-3 mb-2 bg-white d-flex flex-column">
+						<div class="form-group mb-2 font-weight-bold text-secondary border-bottom" style="font-size: 16px;">
+							<i class="fas fa-check-circle"></i> 预览结果
+						</div>
+
+						<!-- 预览区域 -->
+						<div class="preview-area flex-grow-1" id="previewArea">
+							<div class="markmap-container" id="markmapContainer">
+								
+							</div>
+							<!-- 缩放控制 -->
+							<div class="zoom-controls">
+								<button class="btn btn-light" onclick="zoomOut()">
+									<i class="fas fa-minus"></i>
+								</button>
+								<span class="zoom-level" id="zoomLevel">100%</span>
+								<button class="btn btn-light" onclick="zoomIn()">
+									<i class="fas fa-plus"></i>
+								</button>
+								<button class="btn btn-light" onclick="resetZoom()">
+									<i class="fas fa-compress-arrows-alt"></i>
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- 概述部分 -->
+	<div class="col-md-12 mt-2">
+		<div id="about" class="card">
+			<div class="card-header"><h3>概述</h3></div>
+			<div class="card-body">
+				
+
+
+<p>markdown 思维导图在线工具是一个基于 Markdown 的在线思维导图工具，支持实时编辑和预览，帮助您快速整理思路和知识结构。</p>
+<h2>应用实例</h2>
+<h3>1. 项目规划</h3>
+
+<pre># 项目规划
+## 目标
+- 完成项目开发
+- 上线并推广
+## 任务
+- 需求分析
+- 设计原型
+- 开发
+- 测试
+- 部署</pre>
+<h3>2. 学习笔记</h3>
+<pre># 学习笔记
+## 数学
+- 线性代数
+- 微积分
+## 编程
+- Python
+- JavaScript
+## 其他
+- 英语
+- 项目管理</pre>
+<h3>3. 会议记录</h3>
+<pre>
+# 会议记录
+## 议题
+- 项目进展
+- 问题讨论
+- 下一步计划
+## 参与人员
+- 张三
+- 李四
+- 王五</pre>			</div>
+		</div>
+	</div>
+</div>
+
+<!-- 引入依赖 -->
+
+
+
+
+
+
+
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-mdchart" data-slug="mdchart-s2" role="tabpanel">
+
+
+<div class="row">
+
+	<div class="col-md-12">
+
+				<div class="card">
+			<div class="card-header">
+				<div class="media">
+					<div class="media-body">
+						<!-- 示例下拉菜单 -->
+						<div class="dropdown d-inline-block">
+							<button class="btn btn-outline-dark dropdown-toggle" type="button" data-toggle="dropdown">
+								<i class="fas fa-folder-open"></i> 示例
+							</button>
+							<div class="dropdown-menu" id="mdchart2__examplesMenu"></div>
+						</div>
+
+						<!-- 主题下拉菜单 -->
+						<div class="dropdown d-inline-block">
+							<button class="btn btn-outline-dark dropdown-toggle" type="button" data-toggle="dropdown">
+								<i class="fas fa-palette"></i> 主题
+							</button>
+							<div class="dropdown-menu" id="mdchart2__themeMenu"></div>
+						</div>
+
+						<!-- 背景下拉菜单 -->
+						<div class="dropdown d-inline-block">
+							<button class="btn btn-outline-dark dropdown-toggle" type="button" data-toggle="dropdown">
+								<i class="fas fa-fill-drip"></i> 背景
+							</button>
+							<div class="dropdown-menu" id="bgMenu"></div>
+						</div>
+
+						<!-- 标注工具下拉菜单 -->
+						<div class="dropdown d-inline-block">
+							<button class="btn btn-outline-dark dropdown-toggle" type="button" data-toggle="dropdown">
+								<i class="fas fa-edit"></i> 标注
+							</button>
+							<div class="dropdown-menu" id="annotationMenu">
+								<button class="dropdown-item" onclick="selectTool('select')">
+									<i class="fas fa-mouse-pointer"></i> 选择
+								</button>
+								<button class="dropdown-item" onclick="selectTool('arrow')">
+									<i class="fas fa-arrow-right"></i> 箭头
+								</button>
+								<button class="dropdown-item" onclick="selectTool('text')">
+									<i class="fas fa-font"></i> 文字
+								</button>
+								<button class="dropdown-item" onclick="selectTool('rect')">
+									<i class="far fa-square"></i> 矩形
+								</button>
+								<button class="dropdown-item" onclick="selectTool('circle')">
+									<i class="far fa-circle"></i> 圆形
+								</button>
+								<div class="dropdown-divider"></div>
+								<button class="dropdown-item text-danger" onclick="clearAnnotations()">
+									<i class="fas fa-trash"></i> 清空标注
+								</button>
+							</div>
+						</div>
+
+						<!-- 导出下拉菜单 -->
+						<div class="dropdown d-inline-block">
+							<button class="btn btn-outline-primary dropdown-toggle" type="button" data-toggle="dropdown">
+								<i class="fas fa-download"></i> 导出
+							</button>
+							<div class="dropdown-menu">
+								<button class="dropdown-item" onclick="exportSVG()">
+									<i class="fas fa-file-code"></i> SVG
+								</button>
+								<button class="dropdown-item" onclick="exportPNG(true)">
+									<i class="fas fa-file-image"></i> PNG (透明)
+								</button>
+								<button class="dropdown-item" onclick="exportPNG(false)">
+									<i class="fas fa-file-image"></i> PNG (背景)
+								</button>
+								<div class="dropdown-divider"></div>
+								<button class="dropdown-item" onclick="copyToClipboard()">
+									<i class="fas fa-copy"></i> 复制到剪贴板
+								</button>
+							</div>
+						</div>
+
+						<!-- 刷新和清空 -->
+						<button class="btn btn-outline-secondary" onclick="refreshPreview()">
+							<i class="fas fa-sync-alt"></i>
+						</button>
+						<button class="btn btn-outline-danger" onclick="clearEditor()">
+							<i class="fas fa-times"></i>
+						</button>
+
+						<h4 class="media-heading mt-2 mb-2 float-right"><i class="fas fa-project-diagram"></i> Mermaid 在线绘图工具</h4>
+					</div>
+				</div>
+			</div>
+			<div class="card-body">
+				<div class="form-row" style="min-height: calc(100vh - 280px);">
+					<!-- 左侧编辑器 -->
+					<div class="col-md-4 border shadow-sm p-3 mb-2 bg-white d-flex flex-column">
+						<div class="form-group mb-2 font-weight-bold text-secondary border-bottom" style="font-size: 16px;">
+							<i class="fas fa-code"></i> Mermaid 代码
+						</div>
+						<div class="editor-wrapper flex-grow-1">
+							<textarea class="form-control" id="mdchart2__userInput" rows="5" placeholder="" style="height: 100%;"></textarea>
+						</div>
+						<!-- AI 生成输入 -->
+						<div class="input-group mt-2">
+							<input type="text" class="form-control" id="mdchart2__inputText" placeholder="输入主题，AI 生成图表...">
+							<div class="input-group-append">
+								<span class="input-group-text" id="mdchart2__AIMark" style="cursor: pointer;">
+									<i class="fas fa-robot"></i> AI 生成
+								</span>
+							</div>
+						</div>
+						
+						<input type="hidden" id="mdchart2__token" name="token" value="">
+					</div>
+
+					<!-- 右侧预览区 -->
+					<div class="col-md-8 border shadow-sm p-3 mb-2 bg-white d-flex flex-column">
+						<div class="form-group mb-2 font-weight-bold text-secondary border-bottom" style="font-size: 16px;">
+							<i class="fas fa-check-circle"></i> 预览结果
+						</div>
+
+						<!-- 预览区域 -->
+						<div class="preview-area flex-grow-1" id="mdchart2__previewArea">
+							<div class="diagram-container" id="diagramContainer"></div>
+							<!-- 标注层 -->
+							<svg class="annotation-layer" id="annotationLayer"></svg>
+							<!-- 缩放控制 -->
+							<div class="zoom-controls">
+								<button class="btn btn-light" onclick="zoomOut()">
+									<i class="fas fa-minus"></i>
+								</button>
+								<span class="zoom-level" id="mdchart2__zoomLevel">100%</span>
+								<button class="btn btn-light" onclick="zoomIn()">
+									<i class="fas fa-plus"></i>
+								</button>
+								<button class="btn btn-light" onclick="resetZoom()">
+									<i class="fas fa-compress-arrows-alt"></i>
+								</button>
+							</div>
+						</div>
+					</div>
+                    <div class="col-md-12">
+						<div class="alert alert-light mt-2" role="alert" style="display:none;"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- 概述部分 -->
+	<div class="col-md-12 mt-2">
+		<div id="mdchart2__about" class="card">
+			<div class="card-header"><h3>概述</h3></div>
+			<div class="card-body">
+				<p>Mermaid 是一种基于文本的图表生成工具，它允许用户通过简单的文本语法来创建和修改各种类型的图表。</p>
+<p>
+Mermaid 使用类似 Markdown 的语法，用户可以通过编写简单的文本代码来生成复杂的图表。</p>
+<p><img decoding="async" src="assets/vendor/header-5fcb8dd9.png" class="img-fluid"></p>
+
+<h3>
+支持的图表类型</h3><p>
+Mermaid 支持多种图表类型，包括但不限于：</p>
+
+<ul><li>
+流程图（Flowcharts）：用于表示流程或过程中的步骤。</li><li>
+序列图（Sequence Diagrams）：用于表示对象之间的交互。</li><li>
+甘特图（Gantt Charts）：用于项目管理和时间规划。</li><li>
+类图（Class Diagrams）：用于表示类及其关系。</li><li>
+状态图（State Diagrams）：用于描述系统状态及其转换。</li><li>
+饼图（Pie Charts）：用于展示数据的比例关系。</li><li>
+实体关系图（Entity Relationship Diagrams, ERDs）：用于表示数据库的实体及其关系。</li></ul>
+
+<h3>流程图</h3>
+<pre>flowchart LR
+A[Hard] --&gt;|Text| B(Round)
+B --&gt; C{Decision}
+C --&gt;|One| D[Result 1]
+C --&gt;|Two| E[Result 2]</pre>
+
+<h3>时序图 </h3>
+<pre>sequenceDiagram
+Alice-&gt;&gt;John: Hello John, how are you?
+loop HealthCheck
+    John-&gt;&gt;John: Fight against hypochondria
+end
+Note right of John: Rational thoughts!
+John--&gt;&gt;Alice: Great!
+John-&gt;&gt;Bob: How about you?
+Bob--&gt;&gt;John: Jolly good!</pre>
+<h3>
+甘特图</h3>
+<pre>gantt
+    section Section
+    Completed :done,    des1, 2014-01-06,2014-01-08
+    Active        :active,  des2, 2014-01-07, 3d
+    Parallel 1   :         des3, after des1, 1d
+    Parallel 2   :         des4, after des1, 1d
+    Parallel 3   :         des5, after des3, 1d
+    Parallel 4   :         des6, after des4, 1d</pre>
+
+<h3>类图</h3>
+<pre>classDiagram
+Class01 &lt;|-- AveryLongClass : Cool
+&lt;&lt;Interface&gt;&gt; Class01
+Class09 --&gt; C2 : Where am I?
+Class09 --* C3
+Class09 --|&gt; Class07
+Class07 : equals()
+Class07 : Object[] elementData
+Class01 : size()
+Class01 : int chimp
+Class01 : int gorilla
+class Class10 {
+  &lt;&lt;service&gt;&gt;
+  int id
+  size()
+}</pre>
+
+<h3>状态图</h3>
+
+<pre>[*] --&gt; Still
+Still --&gt; [*]
+Still --&gt; Moving
+Moving --&gt; Still
+Moving --&gt; Crash
+Crash --&gt; [*]</pre>
+<h3>
+饼图</h3>
+<pre>pie
+"Dogs" : 386
+"Cats" : 85
+"Rats" : 15</pre>
+<h3>
+用户体验旅程图</h3><pre>
+  journey
+    title My working day
+    section Go to work
+      Make tea: 5: Me
+      Go upstairs: 3: Me
+      Do work: 1: Me, Cat
+    section Go home
+      Go downstairs: 5: Me
+      Sit down: 3: Me</pre>
+
+<h3>C4 图</h3>
+<pre>C4Context
+title System Context diagram for Internet Banking System
+
+Person(customerA, "Banking Customer A", "A customer of the bank, with personal bank accounts.")
+Person(customerB, "Banking Customer B")
+Person_Ext(customerC, "Banking Customer C")
+System(SystemAA, "Internet Banking System", "Allows customers to view information about their bank accounts, and make payments.")
+
+Person(customerD, "Banking Customer D", "A customer of the bank, &lt;br/&gt; with personal bank accounts.")
+
+Enterprise_Boundary(b1, "BankBoundary") {
+
+  SystemDb_Ext(SystemE, "Mainframe Banking System", "Stores all of the core banking information about customers, accounts, transactions, etc.")
+
+  System_Boundary(b2, "BankBoundary2") {
+    System(SystemA, "Banking System A")
+    System(SystemB, "Banking System B", "A system of the bank, with personal bank accounts.")
+  }
+
+  System_Ext(SystemC, "E-mail system", "The internal Microsoft Exchange e-mail system.")
+  SystemDb(SystemD, "Banking System D Database", "A system of the bank, with personal bank accounts.")
+
+  Boundary(b3, "BankBoundary3", "boundary") {
+    SystemQueue(SystemF, "Banking System F Queue", "A system of the bank, with personal bank accounts.")
+    SystemQueue_Ext(SystemG, "Banking System G Queue", "A system of the bank, with personal bank accounts.")
+  }
+}
+
+BiRel(customerA, SystemAA, "Uses")
+BiRel(SystemAA, SystemE, "Uses")
+Rel(SystemAA, SystemC, "Sends e-mails", "SMTP")
+Rel(SystemC, customerA, "Sends e-mails to")</pre>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- 引入依赖 -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="mdchart-s1">[{"code": "\ndocument.addEventListener('DOMContentLoaded', (event) => {\n  //代码高亮 \n  $('pre').each(function() { if(!$(this).hasClass(\"prettyprint\")) { $(this).addClass(\"prettyprint\"); } }); \n});\n"}, {"code": "\nthis.markmap = this.markmap || {};\n(function(exports) {\n  \"use strict\";\n  var _a;\n  const testPath = \"npm2url/dist/index.cjs\";\n\n  const defaultProviders = {\n     jsdelivr: (path) => `https://cdn.jsdelivr.net/npm/${path}`\n  };\n  async function checkUrl(url, signal) {\n    const res = await fetch(url, {\n      signal\n    });\n    if (!res.ok) {\n      throw res;\n    }\n    await res.text();\n  }\n  class UrlBuilder {\n    constructor() {\n      this.providers = { ...defaultProviders };\n      this.provider = \"jsdelivr\";\n    }\n    async getFastestProvider(timeout = 5e3, path = testPath) {\n      const controller = new AbortController();\n      let timer = 0;\n      try {\n        return await new Promise((resolve, reject) => {\n          Promise.all(\n            Object.entries(this.providers).map(async ([name, factory]) => {\n              try {\n                await checkUrl(factory(path), controller.signal);\n                resolve(name);\n              } catch {\n              }\n            })\n          ).then(() => reject(new Error(\"All providers failed\")));\n          timer = setTimeout(reject, timeout, new Error(\"Timed out\"));\n        });\n      } finally {\n        controller.abort();\n        clearTimeout(timer);\n      }\n    }\n    async findFastestProvider(timeout, path) {\n      this.provider = await this.getFastestProvider(timeout, path);\n      return this.provider;\n    }\n    setProvider(name, factory) {\n      if (factory) {\n        this.providers[name] = factory;\n      } else {\n        delete this.providers[name];\n      }\n    }\n    getFullUrl(path, provider = this.provider) {\n      if (path.includes(\"://\")) {\n        return path;\n      }\n      const factory = this.providers[provider];\n      if (!factory) {\n        throw new Error(`Provider ${provider} not found`);\n      }\n      return factory(path);\n    }\n  }\n  const urlBuilder = new UrlBuilder();\n  Math.random().toString(36).slice(2, 8);\n  function defer() {\n    const obj = {};\n    obj.promise = new Promise((resolve, reject) => {\n      obj.resolve = resolve;\n      obj.reject = reject;\n    });\n    return obj;\n  }\n  function memoize(fn) {\n    const cache = {};\n    return function memoized(...args) {\n      const key = `${args[0]}`;\n      let data = cache[key];\n      if (!data) {\n        data = {\n          value: fn(...args)\n        };\n        cache[key] = data;\n      }\n      return data.value;\n    };\n  }\n  const VTYPE_ELEMENT = 1;\n  const VTYPE_FUNCTION = 2;\n  const SVG_NS = \"http://www.w3.org/2000/svg\";\n  const XLINK_NS = \"http://www.w3.org/1999/xlink\";\n  const NS_ATTRS = {\n    show: XLINK_NS,\n    actuate: XLINK_NS,\n    href: XLINK_NS\n  };\n  const isLeaf = (c) => typeof c === \"string\" || typeof c === \"number\";\n  const isElement = (c) => (c == null ? void 0 : c.vtype) === VTYPE_ELEMENT;\n  const isRenderFunction = (c) => (c == null ? void 0 : c.vtype) === VTYPE_FUNCTION;\n  function h(type, props, ...children) {\n    props = Object.assign({}, props, {\n      children: children.length === 1 ? children[0] : children\n    });\n    return jsx(type, props);\n  }\n  function jsx(type, props) {\n    let vtype;\n    if (typeof type === \"string\") vtype = VTYPE_ELEMENT;\n    else if (typeof type === \"function\") vtype = VTYPE_FUNCTION;\n    else throw new Error(\"Invalid VNode type\");\n    return {\n      vtype,\n      type,\n      props\n    };\n  }\n  function Fragment(props) {\n    return props.children;\n  }\n  const DEFAULT_ENV = {\n    isSvg: false\n  };\n  function insertDom(parent, nodes) {\n    if (!Array.isArray(nodes)) nodes = [nodes];\n    nodes = nodes.filter(Boolean);\n    if (nodes.length) parent.append(...nodes);\n  }\n  function mountAttributes(domElement, props, env) {\n    for (const key in props) {\n      if (key === \"key\" || key === \"children\" || key === \"ref\") continue;\n      if (key === \"dangerouslySetInnerHTML\") {\n        domElement.innerHTML = props[key].__html;\n      } else if (key === \"innerHTML\" || key === \"textContent\" || key === \"innerText\" || key === \"value\" && [\"textarea\", \"select\"].includes(domElement.tagName)) {\n        const value = props[key];\n        if (value != null) domElement[key] = value;\n      } else if (key.startsWith(\"on\")) {\n        domElement[key.toLowerCase()] = props[key];\n      } else {\n        setDOMAttribute(domElement, key, props[key], env.isSvg);\n      }\n    }\n  }\n  const attrMap = {\n    className: \"class\",\n    labelFor: \"for\"\n  };\n  function setDOMAttribute(el, attr, value, isSVG) {\n    attr = attrMap[attr] || attr;\n    if (value === true) {\n      el.setAttribute(attr, \"\");\n    } else if (value === false) {\n      el.removeAttribute(attr);\n    } else {\n      const namespace = isSVG ? NS_ATTRS[attr] : void 0;\n      if (namespace !== void 0) {\n        el.setAttributeNS(namespace, attr, value);\n      } else {\n        el.setAttribute(attr, value);\n      }\n    }\n  }\n  function flatten(arr) {\n    return arr.reduce((prev, item) => prev.concat(item), []);\n  }\n  function mountChildren(children, env) {\n    return Array.isArray(children) ? flatten(children.map((child) => mountChildren(child, env))) : mount(children, env);\n  }\n  function mount(vnode, env = DEFAULT_ENV) {\n    if (vnode == null || typeof vnode === \"boolean\") {\n      return null;\n    }\n    if (vnode instanceof Node) {\n      return vnode;\n    }\n    if (isRenderFunction(vnode)) {\n      const {\n        type,\n        props\n      } = vnode;\n      if (type === Fragment) {\n        const node = document.createDocumentFragment();\n        if (props.children) {\n          const children = mountChildren(props.children, env);\n          insertDom(node, children);\n        }\n        return node;\n      }\n      const childVNode = type(props);\n      return mount(childVNode, env);\n    }\n    if (isLeaf(vnode)) {\n      return document.createTextNode(`${vnode}`);\n    }\n    if (isElement(vnode)) {\n      let node;\n      const {\n        type,\n        props\n      } = vnode;\n      if (!env.isSvg && type === \"svg\") {\n        env = Object.assign({}, env, {\n          isSvg: true\n        });\n      }\n      if (!env.isSvg) {\n        node = document.createElement(type);\n      } else {\n        node = document.createElementNS(SVG_NS, type);\n      }\n      mountAttributes(node, props, env);\n      if (props.children) {\n        let childEnv = env;\n        if (env.isSvg && type === \"foreignObject\") {\n          childEnv = Object.assign({}, childEnv, {\n            isSvg: false\n          });\n        }\n        const children = mountChildren(props.children, childEnv);\n        if (children != null) insertDom(node, children);\n      }\n      const {\n        ref\n      } = props;\n      if (typeof ref === \"function\") ref(node);\n      return node;\n    }\n    throw new Error(\"mount: Invalid Vnode!\");\n  }\n  function mountDom(vnode) {\n    return mount(vnode);\n  }\n  function hm(...args) {\n    return mountDom(h(...args));\n  }\n  const memoizedPreloadJS = memoize((url) => {\n    document.head.append(\n      hm(\"link\", {\n        rel: \"preload\",\n        as: \"script\",\n        href: url\n      })\n    );\n  });\n  const jsCache = {};\n  const cssCache = {};\n  async function loadJSItem(item, context) {\n    var _a2;\n    const src = item.type === \"script\" && ((_a2 = item.data) == null ? void 0 : _a2.src) || \"\";\n    item.loaded || (item.loaded = jsCache[src]);\n    if (!item.loaded) {\n      const deferred = defer();\n      item.loaded = deferred.promise;\n      if (item.type === \"script\") {\n        document.head.append(\n          hm(\"script\", {\n            ...item.data,\n            onLoad: () => deferred.resolve(),\n            onError: deferred.reject\n          })\n        );\n        if (!src) {\n          deferred.resolve();\n        } else {\n          jsCache[src] = item.loaded;\n        }\n      }\n      if (item.type === \"iife\") {\n        const { fn, getParams } = item.data;\n        fn(...(getParams == null ? void 0 : getParams(context)) || []);\n        deferred.resolve();\n      }\n    }\n    await item.loaded;\n  }\n  async function loadCSSItem(item) {\n    const url = item.type === \"stylesheet\" && item.data.href || \"\";\n    item.loaded || (item.loaded = cssCache[url]);\n    if (!item.loaded) {\n      const deferred = defer();\n      item.loaded = deferred.promise;\n      if (url) cssCache[url] = item.loaded;\n      if (item.type === \"style\") {\n        document.head.append(\n          hm(\"style\", {\n            textContent: item.data\n          })\n        );\n        deferred.resolve();\n      } else if (url) {\n        document.head.append(\n          hm(\"link\", {\n            rel: \"stylesheet\",\n            ...item.data\n          })\n        );\n        fetch(url).then((res) => {\n          if (res.ok) return res.text();\n          throw res;\n        }).then(() => deferred.resolve(), deferred.reject);\n      }\n    }\n    await item.loaded;\n  }\n  async function loadJS(items, context) {\n    items.forEach((item) => {\n      var _a2;\n      if (item.type === \"script\" && ((_a2 = item.data) == null ? void 0 : _a2.src)) {\n        memoizedPreloadJS(item.data.src);\n      }\n    });\n    context = {\n      getMarkmap: () => window.markmap,\n      ...context\n    };\n    for (const item of items) {\n      await loadJSItem(item, context);\n    }\n  }\n  async function loadCSS(items) {\n    await Promise.all(items.map((item) => loadCSSItem(item)));\n  }\n  function buildJSItem(path) {\n    return {\n      type: \"script\",\n      data: {\n        src: path\n      }\n    };\n  }\n  function buildCSSItem(path) {\n    return {\n      type: \"stylesheet\",\n      data: {\n        href: path\n      }\n    };\n  }\n  const enabled = {};\n  const autoLoaderOptions = {\n    baseJs: [\n      buildJSItem(`assets/runtime/d3.min.js`),\n      buildJSItem(`assets/runtime/markmap-lib.js`),\n      buildJSItem(`assets/runtime/markmap-view.js`),\n      buildJSItem(`assets/runtime/markmap-toolbar.js`)\n    ],\n    baseCss: [buildCSSItem(`assets/runtime/markmap-toolbar.css`)], provider: \"local\",\n    manual: true,\n    toolbar: false,\n    ...(_a = window.markmap) == null ? void 0 : _a.autoLoader\n  };\n  async function initialize() {\n    var _a2;\n    if (typeof autoLoaderOptions.provider === \"function\") {\n      urlBuilder.setProvider(\n        urlBuilder.provider = \"autoLoader\",\n        autoLoaderOptions.provider\n      );\n    } else if (typeof autoLoaderOptions.provider === \"string\") {\n      urlBuilder.provider = autoLoaderOptions.provider;\n    } else {\n      try {\n        await urlBuilder.findFastestProvider();\n      } catch {\n      }\n    }\n    await Promise.all([\n      loadJS(\n        autoLoaderOptions.baseJs.map(\n          (item) => typeof item === \"string\" ? buildJSItem(urlBuilder.getFullUrl(item)) : item\n        )\n      ),\n      loadCSS(\n        autoLoaderOptions.baseCss.map(\n          (item) => typeof item === \"string\" ? buildCSSItem(urlBuilder.getFullUrl(item)) : item\n        )\n      )\n    ]);\n    const { markmap } = window;\n    const style = document.createElement(\"style\");\n    style.textContent = markmap.globalCSS;\n    document.body.prepend(style);\n    (_a2 = autoLoaderOptions.onReady) == null ? void 0 : _a2.call(autoLoaderOptions);\n  }\n  const ready = initialize();\n  function transform(transformer, content) {\n    const result = transformer.transform(content);\n    const keys = Object.keys(result.features).filter((key) => !enabled[key]);\n    keys.forEach((key) => {\n      enabled[key] = true;\n    });\n    const { styles, scripts } = transformer.getAssets(keys);\n    const { markmap } = window;\n    if (styles) markmap.loadCSS(styles);\n    if (scripts) markmap.loadJS(scripts);\n    return result;\n  }\n  function render(el) {\n    var _a2;\n    const { Transformer, Markmap, deriveOptions, Toolbar } = window.markmap;\n    const lines = ((_a2 = el.textContent) == null ? void 0 : _a2.split(\"\\n\")) || [];\n    let indent = Infinity;\n    lines.forEach((line) => {\n      var _a3;\n      const spaces = ((_a3 = line.match(/^\\s*/)) == null ? void 0 : _a3[0].length) || 0;\n      if (spaces < line.length) indent = Math.min(indent, spaces);\n    });\n    const content = lines.map((line) => line.slice(indent)).join(\"\\n\").trim();\n    const transformer = new Transformer(autoLoaderOptions.transformPlugins);\n    transformer.urlBuilder = urlBuilder;\n    el.innerHTML = \"<svg><\/svg>\";\n    const svg = el.firstChild;\n    const mm = Markmap.create(svg, { embedGlobalCSS: false });\n    if (autoLoaderOptions.toolbar) {\n      const { el: toolbar } = Toolbar.create(mm);\n      Object.assign(toolbar.style, {\n        position: \"absolute\",\n        right: \"20px\",\n        bottom: \"20px\"\n      });\n      el.append(toolbar);\n    }\n    const doRender = async () => {\n      const { root, frontmatter } = transform(transformer, content);\n      const markmapOptions = frontmatter == null ? void 0 : frontmatter.markmap;\n      const frontmatterOptions = deriveOptions(markmapOptions);\n      await mm.setData(root, frontmatterOptions);\n      mm.fit();\n    };\n    transformer.hooks.retransform.tap(doRender);\n    doRender();\n  }\n  async function renderAllUnder(container) {\n    await ready;\n    container.querySelectorAll(\".markmap-container\").forEach(render);\n  }\n  function renderAll() {\n    return renderAllUnder(document);\n  }\n  if (!autoLoaderOptions.manual) {\n    if (document.readyState === \"loading\")\n      document.addEventListener(\"DOMContentLoaded\", () => {\n        renderAll();\n      });\n    else renderAll();\n  }\n  exports.ready = ready;\n  exports.render = render;\n  exports.renderAll = renderAll;\n  exports.renderAllUnder = renderAllUnder;\n  Object.defineProperty(exports, Symbol.toStringTag, { value: \"Module\" });\n})(this.markmap.autoLoader = this.markmap.autoLoader || {});\n"}, {"code": "\n$(document).ready(() => {\n    // ==================== 配置数据 ====================\n\n    // 主题配置\n    const themes = {\n        default: { name: '默认', color: '#4a5568', class: '' },\n        dark: { name: '深色', color: '#1a1a2e', class: 'markmap-dark' },\n        forest: { name: '森林', color: '#22c55e', class: 'markmap-forest' },\n        ocean: { name: '海洋', color: '#3b82f6', class: 'markmap-ocean' },\n        sunset: { name: '日落', color: '#f97316', class: 'markmap-sunset' },\n        violet: { name: '紫罗兰', color: '#a855f7', class: 'markmap-violet' },\n        rose: { name: '玫瑰', color: '#f43f5e', class: 'markmap-rose' },\n        teal: { name: '青色', color: '#14b8a6', class: 'markmap-teal' },\n        gold: { name: '金色', color: '#f59e0b', class: 'markmap-gold' }\n    };\n\n    // 示例配置\n    const examples = {\n        project: {\n            code: `# 项目规划\n\n## 需求分析\n- 用户需求\n- 功能需求\n- 性能需求\n\n## 设计阶段\n- 架构设计\n- 数据库设计\n- UI/UX 设计\n\n## 开发阶段\n- 前端开发\n- 后端开发\n- 测试\n\n## 上线部署\n- 服务器配置\n- 域名绑定\n- 监控告警`\n        },\n        meeting: {\n            code: `# 会议记录\n\n## 会议主题\n- 项目进度汇报\n\n## 参会人员\n- 产品经理\n- 开发团队\n- 测试团队\n\n## 讨论事项\n- 功能优先级\n- 技术方案\n- 时间节点\n\n## 待办事项\n- 完成设计稿\n- 代码评审\n- 测试用例编写`\n        },\n        swot: {\n            code: `# SWOT 分析\n\n## 优势 (Strengths)\n- 技术实力强\n- 团队经验丰富\n- 用户基础稳定\n\n## 劣势 (Weaknesses)\n- 资金有限\n- 市场推广不足\n- 产品迭代慢\n\n## 机会 (Opportunities)\n- 市场需求增长\n- 新技术应用\n- 合作机会\n\n## 威胁 (Threats)\n- 竞争对手\n- 政策变化\n- 成本上升`\n        },\n        study: {\n            code: `# 学习笔记\n\n## 前端开发\n- HTML/CSS 基础\n- JavaScript 进阶\n- React/Vue 框架\n\n## 后端开发\n- Node.js\n- Python\n- 数据库\n\n## 开发工具\n- Git 版本控制\n- VS Code\n- 命令行工具\n\n## 最佳实践\n- 代码规范\n- 测试驱动开发\n- 持续集成`\n        },\n        language: {\n            code: `# 编程语言\n\n## 前端语言\n- JavaScript\n- TypeScript\n- HTML/CSS\n\n## 后端语言\n- Python\n- Java\n- Go\n- Rust\n\n## 数据分析\n- Python\n- R\n- SQL\n\n## 移动开发\n- Swift\n- Kotlin\n- Flutter`\n        },\n        webdev: {\n            code: `# Web 开发\n\n## 前端技术\n- HTML5\n- CSS3\n- JavaScript ES6+\n\n## 后端技术\n- Node.js\n- Express\n- Django\n\n## 数据库\n- MySQL\n- MongoDB\n- Redis\n\n## 部署运维\n- Docker\n- Nginx\n- CI/CD`\n        },\n        life: {\n            code: `# 人生规划\n\n## 短期目标 (1年内)\n- 学习新技能\n- 健身计划\n- 读书清单\n\n## 中期目标 (3年内)\n- 职业发展\n- 财务规划\n- 人际关系\n\n## 长期目标 (5年以上)\n- 事业发展\n- 家庭规划\n- 个人成长\n\n## 日常习惯\n- 早起\n- 阅读\n- 运动`\n        },\n        travel: {\n            code: `# 旅行计划\n\n## 目的地\n- 日本\n- 泰国\n- 欧洲\n\n## 行前准备\n- 签证办理\n- 机票预订\n- 酒店预订\n\n## 行李清单\n- 证件类\n- 衣物类\n- 电子设备\n\n## 预算规划\n- 交通费用\n- 住宿费用\n- 餐饮费用`\n        },\n        book: {\n            code: `# 读书笔记\n\n## 书籍信息\n- 书名\n- 作者\n- 出版日期\n\n## 核心观点\n- 主要论点\n- 关键概念\n- 重要结论\n\n## 精彩摘录\n- 第一章\n- 第二章\n- 第三章\n\n## 读后感\n- 个人收获\n- 实践应用\n- 推荐理由`\n        }\n    };\n\n    // 当前状态\n    let currentTheme = 'default';\n    let scale = 1;\n    let isEventSourceActive = false;\n\n    // ==================== 初始化编辑器 ====================\n    const editor = CodeMirror.fromTextArea(document.getElementById(\"userInput\"), {\n        mode: \"markdown\",\n        lineNumbers: true,\n        lineWrapping: true,\n        theme: \"mdn-like\"\n    });\n\n    // 初始化菜单\n    initThemeMenu();\n\n    // 初始代码\n    const initialMarkdown = examples.project.code;\n\n    editor.setValue(initialMarkdown);\n    editor.save();\n\n    // 初始渲染\n    setTimeout(() => {\n        parseMarkdown();\n    }, 500);\n\n    // ==================== 初始化菜单 ====================\n\n    function initThemeMenu() {\n        const menu = document.getElementById('themeMenu');\n        menu.innerHTML = '';\n        Object.entries(themes).forEach(([key, t]) => {\n            const btn = document.createElement('button');\n            btn.className = 'dropdown-item' + (key === currentTheme ? ' active' : '');\n            btn.innerHTML = `<span class=\"color-preview\" style=\"background:${t.color}\"><\/span>${t.name}`;\n            btn.onclick = () => {\n                currentTheme = key;\n                initThemeMenu();\n                applyTheme();\n            };\n            menu.appendChild(btn);\n        });\n    }\n\n    \n    function applyTheme() {\n        const container = document.getElementById('markmapContainer');\n        // 移除所有主题类\n        Object.values(themes).forEach(t => {\n            if (t.class) container.classList.remove(t.class);\n        });\n        // 添加当前主题类\n        if (themes[currentTheme].class) {\n            container.classList.add(themes[currentTheme].class);\n        }\n    }\n\n    \n    // ==================== 解析 Markdown ====================\n\n    function parseMarkdown() {\n        const content = editor.getValue();\n        const container = document.getElementById('markmapContainer');\n\n        container.innerHTML = '<script type=\"text/template\">' + content + '<\\/script>';\n\n        if (window.markmap && window.markmap.autoLoader) {\n            window.markmap.autoLoader.renderAll();\n        } else {\n            console.error(\"Markmap autoLoader is not loaded.\");\n        }\n\n        resetZoom();\n    }\n\n    // ==================== 缩放控制 ====================\n\n    document.getElementById('previewArea').addEventListener('wheel', (e) => {\n        e.preventDefault();\n        setScale(Math.max(0.3, Math.min(3, scale + (e.deltaY > 0 ? -0.1 : 0.1))));\n    }, { passive: false });\n\n    function zoomIn() { setScale(Math.min(3, scale + 0.2)); }\n    function zoomOut() { setScale(Math.max(0.3, scale - 0.2)); }\n\n    function setScale(s) {\n        scale = s;\n        const svg = document.querySelector('#markmapContainer svg');\n        if (svg) {\n            svg.style.transform = `scale(${scale})`;\n            svg.style.transformOrigin = 'center center';\n        }\n        document.getElementById('zoomLevel').textContent = Math.round(scale * 100) + '%';\n    }\n\n    function resetZoom() {\n        setScale(1);\n    }\n\n    // ==================== 导出功能 ====================\n\n    function exportSVG() {\n        const svg = document.querySelector('#markmapContainer svg');\n        if (!svg) { alert('没有可导出的思维导图'); return; }\n\n        const clone = svg.cloneNode(true);\n        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');\n        clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');\n\n        // 获取实际尺寸\n        const bbox = svg.getBBox();\n        const padding = 20;\n        clone.setAttribute('width', bbox.width + padding * 2);\n        clone.setAttribute('height', bbox.height + padding * 2);\n        clone.setAttribute('viewBox', `${bbox.x - padding} ${bbox.y - padding} ${bbox.width + padding * 2} ${bbox.height + padding * 2}`);\n\n        // 添加白色背景\n        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');\n        rect.setAttribute('x', bbox.x - padding);\n        rect.setAttribute('y', bbox.y - padding);\n        rect.setAttribute('width', bbox.width + padding * 2);\n        rect.setAttribute('height', bbox.height + padding * 2);\n        rect.setAttribute('fill', '#ffffff');\n        clone.insertBefore(rect, clone.firstChild);\n\n        const svgData = new XMLSerializer().serializeToString(clone);\n        const blob = new Blob([svgData], { type: 'image/svg+xml' });\n        const link = document.createElement('a');\n        link.download = `markmap-${Date.now()}.svg`;\n        link.href = URL.createObjectURL(blob);\n        link.click();\n        URL.revokeObjectURL(link.href);\n    }\n\n    async function exportPNG() {\n        const container = document.getElementById('markmapContainer');\n        if (!container.querySelector('svg')) { alert('没有可导出的思维导图'); return; }\n\n        try {\n            const canvas = await html2canvas(container, {\n                backgroundColor: '#ffffff',\n                scale: 2,\n                useCORS: true,\n                allowTaint: true\n            });\n            const link = document.createElement('a');\n            link.download = `markmap-${Date.now()}.png`;\n            link.href = canvas.toDataURL('image/png');\n            link.click();\n        } catch (e) {\n            alert('导出失败: ' + e.message);\n        }\n    }\n\n    // ==================== 工具函数 ====================\n\n    function clearEditor() {\n        if (confirm('清空编辑器?')) {\n            editor.setValue('');\n            editor.save();\n            document.getElementById('markmapContainer').innerHTML = '';\n        }\n    }\n\n    function refreshPreview() { parseMarkdown(); }\n\n    function loadExample(key) {\n        if (examples[key]) {\n            editor.setValue(examples[key].code);\n            editor.save();\n            parseMarkdown();\n        }\n    }\n\n    \n    // ==================== AI 生成功能 ====================\n\n    $(\"#AIMark\").click(() => {\n        if (isEventSourceActive) { alert(\"正在处理，请稍候\"); return; }\n        const text = $(\"#inputText\").val().trim();\n        if (!text) { alert(\"请输入主题\"); return; }\n\n        const btn = $(\"#AIMark\");\n        const orig = btn.html();\n        btn.html(\"<i class='fas fa-spinner fa-spin'><\/i> 生成中...\").prop(\"disabled\", true);\n        isEventSourceActive = true;\n\n        // token 校验：HmacEventSource 自行向 search_token.php 换取凭证，\n        // 再以 POST + X-Auth-Token 头请求，凭证无效时接口返回 401 并在 error 事件中给出提示。\n        if (typeof HmacEventSource === 'undefined') {\n            alert(\"鉴权组件未加载，请刷新页面后重试！\");\n            btn.html(orig).prop(\"disabled\", false);\n            isEventSourceActive = false;\n            return;\n        }\n\n        const es = new HmacEventSource(`/more/ai/stream_app.php?ptype=markmap&userInput=${encodeURIComponent(text)}`);\n        es.onmessage = (e) => {\n            let r;\n            try { r = JSON.parse(e.data); } catch (_) { return; }\n            // 只在生成完成后处理；必须确认 text 是字符串再 setValue（空帧无 text，\n            // 直接插入会让 CodeMirror 内部 split 报 undefined 错误并中断整个连接）\n            if (!r || !r.output || r.output.finish_reason !== 'stop') return;\n            if (typeof r.output.text !== 'string' || !r.output.text.trim()) {\n                alert('AI 未返回思维导图内容，请重试。');\n            } else {\n                editor.setValue(r.output.text);\n                editor.save();\n                parseMarkdown();\n            }\n            es.close();\n            btn.html(orig).prop(\"disabled\", false);\n            isEventSourceActive = false;\n        };\n        es.onerror = (e) => {\n            es.close();\n            const detail = typeof e.data === 'string' && e.data ? e.data : '连接失败，请稍后重试。';\n            alert(detail);\n            btn.html(orig).prop(\"disabled\", false); isEventSourceActive = false;\n        };\n    });\n\n    // 全局函数\n    window.parseMarkdown = parseMarkdown;\n    window.loadExample = loadExample;\n    window.zoomIn = zoomIn;\n    window.zoomOut = zoomOut;\n    window.resetZoom = resetZoom;\n    window.exportSVG = exportSVG;\n    window.exportPNG = exportPNG;\n    window.clearEditor = clearEditor;\n    window.refreshPreview = refreshPreview;\n});\n"}]</script>
+<script type="application/json" data-tb-scripts="mdchart-s2">[{"code": "\n$(document).ready(() => {\n    // ==================== 配置数据 ====================\n\n    // 主题配置\n    const themes = {\n        default: { name: 'Default', color: '#9370DB', config: { theme: 'default' } },\n        dark: { name: 'Dark', color: '#2d2d3d', config: { theme: 'dark' } },\n        forest: { name: 'Forest', color: '#2e7d32', config: { theme: 'forest' } },\n        neutral: { name: 'Neutral', color: '#607d8b', config: { theme: 'neutral' } },\n        base: { name: 'Base', color: '#ffffff', config: { theme: 'base', themeVariables: { background: '#fff', primaryColor: '#fff', primaryTextColor: '#333', primaryBorderColor: '#ccc', lineColor: '#666' } } },\n        notion: { name: 'Notion', color: '#f1f5f9', config: { theme: 'base', themeVariables: { background: '#fff', primaryColor: '#f1f5f9', primaryTextColor: '#334155', primaryBorderColor: '#cbd5e1', lineColor: '#94a3b8' } } },\n        cyberpunk: { name: 'Cyberpunk', color: '#051423', config: { theme: 'base', themeVariables: { darkMode: true, background: '#051423', primaryColor: '#051423', primaryTextColor: '#00f2ff', primaryBorderColor: '#00f2ff', lineColor: '#00f2ff' } } },\n        ghibli: { name: 'Ghibli', color: '#FDF6E3', config: { theme: 'base', themeVariables: { background: '#FDF6E3', primaryColor: '#fff', primaryTextColor: '#3A2E2C', primaryBorderColor: '#D2B48C', lineColor: '#3A2E2C' } } }\n    };\n\n    // 背景配置\n    const backgrounds = {\n        default: { name: '默认', style: null },\n        white: { name: '白色', style: { backgroundColor: '#ffffff' } },\n        gray: { name: '灰色', style: { backgroundColor: '#f3f4f6' } },\n        blue: { name: '蓝色', style: { backgroundColor: '#eff6ff' } },\n        green: { name: '绿色', style: { backgroundColor: '#f0fdf4' } },\n        gradient: { name: '渐变', style: { background: 'linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%)' } },\n        dots: { name: '圆点', style: { backgroundColor: '#fff', backgroundImage: 'radial-gradient(#e5e7eb 1px, transparent 1px)', backgroundSize: '20px 20px' } },\n        grid: { name: '网格', style: { backgroundColor: '#fff', backgroundImage: 'linear-gradient(#e5e7eb 1px, transparent 1px), linear-gradient(90deg, #e5e7eb 1px, transparent 1px)', backgroundSize: '20px 20px' } }\n    };\n\n    // 示例配置\n    const examples = [\n        { name: '简单流程图', code: `graph TD\\n    A[开始] --> B{判断}\\n    B --> C[是]\\n    B --> D[否]\\n    C --> E[结束]\\n    D --> E` },\n        { name: '用户登录流程', code: `flowchart TD\\n    Start([开始]) --> Input[输入账号密码]\\n    Input --> Check{验证}\\n    Check -->|成功| Login[登录成功]\\n    Check -->|失败| Error[显示错误]\\n    Error --> Input\\n    Login --> End([结束])` },\n        { name: '时序图', code: `sequenceDiagram\\n    participant A as 用户\\n    participant B as 服务器\\n    participant C as 数据库\\n    A->>B: 发送请求\\n    B->>C: 查询数据\\n    C-->>B: 返回结果\\n    B-->>A: 响应数据` },\n        { name: '类图', code: `classDiagram\\n    class Animal {\\n        +String name\\n        +makeSound()\\n    }\\n    class Dog {\\n        +bark()\\n    }\\n    Animal <|-- Dog` },\n        { name: '状态图', code: `stateDiagram-v2\\n    [*] --> 待处理\\n    待处理 --> 处理中: 开始\\n    处理中 --> 已完成: 完成\\n    处理中 --> 已取消: 取消\\n    已完成 --> [*]\\n    已取消 --> [*]` },\n        { name: '甘特图', code: `gantt\\n    title 项目计划\\n    dateFormat YYYY-MM-DD\\n    section 阶段1\\n    需求分析:a1, 2024-01-01, 7d\\n    section 阶段2\\n    开发:a2, after a1, 14d\\n    测试:a3, after a2, 7d` },\n        { name: '饼图', code: `pie showData\\n    title 数据分布\\n    \"A类型\": 40\\n    \"B类型\": 30\\n    \"C类型\": 20\\n    \"其他\": 10` },\n        { name: 'ER图', code: `erDiagram\\n    USER ||--o{ ORDER : places\\n    ORDER ||--|{ ITEM : contains\\n    USER {\\n        int id\\n        string name\\n    }\\n    ORDER {\\n        int id\\n        string status\\n    }` },\n        { name: 'Git图', code: `gitGraph\\n    commit id: \"init\"\\n    branch develop\\n    checkout develop\\n    commit id: \"feature\"\\n    checkout main\\n    merge develop\\n    commit id: \"release\"` }\n    ];\n\n    // ==================== 状态变量 ====================\n    let currentTheme = 'default';\n    let currentBackground = 'default';\n    let currentTool = 'select';\n    let scale = 1;\n    let position = { x: 0, y: 0 };\n    let annotations = [];\n    let isDrawing = false;\n    let drawStart = null;\n    let isEventSourceActive = false;\n\n    // ==================== 初始化编辑器 ====================\n    const editor = CodeMirror.fromTextArea(document.getElementById(\"mdchart2__userInput\"), {\n        mode: \"markdown\",\n        lineNumbers: true,\n        lineWrapping: true,\n        theme: \"mdn-like\"\n    });\n\n    // 初始化 Mermaid\n    mermaid.initialize({\n        startOnLoad: false,\n        securityLevel: 'loose',\n        suppressErrorRendering: true,\n        theme: 'default'\n    });\n\n    // 初始化菜单\n    initThemeMenu();\n    initBgMenu();\n    initExamplesMenu();\n    initAnnotations();\n\n    // 初始代码\n    editor.setValue(examples[0].code);\n    editor.save();\n    renderDiagram();\n\n    // 监听编辑器变化\n    editor.on(\"change\", () => renderDiagram());\n\n    // ==================== 初始化菜单 ====================\n\n    function initThemeMenu() {\n        const menu = document.getElementById('mdchart2__themeMenu');\n        menu.innerHTML = '';\n        Object.entries(themes).forEach(([key, t]) => {\n            const btn = document.createElement('button');\n            btn.className = 'dropdown-item' + (key === currentTheme ? ' active' : '');\n            btn.innerHTML = `<span class=\"color-preview\" style=\"background:${t.color}\"><\/span>${t.name}`;\n            btn.onclick = () => {\n                currentTheme = key;\n                initThemeMenu();\n                renderDiagram();\n            };\n            menu.appendChild(btn);\n        });\n    }\n\n    function initBgMenu() {\n        const menu = document.getElementById('bgMenu');\n        menu.innerHTML = '';\n        const bgColors = { default: '#f8f9fa', white: '#fff', gray: '#e5e7eb', blue: '#dbeafe', green: '#dcfce7', gradient: 'linear-gradient(135deg, #dbeafe, #c7d2fe)', dots: '#fff', grid: '#f9fafb' };\n        Object.entries(backgrounds).forEach(([key, bg]) => {\n            const btn = document.createElement('button');\n            btn.className = 'dropdown-item' + (key === currentBackground ? ' active' : '');\n            btn.innerHTML = `<span class=\"color-preview\" style=\"background:${bgColors[key]}\"><\/span>${bg.name}`;\n            btn.onclick = () => {\n                currentBackground = key;\n                initBgMenu();\n                updateBackground();\n            };\n            menu.appendChild(btn);\n        });\n    }\n\n    function initExamplesMenu() {\n        const menu = document.getElementById('mdchart2__examplesMenu');\n        menu.innerHTML = '';\n        examples.forEach((ex, i) => {\n            const btn = document.createElement('button');\n            btn.className = 'dropdown-item';\n            btn.innerHTML = `<i class=\"fas fa-chevron-right\"><\/i>${ex.name}`;\n            btn.onclick = () => {\n                editor.setValue(ex.code);\n                editor.save();\n                renderDiagram();\n            };\n            menu.appendChild(btn);\n        });\n    }\n\n    // ==================== 渲染图表 ====================\n\n    async function renderDiagram() {\n        const container = document.getElementById('diagramContainer');\n        const code = editor.getValue().trim();\n\n        if (!code) {\n            container.innerHTML = '<div class=\"text-muted p-4\">输入 Mermaid 代码预览图表<\/div>';\n            return;\n        }\n\n        try {\n            const theme = themes[currentTheme];\n            mermaid.initialize({\n                startOnLoad: false,\n                securityLevel: 'loose',\n                suppressErrorRendering: true,\n                ...theme.config\n            });\n\n            const id = 'mermaid-' + Date.now();\n            const { svg } = await mermaid.render(id, code);\n            container.innerHTML = svg;\n            updateBackground();\n            setTimeout(resetZoom, 100);\n\n        } catch (error) {\n            container.innerHTML = `<div class=\"error-msg\"><i class=\"fas fa-exclamation-triangle\"><\/i> 渲染错误: ${error.message || '语法错误'}<\/div>`;\n        }\n    }\n\n    function updateBackground() {\n        const container = document.getElementById('diagramContainer');\n        const bg = backgrounds[currentBackground];\n        container.style.cssText = '';\n        if (bg && bg.style) Object.assign(container.style, bg.style);\n    }\n\n    // ==================== 缩放控制 ====================\n\n    document.getElementById('mdchart2__previewArea').addEventListener('wheel', (e) => {\n        e.preventDefault();\n        setScale(Math.max(0.5, Math.min(3, scale + (e.deltaY > 0 ? -0.05 : 0.05))));\n    }, { passive: false });\n\n    function zoomIn() { setScale(Math.min(3, scale + 0.2)); }\n    function zoomOut() { setScale(Math.max(0.5, scale - 0.2)); }\n\n    function setScale(s) {\n        scale = s;\n        document.getElementById('diagramContainer').style.transform = `scale(${scale})`;\n        document.getElementById('mdchart2__zoomLevel').textContent = Math.round(scale * 100) + '%';\n    }\n\n    function resetZoom() {\n        const container = document.getElementById('mdchart2__previewArea');\n        const diagram = document.getElementById('diagramContainer');\n        const svg = diagram.querySelector('svg');\n\n        if (!svg) { setScale(1); return; }\n\n        const w = parseFloat(svg.getAttribute('width')) || 400;\n        const h = parseFloat(svg.getAttribute('height')) || 300;\n        const fit = Math.min((container.clientWidth * 0.7) / w, (container.clientHeight * 0.7) / h, 2);\n        setScale(Math.max(0.5, fit));\n    }\n\n    // ==================== 标注功能 ====================\n\n    function initAnnotations() {\n        const layer = document.getElementById('annotationLayer');\n        layer.addEventListener('mousedown', onAnnotationDown);\n        layer.addEventListener('mousemove', onAnnotationMove);\n        layer.addEventListener('mouseup', onAnnotationUp);\n    }\n\n    function selectTool(tool) {\n        currentTool = tool;\n        document.querySelectorAll('#annotationMenu .dropdown-item').forEach(b => b.classList.remove('tool-active'));\n        document.getElementById('annotationLayer').classList.toggle('active', tool !== 'select');\n    }\n\n    function onAnnotationDown(e) {\n        if (currentTool === 'select') return;\n        const rect = e.currentTarget.getBoundingClientRect();\n        const x = e.clientX - rect.left, y = e.clientY - rect.top;\n\n        if (currentTool === 'text') {\n            const text = prompt('输入文字:');\n            if (text) {\n                annotations.push({ id: Date.now(), type: 'text', x, y, text, color: '#333' });\n                renderAnnotations();\n            }\n            selectTool('select');\n            return;\n        }\n        isDrawing = true;\n        drawStart = { x, y };\n    }\n\n    function onAnnotationMove(e) {\n        if (!isDrawing || !drawStart) return;\n        const rect = e.currentTarget.getBoundingClientRect();\n        renderAnnotations({ x: e.clientX - rect.left, y: e.clientY - rect.top });\n    }\n\n    function onAnnotationUp(e) {\n        if (!isDrawing || !drawStart) return;\n        const rect = e.currentTarget.getBoundingClientRect();\n        const x = e.clientX - rect.left, y = e.clientY - rect.top;\n        const color = '#007bff';\n\n        if (currentTool === 'arrow') annotations.push({ id: Date.now(), type: 'arrow', x1: drawStart.x, y1: drawStart.y, x2: x, y2: y, color });\n        else if (currentTool === 'rect') annotations.push({ id: Date.now(), type: 'rect', x: Math.min(drawStart.x, x), y: Math.min(drawStart.y, y), width: Math.abs(x - drawStart.x), height: Math.abs(y - drawStart.y), color });\n        else if (currentTool === 'circle') annotations.push({ id: Date.now(), type: 'circle', cx: drawStart.x, cy: drawStart.y, r: Math.sqrt((x - drawStart.x) ** 2 + (y - drawStart.y) ** 2), color });\n\n        isDrawing = false;\n        drawStart = null;\n        renderAnnotations();\n        selectTool('select');\n    }\n\n    function renderAnnotations(preview = null) {\n        const layer = document.getElementById('annotationLayer');\n        let html = '<defs><marker id=\"arr\" markerWidth=\"10\" markerHeight=\"7\" refX=\"9\" refY=\"3.5\" orient=\"auto\"><polygon points=\"0 0,10 3.5,0 7\" fill=\"#007bff\"/><\/marker><\/defs>';\n\n        annotations.forEach(a => {\n            if (a.type === 'arrow') html += `<line x1=\"${a.x1}\" y1=\"${a.y1}\" x2=\"${a.x2}\" y2=\"${a.y2}\" stroke=\"${a.color}\" stroke-width=\"2\" marker-end=\"url(#arr)\"/>`;\n            else if (a.type === 'text') html += `<text x=\"${a.x}\" y=\"${a.y}\" fill=\"${a.color}\" font-size=\"16\">${a.text}<\/text>`;\n            else if (a.type === 'rect') html += `<rect x=\"${a.x}\" y=\"${a.y}\" width=\"${a.width}\" height=\"${a.height}\" fill=\"none\" stroke=\"${a.color}\" stroke-width=\"2\" stroke-dasharray=\"5,5\"/>`;\n            else if (a.type === 'circle') html += `<circle cx=\"${a.cx}\" cy=\"${a.cy}\" r=\"${a.r}\" fill=\"none\" stroke=\"${a.color}\" stroke-width=\"2\" stroke-dasharray=\"5,5\"/>`;\n        });\n\n        if (preview && drawStart) {\n            if (currentTool === 'arrow') html += `<line x1=\"${drawStart.x}\" y1=\"${drawStart.y}\" x2=\"${preview.x}\" y2=\"${preview.y}\" stroke=\"#007bff\" stroke-width=\"2\" marker-end=\"url(#arr)\"/>`;\n            else if (currentTool === 'rect') html += `<rect x=\"${Math.min(drawStart.x, preview.x)}\" y=\"${Math.min(drawStart.y, preview.y)}\" width=\"${Math.abs(preview.x - drawStart.x)}\" height=\"${Math.abs(preview.y - drawStart.y)}\" fill=\"none\" stroke=\"#007bff\" stroke-width=\"2\" stroke-dasharray=\"5,5\"/>`;\n            else if (currentTool === 'circle') html += `<circle cx=\"${drawStart.x}\" cy=\"${drawStart.y}\" r=\"${Math.sqrt((preview.x - drawStart.x) ** 2 + (preview.y - drawStart.y) ** 2)}\" fill=\"none\" stroke=\"#007bff\" stroke-width=\"2\" stroke-dasharray=\"5,5\"/>`;\n        }\n\n        layer.innerHTML = html;\n    }\n\n    function clearAnnotations() {\n        if (annotations.length && confirm('清空所有标注?')) {\n            annotations = [];\n            renderAnnotations();\n        }\n    }\n\n    // ==================== 导出功能 ====================\n\n    function exportSVG() {\n        const container = document.getElementById('diagramContainer');\n        const svg = container.querySelector('svg');\n        if (!svg) { alert('没有可导出的图表'); return; }\n\n        // 克隆 SVG\n        const clone = svg.cloneNode(true);\n\n        // 添加 XML 声明和命名空间\n        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');\n        clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');\n\n        // 获取背景色\n        const bg = backgrounds[currentBackground];\n        if (bg?.style?.backgroundColor) {\n            // 添加背景矩形\n            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');\n            rect.setAttribute('width', '100%');\n            rect.setAttribute('height', '100%');\n            rect.setAttribute('fill', bg.style.backgroundColor);\n            clone.insertBefore(rect, clone.firstChild);\n        }\n\n        const svgData = new XMLSerializer().serializeToString(clone);\n        const blob = new Blob([svgData], { type: 'image/svg+xml' });\n        const link = document.createElement('a');\n        link.download = `mermaid-${Date.now()}.svg`;\n        link.href = URL.createObjectURL(blob);\n        link.click();\n        URL.revokeObjectURL(link.href);\n    }\n\n    async function exportPNG(transparent) {\n        const container = document.getElementById('diagramContainer');\n        const svg = container.querySelector('svg');\n        if (!svg) { alert('没有可导出的图表'); return; }\n\n        const orig = container.style.cssText;\n        container.style.backgroundColor = transparent ? 'transparent' : '#fff';\n        if (!transparent && backgrounds[currentBackground]?.style?.backgroundColor) {\n            container.style.backgroundColor = backgrounds[currentBackground].style.backgroundColor;\n        }\n\n        try {\n            const canvas = await html2canvas(container, { backgroundColor: transparent ? null : '#fff', scale: 2 });\n            const link = document.createElement('a');\n            link.download = `mermaid-${Date.now()}.png`;\n            link.href = canvas.toDataURL('image/png');\n            link.click();\n        } catch (e) {\n            alert('导出失败: ' + e.message);\n        }\n        container.style.cssText = orig;\n    }\n\n    async function copyToClipboard() {\n        const container = document.getElementById('diagramContainer');\n        if (!container.querySelector('svg')) { alert('没有可复制的内容'); return; }\n\n        try {\n            const canvas = await html2canvas(container, { backgroundColor: '#fff', scale: 2 });\n            canvas.toBlob(async (blob) => {\n                try {\n                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);\n                    alert('已复制到剪贴板!');\n                } catch (e) {\n                    alert('复制失败');\n                }\n            });\n        } catch (e) {\n            alert('复制失败: ' + e.message);\n        }\n    }\n\n    // ==================== 工具函数 ====================\n\n    function clearEditor() {\n        if (confirm('清空编辑器?')) {\n            editor.setValue('');\n            editor.save();\n            document.getElementById('diagramContainer').innerHTML = '';\n            annotations = [];\n            renderAnnotations();\n        }\n    }\n\n    function refreshPreview() { renderDiagram(); }\n\n    // ==================== AI 生成功能 ====================\n\n    $(\"#mdchart2__AIMark\").click(() => {\n        if (isEventSourceActive) { alert(\"正在处理，请稍候\"); return; }\n        const text = $(\"#mdchart2__inputText\").val().trim();\n        if (!text) { alert(\"请输入主题\"); return; }\n\n        // token 校验：HmacEventSource 会先向 search_token.php 换取凭证，\n        // 再以 POST + X-Auth-Token 头请求，凭证无效时接口返回 401 并在 error 事件中给出提示。\n        if (typeof HmacEventSource === 'undefined') {\n            alert(\"鉴权组件未加载，请刷新页面后重试！\");\n            return;\n        }\n\n        const btn = $(\"#mdchart2__AIMark\");\n        const orig = btn.html();\n        btn.html(\"<i class='fas fa-spinner fa-spin'><\/i> 生成中...\").prop(\"disabled\", true);\n        isEventSourceActive = true;\n\n        const es = new HmacEventSource(`/more/ai/stream_app.php?ptype=mermaid&userInput=${encodeURIComponent(text)}`);\n        es.onmessage = async (e) => {\n            const r = JSON.parse(e.data);\n            if (r.output && r.output.finish_reason === 'stop') {\n                es.close();\n                const finish = () => { btn.html(orig).prop(\"disabled\", false); isEventSourceActive = false; };\n                // 生成完成后再提取 ```mermaid 代码块（output.text 为累计全文）\n                const m = String(r.output.text || '').match(/```mermaid\\s*\\n([\\s\\S]*?)```/i);\n                const code = m ? m[1].trim() : '';\n                if (!code) {\n                    alert('AI 返回内容中未找到 Mermaid 代码块。');\n                    finish();\n                    return;\n                }\n                // 插入编辑器前先用 mermaid.parse 校验语法\n                try {\n                    await mermaid.parse(code);\n                } catch (err) {\n                    alert('AI 生成的图表未通过语法校验，已放弃插入：' + (err && err.message ? err.message : String(err)));\n                    finish();\n                    return;\n                }\n                editor.setValue(code);\n                editor.save();\n                renderDiagram();\n                finish();\n            }\n        };\n        es.onerror = (e) => {\n            es.close();\n            const detail = typeof e.data === 'string' && e.data ? e.data : '连接失败，请稍后重试。';\n            alert(detail);\n            btn.html(orig).prop(\"disabled\", false); isEventSourceActive = false;\n        };\n        setTimeout(() => { es.close(); btn.html(orig).prop(\"disabled\", false); isEventSourceActive = false; }, 30000);\n    });\n\n    // 全局函数\n    window.selectTool = selectTool;\n    window.clearAnnotations = clearAnnotations;\n    window.zoomIn = zoomIn;\n    window.zoomOut = zoomOut;\n    window.resetZoom = resetZoom;\n    window.exportSVG = exportSVG;\n    window.exportPNG = exportPNG;\n    window.copyToClipboard = copyToClipboard;\n    window.clearEditor = clearEditor;\n    window.refreshPreview = refreshPreview;\n});\n"}]</script>
+<script src="assets/vendor/run_prettify-6d2b7a42.js"></script>
+<script src="assets/vendor/codemirror.min-3dd85080.js"></script>
+<script src="assets/vendor/markdown-8d489e45.js"></script>
+<script src="assets/vendor/html2canvas.min-c9503db8.js"></script>
+<script src="assets/vendor/hmac-client-55dda9c9.js"></script>
+<script src="assets/vendor/marked.umd-13f5f8da.js"></script>
+<script src="assets/vendor/mermaid.min-2625f2fb.js"></script>
+<script src="assets/vendor/hmac-client-cf2fd47e.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVG 工具 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="assets/vendor/codemirror-8956aa36.css">
+<link rel="stylesheet" href="assets/vendor/material-darker-f6b85233.css">
+<link rel="stylesheet" href="assets/vendor/app-ebac1d8e.css">
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 预览 */
+@media (min-width: 992px) {
+:where(#pane-1-svg) .svg-tool .card-body > .row > .col-lg-6:first-child {
+        border-right: 1px dashed #ced4da;
+    }
+}
+/* 转 PNG */
+:where(#pane-3-svg) .converter-section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+:where(#pane-3-svg) .drop-zone {
+    height: 120px; /* 设置一个合适的高度 */
+    border: 2px dashed #dee2e6;
+    border-radius: 5px;
+    background: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 15px;
+    position: relative;
+    overflow: hidden;
+}
+:where(#pane-3-svg) .drop-zone.dragover {
+    background-color: #e2e6ea;
+    border-color: #007bff;
+}
+:where(#pane-3-svg) .drop-zone-prompt {
+    text-align: center;
+    color: #adb5bd;
+    pointer-events: none; /* 防止子元素干扰拖拽事件 */
+}
+:where(#pane-3-svg) .drop-zone-prompt i {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    color: #6c757d;
+}
+:where(#pane-3-svg) #svgInput { 
+    font-family: 'Courier New', monospace; 
+    font-size: 13px; 
+    resize: none; 
+    /* 调整了高度，给拖拽区腾出空间，保持总量平衡 */
+    height: 265px; 
+    margin-bottom: 15px;
+}
+:where(#pane-3-svg) .preview-container { 
+    height: 400px; /* 保持与左侧总高度大致一致 */
+    border: 2px dashed #dee2e6; 
+    border-radius: 5px; 
+    background: #f8f9fa; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    overflow: auto; 
+    position: relative;
+    margin-bottom: 15px;
+}
+:where(#pane-3-svg) #previewImg { max-width: 100%; max-height: 100%; box-shadow: 0 0 10px rgba(0,0,0,0.05); display: none; }
+:where(#pane-3-svg) .placeholder { color: #adb5bd; text-align: center; }
+:where(#pane-3-svg) canvas { display: none; }
+/* 深色补丁 · 预览 */
+
+/* 深色补丁 · 编辑器 */
+
+/* 深色补丁 · 转 PNG */
+html[data-theme="dark"] #pane-3-svg .converter-section-title {color:var(--dim)!important}
+html[data-theme="dark"] #pane-3-svg .drop-zone {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-svg .drop-zone.dragover {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-svg .drop-zone-prompt i {color:var(--dim)!important}
+html[data-theme="dark"] #pane-3-svg .preview-container {background-color:var(--panel)!important;color:var(--text)!important}
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>SVG 工具</h1>
+    <p class="tb-lead">SVG 在线预览、可视化编辑与 SVG 转 PNG 导出。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-svg">预览</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-svg">编辑器</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-3-svg">转 PNG</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-svg" data-slug="svg-s1" role="tabpanel">
+
+
+
+
+<div class="row svg-tool" data-svg-tool>
+<div class="col-md-12">
+
+<div class="card"><div class="card-header">
+    
+    <div class="d-flex flex-wrap align-items-center mb-1">
+        <h4 class="mr-2"><i class="far fa-file-alt"></i> SVG 在线预览</h4>
+    <button class="btn btn-primary mr-2 mb-2" type="button" data-upload><i class="fas fa-upload" aria-hidden="true"></i> 上传 SVG</button>
+    <input type="file" accept=".svg,image/svg+xml" data-file hidden>
+    <button class="btn btn-outline-dark mr-2 mb-2" type="button" data-icon-library-open><i class="fas fa-th" aria-hidden="true"></i> 图标库</button>
+    <button class="btn btn-outline-warning mr-2 mb-2" type="button" data-sample><i class="fas fa-list"></i> 示例</button>
+    <button class="btn btn-outline-warning mr-2 mb-2" type="button" data-format><i class="fas fa-align-left"></i> 格式化</button>
+    <button class="btn btn-outline-warning mr-2 mb-2" type="button" data-compact><i class="fas fa-compress"></i> 精简注释</button>
+    <button class="btn btn-outline-danger mr-2 mb-2" type="button" data-clear><i class="fas fa-trash-alt"></i> 清空</button>
+    <button class="btn btn-outline-dark ml-auto mb-2" type="button" data-settings-toggle aria-expanded="false"><i class="fas fa-cog" aria-hidden="true"></i> 设置</button>
+    </div>
+</div>
+<div class="card-body">
+<div class="row">
+<div class="col-12 col-lg-6 mb-3 rit-left">
+<div class="d-flex justify-content-between mb-2 border-bottom"><strong><i class="far fa-file-code"></i> SVG 源码:</strong><small class="text-muted" data-cursor>第 1 行，第 1 列</small></div>
+<label class="sr-only" for="svg-source">SVG 源码编辑器</label><textarea id="svg-source" data-source spellcheck="false"></textarea>
+<div class="d-flex flex-wrap mt-2"><button class="btn btn-outline-warning btn-sm mr-2" type="button" data-copy-source><i class="far fa-copy" aria-hidden="true"></i> 复制源码</button><button class="btn btn-primary btn-sm" type="button" data-download-svg><i class="fas fa-download" aria-hidden="true"></i> 下载 SVG</button><small class="text-muted ml-auto" data-size></small></div>
+</div>
+<div class="col-12 col-lg-6 mb-3">
+<div class="nav nav-tabs mb-3" role="tablist" aria-label="输出类型">
+<button class="nav-link active" type="button" role="tab" aria-selected="true" data-tab="preview"><i class="fab fa-safari"></i> 预览</button>
+<button class="nav-link" type="button" role="tab" aria-selected="false" data-tab="raster"><i class="far fa-image"></i> PNG / JPG / WebP</button>
+<button class="nav-link" type="button" role="tab" aria-selected="false" data-tab="uri"><i class="fas fa-link"></i> Data URI</button>
+</div>
+<div class="d-none border p-3 mb-3" data-settings>
+<div class="form-group"><label class="d-block">预览背景<select class="form-control" data-preview-bg><option value="checker">透明棋盘格</option><option value="white">白色</option><option value="dark">深色</option></select></label></div>
+<div class="form-group"><label class="d-block">源码主题<select class="form-control" data-theme><option value="material-darker">深色</option><option value="default">浅色</option></select></label></div>
+<div class="form-group"><label class="d-block">SVG 宽度（px）<input class="form-control" type="number" min="1" max="16384" data-svg-width></label></div>
+<div class="form-group"><label class="d-block">SVG 高度（px）<input class="form-control" type="number" min="1" max="16384" data-svg-height></label></div>
+<button class="btn btn-outline-primary btn-sm" type="button" data-apply-size>应用到 SVG</button>
+</div>
+<section data-panel="preview" role="tabpanel">
+<div class="d-flex align-items-center mb-2"><label class="mb-0 mr-2">缩放 <select class="custom-select custom-select-sm w-auto" data-zoom><option value="fit">适应窗口</option><option value="0.5">50%</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option></select></label><small class="text-muted ml-auto" data-dimensions></small></div>
+<div class="svg-stage border" data-stage data-bg="checker"><img data-image alt="SVG 预览" hidden><span class="text-muted p-3" data-placeholder>上传或粘贴 SVG 源码，也可拖入文件</span></div>
+</section>
+<section class="d-none" data-panel="raster" role="tabpanel">
+<div class="form-group"><label class="d-block">导出格式<select class="form-control" data-raster-type><option value="image/png">PNG（支持透明）</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP（支持透明）</option></select></label></div>
+<div class="form-row"><div class="form-group col-6"><label class="d-block">宽度（px）<input class="form-control" type="number" min="1" max="8192" data-width></label></div><div class="form-group col-6"><label class="d-block">高度（px）<input class="form-control" type="number" min="1" max="8192" data-height></label></div></div>
+<label class="d-block mb-3"><input type="checkbox" checked data-lock> 锁定宽高比</label>
+<div class="form-group"><label class="d-block">背景<select class="form-control" data-background><option value="transparent">透明（JPEG 使用白色）</option><option value="color">指定颜色</option></select></label><input class="form-control mt-2" type="color" value="#ffffff" data-color aria-label="导出背景颜色"></div>
+<div class="form-group"><label class="d-block">JPEG / WebP 质量 <output data-quality-label>92</output><input type="range" class="custom-range" min="10" max="100" value="92" data-quality></label></div>
+<button class="btn btn-primary" type="button" data-export><i class="fas fa-download" aria-hidden="true"></i> 导出图片</button>
+<p class="small text-muted mt-3">最大 8192px / 边，总计不超过 2400 万像素。导出尺寸改变分辨率，SVG 的 viewBox 决定内容比例。</p>
+</section>
+<section class="d-none" data-panel="uri" role="tabpanel"><label class="d-block">编码方式<select class="form-control mb-3" data-uri-type><option value="url">URL 编码</option><option value="base64">Base64</option></select></label><label class="d-block">输出形式<select class="form-control mb-3" data-uri-wrapper><option value="raw">Data URI</option><option value="css">CSS background-image</option><option value="html">HTML img</option></select></label><textarea class="form-control" rows="12" readonly data-uri aria-label="生成的 Data URI"></textarea><button class="btn btn-outline-primary mt-2" type="button" data-copy-uri>复制结果</button></section>
+</div></div>
+<p class="small text-muted mb-0" role="status" aria-live="polite" data-status>支持单个 SVG 文件，最大 2 MB。</p>
+<dialog class="svg-icon-dialog" data-icon-library aria-label="SVG 图标库">
+<div class="modal-content border-0 h-100">
+<div class="modal-header"><div><h5 class="modal-title">SVG 图标库</h5><small class="text-muted">Bootstrap Icons 1.11.3 · 全部 2050 个图标 · MIT</small></div><button type="button" class="close" data-icon-close aria-label="关闭"><span aria-hidden="true">&times;</span></button></div>
+<div class="modal-body d-flex flex-column overflow-hidden">
+<label class="sr-only" for="svg-icon-search">搜索图标</label><div class="input-group mb-2"><input id="svg-icon-search" class="form-control" type="search" placeholder="搜索名称，如 arrow、heart、home；支持常用中文词" data-icon-search><div class="input-group-append"><button type="button" class="btn btn-outline-warning" data-icon-reset>清空</button></div></div>
+<p class="small text-muted mb-2" data-icon-status role="status" aria-live="polite">首次打开时加载图标目录。</p>
+<div class="svg-icon-results" data-icon-scroll><div class="row" data-icon-grid></div></div>
+</div>
+<div class="modal-footer justify-content-between"><small class="text-muted">点击图标载入源码 · 载入为 256×256，保留原始 viewBox</small><div><button type="button" class="btn btn-outline-warning btn-sm" data-icon-prev>上一页</button><span class="small mx-2" data-icon-page></span><button type="button" class="btn btn-outline-warning btn-sm" data-icon-next>下一页</button></div></div>
+</div></dialog>
+<noscript><p class="alert alert-warning">请启用 JavaScript。</p></noscript>
+</div></div></div></div>
+
+
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-svg" data-slug="svg-s2" role="tabpanel">
+
+<div class="row" data-svgedit-page>
+<div class="col-md-12">
+<div class="card">
+<div class="card-header">
+<div class="d-flex flex-wrap align-items-center mb-1">
+<h4><i class="far fa-edit"></i> SVG 在线编辑器</h4>
+<button type="button" class="btn btn-primary mx-2" data-editor-fullscreen><i class="fas fa-expand" aria-hidden="true"></i> 全屏编辑</button>
+<p class="text-muted text-samll mx-2 ml-auto">绘制图形、编辑路径和文字、管理图层，支持导入 SVG 和导出 PNG。</p>
+</div>
+</div>
+<div class="card-body">
+<div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+
+
+</div>
+<iframe title="SVG 可视化编辑器" data-src="assets/svgedit/editor-host.html" class="w-100 border" style="height:800px;min-height:600px;background:#fff" allow="fullscreen" allowfullscreen data-editor-frame></iframe>
+<p class="small text-muted mt-2 mb-0">建议使用电脑浏览器。通过编辑器菜单新建画布、导入图片、编辑源码或保存作品。</p>
+<p class="small text-danger mt-2 mb-0" role="status" data-host-status></p>
+</div></div></div></div>
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-3-svg" data-slug="svg-s3" role="tabpanel">
+
+    
+
+
+
+<div class="row">
+    <div class="col-md-12">
+                
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="far fa-images mr-2"></i>在线 SVG 转 PNG 工具</h4>
+            </div>
+            
+            <div class="card-body">
+                <div class="row">
+                    
+                    <div class="col-md-6 border-right">
+                        <div class="converter-section-title border-bottom pb-2 mb-3">
+                            <span><i class="fas fa-edit mr-1"></i> SVG 代码输入</span>
+                            <button class="btn btn-sm btn-link text-danger p-0" onclick="clearInput()"><i class="fas fa-eraser"></i> 清空</button>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div id="dropZone" class="drop-zone">
+                                <div class="drop-zone-prompt">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <p class="mb-0 font-weight-bold">点击或拖拽 SVG 文件至此</p>
+                                    <small id="fileNameDisplay" class="d-block mt-1 text-primary"></small>
+                                </div>
+                            </div>
+                            <input type="file" id="fileLoad" accept=".svg" style="display: none;">
+
+                            <textarea id="svgInput" class="form-control" placeholder="或者在此处直接粘贴 <svg> 代码..."></textarea>
+                        </div>
+                        
+                        <button id="convertBtn" class="btn btn-primary btn-block">
+                            <i class="fas fa-bolt mr-1"></i> 转换并预览
+                        </button>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="converter-section-title border-bottom pb-2 mb-3">
+                            <span><i class="fas fa-eye mr-1"></i> PNG 预览</span>
+                        </div>
+                        
+                        <div class="preview-container" id="previewWrapper">
+                            <div class="placeholder" id="placeholderTip">
+                                <i class="fas fa-image fa-3x mb-3"></i>
+                                <p>转换后的图片将在此处显示</p>
+                            </div>
+                            <img id="previewImg" alt="Generated PNG">
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-4">
+                                <div class="input-group">
+                                    <div class="input-group-prepend"><span class="input-group-text">DPI</span></div>
+                                    <input type="number" id="scale" class="form-control" value="1" min="1" max="5">
+                                </div>
+                            </div>
+                            <div class="col-8">
+                                <button id="downloadBtn" class="btn btn-warning btn-block" disabled>
+                                    <i class="fas fa-file-download mr-1"></i> 下载高清 PNG
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div> </div> </div> </div>
+</div>
+
+<canvas id="tempCanvas"></canvas>
+
+
+
+
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="svg-s1">[]</script>
+<script type="application/json" data-tb-scripts="svg-s2">[]</script>
+<script type="application/json" data-tb-scripts="svg-s3">[{"code": "\n    const svgInput = document.getElementById('svgInput');\n    const fileLoadInput = document.getElementById('fileLoad'); // 重命名以便区分\n    const dropZone = document.getElementById('dropZone'); // 新增\n    const fileNameDisplay = document.getElementById('fileNameDisplay'); // 新增用于显示文件名\n\n    const convertBtn = document.getElementById('convertBtn');\n    const downloadBtn = document.getElementById('downloadBtn');\n    const previewImg = document.getElementById('previewImg');\n    const placeholderTip = document.getElementById('placeholderTip');\n    const scaleInput = document.getElementById('scale');\n    const canvas = document.getElementById('tempCanvas');\n\n    // --- 新增：统一处理文件的函数 ---\n    function handleFile(file) {\n        if (!file) return;\n        // 简单检查文件类型\n        if (file.type !== 'image/svg+xml' && !file.name.endsWith('.svg')) {\n            alert(\"请上传 SVG 格式的文件\");\n            return;\n        }\n\n        const reader = new FileReader();\n        reader.onload = (ev) => {\n            svgInput.value = ev.target.result;\n            // 更新界面显示文件名\n            fileNameDisplay.innerText = `已选择: ${file.name}`;\n            // 可选：自动触发转换\n            // convertBtn.click(); \n        };\n        reader.readAsText(file);\n    }\n\n    // --- 新增：拖拽事件处理 ---\n    // 阻止默认行为 (必须，否则浏览器会直接打开文件)\n    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {\n        dropZone.addEventListener(eventName, preventDefaults, false);\n    });\n\n    function preventDefaults(e) {\n        e.preventDefault();\n        e.stopPropagation();\n    }\n\n    // 添加视觉反馈\n    ['dragenter', 'dragover'].forEach(eventName => {\n        dropZone.addEventListener(eventName, highlight, false);\n    });\n\n    ['dragleave', 'drop'].forEach(eventName => {\n        dropZone.addEventListener(eventName, unhighlight, false);\n    });\n\n    function highlight(e) {\n        dropZone.classList.add('dragover');\n    }\n\n    function unhighlight(e) {\n        dropZone.classList.remove('dragover');\n    }\n\n    // 处理文件放下事件\n    dropZone.addEventListener('drop', handleDrop, false);\n\n    function handleDrop(e) {\n        const dt = e.dataTransfer;\n        const files = dt.files;\n        handleFile(files[0]); // 只处理第一个文件\n    }\n\n    // --- 新增：点击拖拽区域触发传统上传 ---\n    dropZone.addEventListener('click', () => {\n        fileLoadInput.click();\n    });\n\n    // 传统 Input change 事件也使用统一函数处理\n    fileLoadInput.addEventListener('change', function(e) {\n        handleFile(this.files[0]);\n    });\n\n\n    // --- 原有的转换逻辑 (保持不变) ---\n    convertBtn.addEventListener('click', async () => {\n        const svgString = svgInput.value.trim();\n        if (!svgString) return alert('请输入 SVG 代码或上传文件');\n\n        try {\n            const ctx = canvas.getContext('2d');\n            const scale = parseFloat(scaleInput.value) || 1;\n\n            const v = canvg.Canvg.fromString(ctx, svgString);\n            \n            const width = v.width || 300;\n            const height = v.height || 150;\n            \n            canvas.width = width * scale;\n            canvas.height = height * scale;\n            ctx.scale(scale, scale);\n\n            await v.render();\n\n            const pngData = canvas.toDataURL(\"image/png\");\n            previewImg.src = pngData;\n            previewImg.style.display = 'block';\n            placeholderTip.style.display = 'none';\n            downloadBtn.disabled = false;\n\n        } catch (err) {\n            console.error(err);\n            alert('转换失败，请检查 SVG 代码格式是否正确');\n        }\n    });\n\n    // 下载\n    downloadBtn.addEventListener('click', () => {\n        const link = document.createElement('a');\n        link.download = `svg-export-${Date.now()}.png`;\n        link.href = previewImg.src;\n        link.click();\n    });\n\n    function clearInput() {\n        svgInput.value = '';\n        previewImg.style.display = 'none';\n        placeholderTip.style.display = 'block';\n        downloadBtn.disabled = true;\n        // 重置文件输入和提示名\n        fileLoadInput.value = '';\n        fileNameDisplay.innerText = '';\n    }\n"}]</script>
+<script src="assets/vendor/codemirror-b93e796a.js"></script>
+<script src="assets/vendor/xml-0c4c67b8.js"></script>
+<script src="assets/vendor/app-d05b03c3.js"></script>
+<script src="assets/vendor/icon-library-b806efd4.js"></script>
+<script src="assets/vendor/host-118f7def.js"></script>
+<script src="assets/vendor/canvg-3-umd-85f9b22e.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+<script>
+/* 编辑器 iframe 延迟到页签可见后再加载：隐藏状态（0×0）初始化 svgedit 会算出 NaN 尺寸 */
+(function () {
+  var frame = document.querySelector('iframe[data-editor-frame]');
+  if (!frame) return;
+  var src = frame.getAttribute('data-src');
+  function load() {
+    if (src && !frame.getAttribute('src')) frame.setAttribute('src', src);
+  }
+  var pane = document.getElementById('pane-2-svg');
+  var tab = document.querySelector('.tb-tab[data-pane="pane-2-svg"]');
+  if (tab) tab.addEventListener('click', load);
+  if (pane && pane.classList.contains('is-active')) load();
+})();
+</script>
+</body>
+</html>

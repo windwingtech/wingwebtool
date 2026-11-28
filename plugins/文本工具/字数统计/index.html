@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字数统计 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 统计 */
+:where(#pane-1-wordcount) .counter-card-container { border: 1px solid #e9ecef; border-radius: 8px; overflow: hidden; background: #fff; }
+:where(#pane-1-wordcount) .left-input { background-color: #f8f9fa; border-right: 1px solid #e9ecef; padding: 1.5rem; }
+:where(#pane-1-wordcount) .right-stats { background-color: #ffffff; padding: 1.5rem; }
+:where(#pane-1-wordcount) .text-area-custom { 
+    min-height: 420px; border: 1px solid #dee2e6; border-radius: 8px; 
+    padding: 15px; font-size: 1rem; line-height: 1.6; resize: none;
+}
+:where(#pane-1-wordcount) .text-area-custom:focus { border-color: #007bff; box-shadow: 0 0 0 0.2rem rgba(0,123,255,.1); outline: none; }
+:where(#pane-1-wordcount) .stat-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+:where(#pane-1-wordcount) .stat-mini-card {
+    background: #f8f9fa; border: 1px solid #eee; border-radius: 6px;
+    padding: 12px; display: flex; flex-direction: column;
+}
+:where(#pane-1-wordcount) .stat-mini-label { color: #6c757d; font-size: 0.75rem; margin-bottom: 5px; font-weight: bold; }
+:where(#pane-1-wordcount) .stat-mini-value { font-family: 'SFMono-Regular', Consolas, monospace; font-size: 1.1rem; color: #333; font-weight: bold; }
+:where(#pane-1-wordcount) .stat-total { 
+    background: #e7f1ff; border: 1px solid #b8daff; border-radius: 8px; 
+    padding: 15px; margin-bottom: 20px; text-align: center;
+}
+:where(#pane-1-wordcount) .stat-total-label { color: #0056b3; font-size: 0.85rem; font-weight: bold; }
+:where(#pane-1-wordcount) .stat-total-value { font-size: 2rem; color: #007bff; font-weight: 800; font-family: monospace; }
+@media (max-width: 767.98px) {
+:where(#pane-1-wordcount) .left-input { border-right: none; border-bottom: 1px solid #e9ecef; }
+:where(#pane-1-wordcount) .stat-group { grid-template-columns: 1fr; }
+}
+/* 极简统计 */
+#pane-2-wordcount {
+      --bg: #0a0d14; --panel: #131824; --panel-2: #0e131d; --border: #242c3c;
+      --text: #e9edf6; --dim: #9aa5bd; --faint: #69738a;
+      --accent: #7c8cff; --accent-2: #5eead4; --on-accent: #0b1020;
+      color-scheme: dark;
+    }
+html[data-theme="light"] #pane-2-wordcount {
+      --bg: #f4f6fb; --panel: #ffffff; --panel-2: #f7f9fd; --border: #e2e8f2;
+      --text: #161b26; --dim: #5b6579; --faint: #8a94a8;
+      --accent: #5563ef; --accent-2: #0d9488; --on-accent: #ffffff;
+      color-scheme: light;
+    }
+:where(#pane-2-wordcount) * { box-sizing: border-box; }
+#pane-2-wordcount {
+      margin: 0; min-height: 100vh; padding: 32px 20px 48px;
+      background: var(--bg); color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+:where(#pane-2-wordcount) .wrap { max-width: none; margin: 0 auto; }
+:where(#pane-2-wordcount) .back { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; text-decoration: none; }
+:where(#pane-2-wordcount) .back:hover { color: var(--text); }
+:where(#pane-2-wordcount) header { margin: 18px 0 22px; }
+:where(#pane-2-wordcount) h1 { margin: 0 0 6px; font-size: 26px; }
+:where(#pane-2-wordcount) .lead { margin: 0; color: var(--dim); font-size: 14px; }
+:where(#pane-2-wordcount) .panel { padding: 18px; margin-top: 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; }
+:where(#pane-2-wordcount) textarea {
+      width: 100%; min-height: 240px; padding: 14px; resize: vertical; outline: none;
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; font: inherit; font-size: 14px; line-height: 1.7;
+    }
+:where(#pane-2-wordcount) textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+:where(#pane-2-wordcount) .toolbar { display: flex; justify-content: flex-end; margin-top: 12px; }
+:where(#pane-2-wordcount) .btn {
+      padding: 9px 16px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--panel-2); color: var(--text); font: inherit; font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: 0.18s;
+    }
+:where(#pane-2-wordcount) .btn:hover { border-color: var(--accent); color: var(--accent); }
+:where(#pane-2-wordcount) .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-top: 16px; }
+:where(#pane-2-wordcount) .stat { padding: 13px 15px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; }
+:where(#pane-2-wordcount) .stat-label { color: var(--faint); font-size: 12px; }
+:where(#pane-2-wordcount) .stat-value { margin-top: 5px; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+:where(#pane-2-wordcount) .stat-value.accent { color: var(--accent); }
+:where(#pane-2-wordcount) .hint { margin-top: 12px; color: var(--faint); font-size: 12px; }
+/* 深色补丁 · 统计 */
+html[data-theme="dark"] #pane-1-wordcount .counter-card-container {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-wordcount .left-input {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-wordcount .right-stats {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-wordcount .stat-mini-card {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-wordcount .stat-mini-label {color:var(--dim)!important}
+html[data-theme="dark"] #pane-1-wordcount .stat-mini-value {color:var(--text)!important}
+html[data-theme="dark"] #pane-1-wordcount .stat-total {background-color:var(--panel-2)!important;color:var(--text)!important}
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>字数统计</h1>
+    <p class="tb-lead">统计字符数、汉字数、单词数、行数与段落数，支持实时统计。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-wordcount">统计</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-wordcount">极简统计</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-wordcount" data-slug="wordcount-s1" role="tabpanel">
+
+ 
+
+
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0 text-primary"><i class="fas fa-file-alt mr-2"></i>在线字数统计工具</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="container-fluid counter-card-container">
+            <div class="row">
+                <div class="col-md-7 left-input">
+                    <textarea id="mainInput" class="form-control text-area-custom" placeholder="请在此输入或粘贴中文文本、代码或英文内容..." oninput="calculateStats()"></textarea>
+                    <div class="mt-3">
+                        <button class="btn btn-outline-danger btn-sm mr-2" onclick="clearText()"><i class="fas fa-eraser mr-1"></i>清空</button>
+                        <button class="btn btn-outline-primary btn-sm" onclick="copyText(this)"><i class="fas fa-copy mr-1"></i>复制内容</button>
+                    </div>
+                </div>
+
+                <div class="col-md-5 right-stats">
+                    <div class="stat-total">
+                        <div class="stat-total-label">总字符数 (含空格)</div>
+                        <div class="stat-total-value" id="res-total">0</div>
+                    </div>
+
+                    <h6 class="text-uppercase text-muted font-weight-bold mb-3" style="font-size: 0.7rem; letter-spacing: 1px;">分类明细</h6>
+                    
+                    <div class="stat-group">
+                        <div class="stat-mini-card">
+                            <span class="stat-mini-label">汉字数量</span>
+                            <span class="stat-mini-value" id="res-cn">0</span>
+                        </div>
+                        <div class="stat-mini-card">
+                            <span class="stat-mini-label">中文标点(全角)</span>
+                            <span class="stat-mini-value" id="res-cn-punc">0</span>
+                        </div>
+                        <div class="stat-mini-card">
+                            <span class="stat-mini-label">字母 (A-Z)</span>
+                            <span class="stat-mini-value" id="res-en">0</span>
+                        </div>
+                        <div class="stat-mini-card">
+                            <span class="stat-mini-label">数字 (0-9)</span>
+                            <span class="stat-mini-value" id="res-num">0</span>
+                        </div>
+                        <div class="stat-mini-card">
+                            <span class="stat-mini-label">英文标点/半角</span>
+                            <span class="stat-mini-value" id="res-en-punc">0</span>
+                        </div>
+                        <div class="stat-mini-card">
+                            <span class="stat-mini-label">段落数量</span>
+                            <span class="stat-mini-value" id="res-para">0</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 p-2 bg-light rounded border text-muted ">
+                        <i class="fas fa-info-circle mr-1"></i> <b>去空格字符数：</b><span id="res-no-space">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-wordcount" data-slug="wordcount-s2" role="tabpanel">
+
+  <div class="wrap">
+    
+    
+
+    <div class="panel">
+      <textarea id="input" placeholder="在此输入或粘贴文本，统计结果会实时更新…"></textarea>
+      <div class="toolbar">
+        <button class="btn" type="button" id="clear">清空</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-label">总字符</div><div class="stat-value accent" id="chars">0</div></div>
+        <div class="stat"><div class="stat-label">不含空白字符</div><div class="stat-value" id="chars-no-space">0</div></div>
+        <div class="stat"><div class="stat-label">中文汉字</div><div class="stat-value" id="han">0</div></div>
+        <div class="stat"><div class="stat-label">英文单词</div><div class="stat-value" id="words">0</div></div>
+        <div class="stat"><div class="stat-label">行数</div><div class="stat-value" id="lines">0</div></div>
+        <div class="stat"><div class="stat-label">段落</div><div class="stat-value" id="paragraphs">0</div></div>
+      </div>
+
+      <p class="hint">英文字母、数字与连字符组成的连续片段计为一个单词；空行分隔的内容计为段落。</p>
+    </div>
+  </div>
+
+  
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="wordcount-s1">[{"code": "\n    function calculateStats() {\n        const val = document.getElementById('mainInput').value;\n\n        // 1. 汉字数量 (不含标点)\n        const cnChar = (val.match(/[\\u4e00-\\u9fa5]/g) || []).length;\n\n        // 2. 中文标点 (全角标点)\n        // 匹配常见的中文全角符号\n        const cnPunc = (val.match(/[\\u3002\\uff1f\\uff01\\uff0c\\u3001\\uff1b\\uff1a\\u201c\\u201d\\u2018\\u2019\\uff08\\uff09\\u300a\\u300b\\u3008\\u3009\\u3010\\u3011\\u300e\\u300f\\u300c\\u300d\\ufe43\\ufe44\\u3014\\u3015\\u2026\\u2014\\uff5e\\uffe5]/g) || []).length;\n\n        // 3. 字母数量\n        const enChar = (val.match(/[a-zA-Z]/g) || []).length;\n\n        // 4. 数字数量\n        const numChar = (val.match(/[0-9]/g) || []).length;\n\n        // 5. 英文标点及其他半角符号 (排除字母、数字、空白符)\n        const enPunc = (val.match(/[\\x21-\\x2f\\x3a-\\x40\\x5b-\\x60\\x7b-\\x7e]/g) || []).length;\n\n        // 6. 总计\n        const total = val.length;\n        const noSpace = val.replace(/\\s+/g, '').length;\n\n        // 7. 段落数\n        const para = val.trim() === \"\" ? 0 : val.split(/\\n+/).filter(p => p.trim() !== \"\").length;\n\n        // 更新结果\n        document.getElementById('res-total').innerText = total;\n        document.getElementById('res-cn').innerText = cnChar;\n        document.getElementById('res-cn-punc').innerText = cnPunc;\n        document.getElementById('res-en').innerText = enChar;\n        document.getElementById('res-num').innerText = numChar;\n        document.getElementById('res-en-punc').innerText = enPunc;\n        document.getElementById('res-para').innerText = para;\n        document.getElementById('res-no-space').innerText = noSpace;\n    }\n\n    function clearText() {\n        if(confirm('确定清空内容？')) {\n            document.getElementById('mainInput').value = '';\n            calculateStats();\n        }\n    }\n\n    function copyText(btn) {\n        const text = document.getElementById('mainInput').value;\n        if (!text) return;\n        navigator.clipboard.writeText(text).then(() => {\n            const oldHtml = btn.innerHTML;\n            btn.innerHTML = '<i class=\"fas fa-check\"><\/i> 已复制';\n            setTimeout(() => btn.innerHTML = oldHtml, 1500);\n        });\n    }\n\n    // 自动对焦\n    window.onload = () => {\n        document.getElementById('mainInput').focus();\n        calculateStats();\n    };\n"}]</script>
+<script type="application/json" data-tb-scripts="wordcount-s2">[{"code": "\n    (() => {\n      const input = document.getElementById('input');\n      const output = {\n        chars: document.getElementById('chars'),\n        charsNoSpace: document.getElementById('chars-no-space'),\n        han: document.getElementById('han'),\n        words: document.getElementById('words'),\n        lines: document.getElementById('lines'),\n        paragraphs: document.getElementById('paragraphs'),\n      };\n\n      function update() {\n        const text = input.value;\n        const han = text.match(/[\\u4e00-\\u9fff]/g);\n        const words = text.match(/[A-Za-z0-9_'-]+/g);\n        const paragraphs = text\n          .split(/\\n\\s*\\n/)\n          .filter((segment) => segment.trim().length > 0);\n\n        output.chars.textContent = text.length;\n        output.charsNoSpace.textContent = text.replace(/\\s/g, '').length;\n        output.han.textContent = han ? han.length : 0;\n        output.words.textContent = words ? words.length : 0;\n        output.lines.textContent = text ? text.split(/\\r?\\n/).length : 0;\n        output.paragraphs.textContent = paragraphs.length;\n      }\n\n      input.addEventListener('input', update);\n      document.getElementById('clear').addEventListener('click', () => {\n        input.value = '';\n        update();\n        input.focus();\n      });\n\n      update();\n    })();\n  "}]</script>
+
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

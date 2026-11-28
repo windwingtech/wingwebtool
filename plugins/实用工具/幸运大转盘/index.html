@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>幸运大转盘 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+<style>.cp-wheel{--cp-bg:#f8f3ea;--cp-soft:#f1ebdf;--cp-border:#e2dbcc;--cp-text:#202a30;--cp-muted:#657176;--cp-accent:#526c60;--cp-accent-dark:#435b50;--cp-accent-soft:#e7e8dd;--cp-paper:#fdfaf4;--cp-blue:#3d6a94;--cp-amber:#9c6410;--cp-amber-bg:#fdf6e7;--cp-red:#b02a37;color:var(--cp-text);font:14px/1.7 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--cp-bg);border:1px solid var(--cp-border);border-radius:16px;padding:22px}
+.cp-wheel *{box-sizing:border-box}.cp-wheel [hidden]{display:none!important}.cp-wheel .cw-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:20px;align-items:start}.cp-wheel .cw-card{background:var(--cp-paper);border:1px solid var(--cp-border);border-radius:14px;box-shadow:0 1px 3px rgba(32,42,48,.05);overflow:hidden;margin-bottom:20px}.cp-wheel .cw-card:last-child{margin-bottom:0}.cp-wheel .cw-header{padding:18px 22px;border-bottom:1px solid var(--cp-border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.cp-wheel h4,.cp-wheel h5{margin:0;font-size:16px;line-height:1.5;font-weight:650}.cp-wheel h4{font-size:20px}.cp-wheel h4 i,.cp-wheel h5 i{color:var(--cp-accent);margin-right:7px}.cp-wheel .cw-body{padding:22px}.cp-wheel .cw-subtitle{color:var(--cp-muted);font-size:12px;margin:8px 0 0}.cp-wheel .cw-tag{font-size:11px;color:var(--cp-accent-dark);background:var(--cp-accent-soft);border-radius:6px;padding:4px 8px;white-space:nowrap}
+.cp-wheel .cw-stage{position:relative;max-width:520px;width:100%;margin:12px auto 0;isolation:isolate}.cp-wheel .cw-canvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:50%;filter:drop-shadow(0 7px 10px rgba(67,91,80,.12))}.cp-wheel .cw-pointer{position:absolute;top:0;left:50%;transform:translate(-50%,-18%);z-index:3;font-size:52px;color:var(--cp-accent-dark);line-height:1;filter:drop-shadow(0 2px 1px #fdfaf4)}.cp-wheel .cw-spin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:18%;aspect-ratio:1;border-radius:50%;border:6px solid var(--cp-paper);background:var(--cp-accent-dark);color:var(--cp-paper);box-shadow:0 3px 12px rgba(32,42,48,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;font-family:inherit;line-height:1.2;font-size:13px;font-weight:600;z-index:2}.cp-wheel .cw-spin i{font-size:21px}.cp-wheel .cw-spin:hover:not(:disabled){background:#354b41}.cp-wheel .cw-spin:disabled{cursor:wait;opacity:.85}.cp-wheel .cw-stage-note{text-align:center;color:var(--cp-muted);font-size:12px;margin:14px 0 20px}.cp-wheel .cw-result{border:1px solid #d4dacb;border-radius:12px;background:var(--cp-accent-soft);padding:18px 20px;text-align:center}.cp-wheel .cw-result-label{color:var(--cp-muted);font-size:12px;margin-bottom:6px}.cp-wheel .cw-result-value{font-size:28px;color:var(--cp-accent-dark);font-weight:700;line-height:1.5;overflow-wrap:anywhere}.cp-wheel .cw-result-actions{display:flex;justify-content:center;gap:10px;margin-top:12px}.cp-wheel .cw-message{font-size:12px;color:var(--cp-muted);margin:12px 0 0;overflow-wrap:anywhere}.cp-wheel [data-role=error]{color:var(--cp-red)}
+.cp-wheel .cw-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--cp-border);border-radius:8px;padding:9px 12px;background:var(--cp-paper);color:var(--cp-accent-dark);font:inherit;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}.cp-wheel .cw-btn:hover{background:var(--cp-soft)}.cp-wheel .cw-primary{background:var(--cp-accent);border-color:var(--cp-accent);color:var(--cp-paper)}.cp-wheel .cw-primary:hover{background:var(--cp-accent-dark)}.cp-wheel .cw-blue{background:#edf2f6;color:var(--cp-blue);border-color:#b8c9d7}.cp-wheel .cw-blue:hover{background:var(--cp-blue);color:var(--cp-paper)}.cp-wheel .cw-red{background:#faeeec;color:var(--cp-red);border-color:#e4bcbf}.cp-wheel .cw-red:hover{background:var(--cp-red);color:var(--cp-paper)}.cp-wheel button:disabled{opacity:.5;cursor:not-allowed}.cp-wheel :is(button,input,textarea,a):focus-visible{outline:3px solid var(--cp-accent);outline-offset:3px}.cp-wheel .cw-field{margin-bottom:16px}.cp-wheel label{display:block;font-size:12px;font-weight:600;margin-bottom:8px}.cp-wheel input[type=text],.cp-wheel textarea{display:block;width:100%;min-width:0;background:var(--cp-bg);color:var(--cp-text);border:1px solid var(--cp-border);border-radius:9px;padding:10px 12px;font:inherit;outline:none}.cp-wheel input[type=text]:focus,.cp-wheel textarea:focus{border-color:var(--cp-accent);box-shadow:0 0 0 3px rgba(82,108,96,.13)}.cp-wheel .cw-color-row{display:flex;align-items:center;gap:10px}.cp-wheel input[type=color]{width:46px;height:38px;padding:3px;border:1px solid var(--cp-border);background:var(--cp-paper);border-radius:7px;cursor:pointer}.cp-wheel .cw-colors{display:flex;flex-wrap:wrap;gap:6px}.cp-wheel .cw-color{width:23px;height:23px;padding:0;border:2px solid var(--cp-paper);border-radius:50%;box-shadow:0 0 0 1px var(--cp-border);cursor:pointer}.cp-wheel .cw-add{width:100%}.cp-wheel .cw-list-title{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px;font-size:12px;font-weight:600}.cp-wheel .cw-list{max-height:340px;overflow:auto}.cp-wheel .cw-option{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--cp-border)}.cp-wheel .cw-option:last-child{border:0}.cp-wheel .cw-swatch{width:10px;height:28px;border-radius:4px;flex-shrink:0}.cp-wheel .cw-option-text{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px}.cp-wheel .cw-option .cw-btn{padding:5px 8px}.cp-wheel .cw-toggle{display:inline-flex;align-items:center;gap:7px;font-size:12px;margin:0;cursor:pointer;color:var(--cp-muted);font-weight:400}.cp-wheel .cw-toggle input{accent-color:var(--cp-accent)}.cp-wheel .cw-history{max-height:340px;overflow:auto}.cp-wheel .cw-history-item{padding:12px 0;border-bottom:1px solid var(--cp-border)}.cp-wheel .cw-history-item:last-child{border:0}.cp-wheel .cw-prize{display:block;font-size:13px;font-weight:600;overflow-wrap:anywhere;color:var(--cp-accent-dark)}.cp-wheel .cw-time{font-size:11px;color:var(--cp-muted)}.cp-wheel .cw-empty{color:var(--cp-muted);font-size:12px;padding:14px 0;text-align:center}.cp-wheel .cw-history-actions{padding-top:16px;border-top:1px solid var(--cp-border);margin-top:10px}.cp-wheel .cw-confetti-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4;border-radius:50%}.cp-wheel .cw-confetti{position:absolute;width:7px;height:11px;top:-15px;border-radius:2px}.cp-wheel .cw-manual{margin-top:12px}.cp-wheel .cw-manual textarea{resize:vertical}.cp-wheel .cw-related{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.cp-wheel .cw-related a{color:var(--cp-blue);font-size:12px}.cp-wheel .cw-related img{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:5px}
+@media(max-width:991.98px){.cp-wheel .cw-grid{grid-template-columns:1fr}.cp-wheel .cw-stage{max-width:460px}}@media(max-width:575.98px){.cp-wheel{padding:12px}.cp-wheel .cw-body{padding:16px}.cp-wheel .cw-header{padding:16px}.cp-wheel .cw-spin{font-size:10px;border-width:4px;gap:3px}.cp-wheel .cw-spin i{font-size:16px}.cp-wheel .cw-pointer{font-size:40px}.cp-wheel .cw-result-value{font-size:22px}.cp-wheel h4{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.cp-wheel .fa-spin{animation:none}}
+</style>
+<div class="cp-wheel" id="cp-wheel-1" data-post-id="9721">
+<div class="cw-grid"><div><div class="cw-card"><div class="cw-header"><h4><i class="fas fa-dharmachakra" aria-hidden="true"></i> 幸运大转盘</h4><label class="cw-toggle"><input type="checkbox" data-role="sound" checked> <i class="fas fa-volume-up" aria-hidden="true"></i> 音效</label></div><div class="cw-body"><div class="cw-stage"><div class="cw-pointer" aria-hidden="true"><i class="fas fa-caret-down"></i></div><canvas class="cw-canvas" id="cp-wheel-1canvas" width="800" height="800" aria-label="抽奖转盘，选项见右侧列表">您的浏览器不支持 Canvas。</canvas><button type="button" class="cw-spin" data-role="spin" aria-label="开始抽奖" disabled><i class="fas fa-play" aria-hidden="true"></i><span data-role="spin-label">开始</span></button><div class="cw-confetti-layer" data-role="confetti" aria-hidden="true"></div></div><p class="cw-stage-note" data-role="probability">点击中心按钮，转盘停下后查看结果</p><div class="cw-result"><div class="cw-result-label"><i class="fas fa-gift" aria-hidden="true"></i> 本次抽奖结果</div><div class="cw-result-value" data-role="result" role="status" aria-live="polite">等待抽奖…</div><div class="cw-result-actions"><button type="button" class="cw-btn cw-blue" data-role="copy" disabled><i class="far fa-copy" aria-hidden="true"></i> 复制结果</button></div></div><p class="cw-message" data-role="message" role="status" aria-live="polite"></p><p class="cw-message" data-role="error" role="alert"></p><div class="cw-manual" data-role="manual" hidden><label>请手动复制<textarea readonly rows="2" data-role="manual-text"></textarea></label><button type="button" class="cw-btn" data-role="manual-close">关闭</button></div></div></div></div>
+<aside><div class="cw-card"><div class="cw-header"><h5><i class="fas fa-sliders-h" aria-hidden="true"></i> 自定义抽奖选项</h5><span class="cw-tag" data-role="count"></span></div><div class="cw-body"><div class="cw-field"><label for="cp-wheel-1input"><i class="fas fa-pen" aria-hidden="true"></i> 选项内容</label><input type="text" id="cp-wheel-1input" data-role="input" maxlength="40" placeholder="输入抽奖选项，最多 40 字符" autocomplete="off"></div><div class="cw-field"><label for="cp-wheel-1color"><i class="fas fa-palette" aria-hidden="true"></i> 颜色选择</label><div class="cw-color-row"><input type="color" id="cp-wheel-1color" data-role="color" value="#526c60"><div class="cw-colors" data-role="palette"></div></div></div><button type="button" class="cw-btn cw-primary cw-add" data-role="add"><i class="fas fa-plus" aria-hidden="true"></i> 添加选项</button><div class="cw-list-title"><span><i class="fas fa-list-ul" aria-hidden="true"></i> 当前选项</span><span class="cw-tag">每个扇区等概率</span></div><div class="cw-list" data-role="options"></div><p class="cw-subtitle">支持 1–24 个选项；转动时暂时锁定编辑。重复名称仍按不同扇区参与抽取。</p></div></div><div class="cw-card"><div class="cw-header"><h5><i class="fas fa-history" aria-hidden="true"></i> 抽奖记录</h5><span class="cw-tag">最近 10 次</span></div><div class="cw-body"><div class="cw-history" data-role="history"></div><div class="cw-history-actions"><button type="button" class="cw-btn cw-red" data-role="clear-history"><i class="fas fa-trash-alt" aria-hidden="true"></i> 清空记录</button></div></div></div></aside></div>
+
+<noscript>请启用 JavaScript 使用转盘。</noscript>
+</div>
+<script src="assets/vendor/gsap.min-a2314414.js"></script>
+<script src="assets/vendor/Winwheel.min-f961f113.js"></script>
+<script>
+(function(){'use strict';
+const root=document.getElementById("cp-wheel-1");
+function wheelCore(){
+ const palette=['#526c60','#3d6a94','#a77b38','#8f6272','#6c7891','#a0674b'];
+ function validOptions(value){return Array.isArray(value)&&value.length<=24&&value.every(o=>o&&typeof o.text==='string'&&o.text.trim().length>0&&o.text.length<=40&&/^#[0-9a-f]{6}$/i.test(o.color));}
+ function history(value){return Array.isArray(value)?value.filter(r=>r&&typeof r.prize==='string'&&r.prize.length<=40&&typeof r.time==='string'&&Number.isFinite(Date.parse(r.time))).slice(0,10).map(r=>({prize:r.prize,time:r.time})):[];}
+ function target(current,index,count,turns=5){const start=((current%360)+360)%360;const landing=(360-(index+.5)*360/count)%360;return start+turns*360+(landing-start+360)%360;}
+ function contrast(color){const c=color.slice(1).match(/../g).map(h=>parseInt(h,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);const l=.2126*c[0]+.7152*c[1]+.0722*c[2];return (l+.05)/.05>1.05/(l+.05)?'#111111':'#ffffff';}
+ function randomIndex(count,cryptoObj){if(!Number.isInteger(count)||count<1||count>24)throw new Error('选项数量无效');if(cryptoObj&&cryptoObj.getRandomValues){const buffer=new Uint32Array(1),limit=Math.floor(4294967296/count)*count;do{cryptoObj.getRandomValues(buffer);}while(buffer[0]>=limit);return buffer[0]%count;}return Math.floor(Math.random()*count);}
+ return {palette,validOptions,history,target,contrast,randomIndex};
+}
+
+const core=wheelCore(),get=role=>root.querySelector('[data-role="'+role+'"]');
+let options=['一等奖','谢谢参与','优惠券','二等奖','纪念品','三等奖'].map((text,i)=>({text,color:core.palette[i]}));
+let history=[],isSpinning=false,wheel=null,tween=null,lastResult='',lastTick=-1,lastTickTime=0;
+const canvas=root.querySelector('canvas'),optionsKey='cpWheelOptions:'+root.dataset.postId,historyKey='wheelHistory';
+try{const stored=JSON.parse(localStorage.getItem(optionsKey));if(core.validOptions(stored))options=stored;}catch(_){}
+try{history=core.history(JSON.parse(localStorage.getItem(historyKey)));}catch(_){}
+const tick=new Audio('assets/runtime/tick.mp3');
+const success=new Audio('assets/runtime/win.mp3');
+tick.preload='none';success.preload='none';tick.volume=.4;success.volume=.55;
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+function node(tag,cls,text,parent){const el=document.createElement(tag);el.className=cls||'';if(text!==undefined)el.textContent=text;if(parent)parent.appendChild(el);return el;}
+function icon(name,parent){const e=node('i','fas '+name,undefined,parent);e.setAttribute('aria-hidden','true');return e;}
+function message(text){get('message').textContent=text;}
+function error(text){get('error').textContent=text;}
+function save(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(_){message('当前浏览器无法保存数据，页面内操作仍然有效。');}}
+function audioPlay(audio){if(!get('sound').checked)return;try{audio.pause();audio.currentTime=0;const promise=audio.play();if(promise&&promise.catch)promise.catch(()=>{});}catch(_){}}
+function pauseAudio(){[tick,success].forEach(a=>{try{a.pause();a.currentTime=0;}catch(_){}});}
+get('sound').addEventListener('change',()=>{if(!get('sound').checked)pauseAudio();});
+function sync(){get('spin').disabled=isSpinning||!wheel||!options.length;get('spin-label').textContent=isSpinning?'转动中':'开始';get('spin').setAttribute('aria-label',isSpinning?'正在抽奖':'开始抽奖');get('add').disabled=isSpinning||options.length>=24;get('input').disabled=isSpinning;get('color').disabled=isSpinning;root.querySelectorAll('[data-edit]').forEach(b=>b.disabled=isSpinning);get('copy').disabled=isSpinning||!lastResult;get('count').textContent=options.length+' / 24';get('probability').textContent=options.length?'共 '+options.length+' 个等大扇区 · 每个扇区概率约 '+(100/options.length).toFixed(2)+'%':'请先在右侧添加抽奖选项';}
+function drawEmpty(){const ctx=canvas.getContext('2d');if(!ctx)return;ctx.clearRect(0,0,800,800);ctx.beginPath();ctx.arc(400,400,370,0,Math.PI*2);ctx.fillStyle='#f1ebdf';ctx.fill();ctx.fillStyle='#657176';ctx.font='26px sans-serif';ctx.textAlign='center';ctx.fillText('请添加选项',400,260);}
+function initWheel(){
+ wheel=null;error('');
+ if(typeof window.Winwheel!=='function'||!window.gsap){error('转盘资源加载失败，请刷新页面或检查原外部资源地址。');drawEmpty();sync();return;}
+ if(!options.length){drawEmpty();sync();return;}
+ try{
+  wheel=new Winwheel({canvasId:canvas.id,numSegments:options.length,outerRadius:372,innerRadius:0,centerX:400,centerY:400,lineWidth:3,strokeStyle:'#fdfaf4',pointerAngle:0,textFontFamily:'Arial, "Microsoft YaHei", sans-serif',textFontSize:options.length>12?19:options.length>8?23:29,textFontWeight:'600',textAlignment:'outer',textMargin:40,textOrientation:'horizontal',segments:options.map(o=>({fillStyle:o.color,text:Array.from(o.text).slice(0,options.length>12?7:10).join('')+(Array.from(o.text).length>(options.length>12?7:10)?'…':''),textFillStyle:core.contrast(o.color)}))});
+ }catch(_){wheel=null;error('转盘初始化失败，请检查 Canvas 与资源加载。');}
+ sync();
+}
+function renderOptions(){const wrap=get('options');wrap.textContent='';if(!options.length)node('p','cw-empty','暂无选项，请在上方添加。',wrap);
+ options.forEach((o,index)=>{const row=node('div','cw-option',undefined,wrap);node('span','cw-swatch',undefined,row).style.backgroundColor=o.color;node('span','cw-option-text',o.text,row);const b=node('button','cw-btn cw-red',undefined,row);b.type='button';b.dataset.edit='true';b.setAttribute('aria-label','删除选项 '+o.text);icon('fa-times',b);b.addEventListener('click',()=>{if(isSpinning)return;options.splice(index,1);changed();});});sync();}
+function renderHistory(){const wrap=get('history');wrap.textContent='';if(!history.length)node('p','cw-empty','还没有记录，点击转盘开始第一次抽取。',wrap);history.forEach(r=>{const row=node('div','cw-history-item',undefined,wrap);node('span','cw-prize',r.prize,row);node('time','cw-time',new Date(r.time).toLocaleString(),row).dateTime=r.time;});get('clear-history').disabled=!history.length;}
+function changed(){lastResult='';get('result').textContent='等待抽奖…';save(optionsKey,options);initWheel();renderOptions();}
+core.palette.forEach((color,i)=>{const b=node('button','cw-color',undefined,get('palette'));b.type='button';b.style.backgroundColor=color;b.dataset.edit='true';b.setAttribute('aria-label','选择配色 '+(i+1)+' '+color);b.addEventListener('click',()=>{if(!isSpinning)get('color').value=color;});});
+function add(){if(isSpinning)return;const text=get('input').value.trim(),color=get('color').value;if(!text){error('请输入选项内容。');get('input').focus();return;}if(text.length>40||options.length>=24){error('最多 24 个选项，每个选项最多 40 字符。');return;}if(!/^#[0-9a-f]{6}$/i.test(color)){error('请选择有效颜色。');return;}options.push({text,color});get('input').value='';get('color').value=core.palette[options.length%core.palette.length];changed();get('input').focus();}
+get('add').addEventListener('click',add);get('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add();}});
+function celebrate(){if(reduced.matches)return;const wrap=get('confetti');gsap.killTweensOf(Array.from(wrap.children));wrap.textContent='';for(let i=0;i<30;i++){const piece=node('span','cw-confetti',undefined,wrap);piece.style.left=Math.random()*100+'%';piece.style.backgroundColor=core.palette[i%core.palette.length];gsap.to(piece,{y:root.querySelector('.cw-stage').clientHeight+30,x:(Math.random()-.5)*100,rotation:Math.random()*540,opacity:0,duration:1.3+Math.random(),delay:Math.random()*.3,ease:'power1.in',onComplete:()=>piece.remove()});}}
+function complete(selected){
+ isSpinning=false;tween=null;tick.pause();
+ const indicated=wheel.getIndicatedSegmentNumber()-1;
+ if(indicated!==selected){lastResult='';get('result').textContent='请重新抽取';error('转盘停靠校验未通过，本次未记录。');sync();return;}
+ wheel.rotationAngle=((wheel.rotationAngle%360)+360)%360;wheel.draw();
+ lastResult=options[selected].text;get('result').textContent=lastResult;history.unshift({prize:lastResult,time:new Date().toISOString()});history=history.slice(0,10);save(historyKey,history);renderHistory();sync();audioPlay(success);celebrate();
+}
+get('spin').addEventListener('click',()=>{
+ if(isSpinning||!wheel||!options.length)return;
+ error('');message('');pauseAudio();
+ let selected;try{selected=core.randomIndex(options.length,window.crypto);}catch(_){error('无法生成随机结果，请重试。');return;}
+ wheel.rotationAngle=((wheel.rotationAngle%360)+360)%360;
+ const target=core.target(wheel.rotationAngle,selected,options.length,5);
+ isSpinning=true;lastResult='';get('result').textContent='抽奖中…';sync();lastTick=-1;
+ // GSAP 3 controls rotation directly; Winwheel remains the drawing and pointer engine.
+ try{tween=gsap.to(wheel,{rotationAngle:target,duration:reduced.matches?.15:4,ease:'power3.out',onUpdate:()=>{wheel.draw();if(!reduced.matches){const segment=wheel.getIndicatedSegmentNumber(),now=performance.now();if(segment!==lastTick&&now-lastTickTime>65){lastTick=segment;lastTickTime=now;audioPlay(tick);}}},onComplete:()=>complete(selected)});}catch(_){isSpinning=false;get('result').textContent='抽奖未完成';error('动画启动失败，请刷新后重试。');sync();}
+});
+get('clear-history').addEventListener('click',()=>{if(!history.length)return;if(!window.confirm('确定要清空最近的抽奖记录吗？'))return;history=[];save(historyKey,history);renderHistory();message('抽奖记录已清空。');});
+get('copy').addEventListener('click',async()=>{const text=lastResult;if(!text)return;try{if(!navigator.clipboard||!window.isSecureContext)throw new Error();await navigator.clipboard.writeText(text);message('已复制抽奖结果。');}catch(_){get('manual').hidden=false;get('manual-text').value=text;get('manual-text').focus();get('manual-text').select();message('请按 Ctrl+C（Mac：Command+C）或长按复制。');}});
+get('manual-close').addEventListener('click',()=>{get('manual').hidden=true;});
+window.addEventListener('pagehide',()=>{if(tween){tween.kill();tween=null;isSpinning=false;get('result').textContent='抽奖已中断，请重新开始';sync();}pauseAudio();if(window.gsap)gsap.killTweensOf(Array.from(get('confetti').children));get('confetti').textContent='';});
+initWheel();renderOptions();renderHistory();
+
+})();
+</script>
+
+</main>
+</body>
+</html>

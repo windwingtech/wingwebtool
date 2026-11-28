@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>哈希加密 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* MD5 */
+:where(#pane-1-hash) .badge-wrap {
+	display: inline-block;
+	white-space: normal;
+
+}
+:where(#pane-1-hash) .bottom-btn {
+	position: absolute;
+	bottom: 6px;
+}
+/* SHA */
+:where(#pane-2-hash) .btn-group .btn {
+    padding: 0.5rem 1rem;
+    transition: all 0.3s ease;
+}
+:where(#pane-2-hash) .btn-group .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+:where(#pane-2-hash) .btn-group .btn i {
+    margin-right: 0.4rem;
+}
+@media (max-width: 767px) {
+:where(#pane-2-hash) .btn-group-vertical .btn {
+        width: 100%;
+    }
+}
+/* 深色补丁 · MD5 */
+
+/* 深色补丁 · SHA */
+
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>哈希加密</h1>
+    <p class="tb-lead">MD5 与 SHA 系列（SHA-1/256/384/512）在线加密，支持大小写与批量计算。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-hash">MD5</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-hash">SHA</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-hash" data-slug="hash-s1" role="tabpanel">
+
+	
+
+<div class="row">
+
+	<div class="col-md-12">
+		
+				<div class="card">
+			<div class="card-header">
+			<div class="media">
+			<div class="media-body">
+			<h4 class="media-heading d-inline"><i class="fas fa-lock"></i> MD5 在线加密工具</h4>
+			
+            <a class="btn btn-outline-dark mr-sm-1" href="https://www.jyshare.com/crypto/" target="_blank"><i class="fas fa-list"></i> 更多加密工具</a>
+
+	
+
+
+	
+			</div>
+			</div>
+			</div>
+			<div class="card-body">
+			<div class="form-row">
+          
+            	<div class="col-md-6 border shadow-sm p-3 mb-2 bg-white ">
+					<div class="form-group mb-2 font-weight-bold text-secondary border-bottom" style="font-size: 16px;"><i class="fas fa-user-cog"></i> 输入要加密的数据</div>
+					<div class="form-group">
+						<textarea class="form-control" id="str" rows="5"></textarea>
+					</div>
+					<div class="btn-group" role="group" >
+					<button type="button" class="btn btn-primary" onclick="md5encode();"><i class="fas fa-lock"></i> MD5 加密</button>
+					<button type="button" class="btn btn-danger" onclick="hash_s1_Empty();"><i class="fas fa-trash"></i> 清空结果</button>
+					</div>
+						
+						
+				</div>
+			
+				<div class="col-md-6 border shadow-sm p-3 mb-2 bg-white align-middle">
+						<div class="form-group mb-3 font-weight-bold text-secondary border-bottom" style="font-size: 16px;"><i class="fas fa-check-circle"></i> 加密后的字符串
+							<div class="form-check form-check-inline">
+							<input class="form-check-input" type="checkbox" id="hash1__upperText" value="upper">
+							<label class="form-check-label" for="hash1__upperText">转为大写</label>
+							</div>
+						</div>
+
+
+						<div class="card">
+
+						<div class="card-body text-center">
+						<h2> <span class="font-weight-bold text-primary" id="estr">...</span></h2>
+							
+						</div>
+						<div class="card-footer text-muted">
+						<button type="button" class="btn btn-lg  btn-outline-dark mt-2 mb-2" id="hash1__copycode"><i class="fas fa-clone"></i> 复制</button>
+						</div>
+						</div>		
+					
+					</div>
+					
+				</div>
+				
+			</div>
+			</div>
+		
+
+	</div>
+	<div class="col-md-12 mt-2">
+	
+	<div id="hash1__about" class="card">
+		<div class="card-header"><h3>概述</h3></div>
+		<div class="card-body">
+		<p>MD5 由美国密码学家罗纳德·李维斯特（Ronald Linn Rivest）设计，于 1992 年公开，用以取代 MD4 算法。</p>
+<p>MD5（Message Digest Algorithm 5）是一种广泛使用的哈希函数，它将任意长度的输入消息映射为 128（16个字符(BYTES)）位的固定长度散列值。</p><p>MD5 常被用于对密码等敏感信息进行单向加密，以便存储在数据库中，而不需要存储原始明文密码。</p>
+
+<h3>MD5 算法的特点是：</h3>
+	<ul>
+<li>
+<strong>固定输出长度</strong>： 无论输入消息的长度如何，MD5 始终产生 128 位的散列值。</li>
+	<li>
+<strong>不可逆性</strong>： 由于是单向散列函数，不能通过散列值反推出原始消息。</li>
+	<li>
+<strong>唯一性</strong>： 不同的输入消息几乎不可能产生相同的 MD5 散列值。</li>
+	<li>
+<strong>快速性</strong>： 计算速度较快。</li></ul>
+<p>MD5 是输入不定长度信息，输出固定长度 128-bits 的算法，经过程序流程，生成四个 32 位数据，最后联合起来成为一个 128-bits 散列。基本方式为，求余、取余、调整长度、与链接变量进行循环运算，得出结果。</p>
+<p><img decoding="async" class="img-fluid" src="assets/vendor/adb82975f78fadf274513434ef2bf52f-afd9c887.png"></p>
+<p>
+一个 MD5 运算由类似的 64 次循环构成，分成 4 组 16 次。F 一个非线性函数；一个函数运算一次。Mi 表示一个 32-bits 的输入数据，Ki 表示一个 32-bits 常数，用来完成每次不同的计算。</p>
+<p><img decoding="async" class="img-fluid" src="assets/vendor/600px-MD5-f6b0742a.png"></p>
+<p>然而，由于 MD5 存在一些安全性问题，已经不再被推荐用于密码存储或数字签名等安全领域，因为它容易受到碰撞攻击，即两个不同的输入消息可能产生相同的散列值。</p>
+
+<p>以下是几种编程语言中常见的 MD5 加密的实现方式：</p>
+
+<h3>Python</h3><p>
+在 Python 中，你可以使用内置的 hashlib 模块来计算 MD5 散列值。</p>
+
+<pre>
+import hashlib
+
+data = "Hello, MD5!"
+md5_hash = hashlib.md5(data.encode()).hexdigest()
+print(md5_hash)</pre>
+<h3>Java</h3><p>
+在 Java 中，你可以使用 java.security.MessageDigest 类来计算 MD5 散列值。</p>
+
+<pre>
+import java.security.MessageDigest;
+
+public class MD5Example {
+    public static void main(String[] args) throws Exception {
+        String data = "Hello, MD5!";
+        MessageDigest md = MessageDigest.getInstance("MD5");
+        byte[] md5Bytes = md.digest(data.getBytes());
+
+        StringBuilder result = new StringBuilder();
+        for (byte b : md5Bytes) {
+            result.append(String.format("%02x", b));
+        }
+
+        System.out.println(result.toString());
+    }
+}</pre><h3>
+JavaScript (Node.js)</h3><p>
+在 JavaScript 中，你可以使用 crypto 模块来计算 MD5 散列值。</p>
+<pre>
+const crypto = require('crypto');
+
+const data = 'Hello, MD5!';
+const md5_hash = crypto.createHash('md5').update(data).digest('hex');
+console.log(md5_hash);</pre>
+<h3>PHP</h3><p>
+在 PHP 中，你可以使用 md5 函数来计算 MD5 散列值。</p>
+
+<pre>
+$data = 'Hello, MD5!';
+$md5_hash = md5($data);
+echo $md5_hash;</pre>
+<p>这些示例演示了如何在不同的编程语言中计算 MD5 散列值。请注意，MD5 现在不再是密码安全的首选算法，因此在安全应用中，应考虑使用更强大的散列算法，如 SHA-256 或 SHA-3。</p>		</div>
+	</div>
+	</div>
+</div>
+
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-hash" data-slug="hash-s2" role="tabpanel">
+
+	
+<div class="row">
+	<div class="col-md-12">
+				<div class="card">
+			<div class="card-header">
+				<h4 class="d-inline"><i class="fas fa-fingerprint"></i> SHA 在线加密工具</h4>
+			    <a class="btn btn-outline-dark mr-sm-1" href="https://www.jyshare.com/crypto/" target="_blank"><i class="fas fa-list"></i> 更多加密工具</a>
+			</div>
+			<div class="card-body">
+				<div class="form-row">
+					<div class="col-md-6 border shadow-sm p-3 mb-2 bg-white ">
+						<div class="form-group mb-2 font-weight-bold text-secondary border-bottom" style="font-size: 16px;">
+							<i class="fas fa-user-cog"></i> 输入要加密的数据
+						</div>
+						<div class="form-group">
+							<textarea id="message_source" name="RawJson" class="form-control json_input" rows="6" style="width: 100%;" spellcheck="false" placeholder="请输入需要编码字符串"></textarea>
+						</div>
+						
+
+						<div class="btn-group" role="group" aria-label="Hash 加密操作">
+							<button type="button" class="btn btn-primary" onclick="hash('sha1');" title="SHA1 加密">
+								<i class="fas fa-lock"></i> SHA1
+							</button>
+							<button type="button" class="btn btn-primary" onclick="hash('sha256');" title="SHA256 加密">
+								<i class="fas fa-shield-alt"></i> SHA256
+							</button>
+							<button type="button" class="btn btn-primary" onclick="hash('sha512');" title="SHA512 加密">
+								<i class="fas fa-key"></i> SHA512
+							</button>
+							<button type="button" class="btn btn-danger" onclick="hash_s2_Empty();" title="清空结果">
+								<i class="fas fa-trash-alt"></i> 清空
+							</button>
+						</div>
+				
+					</div>
+					<div class="col-md-6 border shadow-sm p-3 mb-2 bg-white ">
+						<div class="form-group mb-3 font-weight-bold text-secondary border-bottom" style="font-size: 16px;">
+							<i class="fas fa-check-circle"></i> 加密后的字符串
+							<div class="form-check form-check-inline">
+								<input class="form-check-input" type="checkbox" id="upperText" value="upper">
+								<label class="form-check-label" for="upperText">转为大写</label>
+							</div>
+						</div>
+						<div class="card">
+							<div class="card-body text-center">
+								<h2><span class="font-weight-bold text-primary" id="hash_result">...</span></h2>
+							</div>
+							<div class="card-footer text-muted">
+								<button type="button" class="btn btn-lg btn-outline-dark mt-2 mb-2" id="copycode">
+									<i class="fas fa-clone"></i> 复制
+								</button>
+							</div>
+						</div>		
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-12 mt-2">
+		<div id="about" class="card">
+			<div class="card-header"><h3>概述</h3></div>
+			<div class="card-body">
+				<p>SHA（Secure Hash Algorithm）是一组密码学哈希函数，用于将任意长度的数据转换成固定长度的哈希值。SHA算法广泛用于数据完整性验证、数字签名、密码学安全等领域。</p><p>SHA家族包括多个版本，其中较常见的有SHA-1、SHA-256、SHA-384和SHA-512等。</p>
+<p>安全散列算法（英语：Secure Hash Algorithm，缩写为SHA）是一个密码散列函数家族，是 FIPS 所认证的安全散列算法。能计算出一个数字消息所对应到的，长度固定的字符串（又称消息摘要）的算法。且若输入的消息不同，它们对应到不同字符串的几率很高。</p>
+<ul><li><p><strong>哈希函数特性：</strong> SHA是一种单向散列函数，即对于给定的输入，可以迅速生成一个哈希值，但从哈希值反推出原始输入几乎是不可能的。这种性质对于密码学应用至关重要，因为它确保了哈希值的不可逆性。</p></li><li><p><strong>SHA-1：</strong> SHA-1是最早的SHA版本，产生160位（20字节）的哈希值。然而，由于存在安全漏洞，SHA-1已经被认为是不安全的，不再推荐使用。</p></li><li><p><strong>SHA-256、SHA-384、SHA-512：</strong> 这些版本产生更长的哈希值，分别是256位、384位和512位。这些版本提供更高的安全性，适用于不同的安全需求。例如，SHA-256通常用于数字签名和数据完整性验证。</p></li><li><p><strong>安全性：</strong> SHA算法的安全性建立在哈希碰撞的难解性基础上。哈希碰撞是指两个不同的输入产生相同的哈希值。在密码学中，算法被认为是安全的，如果找到碰撞的难度很大，使攻击者几乎不可能通过已知的方法找到两个不同的输入得到相同的哈希值。</p></li><li><p><strong>应用领域：</strong> SHA算法广泛应用于数字签名、证书生成、密码存储、数据完整性验证等领域。例如，在数字证书中，使用SHA算法生成证书的摘要，以确保证书的完整性和合法性。</p></li></ul>
+<p>SHA 家族的算法，由美国国家安全局（NSA）所设计，并由美国国家标准与技术研究院（NIST）发布，是美国的政府标准，其分别是：</p>
+	<li>
+SHA<ul>
+-0：1993年发布，当时称做安全散列标准（Secure Hash Standard），发布之后很快就被NSA撤回，是SHA-1的前身。</li>
+	<li>
+SHA-1：1995 年发布，SHA-1 在许多安全协议中广为使用，包括TLS、GnuPG、SSH、S/MIME和IPsec，是MD5的后继者。但SHA-1的安全性在2010年以后已经不被大多数的加密场景所接受。2017年荷兰密码学研究小组CWI和Google正式宣布攻破了SHA-1。</li>
+	<li>
+SHA-2：2001年发布，包括 SHA-224、SHA-256、SHA-384、SHA-512、SHA-512/224、SHA-512/256。SHA-2 目前没有出现明显的弱点。虽然至今尚未出现对 SHA-2 有效的攻击，但它的算法跟 SHA-1 基本上仍然相似。</li>
+	<li>
+SHA-3：2015 年正式发布，由于对 MD5 出现成功的破解，以及对 SHA-0 和 SHA-1 出现理论上破解的方法，NIST 感觉需要一个与之前算法不同的，可替换的加密散列算法，也就是现在的 SHA-3。</li></ul><h3>SHA 函数对比</h3>
+<p>下表中的中继散列值（internal state）表示对每个资料区块压缩散列过后的中继值（internal hash sum）。</p>
+
+
+<p><img decoding="async" class="img-fluid" src="assets/vendor/91eec25859069430ddcde5e6883edc22-2fda5367.png"></p>
+
+			</div>
+		</div>
+	</div>
+	
+	
+</div>
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="hash-s1">[{"code": "\nvar CryptoJS=CryptoJS||function(o,q){var l={},m=l.lib={},n=m.Base=function(){function a(){}return{extend:function(e){a.prototype=this;var c=new a;e&&c.mixIn(e);c.$super=this;return c},create:function(){var a=this.extend();a.init.apply(a,arguments);return a},init:function(){},mixIn:function(a){for(var c in a)a.hasOwnProperty(c)&&(this[c]=a[c]);a.hasOwnProperty(\"toString\")&&(this.toString=a.toString)},clone:function(){return this.$super.extend(this)}}}(),j=m.WordArray=n.extend({init:function(a,e){a=\nthis.words=a||[];this.sigBytes=e!=q?e:4*a.length},toString:function(a){return(a||r).stringify(this)},concat:function(a){var e=this.words,c=a.words,d=this.sigBytes,a=a.sigBytes;this.clamp();if(d%4)for(var b=0;b<a;b++)e[d+b>>>2]|=(c[b>>>2]>>>24-8*(b%4)&255)<<24-8*((d+b)%4);else if(65535<c.length)for(b=0;b<a;b+=4)e[d+b>>>2]=c[b>>>2];else e.push.apply(e,c);this.sigBytes+=a;return this},clamp:function(){var a=this.words,e=this.sigBytes;a[e>>>2]&=4294967295<<32-8*(e%4);a.length=o.ceil(e/4)},clone:function(){var a=\nn.clone.call(this);a.words=this.words.slice(0);return a},random:function(a){for(var e=[],c=0;c<a;c+=4)e.push(4294967296*o.random()|0);return j.create(e,a)}}),k=l.enc={},r=k.Hex={stringify:function(a){for(var e=a.words,a=a.sigBytes,c=[],d=0;d<a;d++){var b=e[d>>>2]>>>24-8*(d%4)&255;c.push((b>>>4).toString(16));c.push((b&15).toString(16))}return c.join(\"\")},parse:function(a){for(var b=a.length,c=[],d=0;d<b;d+=2)c[d>>>3]|=parseInt(a.substr(d,2),16)<<24-4*(d%8);return j.create(c,b/2)}},p=k.Latin1={stringify:function(a){for(var b=\na.words,a=a.sigBytes,c=[],d=0;d<a;d++)c.push(String.fromCharCode(b[d>>>2]>>>24-8*(d%4)&255));return c.join(\"\")},parse:function(a){for(var b=a.length,c=[],d=0;d<b;d++)c[d>>>2]|=(a.charCodeAt(d)&255)<<24-8*(d%4);return j.create(c,b)}},h=k.Utf8={stringify:function(a){try{return decodeURIComponent(escape(p.stringify(a)))}catch(b){throw Error(\"Malformed UTF-8 data\");}},parse:function(a){return p.parse(unescape(encodeURIComponent(a)))}},b=m.BufferedBlockAlgorithm=n.extend({reset:function(){this._data=j.create();\nthis._nDataBytes=0},_append:function(a){\"string\"==typeof a&&(a=h.parse(a));this._data.concat(a);this._nDataBytes+=a.sigBytes},_process:function(a){var b=this._data,c=b.words,d=b.sigBytes,f=this.blockSize,i=d/(4*f),i=a?o.ceil(i):o.max((i|0)-this._minBufferSize,0),a=i*f,d=o.min(4*a,d);if(a){for(var h=0;h<a;h+=f)this._doProcessBlock(c,h);h=c.splice(0,a);b.sigBytes-=d}return j.create(h,d)},clone:function(){var a=n.clone.call(this);a._data=this._data.clone();return a},_minBufferSize:0});m.Hasher=b.extend({init:function(){this.reset()},\nreset:function(){b.reset.call(this);this._doReset()},update:function(a){this._append(a);this._process();return this},finalize:function(a){a&&this._append(a);this._doFinalize();return this._hash},clone:function(){var a=b.clone.call(this);a._hash=this._hash.clone();return a},blockSize:16,_createHelper:function(a){return function(b,c){return a.create(c).finalize(b)}},_createHmacHelper:function(a){return function(b,c){return f.HMAC.create(a,c).finalize(b)}}});var f=l.algo={};return l}(Math);\n(function(o){function q(b,f,a,e,c,d,g){b=b+(f&a|~f&e)+c+g;return(b<<d|b>>>32-d)+f}function l(b,f,a,e,c,d,g){b=b+(f&e|a&~e)+c+g;return(b<<d|b>>>32-d)+f}function m(b,f,a,e,c,d,g){b=b+(f^a^e)+c+g;return(b<<d|b>>>32-d)+f}function n(b,f,a,e,c,d,g){b=b+(a^(f|~e))+c+g;return(b<<d|b>>>32-d)+f}var j=CryptoJS,k=j.lib,r=k.WordArray,k=k.Hasher,p=j.algo,h=[];(function(){for(var b=0;64>b;b++)h[b]=4294967296*o.abs(o.sin(b+1))|0})();p=p.MD5=k.extend({_doReset:function(){this._hash=r.create([1732584193,4023233417,\n2562383102,271733878])},_doProcessBlock:function(b,f){for(var a=0;16>a;a++){var e=f+a,c=b[e];b[e]=(c<<8|c>>>24)&16711935|(c<<24|c>>>8)&4278255360}for(var e=this._hash.words,c=e[0],d=e[1],g=e[2],i=e[3],a=0;64>a;a+=4)16>a?(c=q(c,d,g,i,b[f+a],7,h[a]),i=q(i,c,d,g,b[f+a+1],12,h[a+1]),g=q(g,i,c,d,b[f+a+2],17,h[a+2]),d=q(d,g,i,c,b[f+a+3],22,h[a+3])):32>a?(c=l(c,d,g,i,b[f+(a+1)%16],5,h[a]),i=l(i,c,d,g,b[f+(a+6)%16],9,h[a+1]),g=l(g,i,c,d,b[f+(a+11)%16],14,h[a+2]),d=l(d,g,i,c,b[f+a%16],20,h[a+3])):48>a?(c=\nm(c,d,g,i,b[f+(3*a+5)%16],4,h[a]),i=m(i,c,d,g,b[f+(3*a+8)%16],11,h[a+1]),g=m(g,i,c,d,b[f+(3*a+11)%16],16,h[a+2]),d=m(d,g,i,c,b[f+(3*a+14)%16],23,h[a+3])):(c=n(c,d,g,i,b[f+3*a%16],6,h[a]),i=n(i,c,d,g,b[f+(3*a+7)%16],10,h[a+1]),g=n(g,i,c,d,b[f+(3*a+14)%16],15,h[a+2]),d=n(d,g,i,c,b[f+(3*a+5)%16],21,h[a+3]));e[0]=e[0]+c|0;e[1]=e[1]+d|0;e[2]=e[2]+g|0;e[3]=e[3]+i|0},_doFinalize:function(){var b=this._data,f=b.words,a=8*this._nDataBytes,e=8*b.sigBytes;f[e>>>5]|=128<<24-e%32;f[(e+64>>>9<<4)+14]=(a<<8|a>>>\n24)&16711935|(a<<24|a>>>8)&4278255360;b.sigBytes=4*(f.length+1);this._process();b=this._hash.words;for(f=0;4>f;f++)a=b[f],b[f]=(a<<8|a>>>24)&16711935|(a<<24|a>>>8)&4278255360}});j.MD5=k._createHelper(p);j.HmacMD5=k._createHmacHelper(p)})(Math);\n"}, {"code": "\n\n$(function() {\n\t$(\"#hash1__upperText\").change(function(){\n      // 使用 :checked 选择器判断复选框是否选中\n      if($(this).is(\":checked\")){\n\t\tmd5encode();\n\t\tvar uppercaseString = $(\"#estr\").text().toUpperCase();\n        $(\"#estr\").text(uppercaseString);\n      } else {\n        md5encode();\n\t\tvar lowercaseString = $(\"#estr\").text().toLowerCase();\n\t\t$(\"#estr\").text(lowercaseString);\n      }\n    });\n\n})\nfunction md5encode(){\n    $(\"#estr\").text(CryptoJS.MD5($(\"#str\").val()));\n}\n\t\n\n\n\tfunction hash_s1_Empty() {\n\tdocument.getElementById('str').value = '';\n\t$(\"#estr\").text('...');\n\tdocument.getElementById('str').select();\n}\n\nfunction hash_s1_GetFocus() {\n\t\tdocument.getElementById('str').focus();\n}\n\nnew ClipboardJS('#hash1__copycode', {\n    text: function(trigger) {\n        return  $(\"#estr\").text();\n    }\n}).on('success', function(e) {\n   $(\"#hash1__copycode\").text('已复制');\n   setTimeout(function() { \n      $(\"#hash1__copycode\").html('<i class=\"fa fa-copy\"><\/i> 复制')\n   }, 2000);\n   e.clearSelection();\n}).on('error', function(e) {\n    alert('Error!');\n});\n\n"}]</script>
+<script type="application/json" data-tb-scripts="hash-s2">[{"code": "\n\t\tfunction hash(type, flag) {\n\t\t\tif (!flag) $(\".buttonSelected\").removeClass(\"buttonSelected\");\n\t\t\tswitch (type) {\n\t\t\t\tcase \"sha1\":\n\t\t\t\t\t$(\"#hash_result\").text(CryptoJS.SHA1($(\"#message_source\").val()));\n\t\t\t\t\tbreak;\n\t\t\t\tcase \"sha224\":\n\t\t\t\t\t$(\"#hash_result\").text(CryptoJS.SHA224($(\"#message_source\").val()));\n\t\t\t\t\tbreak;\n\t\t\t\tcase \"sha256\":\n\t\t\t\t\t$(\"#hash_result\").text(CryptoJS.SHA256($(\"#message_source\").val()));\n\t\t\t\t\tbreak;\n\t\t\t\tcase \"sha384\":\n\t\t\t\t\t$(\"#hash_result\").text(CryptoJS.SHA384($(\"#message_source\").val()));\n\t\t\t\t\tbreak;\n\t\t\t\tcase \"sha512\":\n\t\t\t\t\t$(\"#hash_result\").text(CryptoJS.SHA512($(\"#message_source\").val()));\n\t\t\t\t\tbreak;\n\t\t\t\tcase \"md5\":\n\t\t\t\t\t$(\"#hash_result\").text(CryptoJS.MD5($(\"#message_source\").val()));\n\t\t\t\t\tbreak;\n\t\t\t\tcase \"hmacsha1\":\n\t\t\t\t\t$(\"#hash_result\").text(CryptoJS.HmacSHA1($(\"#message_source\").val()));\n\t\t\t\t\tbreak;\n\t\t\t\tcase \"hmacsha224\":\n\t\t\t\t\t$(\"#hash_result\").text(CryptoJS.HmacSHA224($(\"#message_source\").val()));\n\t\t\t\t\tbreak;\n\t\t\t\tcase \"hmacsha256\":\n\t\t\t\t\t$(\"#hash_result\").text(CryptoJS.HmacSHA256($(\"#message_source\").val()));\n\t\t\t\t\tbreak;\n\t\t\t\tcase \"hmacsha384\":\n\t\t\t\t\t$(\"#hash_result\").text(CryptoJS.HmacSHA384($(\"#message_source\").val()));\n\t\t\t\t\tbreak;\n\t\t\t\tcase \"hmacsha512\":\n\t\t\t\t\t$(\"#hash_result\").text(CryptoJS.HmacSHA512($(\"#message_source\").val()));\n\t\t\t\t\tbreak;\n\t\t\t\tcase \"hmacmd5\":\n\t\t\t\t\t$(\"#hash_result\").text(CryptoJS.HmacMD5($(\"#message_source\").val()));\n\t\t\t\t\tbreak;\n\t\t\t\tcase \"pbkdf2\":\n\t\t\t\t\tif (isNAN($(\"#iterations\").val())) {\n\t\t\t\t\t\tvar salt = CryptoJS.enc.Utf8.parse($(\"#salt\").val());\n\t\t\t\t\t\tvar hash_str_pbkdf2 = CryptoJS.PBKDF2(\n\t\t\t\t\t\t\t$(\"#message_source\").val(), salt,\n\t\t\t\t\t\t\t{ keySize: parseInt($(\"#key_size\").val()), iterations: parseInt($(\"#iterations\").val()) }\n\t\t\t\t\t\t);\n\t\t\t\t\t\t$(\"#hash_result\").val(hash_str_pbkdf2);\n\t\t\t\t\t} else {\n\t\t\t\t\t\talert(\"迭代次数必须为数字\");\n\t\t\t\t\t\t$(\"#salt\").val(\"\");\n\t\t\t\t\t}\n\t\t\t\t\tbreak;\n\t\t\t}\n\t\t}\n\t\tfunction hash_s2_Empty() {\n\t\t\t$('#hash_result').text('...');\n\t\t\tdocument.getElementById('message_source').value = '';\n\t\t\tdocument.getElementById('hash_result').select();\n\t\t}\n\t\tfunction hash_s2_GetFocus() {\n\t\t\tdocument.getElementById('content').focus();\n\t\t}\n\t\t$(function() {\n\t\t\t$(\"#upperText\").change(function() {\n\t\t\t\tif ($(this).is(\":checked\")) {\n\t\t\t\t\tvar uppercaseString = $(\"#hash_result\").text().toUpperCase();\n\t\t\t\t\t$(\"#hash_result\").text(uppercaseString);\n\t\t\t\t} else {\n\t\t\t\t\tvar lowercaseString = $(\"#hash_result\").text().toLowerCase();\n\t\t\t\t\t$(\"#hash_result\").text(lowercaseString);\n\t\t\t\t}\n\t\t\t});\n\t\t});\n\t\tnew ClipboardJS('#copycode', {\n\t\t\ttext: function(trigger) {\n\t\t\t\treturn $(\"#hash_result\").text();\n\t\t\t}\n\t\t}).on('success', function(e) {\n\t\t\t$(\"#copycode\").text('已复制');\n\t\t\tsetTimeout(function() {\n\t\t\t\t$(\"#copycode\").html('<i class=\"fa fa-copy\"><\/i> 复制')\n\t\t\t}, 2000);\n\t\t\te.clearSelection();\n\t\t}).on('error', function(e) {\n\t\t\talert('Error!');\n\t\t});\n\t"}]</script>
+<script src="assets/vendor/crypto-js.min-befcba15.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

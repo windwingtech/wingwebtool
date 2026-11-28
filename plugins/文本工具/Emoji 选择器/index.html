@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emoji 选择器 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-shell { max-width: none; margin: 0 auto; }
+
+.ep-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .ep-wrap { grid-template-columns: minmax(0, 1fr); } }
+.ep-main {
+  border: 1px solid var(--border); border-radius: 14px;
+  background-color: var(--panel); padding: 14px 16px 16px;
+}
+.ep-search-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.ep-input {
+  flex: 1 1 220px; min-width: 150px; padding: 9px 12px;
+  border: 1px solid var(--border); border-radius: 9px;
+  background-color: var(--panel-2); color: var(--text); font: inherit; font-size: 13px;
+}
+.ep-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(85,99,239,.16); }
+.ep-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.ep-cat {
+  padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel-2); color: var(--dim); font: inherit; font-size: 12.5px;
+  cursor: pointer; transition: .15s;
+}
+.ep-cat:hover { color: var(--text); border-color: var(--dim); }
+.ep-cat.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ep-cat span { opacity: .7; font-size: 11px; margin-left: 3px; }
+.ep-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 6px;
+  max-height: 540px; overflow: auto; padding: 4px;
+}
+.ep-item {
+  display: flex; align-items: center; justify-content: center; height: 46px;
+  font-size: 24px; line-height: 1; border: 1px solid transparent; border-radius: 9px;
+  background-color: var(--panel-2); cursor: pointer; transition: .12s; padding: 0;
+}
+.ep-item:hover { border-color: var(--accent); background-color: var(--panel); transform: translateY(-1px); }
+.ep-item:active { transform: scale(.94); }
+.ep-empty { grid-column: 1 / -1; padding: 44px 0; text-align: center; color: var(--dim); font-size: 13px; }
+.ep-side { display: flex; flex-direction: column; gap: 12px; }
+.ep-card { border: 1px solid var(--border); border-radius: 14px; background-color: var(--panel); padding: 14px 16px; }
+.ep-card h3 { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .5px; color: var(--dim); }
+.ep-preview { display: flex; align-items: center; gap: 14px; min-height: 54px; }
+.ep-big { font-size: 42px; line-height: 1.25; }
+.ep-name { font-size: 15px; font-weight: 700; color: var(--text); }
+.ep-en {
+  margin: 3px 0 0; font-size: 12px; color: var(--dim); line-height: 1.5; word-break: break-word;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+.ep-code {
+  margin: 4px 0 0; font-size: 12px; color: var(--dim);
+  font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-all;
+}
+.ep-cat-label { margin: 10px 0 0; font-size: 12px; color: var(--dim); }
+.ep-cat-label b { color: var(--accent); font-weight: 600; }
+.ep-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0; }
+.ep-tag {
+  padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border);
+  background-color: var(--panel-2); color: var(--dim); font-size: 11px; line-height: 1.6;
+}
+.ep-hint { margin: 10px 0 0; font-size: 12px; color: var(--dim); }
+.ep-tones { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.ep-tone {
+  width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border);
+  background-color: var(--panel-2); font-size: 18px; line-height: 1; cursor: pointer; padding: 0;
+}
+.ep-tone:hover { border-color: var(--accent); background-color: var(--panel); }
+.ep-chips {
+  display: flex; flex-wrap: wrap; gap: 6px; min-height: 48px; padding: 8px;
+  border: 1px dashed var(--border); border-radius: 10px; background-color: var(--panel-2);
+}
+.ep-chip {
+  display: inline-flex; align-items: center; gap: 3px; height: 32px; padding: 0 8px;
+  border-radius: 8px; border: 1px solid var(--border); background-color: var(--panel);
+  font-size: 19px; line-height: 1; cursor: pointer;
+}
+.ep-chip i { font-size: 10px; color: #e5534b; }
+.ep-chip:hover { border-color: #e5534b; }
+.ep-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.ep-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px;
+  background-color: var(--panel-2); color: var(--text); font: inherit; font-size: 12.5px;
+  font-weight: 600; cursor: pointer; transition: .15s;
+}
+.ep-btn:hover { border-color: var(--accent); color: var(--accent); }
+.ep-btn-primary { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ep-btn-primary:hover { color: var(--on-accent); opacity: .88; }
+.ep-stat { margin: 10px 0 0; font-size: 12px; color: var(--dim); }
+.ep-stat b { color: var(--text); }
+.ep-msg { margin: 6px 0 0; font-size: 12px; color: var(--dim); min-height: 16px; }
+.ep-msg.is-ok { color: #2e9e6b; }
+.ep-msg.is-err { color: #e5534b; }
+
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>Emoji 选择器</h1>
+    <p class="tb-lead">按分类浏览、搜索表情符号，支持中文名 / 英文名 / 标签检索、肤色变体、多选批量复制与导出。</p>
+  </header>
+  <main class="tool-body">
+    <div class="ep-wrap">
+      <section class="ep-main">
+        <div class="ep-search-row">
+          <input type="search" class="ep-input" id="ep-search" placeholder="搜索中文名 / English / 标签，例如：笑、heart、动物、旗帜……" autocomplete="off">
+          <button type="button" class="ep-btn" id="ep-reset"><i class="fas fa-undo"></i> 重置</button>
+        </div>
+        <div class="ep-cats" id="ep-cats"></div>
+        <div class="ep-grid" id="ep-grid"></div>
+        <div class="ep-stat" id="ep-stat"></div>
+      </section>
+      <aside class="ep-side">
+        <div class="ep-card">
+          <h3>表情详情</h3>
+          <div class="ep-preview">
+            <div class="ep-big" id="ep-big">🙂</div>
+            <div style="min-width:0;">
+              <div class="ep-name" id="ep-name">微笑</div>
+              <div class="ep-en" id="ep-en">slightly smiling face</div>
+              <div class="ep-code" id="ep-code">U+1F642</div>
+            </div>
+          </div>
+          <div class="ep-cat-label">分类：<b id="ep-cat">笑脸与情绪</b></div>
+          <div class="ep-tags" id="ep-tags"></div>
+          <div class="ep-tones" id="ep-tones" style="display:none;"></div>
+          <p class="ep-hint" id="ep-hint">点击左侧任意表情即可复制并加入已选列表。</p>
+        </div>
+        <div class="ep-card">
+          <h3>已选表情</h3>
+          <div class="ep-chips" id="ep-chips"></div>
+          <div class="ep-bar">
+            <button type="button" class="ep-btn ep-btn-primary" id="ep-copy"><i class="far fa-copy"></i> 复制全部</button>
+            <button type="button" class="ep-btn" id="ep-download"><i class="fas fa-download"></i> 导出</button>
+            <button type="button" class="ep-btn" id="ep-clear"><i class="fas fa-eraser"></i> 清空</button>
+          </div>
+          <div class="ep-msg" id="ep-msg"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script src="assets/emoji-data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var CATS = (window.EMOJI_CATS || []).map(function (c) { return { id: c[0], name: c[1] }; });
+  var TONE_MAP = window.EMOJI_TONES || {};
+  var ALL = (window.EMOJI_ITEMS || []).map(function (it, i) {
+    return {
+      id: i, ch: it[0], zh: it[1], en: it[2],
+      tags: it[3] || [], cat: it[4], hot: it[5] || 0
+    };
+  });
+  var TOTAL = ALL.length;
+  var HOT = ALL.filter(function (it) { return it.hot > 0; })
+    .sort(function (a, b) { return a.hot - b.hot; });
+  var COUNTS = [];
+  ALL.forEach(function (it) { COUNTS[it.cat] = (COUNTS[it.cat] || 0) + 1; });
+
+  var $ = function (id) { return document.getElementById(id); };
+  var grid = $('ep-grid');
+  var catsBox = $('ep-cats');
+  var state = { cat: 'common', query: '', selected: [] };
+  var current = null;
+
+  function catOf(it) {
+    var c = CATS[it.cat];
+    return c ? c.name : '未分类';
+  }
+
+  function setMsg(text, type) {
+    var el = $('ep-msg');
+    el.textContent = text || '';
+    el.className = 'ep-msg' + (type ? ' is-' + type : '');
+  }
+
+  function renderCats() {
+    catsBox.innerHTML = '';
+    CATS.forEach(function (cat, i) {
+      var n = i === 0 ? HOT.length : (COUNTS[i] || 0);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ep-cat' + (cat.id === state.cat ? ' is-active' : '');
+      b.appendChild(document.createTextNode(cat.name));
+      var cnt = document.createElement('span');
+      cnt.textContent = n;
+      b.appendChild(cnt);
+      b.addEventListener('click', function () {
+        state.cat = cat.id;
+        state.query = '';
+        $('ep-search').value = '';
+        renderCats();
+        renderGrid();
+      });
+      catsBox.appendChild(b);
+    });
+  }
+
+  function matches(it, q, raw) {
+    if (it.ch === raw || it.ch.indexOf(raw) >= 0) return true;
+    if (it.zh.toLowerCase().indexOf(q) >= 0) return true;
+    if (it.en.toLowerCase().indexOf(q) >= 0) return true;
+    if (catOf(it).indexOf(q) >= 0) return true;
+    for (var i = 0; i < it.tags.length; i++) {
+      if (String(it.tags[i]).toLowerCase().indexOf(q) >= 0) return true;
+    }
+    return false;
+  }
+
+  function renderGrid() {
+    var raw = state.query.trim();
+    var q = raw.toLowerCase();
+    var catIdx = -1;
+    CATS.forEach(function (c, i) { if (c.id === state.cat) catIdx = i; });
+
+    var list;
+    if (q) {
+      list = ALL.filter(function (it) { return matches(it, q, raw); });
+    } else if (catIdx === 0) {
+      list = HOT;
+    } else {
+      list = ALL.filter(function (it) { return it.cat === catIdx; });
+    }
+
+    grid.innerHTML = '';
+    if (!list.length) {
+      var empty = document.createElement('div');
+      empty.className = 'ep-empty';
+      empty.textContent = '没有找到匹配的表情，换个关键词试试。';
+      grid.appendChild(empty);
+    } else {
+      var frag = document.createDocumentFragment();
+      list.forEach(function (it) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ep-item';
+        b.textContent = it.ch;
+        b.title = it.zh + ' · ' + it.en;
+        b.addEventListener('click', function () { pick(it); });
+        frag.appendChild(b);
+      });
+      grid.appendChild(frag);
+    }
+
+    var name = catIdx >= 0 ? CATS[catIdx].name : '';
+    $('ep-stat').innerHTML = q
+      ? '搜索到 <b>' + list.length + '</b> 个表情 · 词库共 <b>' + TOTAL + '</b> 个'
+      : (catIdx === 0
+        ? '常用精选 <b>' + list.length + '</b> 个 · 词库共 <b>' + TOTAL + '</b> 个'
+        : '「' + name + '」<b>' + list.length + '</b> 个 · 词库共 <b>' + TOTAL + '</b> 个');
+  }
+
+  function codePoints(ch) {
+    var out = [];
+    for (var i = 0; i < ch.length; i++) {
+      var code = ch.codePointAt(i);
+      out.push('U+' + code.toString(16).toUpperCase());
+      if (code > 0xffff) i++;
+    }
+    return out.join(' ');
+  }
+
+  function renderTags(tags) {
+    var box = $('ep-tags');
+    box.innerHTML = '';
+    if (!tags || !tags.length) {
+      var none = document.createElement('span');
+      none.className = 'ep-tag';
+      none.textContent = '无标签';
+      box.appendChild(none);
+      return;
+    }
+    tags.forEach(function (t) {
+      var s = document.createElement('span');
+      s.className = 'ep-tag';
+      s.textContent = t;
+      box.appendChild(s);
+    });
+  }
+
+  function renderTones(it) {
+    var tones = TONE_MAP[it.ch] || [];
+    var toneBox = $('ep-tones');
+    toneBox.innerHTML = '';
+    if (!tones.length) {
+      toneBox.style.display = 'none';
+      return;
+    }
+    toneBox.style.display = 'flex';
+    var label = document.createElement('span');
+    label.textContent = '肤色：';
+    label.style.cssText = 'font-size:12px;color:var(--dim);align-self:center;';
+    toneBox.appendChild(label);
+    tones.forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ep-tone';
+      b.textContent = t;
+      b.title = '复制 ' + t;
+      b.addEventListener('click', function () { add(t); });
+      toneBox.appendChild(b);
+    });
+  }
+
+  function pick(it, silent) {
+    current = it;
+    $('ep-big').textContent = it.ch;
+    $('ep-name').textContent = it.zh || '未命名表情';
+    $('ep-en').textContent = it.en || '';
+    $('ep-code').textContent = codePoints(it.ch);
+    $('ep-cat').textContent = catOf(it);
+    renderTags(it.tags);
+    renderTones(it);
+    if (silent) return;
+    add(it.ch);
+  }
+
+  function add(ch) {
+    state.selected.push(ch);
+    renderChips();
+    copyText(ch, false);
+    setMsg('已加入：' + ch + '（同时复制到剪贴板）', 'ok');
+  }
+
+  function renderChips() {
+    var box = $('ep-chips');
+    box.innerHTML = '';
+    if (!state.selected.length) {
+      var tip = document.createElement('span');
+      tip.style.cssText = 'font-size:12px;color:var(--dim);align-self:center;padding-left:4px;';
+      tip.textContent = '还没有选择表情';
+      box.appendChild(tip);
+      return;
+    }
+    state.selected.forEach(function (ch, idx) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'ep-chip';
+      chip.title = '点击移除';
+      chip.textContent = ch;
+      var x = document.createElement('i');
+      x.className = 'fas fa-times';
+      chip.appendChild(x);
+      chip.addEventListener('click', function () {
+        state.selected.splice(idx, 1);
+        renderChips();
+      });
+      box.appendChild(chip);
+    });
+  }
+
+  function copyText(text, report) {
+    var done = function () { if (report) setMsg('已复制 ' + Array.from(text).length + ' 个表情字符', 'ok'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+    } else {
+      fallback(text, done);
+    }
+  }
+
+  function fallback(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { setMsg('复制失败，请手动复制。', 'err'); }
+    document.body.removeChild(ta);
+  }
+
+  $('ep-search').addEventListener('input', function () {
+    state.query = this.value || '';
+    renderGrid();
+  });
+  $('ep-reset').addEventListener('click', function () {
+    $('ep-search').value = '';
+    state.query = '';
+    state.cat = 'common';
+    renderCats();
+    renderGrid();
+    setMsg('');
+  });
+  $('ep-copy').addEventListener('click', function () {
+    if (!state.selected.length) { setMsg('还没有选择任何表情。', 'err'); return; }
+    copyText(state.selected.join(''), true);
+  });
+  $('ep-clear').addEventListener('click', function () {
+    state.selected = [];
+    renderChips();
+    setMsg('已清空已选列表。');
+  });
+  $('ep-download').addEventListener('click', function () {
+    if (!state.selected.length) { setMsg('还没有选择任何表情。', 'err'); return; }
+    var blob = new Blob([state.selected.join('') + '\n'], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'emoji.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    setMsg('已导出 ' + state.selected.length + ' 个表情。', 'ok');
+  });
+
+  renderCats();
+  renderGrid();
+  renderChips();
+  pick(HOT[0] || ALL[0], true);
+})();
+</script>
+</body>
+</html>

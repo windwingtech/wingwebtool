@@ -1,0 +1,5 @@
+{
+  "name": "图片格式转换",
+  "description": "WebP / PNG / JPG / BMP / ICO 互转，以及 AVIF、HEIC 转 PNG/JPG。",
+  "icon": "icon.png"
+}

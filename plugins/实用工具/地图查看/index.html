@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地图查看 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="assets/vendor/viewer.min-f539b102.css">
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 中国地图 */
+:where(#pane-1-maps) .viewer-download {
+  color: #fff;
+  font-family: FontAwesome, serif;
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+  text-align: center;
+}
+:where(#pane-1-maps) .viewer-download::before {
+  content: "\f019";
+}
+/* 深色补丁 · 中国地图 */
+
+/* 深色补丁 · 世界地图 */
+
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>地图查看</h1>
+    <p class="tb-lead">世界地图与中国地图在线查看，支持缩放、平移与地标浏览。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-maps">中国地图</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-maps">世界地图</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-maps" data-slug="maps-s1" role="tabpanel">
+
+    
+
+
+
+
+<div class="row">
+    <div class="col-md-12">
+                <div class="card">
+            <div class="card-header">
+              <form class="form-inline">
+                <h4><i class="fas fa-globe-europe"></i>中国地图</h4>
+                <a href="https://www.jyshare.com/front-end/9024/" target="_blank" class="btn btn-warning mb-1 ml-2" ><i class="fas fa-map"></i> 世界地图</a>
+                <a href="http://bzdt.ch.mnr.gov.cn/index.html" rel="nofollow" target="_blank" class="btn btn-outline-primary  mb-1 ml-2" ><i class="fas fa-map"></i> 标准地图</a>
+              </form>
+            </div>
+            <div class="card-body">
+            <div class="text-center">
+         <a href="assets/vendor/4o28b0625501ad13015501ad2bfc0135-432ffd90.jpg" target="_blank"> <img src="assets/vendor/4o28b0625501ad13015501ad2bfc0135-432ffd90.jpg" class="img-fluid" alt="世界地图"></a>
+          </div>
+            <div class="text-center" id="galley">
+              <img data-original="assets/vendor/4o28b0625501ad13015501ad2bfc0135-min-d1a91e0e.jpg"  src="assets/vendor/4o28b0625501ad13015501ad2bfc0135-min-d1a91e0e.jpg" class="img-thumbnail" alt="世界地图">
+              <img  data-original="assets/vendor/4o28b0625501ad13015501ad2bfc0045-min-180e1181.jpg" src="assets/vendor/4o28b0625501ad13015501ad2bfc0045-min-180e1181.jpg" class="img-thumbnail" alt="世界地图">
+              <img  data-original="assets/vendor/4o28b0625501ad13015501ad2bfc0065-min-ef9c18e7.jpg" src="assets/vendor/4o28b0625501ad13015501ad2bfc0065-min-ef9c18e7.jpg" class="img-thumbnail" alt="世界地图">
+              <img  data-original="assets/vendor/4o28b0625501ad13015501ad2bfc0696-min-9bde5e0b.jpg" src="assets/vendor/4o28b0625501ad13015501ad2bfc0696-min-9bde5e0b.jpg" class="img-thumbnail" alt="世界地图">
+            </div>
+         
+      
+                      
+            
+        </div>
+	    </div>
+    </div>
+</div>
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-maps" data-slug="maps-s2" role="tabpanel">
+
+    
+
+
+
+
+<div class="row">
+    <div class="col-md-12">
+                <div class="card">
+            <div class="card-header">
+              <form class="form-inline">
+                <h4><i class="fas fa-globe-europe"></i>世界地图</h4>
+                <a href="https://www.jyshare.com/front-end/9026/" target="_blank" class="btn btn-warning mr-sm-2" ><i class="fas fa-map"></i> 中国地图</a>
+                <a href="http://bzdt.ch.mnr.gov.cn/index.html" rel="nofollow" target="_blank" class="btn btn-outline-primary  mr-sm-2" ><i class="fas fa-map"></i> 标准地图</a>
+              </form>
+            </div>
+            <div class="card-body">
+            <div class="text-center">
+         <a href="assets/vendor/c685c0f4b2940c9ad0fb4ba9801a37ea-51aa061e.png" target="_blank"> <img src="assets/vendor/c685c0f4b2940c9ad0fb4ba9801a37ea-51aa061e.png" class="img-fluid" alt="世界地图"></a>
+          </div>
+            <div class="text-center" id="maps2__galley">
+              <img data-original="assets/vendor/4o28b0625501ad13015501ad2bfc0096-min-faf30bb7.jpg"  src="assets/vendor/4o28b0625501ad13015501ad2bfc0096-min-faf30bb7.jpg" class="img-thumbnail" alt="世界地图">
+              <img  data-original="assets/vendor/4o28b0625501ad13015501ad2bfc0671-min-5cd45f50.jpg" src="assets/vendor/4o28b0625501ad13015501ad2bfc0671-min-5cd45f50.jpg" class="img-thumbnail" alt="世界地图">
+              <img  data-original="assets/vendor/4o28b0625501ad13015501ad2bfc0085-min-fc451ee2.jpg" src="assets/vendor/4o28b0625501ad13015501ad2bfc0085-min-fc451ee2.jpg" class="img-thumbnail" alt="世界地图">
+              <img  data-original="assets/vendor/4o28b0625501ad13015501ad2bfc0444-min-4854709d.jpg" src="assets/vendor/4o28b0625501ad13015501ad2bfc0444-min-4854709d.jpg" class="img-thumbnail" alt="世界地图">
+            </div>
+         
+      
+                      
+            
+        </div>
+	    </div>
+    </div>
+</div>
+
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="maps-s1">[{"code": "\nwindow.addEventListener('DOMContentLoaded', function () {\n  var galley = document.getElementById('galley');\n  var viewer = new Viewer(galley, {\n    url: 'data-original',\n    toolbar: {\n      zoomIn: 4,\n      zoomOut: 4,\n      oneToOne: true,\n      reset: 4,\n      prev: function() {\n        viewer.prev(true);\n      },\n\n      play: true,\n\n      next: function() {\n        viewer.next(true);\n      },\n\n      \n    },\n    title: function (image) {\n      return image.alt + ' (' + (this.index + 1) + '/' + this.length + ')';\n    },\n  });\n});\n"}]</script>
+<script type="application/json" data-tb-scripts="maps-s2">[{"code": "\nwindow.addEventListener('DOMContentLoaded', function () {\n  var galley = document.getElementById('maps2__galley');\n  var viewer = new Viewer(galley, {\n    url: 'data-original',\n    toolbar: {\n      zoomIn: 4,\n      zoomOut: 4,\n      oneToOne: true,\n      reset: 4,\n      prev: function() {\n        viewer.prev(true);\n      },\n\n      play: true,\n\n      next: function() {\n        viewer.next(true);\n      },\n\n      \n    },\n    title: function (image) {\n      return image.alt + ' (' + (this.index + 1) + '/' + this.length + ')';\n    },\n  });\n});\n"}]</script>
+<script src="assets/vendor/viewer.min-37f64f5e.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markdown 转图视频 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/theme.css?v=20261122f">
+<link rel="stylesheet" href="assets/vendor/codemirror/lib/codemirror.css?v=20261122f">
+<link rel="stylesheet" href="assets/app.css?v=20261122f">
+<script src="assets/plugin-theme.js?v=20261122f"></script>
+</head>
+<body>
+<div class="tool-body">
+  <header class="page-head">
+    <div class="page-title">
+      <h1>Markdown / HTML 转图视频</h1>
+      <p class="lead">本地编辑、模板化渲染，导出 PNG / WebP，或生成自动滚动视频。</p>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="btn ghost" id="themeBtn">切换主题</button>
+      <a class="back" href="/" target="_self">返回工具箱</a>
+    </div>
+  </header>
+
+  <div class="app">
+    <!-- 内容编辑 -->
+    <section class="pane pane-editor">
+      <div class="pane-head">
+        <div class="seg" id="modeSeg">
+          <button type="button" data-mode="markdown" class="is-active">Markdown</button>
+          <button type="button" data-mode="html">HTML</button>
+        </div>
+        <div class="file-name" id="fileName">未命名.md</div>
+      </div>
+      <div class="file-bar">
+        <button type="button" class="btn mini" id="btnNew">新建</button>
+        <button type="button" class="btn mini" id="btnOpen">打开</button>
+        <button type="button" class="btn mini primary" id="btnSave">保存</button>
+        <button type="button" class="btn mini" id="btnSaveAs">另存为</button>
+        <span class="spacer"></span>
+        <span class="dirty-dot" id="dirtyFlag" title="有未保存的修改"></span>
+        <span class="hint">Ctrl+S</span>
+      </div>
+      <div class="editor-wrap"><textarea id="editor"></textarea></div>
+      <div class="pane-foot">
+        <span id="editorStat">0 字符 · 0 行</span>
+        <span id="sourceHint">支持拖入 .md / .html 文件</span>
+      </div>
+    </section>
+
+    <div class="resizer" data-resize="left" title="拖动调整宽度（双击重置）"></div>
+
+    <!-- 预览 -->
+    <section class="pane pane-preview">
+      <div class="pane-head">
+        <strong>实时预览</strong>
+        <div class="row">
+          <div class="zoom">
+            <button type="button" id="zoomOut" title="缩小">−</button>
+            <span id="zoomVal">100%</span>
+            <button type="button" id="zoomIn" title="放大">+</button>
+            <button type="button" id="zoomReset" title="重置">1:1</button>
+          </div>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="stage-inner">
+          <div class="frame-box" id="frameBox">
+            <iframe id="frame" title="渲染预览" sandbox="allow-same-origin"></iframe>
+          </div>
+        </div>
+      </div>
+      <div class="viewport-bar" id="viewportBar" hidden>
+        <span>视口位置</span>
+        <input type="range" id="scrollRange" min="0" max="1000" value="0">
+        <span id="scrollVal">0%</span>
+      </div>
+      <div class="pane-foot">
+        <span id="sizeStat">—</span>
+        <span id="renderStat">模板：—</span>
+      </div>
+    </section>
+
+    <div class="resizer" data-resize="right" title="拖动调整宽度（双击重置）"></div>
+
+    <!-- 设置 -->
+    <aside class="pane pane-settings">
+      <div class="side-tabs" id="sideTabs">
+        <button type="button" data-tab="style" class="is-active">样式</button>
+        <button type="button" data-tab="export">图片</button>
+        <button type="button" data-tab="video">视频</button>
+      </div>
+
+      <div class="side-body">
+        <!-- 样式 -->
+        <div class="side-pane is-active" data-pane="style">
+          <div class="field">
+            <label for="tplSelect">CSS 模板</label>
+            <div class="row gap">
+              <select id="tplSelect"></select>
+              <button type="button" class="btn mini" id="btnTplManage">管理</button>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label for="pWidth">宽度（px）</label>
+              <input type="number" id="pWidth" min="240" max="2000" step="10">
+            </div>
+            <div class="field">
+              <label for="pPadding">内边距（px）</label>
+              <input type="number" id="pPadding" min="0" max="160" step="2">
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label for="pHeightMode">高度</label>
+              <select id="pHeightMode">
+                <option value="auto">自动</option>
+                <option value="fixed">固定高度</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pHeight">固定高度（px）</label>
+              <input type="number" id="pHeight" min="80" max="4000" step="10">
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label for="pRadius">圆角（px）</label>
+              <input type="number" id="pRadius" min="0" max="80" step="1">
+            </div>
+            <div class="field">
+              <label for="pShadow">阴影</label>
+              <select id="pShadow">
+                <option value="none">无</option>
+                <option value="soft">柔和</option>
+                <option value="strong">强烈</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="row between">
+              <label for="pBg">背景</label>
+              <label class="range-label inline" for="pBgOpacity">背景不透明度 <span id="pBgOpacityVal">100%</span></label>
+            </div>
+            <div class="row gap">
+              <input type="color" id="pBg" class="color-input">
+              <input type="range" id="pBgOpacity" min="0" max="100" step="1" value="100">
+            </div>
+            <p class="tip">拖到 0% 即为完全透明，预览区会显示透明棋盘格。</p>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label for="pBorderW">边框（px）</label>
+              <input type="number" id="pBorderW" min="0" max="24" step="1">
+            </div>
+            <div class="field">
+              <label for="pBorderColor">边框色</label>
+              <input type="color" id="pBorderColor" class="color-input">
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label for="pFontSize">字号（px）</label>
+              <input type="number" id="pFontSize" min="8" max="72" step="1">
+            </div>
+            <div class="field">
+              <label for="pLineHeight">行高（行间距）</label>
+              <input type="number" id="pLineHeight" min="1" max="3" step="0.05">
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label for="pLetterSpacing">字间距（px）</label>
+              <input type="number" id="pLetterSpacing" min="0" max="8" step="0.1">
+            </div>
+            <div class="field">
+              <label for="pParaSpacing">段间距（em）</label>
+              <input type="number" id="pParaSpacing" min="0" max="3" step="0.05">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="pFont">字体</label>
+            <div class="row gap">
+              <select id="pFont"></select>
+              <button type="button" class="btn mini" id="btnLoadFonts" title="读取本机已安装字体">读取系统字体</button>
+            </div>
+            <p class="tip">首次读取会请求字体访问权限，需 Chrome / Edge 并允许授权。</p>
+          </div>
+
+          <div class="field">
+            <label>代码块</label>
+            <label class="chk"><input type="checkbox" id="pCodeLineNum"> 显示行号</label>
+            <p class="tip">开启后代码块左侧显示行号；语法高亮会自动应用到预览与导出。</p>
+          </div>
+
+          <div class="field">
+            <label for="pSelector">截图目标（可选）</label>
+            <select id="pSelector"></select>
+            <input type="text" id="pSelectorCustom" class="is-hidden" placeholder="自定义 CSS 选择器，如 #card 或 table:nth-of-type(1)">
+            <p class="tip">默认截取整块内容；可从列表选一个子元素只导出它，列表会随内容自动更新，也可选「自定义选择器」手填。</p>
+          </div>
+
+          <button type="button" class="btn mini" id="btnResetParams">恢复模板默认参数</button>
+        </div>
+
+        <!-- 图片导出 -->
+        <div class="side-pane" data-pane="export">
+          <div class="grid2">
+            <div class="field">
+              <label for="exFormat">格式</label>
+              <select id="exFormat">
+                <option value="png">PNG</option>
+                <option value="webp">WebP</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="exScale">导出倍率</label>
+              <select id="exScale">
+                <option value="1">1x</option>
+                <option value="2" selected>2x</option>
+                <option value="3">3x</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" id="qualityField">
+            <label for="exQuality">WebP 质量 <span id="exQualityVal">92%</span></label>
+            <input type="range" id="exQuality" min="10" max="100" value="92">
+          </div>
+          <p class="tip">背景是否透明跟随「样式 → 背景」设置；PNG / WebP 均支持透明通道。</p>
+          <button type="button" class="btn primary block" id="btnExportImage">导出图片</button>
+          <p class="tip" id="exportHint">导出尺寸：—</p>
+        </div>
+
+        <!-- 视频导出 -->
+        <div class="side-pane" data-pane="video">
+          <div class="grid2">
+            <div class="field">
+              <label for="vDuration">时长（秒）</label>
+              <input type="number" id="vDuration" min="1" max="60" step="0.5" value="5">
+            </div>
+            <div class="field">
+              <label for="vFps">帧率</label>
+              <select id="vFps">
+                <option value="24">24 fps</option>
+                <option value="30" selected>30 fps</option>
+                <option value="60">60 fps</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="vScale">倍率</label>
+              <select id="vScale">
+                <option value="1">1x</option>
+                <option value="2" selected>2x</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="vEasing">滚动缓动</label>
+              <select id="vEasing">
+                <option value="linear">匀速</option>
+                <option value="easeInOut" selected>缓入缓出</option>
+                <option value="easeOut">缓出</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="vInDir">入场特效（动画秒数）</label>
+            <div class="row gap">
+              <select id="vInDir">
+                <option value="none" selected>无特效</option>
+                <option value="top">向下展开</option>
+                <option value="bottom">向上展开</option>
+                <option value="left">向右展开</option>
+                <option value="right">向左展开</option>
+                <option value="topLeft">向右下展开</option>
+                <option value="topRight">向左下展开</option>
+                <option value="bottomRight">向左上展开</option>
+                <option value="bottomLeft">向右上展开</option>
+                <option value="center">从中间展开</option>
+              </select>
+              <input type="number" id="vInDur" class="fx-num" min="0" max="30" step="0.5" value="1" title="入场动画时长（0–30 秒），即页面从无到有的过程时间">
+            </div>
+          </div>
+          <div class="field">
+            <label for="vOutDir">出场特效（动画秒数）</label>
+            <div class="row gap">
+              <select id="vOutDir">
+                <option value="none" selected>无特效</option>
+                <option value="top">向上收起</option>
+                <option value="bottom">向下收起</option>
+                <option value="left">向左收起</option>
+                <option value="right">向右收起</option>
+                <option value="topLeft">向左上收起</option>
+                <option value="topRight">向右上收起</option>
+                <option value="bottomRight">向右下收起</option>
+                <option value="bottomLeft">向左下收起</option>
+                <option value="center">向中间收起</option>
+              </select>
+              <input type="number" id="vOutDur" class="fx-num" min="0" max="30" step="0.5" value="1" title="出场动画时长（0–30 秒），即页面从有到无的过程时间">
+            </div>
+          </div>
+          <p class="tip">入场作用于第一页、出场作用于最后一页（单页内容也可同时使用）；秒数是动画时长：入场为页面从无到有的过程，出场为从有到无的过程，0 表示无动画，最大 30 秒。上面「时长」只控制滚动阶段，导出总时长会自动加上两段动画时长。</p>
+          <div class="field">
+            <label for="vFormat">视频格式</label>
+            <select id="vFormat">
+              <option value="mp4" selected>MP4（H.264）</option>
+              <option value="webm">WebM（VP9，支持透明）</option>
+              <option value="mov">MOV（ProRes 4444，支持透明）</option>
+              <option value="frames">PNG 序列帧（ZIP）</option>
+            </select>
+          </div>
+          <p class="tip">视频与序列帧的背景直接使用「样式 → 背景」和「背景不透明度」，不再单独设置。支持透明通道的格式为 WebM（VP9 Alpha）、MOV ProRes 4444 与 PNG 序列帧；WebM 可直接在 Chrome / Edge 中预览透明效果，但部分播放器会显示为不透明。MP4 等不支持透明的格式会自动忽略半透明设置，按不透明背景导出。</p>
+          <p class="tip">MOV ProRes 4444 首次使用会联网加载 ffmpeg 编码器（约 30MB），请保持网络与当前标签页。该编码需用 QuickTime / VLC / 剪辑软件打开，Windows 自带「媒体播放器」不支持 ProRes（报错 0xC00D5212 / ap4h 格式不受支持）。</p>
+          <button type="button" class="btn primary block" id="btnExportVideo">导出</button>
+          <p class="tip" id="videoHint">预计 150 帧，输出 920 × 800</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- 模板管理 -->
+<dialog class="dlg" id="tplDialog">
+  <div class="dlg-inner">
+    <div class="dlg-head">
+      <strong>模板管理</strong>
+      <button type="button" class="btn ghost mini" id="tplClose">关闭</button>
+    </div>
+    <div class="dlg-body">
+      <aside class="tpl-list">
+        <div class="tpl-list-head">
+          <span>模板列表</span>
+          <button type="button" class="btn mini" id="tplNew">新建</button>
+        </div>
+        <div class="tpl-items" id="tplItems"></div>
+        <div class="tpl-io">
+          <button type="button" class="btn mini" id="tplImport">导入 JSON</button>
+          <button type="button" class="btn mini" id="tplExport">导出 JSON</button>
+          <input type="file" id="tplFileInput" accept=".json,application/json" hidden>
+        </div>
+      </aside>
+      <div class="tpl-edit">
+        <div class="row gap">
+          <div class="field grow">
+            <label for="tplName">模板名称</label>
+            <input type="text" id="tplName" maxlength="40">
+          </div>
+          <div class="field">
+            <label>类型</label>
+            <div class="tag" id="tplKind">内置</div>
+          </div>
+        </div>
+        <div class="field grow css-field">
+          <label for="tplCssEditor">模板 CSS（作用于 .mdt-capture）</label>
+          <textarea id="tplCssEditor"></textarea>
+        </div>
+        <div class="dlg-actions">
+          <button type="button" class="btn mini" id="tplDuplicate">复制为自定义</button>
+          <button type="button" class="btn mini" id="tplDelete">删除</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn mini" id="tplApply">应用并预览</button>
+          <button type="button" class="btn primary mini" id="tplSave">保存模板</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="busy" id="busy" hidden>
+  <div class="busy-card">
+    <div class="busy-text" id="busyText">处理中…</div>
+    <div class="busy-bar"><i id="busyBar"></i></div>
+    <div class="busy-sub" id="busySub"></div>
+    <button type="button" class="btn mini" id="btnCancelBusy">取消</button>
+  </div>
+</div>
+
+<script type="text/plain" id="sampleMd"># Markdown 转图片 / 视频
+
+把左侧内容替换成你的 **Markdown**，右侧会实时渲染。
+
+## 支持的内容
+
+- 标题、列表、引用、分割线
+- 表格、代码块、链接、图片
+- 也可以切换到 **HTML** 模式，粘贴完整网页或片段
+
+| 功能 | 说明 |
+| --- | --- |
+| CSS 模板 | 内置多套，可新建、修改、保存 |
+| 图片导出 | PNG / WebP，支持透明背景与 1x~3x |
+| 视频导出 | 固定视口高度 + 自动滚动 |
+
+> 导出的图片与视频都只包含渲染内容，不包含工具箱界面。
+
+```js
+const hello = (name) => `Hello, ${name}!`;
+console.log(hello('Toolbox'));
+```
+</script>
+
+<script type="text/plain" id="sampleHtml"><section class="demo">
+  <h1>HTML 片段同样支持</h1>
+  <p>可以直接粘贴完整 HTML 文档，也可以只写 body 里的片段。</p>
+  <ul>
+    <li>自带的 style 样式会被保留</li>
+    <li>脚本会被移除，避免导出时执行</li>
+    <li>相对路径资源建议改成绝对地址或内联</li>
+  </ul>
+  <blockquote>切换模式后，两种内容会分别保留各自的草稿。</blockquote>
+</section>
+</script>
+
+<script src="assets/vendor/codemirror/lib/codemirror.js?v=20261122f"></script>
+<script src="assets/vendor/codemirror/mode/xml/xml.js?v=20261122f"></script>
+<script src="assets/vendor/codemirror/mode/javascript/javascript.js?v=20261122f"></script>
+<script src="assets/vendor/codemirror/mode/css/css.js?v=20261122f"></script>
+<script src="assets/vendor/codemirror/mode/htmlmixed/htmlmixed.js?v=20261122f"></script>
+<script src="assets/vendor/codemirror/mode/markdown/markdown.js?v=20261122f"></script>
+<script src="assets/vendor/marked.umd.js?v=20261122f"></script>
+<script src="assets/vendor/highlight.min.js?v=20261122f"></script>
+<script src="assets/vendor/purify.min.js?v=20261122f"></script>
+<script src="assets/vendor/html2canvas-pro.min.js?v=20261122f"></script>
+<script src="assets/vendor/fflate.js?v=20261122f"></script>
+<script src="assets/vendor/mp4-muxer.js?v=20261122f"></script>
+<script src="assets/templates.js?v=20261122f"></script>
+<script src="assets/render.js?v=20261122f"></script>
+<script src="assets/exporter.js?v=20261122f"></script>
+<script src="assets/app.js?v=20261122f"></script>
+</body>
+</html>

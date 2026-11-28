@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON / XML / YAML / TOML 工具 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" type="text/css" href="assets/vendor/jsoneditor.min-d4a365f8.css" />
+<link rel="stylesheet" href="assets/vendor/codemirror.min-4fd348d2.css">
+<link rel="stylesheet" media="all" href="assets/vendor/mergely-a1cace02.css" />
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* JSON 解析 */
+:where(#pane-1-jsonxml) .container {
+	width: 98%;
+}
+:where(#pane-1-jsonxml) .jsoneditor-poweredBy {
+	display: none;
+}
+:where(#pane-1-jsonxml) div.jsoneditor-menu {
+  background-color: #96b97d;
+  
+}
+:where(#pane-1-jsonxml) div.jsoneditor {
+	border: 1px solid #96b97d;
+}
+:where(#pane-1-jsonxml) .col-sm-1.center-controls {
+    display: flex;             /* 启用 Flex 布局 */
+    flex-direction: column;    /* 垂直排列子元素 */
+    justify-content: center;   /* 在垂直方向上居中 */
+    align-items: center;       /* 在水平方向上居中 */
+    padding: 0;                /* 清除默认内边距 */
+    height: 80vh;              /* 确保容器高度与编辑器一致，或者继承父级高度 */
+    min-height: 450px;
+}
+:where(#pane-1-jsonxml) .action-btn {
+    width: 42px;               /* 固定宽度 */
+    height: 42px;              /* 固定高度 */
+    border-radius: 50%;        /* 圆形外观 */
+    border: 1px solid #ddd;    /* 柔和边框 */
+    background-color: #F5F5FB;    /* 白色背景 */
+    color: #555;               /* 图标颜色 */
+    padding: 0;                /* 清除内边距，保证图标居中 */
+    margin: 10px 0;            /* 上下间距 */
+    
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05); /* 增加轻微的投影，提升层次感 */
+    transition: all 0.3s ease; /* 添加平滑过渡动画 */
+}
+:where(#pane-1-jsonxml) .action-btn:hover {
+    transform: translateY(-2px);           /* 悬停时轻微上浮 */
+    box-shadow: 0 6px 12px rgba(0,0,0,0.1); /* 加深阴影 */
+    background-color: #f8f9fa;             /* 稍微变灰的背景 */
+    color: #96b97d;                        /* 图标变蓝 */
+    border-color: #96b97d;                 /* 边框变蓝 */
+}
+:where(#pane-1-jsonxml) .action-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+@media (min-width: 768px) {
+:where(#pane-1-jsonxml) .col-sm-2 {
+	    width: 4%;
+	    margin-left: -15px;
+	}
+:where(#pane-1-jsonxml) .col-sm-5 {
+		width: 48%
+	}
+}
+/* JSON 美化 */
+#pane-2-jsonxml {
+  --jv-canvas: #faf9f5;
+  --jv-surface-soft: #f5f0e8;
+  --jv-surface-card: #efe9de;
+  --jv-surface-dark: #181715;
+  --jv-surface-dark-soft: #1f1e1b;
+  --jv-surface-dark-elevated: #252320;
+  --jv-primary: #cc785c;
+  --jv-primary-active: #a9583e;
+  --jv-ink: #141413;
+  --jv-body: #3d3d3a;
+  --jv-muted: #6c6a64;
+  --jv-muted-soft: #8e8b82;
+  --jv-hairline: #e6dfd8;
+  --jv-on-primary: #ffffff;
+  --jv-on-dark: #faf9f5;
+  --jv-on-dark-soft: #a09d96;
+  --jv-accent-teal: #5db8a6;
+  --jv-accent-amber: #e8a55a;
+  --jv-error: #c64545;
+  --jv-success: #5db872;
+  --jv-radius-sm: 6px;
+  --jv-radius-md: 8px;
+  --jv-radius-lg: 12px;
+  --jv-font-sans: "StyreneB", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --jv-font-serif: "Tiempos Headline", "Copernicus", Cormorant Garamond, EB Garamond, Garamond, serif;
+  --jv-font-mono: "JetBrains Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+:where(#pane-2-jsonxml) .jv-card {
+  background: var(--jv-canvas);
+  border: 1px solid var(--jv-hairline);
+  border-radius: var(--jv-radius-lg);
+  overflow: hidden;
+
+  color: var(--jv-body);
+  margin: 16px 0;
+}
+:where(#pane-2-jsonxml) .jv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: var(--jv-canvas);
+  border-bottom: 1px solid var(--jv-hairline);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+:where(#pane-2-jsonxml) .jv-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: -0.3px;
+  color: var(--jv-ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:where(#pane-2-jsonxml) .jv-title-icon {
+  color: var(--jv-primary);
+  font-size: 14px;
+}
+:where(#pane-2-jsonxml) .jv-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+:where(#pane-2-jsonxml) .jv-btn-primary,
+:where(#pane-2-jsonxml) .jv-btn-secondary,
+:where(#pane-2-jsonxml) .jv-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+  white-space: nowrap;
+  border-radius: var(--jv-radius-md);
+}
+:where(#pane-2-jsonxml) .jv-btn-primary {
+  background: var(--jv-primary);
+  color: var(--jv-on-primary);
+  padding: 7px 16px;
+}
+:where(#pane-2-jsonxml) .jv-btn-primary:hover {
+  background: var(--jv-primary-active);
+}
+:where(#pane-2-jsonxml) .jv-btn-secondary {
+  background: var(--jv-canvas);
+  color: var(--jv-ink);
+  border-color: var(--jv-hairline);
+  padding: 7px 16px;
+}
+:where(#pane-2-jsonxml) .jv-btn-secondary:hover {
+  border-color: var(--jv-primary);
+  color: var(--jv-primary);
+}
+:where(#pane-2-jsonxml) .jv-btn-icon {
+  background: var(--jv-canvas);
+  color: var(--jv-muted);
+  border-color: var(--jv-hairline);
+  padding: 5px 8px;
+}
+:where(#pane-2-jsonxml) .jv-btn-icon:hover {
+  border-color: var(--jv-primary);
+  color: var(--jv-primary);
+}
+:where(#pane-2-jsonxml) .jv-btn-icon.copied {
+  border-color: var(--jv-success);
+  color: var(--jv-success);
+}
+:where(#pane-2-jsonxml) .jv-options {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 9px 20px;
+  background: var(--jv-surface-soft);
+  border-bottom: 1px solid var(--jv-hairline);
+  flex-wrap: wrap;
+}
+:where(#pane-2-jsonxml) .jv-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  margin: 0;
+}
+:where(#pane-2-jsonxml) .jv-switch input {
+  display: none;
+}
+:where(#pane-2-jsonxml) .jv-switch-track {
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--jv-hairline);
+  position: relative;
+  transition: background .2s;
+  flex-shrink: 0;
+}
+:where(#pane-2-jsonxml) .jv-switch-track::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  top: 3px;
+  left: 3px;
+  transition: transform .2s;
+}
+:where(#pane-2-jsonxml) .jv-switch input:checked + .jv-switch-track {
+  background: var(--jv-primary);
+}
+:where(#pane-2-jsonxml) .jv-switch input:checked + .jv-switch-track::after {
+  transform: translateX(14px);
+}
+:where(#pane-2-jsonxml) .jv-switch-label {
+  font-size: 13px;
+  color: var(--jv-muted);
+  font-weight: 500;
+}
+:where(#pane-2-jsonxml) .jv-switch:hover .jv-switch-label {
+  color: var(--jv-body);
+}
+:where(#pane-2-jsonxml) .jv-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 420px;
+}
+@media (max-width: 767.98px) {
+:where(#pane-2-jsonxml) .jv-body {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+}
+:where(#pane-2-jsonxml) .jv-panel {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+:where(#pane-2-jsonxml) .jv-panel-editor {
+  background: var(--jv-surface-dark);
+}
+:where(#pane-2-jsonxml) .jv-panel-result {
+  background: var(--jv-canvas);
+  border-left: 1px solid var(--jv-hairline);
+}
+@media (max-width: 767.98px) {
+:where(#pane-2-jsonxml) .jv-panel-result {
+    border-left: none;
+    border-top: 1px solid var(--jv-hairline);
+  }
+}
+:where(#pane-2-jsonxml) .jv-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+:where(#pane-2-jsonxml) .jv-panel-editor .jv-panel-header {
+  background: var(--jv-surface-dark-elevated);
+  color: var(--jv-on-dark-soft);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+:where(#pane-2-jsonxml) .jv-panel-result .jv-panel-header {
+  background: var(--jv-surface-soft);
+  color: var(--jv-muted);
+  border-bottom: 1px solid var(--jv-hairline);
+}
+:where(#pane-2-jsonxml) .jv-panel-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+:where(#pane-2-jsonxml) .jv-panel-label i {
+  font-size: 11px;
+}
+:where(#pane-2-jsonxml) .jv-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:where(#pane-2-jsonxml) .jv-stat {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: inherit;
+}
+:where(#pane-2-jsonxml) .jv-panel-editor .CodeMirror {
+  height: 100%;
+  min-height: 376px;
+  background: var(--jv-surface-dark);
+  color: var(--jv-on-dark);
+  font-size: 13px;
+  line-height: 1.65;
+}
+:where(#pane-2-jsonxml) .jv-panel-editor .CodeMirror-gutters {
+  background: var(--jv-surface-dark-soft);
+  border-right: 1px solid rgba(255,255,255,0.04);
+}
+:where(#pane-2-jsonxml) .jv-panel-editor .CodeMirror-linenumber {
+  color: var(--jv-muted-soft);
+}
+:where(#pane-2-jsonxml) .jv-panel-editor .CodeMirror-cursor {
+  border-left-color: var(--jv-on-dark);
+}
+:where(#pane-2-jsonxml) .jv-panel-editor .CodeMirror-selected {
+  background: rgba(204,120,92,0.12);
+}
+:where(#pane-2-jsonxml) .jv-panel-editor .CodeMirror-line::selection,
+:where(#pane-2-jsonxml) .jv-panel-editor .CodeMirror-line > span::selection,
+:where(#pane-2-jsonxml) .jv-panel-editor .CodeMirror-line > span > span::selection {
+  background: rgba(204,120,92,0.12);
+}
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-keyword { color: var(--jv-primary); }
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-string { color: var(--jv-accent-teal); }
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-number { color: var(--jv-accent-amber); }
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-def { color: var(--jv-on-dark); }
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-variable { color: var(--jv-on-dark); }
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-variable-2 { color: var(--jv-on-dark); }
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-property { color: var(--jv-on-dark); }
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-operator { color: var(--jv-on-dark-soft); }
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-atom { color: var(--jv-accent-amber); }
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-bracket { color: var(--jv-on-dark-soft); }
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-comment { color: var(--jv-muted); }
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-error { color: var(--jv-error); }
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-meta { color: var(--jv-on-dark-soft); }
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-qualifier { color: var(--jv-on-dark-soft); }
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-builtin { color: var(--jv-primary); }
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-tag { color: var(--jv-primary); }
+:where(#pane-2-jsonxml) .jv-panel-editor .cm-s-default .cm-attribute { color: var(--jv-accent-amber); }
+:where(#pane-2-jsonxml) .jv-panel-editor .CodeMirror-activeline-background {
+  background: rgba(255,255,255,0.03);
+}
+:where(#pane-2-jsonxml) .jv-panel-editor .CodeMirror ::-webkit-scrollbar { width: 6px; height: 6px; }
+:where(#pane-2-jsonxml) .jv-panel-editor .CodeMirror ::-webkit-scrollbar-track { background: transparent; }
+:where(#pane-2-jsonxml) .jv-panel-editor .CodeMirror ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+:where(#pane-2-jsonxml) .jv-panel-editor .CodeMirror ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
+:where(#pane-2-jsonxml) .jv-error {
+  padding: 10px 14px;
+  background: rgba(198,69,69,0.08);
+  color: var(--jv-error);
+  font-size: 12px;
+  line-height: 1.6;
+  flex-shrink: 0;
+}
+:where(#pane-2-jsonxml) .jv-panel-editor .jv-error {
+  border-top: 1px solid rgba(198,69,69,0.2);
+}
+:where(#pane-2-jsonxml) .jv-renderer {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.7;
+  min-height: 360px;
+}
+:where(#pane-2-jsonxml) .json-document,
+:where(#pane-2-jsonxml) .json-document ul,
+:where(#pane-2-jsonxml) .json-document ol {
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+}
+:where(#pane-2-jsonxml) .json-document ul {
+  list-style-type: none;
+}
+:where(#pane-2-jsonxml) .json-document ul.json-dict,
+:where(#pane-2-jsonxml) .json-document ol.json-array {
+  list-style-type: none;
+  margin: 0 0 0 2px;
+  border-left: 2px solid var(--jv-hairline);
+  padding-left: 1.5em;
+}
+:where(#pane-2-jsonxml) ul.json-dict:hover,
+:where(#pane-2-jsonxml) ol.json-array:hover {
+  border-color: var(--jv-primary);
+}
+:where(#pane-2-jsonxml) .json-string {
+  color: var(--jv-accent-teal);
+}
+:where(#pane-2-jsonxml) .json-literal {
+  color: var(--jv-primary);
+  font-weight: 600;
+}
+:where(#pane-2-jsonxml) a.json-string {
+  color: var(--jv-primary);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color .15s;
+}
+:where(#pane-2-jsonxml) a.json-string:hover {
+  border-bottom-color: var(--jv-primary);
+  text-decoration: none;
+}
+:where(#pane-2-jsonxml) a.json-toggle {
+  position: relative;
+  color: var(--jv-body);
+  text-decoration: none;
+}
+:where(#pane-2-jsonxml) a.json-toggle:focus { outline: none; }
+:where(#pane-2-jsonxml) a.json-toggle::before {
+  content: "▾";
+  font-size: .9em;
+  color: var(--jv-muted);
+  position: absolute;
+  display: inline-block;
+  width: 1em;
+  text-align: center;
+  line-height: 1em;
+  left: -1.4em;
+  transition: transform .15s, color .15s;
+}
+:where(#pane-2-jsonxml) a.json-toggle:hover::before {
+  color: var(--jv-primary);
+}
+:where(#pane-2-jsonxml) a.json-toggle.collapsed::before {
+  transform: rotate(-90deg);
+}
+:where(#pane-2-jsonxml) a.json-placeholder {
+  color: var(--jv-muted);
+  padding: 0 .6em;
+  text-decoration: none;
+  font-size: 12px;
+  background: var(--jv-surface-soft);
+  border-radius: 4px;
+}
+:where(#pane-2-jsonxml) a.json-placeholder:hover {
+  color: var(--jv-primary);
+  background: rgba(204,120,92,0.08);
+}
+:where(#pane-2-jsonxml) .json-document li {
+  padding: 1px 0;
+}
+:where(#pane-2-jsonxml) .jv-empty {
+  position: absolute;
+  top: 38px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--jv-muted);
+  font-family: var(--jv-font-sans);
+  font-size: 13px;
+  pointer-events: none;
+}
+@media (max-width: 767.98px) {
+:where(#pane-2-jsonxml) .jv-panel-editor .CodeMirror {
+    min-height: 240px;
+    height: 280px;
+  }
+:where(#pane-2-jsonxml) .jv-renderer {
+    min-height: 240px;
+  }
+:where(#pane-2-jsonxml) .jv-title {
+    font-size: 18px;
+  }
+}
+/* JSON 格式化 */
+#pane-3-jsonxml {
+      --bg: #0a0d14; --panel: #131824; --panel-2: #0e131d; --border: #242c3c;
+      --text: #e9edf6; --dim: #9aa5bd; --faint: #69738a;
+      --accent: #7c8cff; --accent-2: #5eead4; --on-accent: #0b1020;
+      --danger: #fb7185; --ok: #34d399;
+      color-scheme: dark;
+    }
+html[data-theme="light"] #pane-3-jsonxml {
+      --bg: #f4f6fb; --panel: #ffffff; --panel-2: #f7f9fd; --border: #e2e8f2;
+      --text: #161b26; --dim: #5b6579; --faint: #8a94a8;
+      --accent: #5563ef; --accent-2: #0d9488; --on-accent: #ffffff;
+      --danger: #dc2626; --ok: #059669;
+      color-scheme: light;
+    }
+:where(#pane-3-jsonxml) * { box-sizing: border-box; }
+#pane-3-jsonxml {
+      margin: 0; min-height: 100vh; padding: 32px 20px 48px;
+      background: var(--bg); color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+:where(#pane-3-jsonxml) .wrap { max-width: none; margin: 0 auto; }
+:where(#pane-3-jsonxml) .back { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; text-decoration: none; }
+:where(#pane-3-jsonxml) .back:hover { color: var(--text); }
+:where(#pane-3-jsonxml) header { margin: 18px 0 22px; }
+:where(#pane-3-jsonxml) h1 { margin: 0 0 6px; font-size: 26px; }
+:where(#pane-3-jsonxml) .lead { margin: 0; color: var(--dim); font-size: 14px; }
+:where(#pane-3-jsonxml) .panel { padding: 18px; margin-top: 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; }
+:where(#pane-3-jsonxml) .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+:where(#pane-3-jsonxml) .toolbar .spacer { flex: 1; }
+:where(#pane-3-jsonxml) textarea,
+:where(#pane-3-jsonxml) select {
+      width: 100%; padding: 12px 14px; color: var(--text); background: var(--panel-2);
+      border: 1px solid var(--border); border-radius: 10px; font: inherit; font-size: 13px;
+      line-height: 1.6; outline: none; resize: vertical;
+    }
+:where(#pane-3-jsonxml) textarea:focus,
+:where(#pane-3-jsonxml) select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+:where(#pane-3-jsonxml) select { width: auto; padding: 9px 12px; cursor: pointer; }
+:where(#pane-3-jsonxml) textarea { min-height: 260px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+:where(#pane-3-jsonxml) .btn {
+      padding: 9px 16px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--panel-2); color: var(--text); font: inherit; font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: 0.18s;
+    }
+:where(#pane-3-jsonxml) .btn:hover { border-color: var(--accent); color: var(--accent); }
+:where(#pane-3-jsonxml) .btn.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+:where(#pane-3-jsonxml) .btn.primary:hover { color: var(--on-accent); filter: brightness(1.08); }
+:where(#pane-3-jsonxml) .status { min-height: 20px; margin-top: 12px; color: var(--dim); font-size: 13px; }
+:where(#pane-3-jsonxml) .status.error { color: var(--danger); }
+:where(#pane-3-jsonxml) .status.ok { color: var(--ok); }
+:where(#pane-3-jsonxml) .label { margin-bottom: 8px; color: var(--faint); font-size: 12px; }
+/* XML 格式化 */
+:where(#pane-6-jsonxml) #about pre {
+            background-color: #282a36; /* 深色背景 */
+            color: #f8f8f2; /* 浅色文字 */
+            padding: 1.5em; /* 内边距 */
+            border-radius: 2px; /* 圆角 */
+            font-family: 'Fira Code', 'Consolas', 'Monaco', monospace; /* 等宽字体 */
+            font-size: 14px; /* 字体大小 */
+            line-height: 1.5; /* 行高 */
+            overflow-x: auto; /* 水平滚动 */
+            white-space: pre-wrap; /* 保留空白符，自动换行 */
+            word-wrap: break-word; /* 长单词换行 */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* 阴影效果 */
+            border: 1px solid #44475a; /* 边框 */
+        }
+/* XML ⇄ JSON */
+:where(#pane-7-jsonxml) .CodeMirror {
+        height:60vh;
+    }
+/* XSLT 转换 */
+:where(#pane-8-jsonxml) .header {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #667eea;
+}
+:where(#pane-8-jsonxml) .editor-container {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+:where(#pane-8-jsonxml) .CodeMirror {
+    border: 2px solid #e0e0e0;
+    border-radius: 5px;
+    min-height: 350px;
+    font-size: 14px;
+}
+:where(#pane-8-jsonxml) .btn-transform {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    padding: 12px 40px;
+    font-weight: 600;
+    transition: transform 0.2s;
+}
+:where(#pane-8-jsonxml) .btn-transform:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+:where(#pane-8-jsonxml) .preview-container {
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    min-height: 300px;
+    max-height: 600px;
+    overflow: auto;
+}
+:where(#pane-8-jsonxml) .alert {
+    border-radius: 8px;
+    margin-top: 20px;
+}
+:where(#pane-8-jsonxml) label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+:where(#pane-8-jsonxml) .status-badge {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 12px;
+}
+:where(#pane-8-jsonxml) .status-valid {
+    background: #d4edda;
+    color: #155724;
+}
+:where(#pane-8-jsonxml) .status-invalid {
+    background: #f8d7da;
+    color: #721c24;
+}
+:where(#pane-8-jsonxml) .status-empty {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+/* 深色补丁 · JSON 解析 */
+html[data-theme="dark"] #pane-1-jsonxml .action-btn {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-jsonxml .action-btn:hover {background-color:var(--panel)!important;color:var(--text)!important}
+/* 深色补丁 · JSON 美化 */
+html[data-theme="dark"] #pane-2-jsonxml .jv-switch-track::after {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-jsonxml .jv-panel-editor .CodeMirror-activeline-background {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-jsonxml .jv-panel-editor .CodeMirror ::-webkit-scrollbar-thumb {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-jsonxml .jv-panel-editor .CodeMirror ::-webkit-scrollbar-thumb:hover {background-color:var(--panel)!important;color:var(--text)!important}
+/* 深色补丁 · 转义/还原 */
+
+/* 深色补丁 · 差异对比 */
+
+/* 深色补丁 · XML 格式化 */
+html[data-theme="dark"] #pane-6-jsonxml .rxml {color:var(--text)!important;--rxml-line:var(--border);--rxml-muted:var(--dim)}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .card {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .card-header {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .card-header h1 {color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-private {color:var(--dim)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .btn:disabled {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-compress {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-validate {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-copy {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-open {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-quiet {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-danger {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-settings {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .custom-select {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-editor-top {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml textarea[data-source] {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .CodeMirror {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .CodeMirror-gutters {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .cm-attribute {color:var(--dim)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-editor-bottom {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-message {color:var(--dim)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-error {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-error-line {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-help p,
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-help li {color:var(--dim)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-drag:after {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .cm-s-default .cm-attribute {color:var(--dim)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-main-header .rxml-settings {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-main-header .btn.rxml-quiet {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-more>summary {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-more[open]>summary {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-more .rxml-secondary {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-help-disclosure {color:var(--dim)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml[aria-busy=true] .rxml-tools [data-minify]:disabled {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml[aria-busy=true] .rxml-tools [data-validate]:disabled {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml[aria-busy=true] .rxml-tools [data-copy]:disabled {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml[aria-busy=true] .rxml-tools [data-open]:disabled {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-notice {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-jsonxml .rxml .rxml-notice[data-state=error] {background-color:var(--panel)!important;color:var(--text)!important}
+/* 深色补丁 · XML ⇄ JSON */
+
+/* 深色补丁 · XSLT 转换 */
+html[data-theme="dark"] #pane-8-jsonxml .editor-container {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-8-jsonxml .preview-container {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-8-jsonxml label {color:var(--dim)!important}
+html[data-theme="dark"] #pane-8-jsonxml .status-valid {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-8-jsonxml .status-invalid {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-8-jsonxml .status-empty {background-color:var(--panel-2)!important;color:var(--text)!important}
+/* ---------------- 格式互转（JSON / YAML / TOML） ---------------- */
+.fmt-wrap { display: flex; flex-direction: column; gap: 12px; }
+.fmt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background-color: var(--panel); }
+.fmt-bar label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--dim); font-weight: 600; }
+.fmt-bar select { width: auto; min-width: 110px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 8px; background-color: var(--panel-2); color: var(--text); font-size: 13px; }
+.fmt-check { font-weight: 500; cursor: pointer; }
+.fmt-check input { margin: 0; }
+.fmt-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 900px) { .fmt-cols { grid-template-columns: minmax(0, 1fr); } }
+.fmt-col { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 12px; background-color: var(--panel); overflow: hidden; }
+.fmt-col-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--border); background-color: var(--panel-2); font-size: 13px; font-weight: 600; color: var(--text); }
+.fmt-stat { font-size: 12px; font-weight: 500; color: var(--dim); }
+.fmt-col textarea { width: 100%; min-height: 380px; margin: 0; padding: 12px 14px; border: 0; border-radius: 0; background-color: var(--panel); color: var(--text); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.6; resize: vertical; outline: none; }
+.fmt-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.fmt-btn { padding: 8px 16px; border: 1px solid var(--border); border-radius: 8px; background-color: var(--panel); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+.fmt-btn:hover { border-color: var(--dim); }
+.fmt-btn-primary { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.fmt-btn-primary:hover { border-color: var(--accent); filter: brightness(1.08); }
+.fmt-msg { min-height: 20px; font-size: 13px; color: var(--dim); line-height: 1.6; }
+.fmt-msg.ok { color: var(--accent-2); }
+.fmt-msg.err { color: #e5534b; }
+:where(#pane-6-jsonxml) .fmt-col textarea.fmt-code { min-height: 440px; }
+:where(#pane-6-jsonxml) .fmt-col textarea.fmt-code.is-drag { outline: 2px dashed var(--accent); outline-offset: -6px; }
+.fmt-tip { font-size: 12px; color: var(--dim); }
+.xml-help-disclosure { margin-top: 4px; border: 1px solid var(--border); border-radius: 10px; background-color: var(--panel); padding: 10px 14px; font-size: 13px; color: var(--dim); }
+.xml-help-disclosure summary { cursor: pointer; font-weight: 600; color: var(--text); }
+.xml-help-disclosure ul { margin: 10px 0 0; padding-left: 20px; line-height: 1.9; }
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>JSON / XML / YAML / TOML 工具</h1>
+    <p class="tb-lead">JSON 解析与美化、转义还原、差异对比，XML 格式化与 XSLT 转换，以及 JSON / YAML / TOML 任意格式互转。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-jsonxml">JSON 解析</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-jsonxml">JSON 美化</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-3-jsonxml">JSON 格式化</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-4-jsonxml">转义/还原</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-5-jsonxml">差异对比</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-6-jsonxml">XML 格式化</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-7-jsonxml">XML ⇄ JSON</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-8-jsonxml">XSLT 转换</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-9-jsonxml">YAML / TOML 互转</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-jsonxml" data-slug="jsonxml-s1" role="tabpanel">
+
+
+	
+
+
+
+
+
+<div class="row">
+
+	<div class="col-md-12">
+		
+				<div class="card">
+			<div class="card-header">
+			<form class="form-inline" role="form">
+			<div class="col-md-8">
+			   <button type="button" class="btn btn-outline-primary mr-sm-1" id="submitBTN" onclick="beautify();"><i class="fa fa-expand"></i> 格式化</button>
+               <button type="button" class="btn btn-outline-info mr-sm-1" id="submitBTN2" onclick="minify();"><i class="fa fa-compress"></i> 压缩</button>
+               <button type="button" class="btn btn-warning mr-sm-1" id="submitBTN3"><i class="far fa-check-square"></i> 验证</button>
+			   <span style="border-left:1px solid #ddd; margin: 0 8px; height: 20px; vertical-align: middle; display: inline-block;"></span>
+               <button type="button" class="btn btn-warning mr-sm-1" onclick="jsonToxml();">JSON 转 XML</button>
+               <button type="button" class="btn btn-warning mr-sm-1" onclick="jsonTocsv();">JSON 转 CSV</button>
+               <button type="button" class="btn btn-warning mr-sm-1" onclick="jsonToyaml();">JSON 转 YAML</button> 
+			   <span style="border-left:1px solid #ddd; margin: 0 8px; height: 20px; vertical-align: middle; display: inline-block;"></span>
+               <a href="https://www.runoob.com/json/json-tutorial.html" target="_blank" class="btn btn-outline-dark mr-sm-1" role="button"><i class="fas fa-book"></i> JSON 教程</a>
+				</div><div class="col-md-4">
+                <label class="float-right"><strong style="font-size: 16px"><i class="fa fa-cogs"></i> JSON 在线解析</strong></label>
+			</div>
+			</form>
+			</div>
+			<div class="card-body">
+			<div class="col-md-12" id="warning" style="display: none;">
+				<div class="alert alert-warning">
+				   <a href="#" class="close" data-dismiss="alert">
+				      &times;
+				   </a>
+				   <p><strong>警告！</strong>JSON 格式错误。</p>
+				   <p id="warning-info"></p>
+				</div>
+			</div>
+			 <div class="row">
+      			<div class="col-sm-5"><div id="jsoneditor1"  style="height: 80vh;min-height: 450px;  width: 100%"></div></div>
+      			<div class="col-sm-1 center-controls">  
+					<button class="btn btn-light action-btn" id="toTree" title="向右转换 (代码 -> 树形)">
+						<i class="fa fa-arrow-right"></i>
+					</button>
+					<button class="btn btn-light action-btn" id="toCode" title="向左转换 (树形 -> 代码)">
+						<i class="fa fa-arrow-left"></i>
+					</button>
+				</div>
+      			<div class="col-sm-6"><div id="jsoneditor2" style="height: 80vh;min-height: 450px;  width: 100%"></div></div>
+   			</div>
+
+
+			</div>
+			<div class="panel-footer"></div>
+		</div>
+	</div>
+
+</div>
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-jsonxml" data-slug="jsonxml-s2" role="tabpanel">
+
+
+
+<div class="jv-card">
+
+    
+    <div class="jv-header">
+        <h5 class="jv-title">
+            <i class="far fa-file-alt jv-title-icon"></i>
+            在线 JSON 解析        </h5>
+        <div class="jv-toolbar">
+            <button class="jv-btn-primary" id="btn-format">
+                <i class="fas fa-align-left"></i> 格式化
+            </button>
+            <button class="jv-btn-secondary" id="btn-minify">
+                <i class="fas fa-compress-arrows-alt"></i> 压缩
+            </button>
+            <button class="jv-btn-secondary" id="btn-clear">
+                <i class="fas fa-trash-alt"></i> 清空
+            </button>
+        </div>
+    </div>
+
+    <div class="jv-options">
+        <label class="jv-switch">
+            <input type="checkbox" id="collapsed">
+            <span class="jv-switch-track"></span>
+            <span class="jv-switch-label">折叠节点</span>
+        </label>
+        <label class="jv-switch">
+            <input type="checkbox" id="root-collapsable" checked>
+            <span class="jv-switch-track"></span>
+            <span class="jv-switch-label">根节点可折叠</span>
+        </label>
+        <label class="jv-switch">
+            <input type="checkbox" id="with-quotes">
+            <span class="jv-switch-track"></span>
+            <span class="jv-switch-label">Key 加引号</span>
+        </label>
+        <label class="jv-switch">
+            <input type="checkbox" id="with-links" checked>
+            <span class="jv-switch-track"></span>
+            <span class="jv-switch-label">链接可点击</span>
+        </label>
+    </div>
+
+    <div class="jv-body">
+
+        <!-- 左侧：输入区 CodeMirror -->
+        <div class="jv-panel jv-panel-editor">
+            <div class="jv-panel-header">
+                <span class="jv-panel-label">
+                    <i class="fas fa-edit"></i> 输入 JSON
+                </span>
+                <span class="jv-stat" id="stat-input">&ndash;</span>
+            </div>
+            <textarea id="json-input" spellcheck="false">{
+  "id": 1001,
+  "type": "site",
+  "name": "Runoob",
+  "description": "https://www.runoob.com",
+  "price": 2.55,
+  "available": {
+    "store": 42,
+    "likes": 600
+  },
+  "toppings": [
+    { "id": 5001, "type": "A" },
+    { "id": 5002, "type": "B" },
+    { "id": 5005, "type": "C" }
+  ],
+  "uuids": [
+    "826b23ce-2669-4122-981f-3e2e4429159d",
+    "e32111a0-6a87-49ab-b58f-a01bf8d28ba0"
+  ]
+}</textarea>
+            <div class="jv-error" id="json-error" style="display:none;"></div>
+        </div>
+
+        <!-- 右侧：结果区 -->
+        <div class="jv-panel jv-panel-result">
+            <div class="jv-panel-header">
+                <span class="jv-panel-label">
+                    <i class="fas fa-eye"></i> 解析结果
+                </span>
+                <div class="jv-panel-actions">
+                    <span class="jv-stat" id="stat-result">&ndash;</span>
+                    <button class="jv-btn-icon" id="btn-copy" title="复制结果">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="json-renderer" class="jv-renderer"></div>
+            <div class="jv-empty" id="jv-empty">解析结果将在此显示</div>
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-3-jsonxml" data-slug="jsonxml-s3" role="tabpanel">
+
+  <div class="wrap">
+    
+    
+
+    <div class="panel">
+      <div class="label">JSON 内容</div>
+      <textarea id="input" spellcheck="false" placeholder='粘贴 JSON，例如 {"name":"toolbox","tags":["fast","local"]}'></textarea>
+
+      <div class="toolbar">
+        <button class="btn primary" type="button" data-action="format">格式化</button>
+        <button class="btn" type="button" data-action="minify">压缩</button>
+        <button class="btn" type="button" data-action="validate">校验</button>
+        <button class="btn" type="button" data-action="copy">复制结果</button>
+        <button class="btn" type="button" data-action="clear">清空</button>
+        <span class="spacer"></span>
+        <select id="indent" aria-label="缩进方式">
+          <option value="2">缩进 2 空格</option>
+          <option value="4">缩进 4 空格</option>
+          <option value="tab">缩进 Tab</option>
+        </select>
+      </div>
+
+      <div id="status" class="status" role="status"></div>
+    </div>
+  </div>
+
+  
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-4-jsonxml" data-slug="jsonxml-s4" role="tabpanel">
+
+	
+
+
+<div class="row">
+
+	<div class="col-md-12">
+		<div class="card">
+					<div id="compiler" class="card-header">
+			<form class="form-inline" role="form">
+			<div class="col-md-8">
+			<button type="button" class="btn btn-outline-primary mr-1" id="escapeBtn"><i class="fa fa-compress"></i> 转义 JSON</button>
+            <button type="button" class="btn btn-outline-dark mr-1" id="unescapeBtn"><i class="fa fa-expand"></i> 去除转义</button>
+			<button type="button" class="btn btn-warning  mr-sm-1" id="copycode"><i class="fa fa-copy"></i> 复制代码</button>
+		     <button type="button" class="btn btn-danger mr-1" id="clear"><i class="fas fa-eraser"></i> 清空</button>
+			 <a target="_blank" href="https://www.jyshare.com/front-end/53/" class="btn btn-info mr-1"><i class="fas fa-external-link-alt"></i> JSON 格式化工具</a>
+			 <a target="_blank" href="https://www.jyshare.com/front-end/7438/" class="btn btn-info mr-1"><i class="fas fa-external-link-alt"></i> JSON 解析工具</a>
+			</div><div class="col-md-4">
+               <label class="float-right"><strong style="font-size: 16px"><i class="fa fa-cogs"></i> JSON 转义/去除转义</strong></label>
+			   </div>
+			</form>
+			</div>
+			<div class="card-body">
+			<form role="form" id="compiler-form">
+              <div class="form-group">
+                <div class="row">
+                  <div class="col-md-6">
+                    <textarea class="form-control"  id="code" name="code" rows="10"></textarea>
+                  </div>
+                  <div class="col-md-6">
+                    <textarea placeholder="运行结果……" class="form-control" id="compiler-textarea-result" rows="10"></textarea>
+                  </div>
+                </div>
+              </div>
+            </form>
+			</div>
+		</div>
+	</div>
+	
+	
+</div>
+
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-5-jsonxml" data-slug="jsonxml-s5" role="tabpanel">
+
+    
+<br>
+
+<div class="row">
+
+    <div class="col-md-12">
+        <div class="card card-default">
+                    <div class="card-header">
+            <div class="form-inline" role="form">
+        <h4 class="font-weight-bold my-1 mx-1"><i class="fas fa-cogs"></i> JSON 差异对比</strong></h4>
+        <button id="validate" class="btn btn-primary my-1 mx-1"><i class="fas fa-check-square"></i> 验证 JSON</button>
+        <button id="beautify" class="btn btn-info my-1 mx-1"><i class="fa fa-expand"></i> 格式化 JSON</button> 
+        <button id="minify" class="btn btn-dark my-1 mx-1"><i class="fa fa-compress"></i> 压缩 JSON</button> 
+        <button id="uploadFile" class="btn btn-warning my-1 mx-1"><i class="fas fa-cloud-upload-alt"></i> 上传 JSON 文件</button> 
+            </div>
+            </div>
+            <div class="card-body">
+            <div class="alert" id="result" style="display:none;">
+            </div>
+                <div class="row" id="fileArea" style="display:none;">
+                <div class="col-md-6"><input type="file" class="btn" id="lhsFile"></div>
+                <div class="col-md-6"><input type="file" class="btn" id="rhsFile"></div>
+                </div>
+                <div id="compare1" class="fullscreen" style="height: 500px;"></div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-6-jsonxml" data-slug="jsonxml-s6" role="tabpanel">
+      <div class="fmt-wrap">
+        <div class="fmt-bar">
+          <label for="xml-indent">缩进
+            <select id="xml-indent">
+              <option value="2">2 空格</option>
+              <option value="4">4 空格</option>
+              <option value="1">Tab</option>
+            </select>
+          </label>
+          <label class="fmt-check" for="xml-decl"><input type="checkbox" id="xml-decl" checked> 保留 XML 声明</label>
+          <span class="fmt-tip">支持粘贴，或把 .xml / .txt 文件拖入编辑区（最大 10 MB）</span>
+        </div>
+        <div class="fmt-col">
+          <div class="fmt-col-head"><span>XML 内容</span><span class="fmt-stat" id="xml-stat">空</span></div>
+          <textarea id="xml-code" class="fmt-code" spellcheck="false" placeholder="在此粘贴 XML，或把文件拖进来…">&lt;sites&gt;
+    &lt;site&gt;
+        &lt;name&gt;RUNOOB&lt;/name&gt;
+        &lt;url&gt;www.runoob.com&lt;/url&gt;
+    &lt;/site&gt;
+    &lt;site&gt;
+        &lt;name&gt;Google&lt;/name&gt;
+        &lt;url&gt;www.google.com&lt;/url&gt;
+    &lt;/site&gt;
+&lt;/sites&gt;</textarea>
+        </div>
+        <div class="fmt-actions">
+          <button type="button" id="xml-format" class="fmt-btn fmt-btn-primary">格式化</button>
+          <button type="button" id="xml-minify" class="fmt-btn">压缩</button>
+          <button type="button" id="xml-validate" class="fmt-btn">校验</button>
+          <button type="button" id="xml-copy" class="fmt-btn">复制</button>
+          <button type="button" id="xml-clear" class="fmt-btn">清空</button>
+        </div>
+        <div id="xml-msg" class="fmt-msg" role="status"></div>
+        <details class="xml-help-disclosure">
+          <summary>使用说明与注意事项</summary>
+          <ul>
+            <li>格式化按所选缩进重新排版；压缩会移除标签之间的空白并保留文本、CDATA 与注释内容。</li>
+            <li>语法错误时保留原文，并在下方提示出错位置；Ctrl / ⌘ + Enter 可快速格式化。</li>
+            <li>仅校验 XML 语法，不执行 DTD / XSD 校验；签名 XML 不宜重新排版。</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="tb-pane tool-body" id="pane-7-jsonxml" data-slug="jsonxml-s7" role="tabpanel">
+
+ 
+
+
+
+<div class="row">
+    <div class="col-md-12">
+                <div class="card">
+            <div class="card-header  d-flex justify-content-start align-items-center">
+                <h4 ><i class="fas fa-laptop-code"></i> XML/JSON 在线转换</h4>
+<!-- relate strart -->
+                                <div class="dropdown">
+                <button class="btn btn-warning dropdown-toggle  ml-2" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="fas fa-external-link-alt"></i> 相关工具
+                </button>
+                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                    <a class="dropdown-item" target="_blank" href="https://www.jyshare.com/front-end/53/"><img src="assets/vendor/json-9baf2872.png" alt="JSON 在线解析" style="width: 20px; height: 20px; margin-right: 10px;">JSON 在线解析</a><a class="dropdown-item" target="_blank" href="https://www.jyshare.com/front-end/710/"><img src="assets/vendor/iconfinder_application-xml_28904-e15d591d.png" alt="在线 XML 格式化" style="width: 20px; height: 20px; margin-right: 10px;">在线 XML 格式化</a><a class="dropdown-item" target="_blank" href="https://www.jyshare.com/front-end/7438/"><img src="assets/vendor/4691282_json_icon-49b8eab0.png" alt="在线 JSON 解析" style="width: 20px; height: 20px; margin-right: 10px;">在线 JSON 解析</a><a class="dropdown-item" target="_blank" href="https://www.jyshare.com/front-end/7683/"><img src="assets/vendor/2993435_array_data_file_javascript_json_icon-5fc3d9f3.png" alt="JSON 转义/去除转义" style="width: 20px; height: 20px; margin-right: 10px;">JSON 转义/去除转义</a><a class="dropdown-item" target="_blank" href="https://www.jyshare.com/front-end/9557/"><img src="assets/vendor/9044655_json_reference_icon-c308aa9f.png" alt="JSON 差异对比" style="width: 20px; height: 20px; margin-right: 10px;">JSON 差异对比</a>                </div>
+                </div>
+                <!-- relate end -->
+            </div>
+            <div class="card-body">
+                <div class="row">
+                <div class="col-md-6 bg-light col-md-6 border shadow-sm p-3 mb-5 bg-white">
+                <div class="form-group mb-3 font-weight-bold  border-bottom">
+                    <button id="convert-to-json" class="btn btn-outline-primary  mb-1"><i class="fas fa-caret-right"></i>  XML 转 JSON</button>
+                </div>
+<textarea id="xml-input" name="RawJson" rows="20"  placeholder="要转义的XML">
+<?xml version="1.0" encoding="UTF-8"?>
+<site>
+  <name>RUNOOB</name>
+  <url>https://www.runoob.com</url>
+  <logo>runoob-logo.png</logo>
+  <desc>编程学习网站</desc>
+</site>
+</textarea>
+                </div>
+                <div class="col-md-6 bg-light col-md-6 border shadow-sm p-3 mb-5 bg-white">
+                    <div class="form-group mb-3 font-weight-bold  border-bottom"> 
+                        <button id="convert-to-xml" class="btn btn-outline-primary  mb-1"><i class="fas fa-caret-left"></i> JSON 转 XML</button>
+                    </div>
+                    <textarea id="jsonxml7__json-input" rows="20"  placeholder="要转义的JSON"></textarea>
+                </div>   
+
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12 mt-2">
+      <div id="about" class="card">
+        <div class="card-header"><h3>概述</h3></div> 
+        <div class="card-body">
+                </div>
+      </div>
+    </div>
+</div>
+
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-8-jsonxml" data-slug="jsonxml-s8" role="tabpanel">
+
+    
+
+
+
+<div class="row">
+
+    <div class="col-md-12">
+        
+                <div class="card">
+            <div class="card-header">
+            
+            <h4><i class="fas fa-sync-alt"></i>  在线 XSLT 转换工具 &#8211; XML 转 HTML 在线预览</h4>
+            
+            
+            </div>
+            <div class="card-body">
+            
+            <div class="row">
+            <div class="col-md-6">
+                <div class="editor-container">
+                    <label>
+                        <span>XML 输入</span>
+                        <span id="xmlStatus" class="status-badge status-empty">未输入</span>
+                    </label>
+                    <textarea id="xmlInput"></textarea>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="editor-container">
+                    <label>
+                        <span>XSLT 样式表</span>
+                        <span id="xsltStatus" class="status-badge status-empty">未输入</span>
+                    </label>
+                    <textarea id="xsltInput"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center my-4">
+            <button class="btn btn-dark btn-lg" onclick="transformXML()">
+                <i class="fas fa-magic"></i> 执行转换
+            </button>
+            <button class="btn btn-outline-secondary btn-lg ml-2" onclick="clearAll()">
+                <i class="fas fa-trash-alt"></i> 清空
+            </button>
+        </div>
+
+        <div id="errorAlert" class="alert alert-danger" style="display: none;" role="alert"></div>
+        <div id="successAlert" class="alert alert-info" style="display: none;" role="alert"></div>
+<div class="row">
+            <div class="col-md-6">
+        <div class="editor-container">
+            <label><span><i class="fas fa-eye"></i> HTML 预览结果</span></label>
+            <div id="preview" class="preview-container">
+                <p class="text-muted text-center mt-5">点击"执行转换"查看结果...</p>
+            </div>
+        </div>
+</div>
+            <div class="col-md-6">
+        <div class="editor-container">
+            <label>
+                <span><i class="fab fa-html5"></i> HTML 源代码</span>
+                <button class="btn btn-sm btn-warning" onclick="copyHTMLCode()" id="copyBtn">
+                    <i class="fas fa-copy"></i> 复制代码
+                </button>
+            </label>
+            <textarea id="htmlOutput"></textarea>
+        </div>
+           </div>
+              </div>        
+                    
+                
+            </div>
+            
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-9-jsonxml" data-slug="jsonxml-s9" role="tabpanel">
+      <div class="fmt-wrap">
+        <div class="fmt-bar">
+          <label for="fmt-src-type">源格式
+            <select id="fmt-src-type">
+              <option value="json">JSON</option>
+              <option value="yaml">YAML</option>
+              <option value="toml">TOML</option>
+            </select>
+          </label>
+          <button type="button" id="fmt-swap" class="fmt-btn">⇄ 交换</button>
+          <label for="fmt-dst-type">目标格式
+            <select id="fmt-dst-type">
+              <option value="yaml">YAML</option>
+              <option value="json">JSON</option>
+              <option value="toml">TOML</option>
+            </select>
+          </label>
+          <label for="fmt-indent">缩进
+            <select id="fmt-indent">
+              <option value="2">2 空格</option>
+              <option value="4">4 空格</option>
+              <option value="1">Tab</option>
+            </select>
+          </label>
+          <label class="fmt-check" for="fmt-minify"><input type="checkbox" id="fmt-minify"> 压缩输出</label>
+        </div>
+        <div class="fmt-cols">
+          <div class="fmt-col">
+            <div class="fmt-col-head"><span>源内容</span><span class="fmt-stat" id="fmt-src-stat">空</span></div>
+            <textarea id="fmt-src" spellcheck="false" placeholder="在此粘贴 JSON / YAML / TOML 内容…"></textarea>
+          </div>
+          <div class="fmt-col">
+            <div class="fmt-col-head"><span>转换结果</span><span class="fmt-stat" id="fmt-dst-stat">空</span></div>
+            <textarea id="fmt-dst" spellcheck="false" readonly placeholder="转换结果会显示在这里"></textarea>
+          </div>
+        </div>
+        <div class="fmt-actions">
+          <button type="button" id="fmt-run" class="fmt-btn fmt-btn-primary">转换</button>
+          <button type="button" id="fmt-copy" class="fmt-btn">复制结果</button>
+          <button type="button" id="fmt-sample" class="fmt-btn">载入示例</button>
+          <button type="button" id="fmt-clear" class="fmt-btn">清空</button>
+        </div>
+        <div id="fmt-msg" class="fmt-msg" role="status"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="jsonxml-s1">[{"code": "\n\n// create the editor\nvar container1 = document.getElementById('jsoneditor1');\nvar container2 = document.getElementById('jsoneditor2');\nfunction setDivHeight() {\n   \n    container1.style.height = window.innerHeight * 0.8 + 'px';\n    container2.style.height = window.innerHeight * 0.8 + 'px';\n  }\n\n  // 初次加载时设置高度\n  setDivHeight();\n\n  // 当窗口大小改变时重新设置高度\n  window.onresize = setDivHeight;\nvar optionsOutput1 = {\n\tmode : 'code',\n\terror : function(err) {\n\t\talert('EF1 ->' + err.toString());\n\t}\n};\n\nvar optionsOutput2 = {\n\tmode : 'tree',\n\tmodes : [ 'view', 'form', 'text','code', 'tree'], // allowed modes\n\terror : function(err) {\n\t\talert('EF1 ->' + err.toString());\n\t}\n};\nvar json ={\"sites\":{\"site\":[{\"id\":\"1\",\"name\":\"菜鸟教程\",\"url\":\"www.runoob.com\"},{\"id\":\"2\",\"name\":\"菜鸟工具\",\"url\":\"www.jyshare.com\"},{\"id\":\"3\",\"name\":\"Google\",\"url\":\"www.google.com\"}]}};\n\nvar jsonxml_s1_editor1 = new JSONEditor(container1, optionsOutput1, json);\nvar jsonxml_s1_editor2 = new JSONEditor(container2, optionsOutput2, json);\njsonxml_s1_editor2.expandAll();\n$(\"#toTree\").click(function() {\n\tvar jsonStr = jsonxml_s1_editor1.getText();\n\tjsonxml_s1_editor2.setText(jsonStr);\n\tjsonxml_s1_editor2.setMode(\"tree\");\n\tjsonxml_s1_editor2.expandAll();\n});\n$(\"#toCode\").click(function() {\n\tvar jsonStr = jsonxml_s1_editor2.getText();\n\tvar jsonObject = JSON.parse(jsonStr);\n\tjsonxml_s1_editor1.setText(JSON.stringify(jsonObject, null, 2));\n\tjsonxml_s1_editor1.setMode(\"code\");\n})\n\n\n\nfunction beautify() {\n\tvar content = jsonxml_s1_editor1.getText();\n\n\tif (content.trim().length == 0) {\n\t\treturn false;\n\t}\n\ttry {\n\n\t\tvar jsonStr = jsonxml_s1_editor1.getText();\n\n\t\tvar jsonObject = JSON.parse(jsonStr);\n\t\tjsonxml_s1_editor1.setMode(\"code\");\n\t\tjsonxml_s1_editor1.setText(JSON.stringify(jsonObject, null, 2));\n\t\t\n\t\tjsonxml_s1_editor2.setText(JSON.stringify(jsonObject, null, 0));\n\t\tjsonxml_s1_editor2.setMode(\"tree\");\n\t\tjsonxml_s1_editor2.expandAll()\n\n\t\t\n\t} catch (e) {\n\t\t$(\"#warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n\t}\n}\nfunction minify() {\n\n\tvar content = jsonxml_s1_editor1.getText();\n\n\tif (content.trim().length == 0) {\n\t\treturn false;\n\t}\n\n\n\ttry {\n\t\tvar jsonStr = jsonxml_s1_editor1.getText();\n\n\t\tvar jsonObject = JSON.parse(jsonStr);\n\t\t\n\t\tjsonxml_s1_editor1.setMode(\"code\");\n\t\tjsonxml_s1_editor1.setText(JSON.stringify(jsonObject, null, 0));\n\t\tjsonxml_s1_editor2.setText(JSON.stringify(jsonObject, null, 0));\n\t\tjsonxml_s1_editor2.setMode(\"tree\");\n\t\t\n\t\tjsonxml_s1_editor2.expandAll()\n\t} catch (e) {\n\t\t$(\"#warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n\t}\n}\n$(\"#submitBTN3\").click(function() {\n\tvar content = jsonxml_s1_editor1.getText();\n\n\tif (content.trim().length == 0) {\n\t\treturn false;\n\t}\n\t\n\ttry {\n\t\tvar jsonStr = jsonxml_s1_editor1.getText();\n\t\tvar json = JSON.parse(jsonStr);\n\t\t$(\"#warning\").html(\"<div class=\\\"alert alert-success\\\">JSON 数据合法<\/div>\").show().delay(5000).fadeOut();\n\t} catch (e) {\n\t\t$(\"#warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n\t}\n\n});\nfunction jsonToxml() {\n\n\tvar content = jsonxml_s1_editor1.getText();\n\n\tif (content.trim().length == 0) {\n\t\treturn false;\n\t}\n\n\n\ttry {\n\t\tvar jsonStr = jsonxml_s1_editor1.getText();\n\t\tvar json = JSON.parse(jsonStr);\n\t\tvar xotree = new XML.ObjTree();\n\t\tvar xml = xotree.writeXML(json);\n\t\txml = decodeSpecialCharacter(xml);\n\t\tjsonxml_s1_editor2.setMode(\"text\");\t\t\n\t\tformatXML =  $.format(xml, {method: 'xml'});\n\t\tjsonxml_s1_editor2.setText(formatXML);\n\t} catch (e) {\n\t\t$(\"#warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n\t}\n}\nfunction decodeSpecialCharacter(str) {\n\treturn str.replace(/\\&amp;/g, '&').replace(/\\&gt;/g, '>').replace(/\\&lt;/g,\n\t\t\t'<').replace(/\\&quot;/g, '\"');\n}\n\nfunction jsonTocsv() {\n\n\tvar content = jsonxml_s1_editor1.getText();\n\n\tif (content.trim().length == 0) {\n\t\treturn false;\n\t}\n\n\ttry {\n\t\tvar jsonStr = jsonxml_s1_editor1.getText();\n\t\tvar json = JSON.parse(jsonStr);\n\t\tvar csv = jsonTocsvbyjson(json);\n\t\tjsonxml_s1_editor2.setMode(\"text\");\t\n\t\tjsonxml_s1_editor2.setText(csv);\n\n\t\t\n\t} catch (e) {\n\t\t$(\"#warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n\t}\n}\nfunction jsonTocsvbyjson(data) {\n\n\tarr = [];\n\tflag = true;\n\n\tvar header = \"\";\n\tvar content = \"\";\n\tvar headFlag = true;\n\n\ttry {\n\n\t\tvar type1 = typeof data;\n\n\t\tif (type1 != \"object\") {\n\t\t\tdata = processJSON($.parseJSON(data));\n\t\t} else {\n\t\t\tdata = processJSON(data);\n\t\t}\n\n\t} catch (e) {\n\t\tsetMessage(\"error\", \"Error in Convert : add proper input format\");\n\t\treturn false;\n\t}\n\n\t$.each(data, function(k, value) {\n\t\tif (k % 2 == 0) {\n\t\t\tif (headFlag) {\n\t\t\t\tif (value != \"end\") {\n\t\t\t\t\theader += value + \",\";\n\t\t\t\t} else {\n\t\t\t\t\t// remove last colon from string\n\t\t\t\t\theader = header.substring(0, header.length - 1);\n\t\t\t\t\theadFlag = false;\n\t\t\t\t}\n\t\t\t}\n\t\t} else {\n\t\t\tif (value != \"end\") {\n\t\t\t\tvar temp = data[k - 1];\n\t\t\t\tif (header.search(temp) != -1) {\n\t\t\t\t\tcontent += value + \",\";\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\t// remove last colon from string\n\t\t\t\tcontent = content.substring(0, content.length - 1);\n\t\t\t\tcontent += \"\\n\";\n\t\t\t}\n\t\t}\n\n\t});\n\n\treturn (header + \"\\n\" + content);\n}\nfunction processJSON(data) {\n\n\t$.each(data, function(k, data1) {\n\n\t\tvar type1 = typeof data1;\n\n\t\tif (type1 == \"object\") {\n\n\t\t\tflag = false;\n\t\t\tprocessJSON(data1);\n\t\t\tarr.push(\"end\");\n\t\t\tarr.push(\"end\");\n\n\t\t} else {\n\t\t\tarr.push(k, data1);\n\t\t}\n\n\t});\n\n\treturn arr;\n}\n\nfunction jsonToyaml() {\n\n\tvar content = jsonxml_s1_editor1.getText();\n\n\tif (content.trim().length == 0) {\n\t\treturn false;\n\t}\n\n\ttry {\n\t\tvar jsonStr = jsonxml_s1_editor1.getText();\n\t\tvar yaml = json2yaml(jsonStr);\n\t\tjsonxml_s1_editor2.setMode(\"text\");\n\t\tjsonxml_s1_editor2.setText(yaml);\n\t} catch (e) {\n\t\t$(\"#warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n\t}\n\tlast_action = \"jsonToyaml\";\n}\n\nvar spacing = \" \";\nfunction json2yaml(obj) {\n\n  if (typeof obj == 'string') {\n    obj = JSON.parse(obj);\n  }\n\n \n  var ret = [];\n  console.log(typeof obj);\n  convert(obj, ret);\n  return ret.join(\"\\n\");\n};\n\n\nfunction getType(obj) {\n  var type = typeof obj;\n  \n  if (obj instanceof Array) {\n    return 'array';\n  } else if (type == 'string') {\n    return 'string';\n  } else if (type == 'boolean') {\n    return 'boolean';\n  } else if (type == 'number') {\n    return 'number';\n  } else if (type == 'undefined' || obj === null) {\n    return 'null';\n  } else {\n    return 'hash';\n  }\n}\n\nfunction convert(obj, ret) {\n  var type = getType(obj);\n\n  switch(type) {\n    case 'array':\n      convertArray(obj, ret);\n      break;\n    case 'hash':\n      convertHash(obj, ret);\n      break;\n    case 'string':\n      convertString(obj, ret);\n      break;\n    case 'null':\n      ret.push('null');\n      break;\n    case 'number':\n      ret.push(obj.toString());\n      break;\n    case 'boolean':\n      ret.push(obj ? 'true' : 'false');\n      break;\n  }\n}\nfunction convertArray(obj, ret) {\n  for (var i=0; i<obj.length; i++) {\n    var ele = obj[i];\n    var recurse = [];\n    convert(ele, recurse);\n\n    for (var j=0; j<recurse.length; j++) {\n      ret.push((j == 0 ? \"- \\n   \" : spacing) + recurse[j]);\n    }\n  }\n}\n\nfunction convertHash(obj, ret) {\n  for (var k in obj) {\n    var recurse = [];\n    if (obj.hasOwnProperty(k)) {\n      var ele = obj[k];\n      convert(ele, recurse);\n      var type = getType(ele);\n      if (type == 'string' || type == 'null' || type == 'number' || type == 'boolean') {\n        ret.push(normalizeString(k) + ': ' + recurse[0]);\n      } else {\n        ret.push(normalizeString(k) + ': ');\n        for (var i=0; i<recurse.length; i++) {\n          ret.push(spacing + recurse[i]);\n        }\n      }\n    }\n  }\n}\n\nfunction normalizeString(str) {\n  if (str.match(/^[\\w]+$/)) {\n    return str;\n  } else {\n    return JSON.stringify(str);\n  }\n}\n\nfunction convertString(obj, ret) {\n  ret.push(normalizeString(obj));\n}\n"}]</script>
+<script type="application/json" data-tb-scripts="jsonxml-s2">[{"code": "\n(function($) {\n\n  /* ── CodeMirror 编辑器初始化 ── */\n  var editor = CodeMirror.fromTextArea(document.getElementById('json-input'), {\n    mode: { name: 'javascript', json: true },\n    lineNumbers: true,\n    matchBrackets: true,\n    lineWrapping: true,\n    tabSize: 2,\n    indentUnit: 2,\n    viewportMargin: Infinity\n  });\n\n  /* ── JSON Viewer 插件 ── */\n  function isCollapsable(arg) {\n    return arg instanceof Object && Object.keys(arg).length > 0;\n  }\n  function isUrl(s) {\n    return /^https?:\\/\\/|^ftps?:\\/\\//i.test(s);\n  }\n  function htmlEscape(s) {\n    return s.replace(/&/g,'&amp;').replace(/<\/g,'&lt;').replace(/>/g,'&gt;')\n            .replace(/'/g,'&apos;').replace(/\"/g,'&quot;');\n  }\n  function json2html(json, opts) {\n    var h = '';\n    if (typeof json === 'string') {\n      json = htmlEscape(json);\n      if (opts.withLinks && isUrl(json)) {\n        h += '<a href=\"' + json + '\" class=\"json-string\" target=\"_blank\" rel=\"noopener\">' + json + '<\/a>';\n      } else {\n        h += '<span class=\"json-string\">\"' + json.replace(/&quot;/g, '\\\\&quot;') + '\"<\/span>';\n      }\n    } else if (typeof json === 'number' || typeof json === 'bigint') {\n      h += '<span class=\"json-literal\">' + json + '<\/span>';\n    } else if (typeof json === 'boolean') {\n      h += '<span class=\"json-literal\">' + json + '<\/span>';\n    } else if (json === null) {\n      h += '<span class=\"json-literal\">null<\/span>';\n    } else if (json instanceof Array) {\n      if (json.length > 0) {\n        h += '[<ol class=\"json-array\">';\n        for (var i = 0; i < json.length; i++) {\n          h += '<li>';\n          if (isCollapsable(json[i])) h += '<a href class=\"json-toggle\"><\/a>';\n          h += json2html(json[i], opts);\n          if (i < json.length - 1) h += ',';\n          h += '<\/li>';\n        }\n        h += '<\/ol>]';\n      } else { h += '[]'; }\n    } else if (typeof json === 'object') {\n      var keys = Object.keys(json);\n      if (keys.length > 0) {\n        h += '{<ul class=\"json-dict\">';\n        for (var k = 0; k < keys.length; k++) {\n          var key = htmlEscape(keys[k]);\n          var keyRepr = opts.withQuotes ? '<span class=\"json-string\">\"' + key + '\"<\/span>' : key;\n          h += '<li>';\n          if (isCollapsable(json[keys[k]])) h += '<a href class=\"json-toggle\">' + keyRepr + '<\/a>';\n          else h += keyRepr;\n          h += ': ' + json2html(json[keys[k]], opts);\n          if (k < keys.length - 1) h += ',';\n          h += '<\/li>';\n        }\n        h += '<\/ul>}';\n      } else { h += '{}'; }\n    }\n    return h;\n  }\n  $.fn.jsonViewer = function(json, opts) {\n    opts = $.extend({ collapsed: false, rootCollapsable: true, withQuotes: false, withLinks: true }, opts);\n    return this.each(function() {\n      var h = json2html(json, opts);\n      if (opts.rootCollapsable && isCollapsable(json)) h = '<a href class=\"json-toggle\"><\/a>' + h;\n      $(this).html(h).addClass('json-document').off('click')\n        .on('click', 'a.json-toggle', function() {\n          var $t = $(this).toggleClass('collapsed').siblings('ul.json-dict, ol.json-array');\n          $t.toggle();\n          if ($t.is(':visible')) {\n            $t.siblings('.json-placeholder').remove();\n          } else {\n            var c = $t.children('li').length;\n            $t.after('<a href class=\"json-placeholder\">' + c + (c > 1 ? ' items' : ' item') + '<\/a>');\n          }\n          return false;\n        })\n        .on('click', 'a.json-placeholder', function() {\n          $(this).siblings('a.json-toggle').click(); return false;\n        });\n      if (opts.collapsed) $(this).find('a.json-toggle').click();\n    });\n  };\n\n  /* ── 宽松 JSON 解析（支持尾随逗号、key 不加引号）── */\n  function lenientParse(str) {\n    try { return JSON.parse(str); } catch (_) {}\n    var fixed = str\n      .replace(/,\\s*([\\]}])/g, '$1')\n      .replace(/([{,]\\s*)([a-zA-Z_$][a-zA-Z0-9_$]*)(\\s*:)/g, '$1\"$2\"$3');\n    return JSON.parse(fixed);\n  }\n\n  /* ── 统计节点数 ── */\n  function countNodes(obj) {\n    if (obj === null || typeof obj !== 'object') return 1;\n    var n = 1;\n    if (obj instanceof Array) {\n      for (var i = 0; i < obj.length; i++) n += countNodes(obj[i]);\n    } else {\n      for (var k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) n += countNodes(obj[k]);\n    }\n    return n;\n  }\n\n  /* ── 防抖 ── */\n  function debounce(fn, ms) {\n    var timer;\n    return function() { clearTimeout(timer); timer = setTimeout(fn, ms); };\n  }\n\n  /* ── 主渲染逻辑 ── */\n  function renderJson() {\n    var raw = editor.getValue().trim();\n    var $err = $('#json-error');\n    var $ren = $('#json-renderer');\n    var $empty = $('#jv-empty');\n    var $stat = $('#stat-result');\n\n    var lines = raw.split('\\n').length;\n    var bytes = new Blob([raw]).size;\n    $('#stat-input').text(lines + ' 行 · ' + (bytes > 1024 ? (bytes/1024).toFixed(1) + ' KB' : bytes + ' B'));\n\n    if (!raw) {\n      $err.hide(); $ren.empty(); $empty.show(); $stat.text('–');\n      return;\n    }\n\n    var parsed;\n    try {\n      parsed = lenientParse(raw);\n      $err.hide();\n    } catch (e) {\n      $err.text('⚠ 解析错误：' + e.message).show();\n      $ren.empty(); $empty.show(); $stat.text('–');\n      return;\n    }\n\n    var opts = {\n      collapsed:       $('#collapsed').is(':checked'),\n      rootCollapsable: $('#root-collapsable').is(':checked'),\n      withQuotes:      $('#with-quotes').is(':checked'),\n      withLinks:       $('#with-links').is(':checked')\n    };\n    $ren.jsonViewer(parsed, opts);\n    $empty.hide();\n\n    var nodes = countNodes(parsed);\n    var type  = parsed instanceof Array ? '数组' : (parsed instanceof Object ? '对象' : '值');\n    $stat.text(type + ' · ' + nodes + ' 节点');\n  }\n\n  var debouncedRender = debounce(renderJson, 300);\n\n  $(function() {\n    editor.on('change', debouncedRender);\n\n    $('#collapsed, #root-collapsable, #with-quotes, #with-links').on('change', renderJson);\n\n    $('#btn-format').on('click', function() {\n      var raw = editor.getValue().trim();\n      if (!raw) return;\n      try {\n        var parsed = lenientParse(raw);\n        editor.setValue(JSON.stringify(parsed, null, 2));\n        renderJson();\n      } catch (e) {\n        $('#json-error').text('⚠ 无法格式化：' + e.message).show();\n      }\n    });\n\n    $('#btn-minify').on('click', function() {\n      var raw = editor.getValue().trim();\n      if (!raw) return;\n      try {\n        var parsed = lenientParse(raw);\n        editor.setValue(JSON.stringify(parsed));\n        renderJson();\n      } catch (e) {\n        $('#json-error').text('⚠ 无法压缩：' + e.message).show();\n      }\n    });\n\n    $('#btn-clear').on('click', function() {\n      editor.setValue('');\n      renderJson();\n    });\n\n    $('#btn-copy').on('click', function() {\n      var raw = editor.getValue().trim();\n      if (!raw) return;\n      try {\n        var text = JSON.stringify(lenientParse(raw), null, 2);\n        navigator.clipboard.writeText(text).then(function() {\n          var $btn = $('#btn-copy');\n          $btn.addClass('copied').attr('title', '已复制！');\n          setTimeout(function() { $btn.removeClass('copied').attr('title', '复制结果'); }, 2000);\n        });\n      } catch (_) {}\n    });\n\n    renderJson();\n  });\n\n})(jQuery);\n"}]</script>
+<script type="application/json" data-tb-scripts="jsonxml-s3">[{"code": "\n    (() => {\n      const input = document.getElementById('input');\n      const status = document.getElementById('status');\n      const indent = document.getElementById('indent');\n\n      const setStatus = (message, type = '') => {\n        status.textContent = message;\n        status.className = `status ${type}`.trim();\n      };\n\n      const parseInput = () => {\n        if (!input.value.trim()) {\n          setStatus('请先输入 JSON 内容。', 'error');\n          return null;\n        }\n        try {\n          return JSON.parse(input.value);\n        } catch (error) {\n          setStatus(`JSON 语法错误：${error.message}`, 'error');\n          return null;\n        }\n      };\n\n      const indentValue = () => {\n        if (indent.value === 'tab') return '\\t';\n        return Number(indent.value);\n      };\n\n      document.querySelector('.toolbar').addEventListener('click', async (event) => {\n        const button = event.target.closest('[data-action]');\n        if (!button) return;\n\n        switch (button.dataset.action) {\n          case 'format': {\n            const value = parseInput();\n            if (value === null && input.value.trim()) return;\n            input.value = JSON.stringify(value, null, indentValue());\n            setStatus('已格式化。', 'ok');\n            break;\n          }\n          case 'minify': {\n            const value = parseInput();\n            if (value === null && input.value.trim()) return;\n            input.value = JSON.stringify(value);\n            setStatus('已压缩为单行。', 'ok');\n            break;\n          }\n          case 'validate': {\n            const value = parseInput();\n            if (value === null && input.value.trim()) return;\n            const type = Array.isArray(value) ? '数组' : value === null ? 'null' : typeof value === 'object' ? '对象' : '基本值';\n            setStatus(`JSON 合法，顶层类型：${type}。`, 'ok');\n            break;\n          }\n          case 'copy': {\n            if (!input.value) {\n              setStatus('没有可复制的内容。', 'error');\n              break;\n            }\n            try {\n              await navigator.clipboard.writeText(input.value);\n              setStatus('已复制到剪贴板。', 'ok');\n            } catch {\n              input.select();\n              setStatus('复制失败，已为你选中内容。', 'error');\n            }\n            break;\n          }\n          case 'clear': {\n            input.value = '';\n            setStatus('');\n            input.focus();\n            break;\n          }\n        }\n      });\n    })();\n  "}]</script>
+<script type="application/json" data-tb-scripts="jsonxml-s4">[{"code": "\n\nvar jsonxml_s4_editor1 = CodeMirror.fromTextArea(document.getElementById(\"code\"), {\n\tlineNumbers: true,\n\tmatchBrackets: true,\n\tmode: \"application/json\",\n\tindentUnit: 4,\n\tindentWithTabs: true,\n});\nvar jsonxml_s4_editor2 = CodeMirror.fromTextArea(document.getElementById(\"compiler-textarea-result\"), {\n\tlineNumbers: true,\n\tlineWrapping: true,\n\tmatchBrackets: true,\n\tmode: \"application/json\",\n\tindentUnit: 4,\n\tindentWithTabs: true,\n});\n\n\n$(document).ready(function () {\n  $(\"#escapeBtn\").click(function () {\n    let area1 = jsonxml_s4_editor1\n      .getValue()\n      .replace(/[\\\\]/g, \"\\\\\\\\\")\n      .replace(/[\\\"]/g, '\\\\\"')\n      .replace(/[\\/]/g, \"\\\\/\")\n      .replace(/[\\b]/g, \"\\\\b\")\n      .replace(/[\\f]/g, \"\\\\f\")\n      .replace(/[\\n]/g, \"\\\\r\\\\n\")\n      .replace(/[\\t]/g, \"\\\\t\");\n\n\tjsonxml_s4_editor2.getDoc().setValue(area1);\n    \n  });\n\n  $(\"#unescapeBtn\").click(function () {\n    let area2 =jsonxml_s4_editor1\n      .getValue()\n      .replaceAll('\\\\\\\\\"', /\\\\/)\n      .replaceAll('\\\\\"', '\"')\n      .replaceAll(\"\\\\/\", \" \")\n      .replaceAll(\"\\\\b\", \"\\b\")\n      .replaceAll(\"\\\\f\", \"\\f\")\n      .replaceAll(\"\\\\r\\\\n\", \"\\n\")\n      .replaceAll(\"\\\\t\", \"\\t\");\n\n\tjsonxml_s4_editor2.getDoc().setValue(area2);\n  \n  });\n\n  $(\"textarea\").keydown(function (e) {\n    if (e.keyCode == 9) {\n      e.preventDefault();\n      let valueStart = this.selectionStart;\n      let valueEnd = this.selectionEnd;\n      let value = $(this).val();\n      let selectText = value.substring(valueStart, valueEnd);\n      $(this).val(\n        value.substring(0, valueStart) + \"\\t\" + selectText.replace(/\\n/g, \"\\n\\t\") + value.substring(valueEnd),\n      );\n      this.selectionStart = this.selectionEnd = valueStart + 1;\n    }\n  });\n});\n\n\n\n\nnew ClipboardJS('#copycode', {\n    text: function(trigger) {\n        return jsonxml_s4_editor2.getDoc().getValue();\n    }\n}).on('success', function(e) {\n   $(\"#copycode\").text('已复制');\n   selectAll();\n   setTimeout(function() { \n      $(\"#copycode\").html('<i class=\"fa fa-copy\"><\/i> 复制代码')\n   }, 2000);\n   e.clearSelection();\n}).on('error', function(e) {\n    alert('Error!');\n});\n\nfunction selectAll() {\n  if (jsonxml_s4_editor2) {\n    jsonxml_s4_editor2.execCommand('selectAll'); \n  }\n}\n\n$(\"#clear\").click(function () {\n    jsonxml_s4_editor1.getDoc().setValue('');\n    jsonxml_s4_editor2.getDoc().setValue('');\n});\n\n\n"}]</script>
+<script type="application/json" data-tb-scripts="jsonxml-s5">[{"code": "\n$(document).ready(function () {\n    const doc = new Mergely('#compare1', {\n                width: 'auto',\n                license: 'lgpl-separate-notice',\n                cmsettings: {\n                    lineWrapping: true,\n                    mode: 'application/json',\n                    lineNumbers: true,\n                    theme: 'default',\n                    indentUnit: 4,\n                },\n            \nlhs: function(setValue) {\nsetValue(`{\n    \"sites\": [\n    { \"name\":\"RUNOOB\" , \"url\":\"www.runoob.com\" }, \n    { \"name\":\"Google\" , \"url\":\"www.google.com\" }, \n    { \"name\":\"微博\" , \"url\":\"www.weibo.com\" }\n    ]\n}`);\n},\nrhs: function(setValue) {\nsetValue(`{\n    \"sites\": [\n    { \"name\":\"RUNOOB\" , \"url\":\"www.runoob.com\" }, \n    { \"name\":\"Baidu\" , \"url\":\"www.baidu.com\" }, \n    { \"name\":\"微博\" , \"url\":\"www.weibo.com\" }\n    ]\n}`);\n} \n    });\n    // Validate JSON button event\n    $('#validate').click(function () {\n        var json =doc.get('lhs');\n        var json2 =doc.get('rhs');\n       // console.log(json);\n      //  var result = document.getElementById('result');\n        try {\n            JSON.parse(json);  // Try parsing the JSON\n            JSON.parse(json2);  // Try parsing the JSON\n          $(\"#result\").addClass(\"alert-success\").removeClass(\"alert-danger\").html('<i class=\"fas fa-check-circle\"><\/i> JSON 格式正确!');\n        } catch (e) {\n            $(\"#result\").addClass(\"alert-danger\").removeClass(\"alert-success\").html('<i class=\"fas fa-exclamation-circle\"><\/i> JSON 格式错误: ' + e.message);\n        }\n        \n        $(\"#result\").show();\n         // 设置5秒后隐藏元素\n        setTimeout(function(){\n            $('#result').fadeOut();\n        }, 5000);\n    });   \n    $(\"#beautify\").click(function () {\n        var json =doc.get('lhs');\n        var json2 =doc.get('rhs');\n        try {\n            var parsed = JSON.parse(json);  // 尝试解析 JSON\n            var beautified = JSON.stringify(parsed, null, 2);  // 格式化 JSON\n            var parsed2 = JSON.parse(json2);  // 尝试解析 JSON\n            var beautified2 = JSON.stringify(parsed2, null, 2);  // 格式化 JSON\n            doc.lhs(beautified);\n            doc.rhs(beautified2);\n        } catch (e) {\n            $(\"#result\").addClass(\"alert-danger\").removeClass(\"alert-success\").html('<i class=\"fas fa-exclamation-circle\"><\/i> JSON 格式错误: ' + e.message);\n            $(\"#result\").show();\n            // 设置5秒后隐藏元素\n            setTimeout(function(){\n                $('#result').fadeOut();\n            }, 5000);\n        }\n\n    }); \n    $(\"#minify\").click(function() {\n        var json =doc.get('lhs');\n        var json2 =doc.get('rhs');\n        try {\n            var parsed = JSON.parse(json);  // 尝试解析 JSON\n            var minified = JSON.stringify(parsed);  // 压缩 JSON\n            var parsed2 = JSON.parse(json2);  // 尝试解析 JSON\n            var minified2 = JSON.stringify(parsed2);  // 压缩 JSON\n            doc.lhs(minified);\n            doc.rhs(minified2);\n        } catch (e) {\n            $(\"#result\").addClass(\"alert-danger\").removeClass(\"alert-success\").html('<i class=\"fas fa-exclamation-circle\"><\/i> JSON 格式错误: ' + e.message);\n            $(\"#result\").show();\n            // 设置5秒后隐藏元素\n            setTimeout(function(){\n                $('#result').fadeOut();\n            }, 5000);\n        }\n\n    });  \n    $(\"#uploadFile\").click(function() {\n        $(\"#fileArea\").show();\n    });\n    $(\"#lhsFile\").change(function() {\n        changeToFileContent(this, doc.lhs);\n    });  \n    $(\"#rhsFile\").change(function() {\n        changeToFileContent(this, doc.rhs);\n    });  \n});\nfunction changeToFileContent(input, editorJson) {\n  var file = input.files[0];\n  if(file.size>1024*1024*30) {\n    alert(\"上传内容不能大于 30 M！\");\n    return false ;\n  } else if (file) {\n    var reader = new FileReader();\n    reader.readAsText(file, \"UTF-8\");\n    reader.onload = function(event) {\n        editorJson(event.target.result);\n    };\n  }\n}\n"}, {"code": "\n    /*\nvar editor = CodeMirror.fromTextArea(document.getElementById('editor'), {\n    lineNumbers: true,\n    mode: \"application/json\",\n    theme: \"monokai\"\n});\n\ndocument.getElementById('validate').addEventListener('click', function () {\n    var json = editor.getValue();\n    var result = document.getElementById('result');\n    try {\n        JSON.parse(json);  // 尝试解析 JSON\n        result.textContent = 'Valid JSON!';\n        result.style.color = 'green';\n    } catch (e) {\n        result.textContent = 'Invalid JSON: ' + e.message;\n        result.style.color = 'red';\n    }\n});\n\ndocument.getElementById('beautify').addEventListener('click', function () {\n    var json = editor.getValue();\n    var result = document.getElementById('result');\n    try {\n        var parsed = JSON.parse(json);  // 尝试解析 JSON\n        var beautified = JSON.stringify(parsed, null, 2);  // 格式化 JSON\n        editor.setValue(beautified);\n        result.textContent = 'JSON Beautified!';\n        result.style.color = 'blue';\n    } catch (e) {\n        result.textContent = 'Invalid JSON: ' + e.message;\n        result.style.color = 'red';\n    }\n});\n\ndocument.getElementById('minify').addEventListener('click', function () {\n    var json = editor.getValue();\n    var result = document.getElementById('result');\n    try {\n        var parsed = JSON.parse(json);  // 尝试解析 JSON\n        var minified = JSON.stringify(parsed);  // 压缩 JSON\n        editor.setValue(minified);\n        result.textContent = 'JSON Minified!';\n        result.style.color = 'blue';\n    } catch (e) {\n        result.textContent = 'Invalid JSON: ' + e.message;\n        result.style.color = 'red';\n    }\n});\n*/\n"}]</script>
+<script type="application/json" data-tb-scripts="jsonxml-s6">[{"code": "\n(function(){\n'use strict';\nfunction byId(id){ return document.getElementById(id); }\n\nvar codeEl = byId('xml-code');\nvar msgEl = byId('xml-msg');\nvar statEl = byId('xml-stat');\n\nfunction setMsg(text, kind){\n\tmsgEl.className = 'fmt-msg' + (kind ? ' ' + kind : '');\n\tmsgEl.textContent = text || '';\n}\n\nfunction refreshStat(){\n\tvar text = codeEl.value;\n\tstatEl.textContent = text.trim() ? (text.split('\\n').length + ' 行 · ' + text.length + ' 字符') : '空';\n}\n\nfunction readIndent(){\n\tvar value = byId('xml-indent').value;\n\tif (value === '1') return '\\t';\n\treturn ' '.repeat(parseInt(value, 10) || 2);\n}\n\nfunction parseXml(text){\n\tvar doc = new DOMParser().parseFromString(text, 'text/xml');\n\tvar err = doc.getElementsByTagName('parsererror')[0];\n\tif (err){\n\t\tvar detail = String(err.textContent || '').replace(/\\s+/g, ' ').trim();\n\t\tthrow new Error(detail || 'XML 语法错误');\n\t}\n\treturn doc;\n}\n\nfunction escapeText(text){\n\treturn String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\n\nfunction escapeAttr(text){\n\treturn String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\"/g, '&quot;');\n}\n\nfunction elementOpenTag(node){\n\tvar tag = node.nodeName;\n\tfor (var i = 0; i < node.attributes.length; i++){\n\t\tvar attr = node.attributes[i];\n\t\ttag += ' ' + attr.name + '=\"' + escapeAttr(attr.value) + '\"';\n\t}\n\treturn tag;\n}\n\nvar ELEMENT_NODE = 1, TEXT_NODE = 3, CDATA_NODE = 4, COMMENT_NODE = 8, PI_NODE = 7;\n\nfunction formatNode(node, depth, indentChar){\n\tvar pad = indentChar.repeat(depth);\n\tif (node.nodeType === ELEMENT_NODE){\n\t\tvar open = elementOpenTag(node);\n\t\tvar children = [];\n\t\tfor (var i = 0; i < node.childNodes.length; i++) children.push(node.childNodes[i]);\n\t\tvar hasChildElement = children.some(function(c){\n\t\t\treturn c.nodeType === ELEMENT_NODE || c.nodeType === COMMENT_NODE || c.nodeType === CDATA_NODE || c.nodeType === PI_NODE;\n\t\t});\n\t\tif (!hasChildElement){\n\t\t\tvar raw = node.textContent || '';\n\t\t\tif (!children.length) return pad + '<' + open + '/>';\n\t\t\tif (!raw.trim() && !raw) return pad + '<' + open + '/>';\n\t\t\treturn pad + '<' + open + '>' + escapeText(raw) + '</' + node.nodeName + '>';\n\t\t}\n\t\tvar inner = [];\n\t\tchildren.forEach(function(child){\n\t\t\tvar line = formatNode(child, depth + 1, indentChar);\n\t\t\tif (line) inner.push(line);\n\t\t});\n\t\treturn pad + '<' + open + '>\\n' + inner.join('\\n') + '\\n' + pad + '</' + node.nodeName + '>';\n\t}\n\tif (node.nodeType === TEXT_NODE){\n\t\tvar text = node.nodeValue || '';\n\t\tif (!text.trim()) return '';\n\t\treturn pad + escapeText(text.trim());\n\t}\n\tif (node.nodeType === CDATA_NODE){\n\t\treturn pad + '<![CDATA[' + (node.nodeValue || '') + ']]>';\n\t}\n\tif (node.nodeType === COMMENT_NODE){\n\t\treturn pad + '<!--' + (node.nodeValue || '') + '-->';\n\t}\n\tif (node.nodeType === PI_NODE){\n\t\treturn pad + '<?' + node.target + (node.data ? ' ' + node.data : '') + '?>';\n\t}\n\treturn '';\n}\n\nfunction formatXml(text){\n\tvar doc = parseXml(text);\n\tvar parts = [];\n\tif (byId('xml-decl').checked){\n\t\tvar decl = text.match(/^\\s*<\\?xml[^?]*\\?>/i);\n\t\tif (decl) parts.push(decl[0].trim());\n\t}\n\tvar indentChar = readIndent();\n\tfor (var i = 0; i < doc.childNodes.length; i++){\n\t\tvar node = doc.childNodes[i];\n\t\tif (node.nodeType === PI_NODE && String(node.target).toLowerCase() === 'xml') continue;\n\t\tvar line = formatNode(node, 0, indentChar);\n\t\tif (line) parts.push(line);\n\t}\n\treturn parts.join('\\n');\n}\n\nfunction findTagEnd(text, start){\n\tvar quote = '';\n\tfor (var i = start + 1; i < text.length; i++){\n\t\tvar ch = text.charAt(i);\n\t\tif (quote){\n\t\t\tif (ch === quote) quote = '';\n\t\t\tcontinue;\n\t\t}\n\t\tif (ch === '\"' || ch === \"'\"){ quote = ch; continue; }\n\t\tif (ch === '>') return i + 1;\n\t}\n\treturn text.length;\n}\n\nfunction minifyXml(text){\n\tvar out = '', i = 0, n = text.length;\n\twhile (i < n){\n\t\tif (text.startsWith('<!--', i)){\n\t\t\tvar end1 = text.indexOf('-->', i + 4);\n\t\t\tend1 = end1 < 0 ? n : end1 + 3;\n\t\t\tout += text.slice(i, end1);\n\t\t\ti = end1;\n\t\t\tcontinue;\n\t\t}\n\t\tif (text.startsWith('<![CDATA[', i)){\n\t\t\tvar end2 = text.indexOf(']]>', i + 9);\n\t\t\tend2 = end2 < 0 ? n : end2 + 3;\n\t\t\tout += text.slice(i, end2);\n\t\t\ti = end2;\n\t\t\tcontinue;\n\t\t}\n\t\tif (text.startsWith('<?', i)){\n\t\t\tvar end3 = text.indexOf('?>', i + 2);\n\t\t\tend3 = end3 < 0 ? n : end3 + 2;\n\t\t\tout += text.slice(i, end3);\n\t\t\ti = end3;\n\t\t\tcontinue;\n\t\t}\n\t\tif (text.charAt(i) === '<'){\n\t\t\tvar end4 = findTagEnd(text, i);\n\t\t\tout += text.slice(i, end4);\n\t\t\ti = end4;\n\t\t\tcontinue;\n\t\t}\n\t\tvar next = text.indexOf('<', i);\n\t\tif (next < 0) next = n;\n\t\tout += text.slice(i, next).replace(/\\s+/g, ' ');\n\t\ti = next;\n\t}\n\treturn out.replace(/>\\s+</g, '><').trim();\n}\n\nfunction setCode(value){\n\tcodeEl.value = value;\n\trefreshStat();\n}\n\nfunction doFormat(){\n\tvar text = codeEl.value;\n\tif (!text.trim()){ setMsg('请先输入或导入 XML 内容。', 'err'); return; }\n\ttry{\n\t\tvar out = formatXml(text);\n\t\tsetCode(out);\n\t\tsetMsg('格式化完成：' + out.split('\\n').length + ' 行。', 'ok');\n\t}catch(err){\n\t\tsetMsg('格式化失败：' + err.message, 'err');\n\t}\n}\n\nfunction doMinify(){\n\tvar text = codeEl.value;\n\tif (!text.trim()){ setMsg('请先输入或导入 XML 内容。', 'err'); return; }\n\ttry{\n\t\tparseXml(text);\n\t\tvar out = minifyXml(text);\n\t\tsetCode(out);\n\t\tsetMsg('压缩完成：' + text.length + ' → ' + out.length + ' 字符。', 'ok');\n\t}catch(err){\n\t\tsetMsg('压缩失败：' + err.message, 'err');\n\t}\n}\n\nfunction doValidate(){\n\tvar text = codeEl.value;\n\tif (!text.trim()){ setMsg('请先输入或导入 XML 内容。', 'err'); return; }\n\ttry{\n\t\tvar doc = parseXml(text);\n\t\tvar root = doc.documentElement;\n\t\tvar count = doc.getElementsByTagName('*').length;\n\t\tsetMsg('XML 语法正确：根节点 <' + (root ? root.nodeName : '?') + '>，共 ' + count + ' 个元素。', 'ok');\n\t}catch(err){\n\t\tsetMsg('XML 语法错误：' + err.message, 'err');\n\t}\n}\n\nfunction copyCode(){\n\tif (!codeEl.value.trim()){ setMsg('没有可复制的内容。', 'err'); return; }\n\tvar text = codeEl.value;\n\tvar done = function(){ setMsg('已复制到剪贴板。', 'ok'); };\n\tif (navigator.clipboard && window.isSecureContext){\n\t\tnavigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });\n\t}else{\n\t\tfallbackCopy(text);\n\t\tdone();\n\t}\n}\n\nfunction fallbackCopy(text){\n\tvar ta = document.createElement('textarea');\n\tta.value = text;\n\tta.style.cssText = 'position:fixed;opacity:0';\n\tdocument.body.appendChild(ta);\n\tta.select();\n\ttry{ document.execCommand('copy'); }catch(e){}\n\tta.remove();\n}\n\nbyId('xml-format').addEventListener('click', doFormat);\nbyId('xml-minify').addEventListener('click', doMinify);\nbyId('xml-validate').addEventListener('click', doValidate);\nbyId('xml-copy').addEventListener('click', copyCode);\nbyId('xml-clear').addEventListener('click', function(){\n\tsetCode('');\n\tsetMsg('');\n\tcodeEl.focus();\n});\n\ncodeEl.addEventListener('input', refreshStat);\ncodeEl.addEventListener('keydown', function(e){\n\tif ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){\n\t\te.preventDefault();\n\t\tdoFormat();\n\t}\n});\ncodeEl.addEventListener('dragover', function(e){\n\te.preventDefault();\n\tcodeEl.classList.add('is-drag');\n});\ncodeEl.addEventListener('dragleave', function(){\n\tcodeEl.classList.remove('is-drag');\n});\ncodeEl.addEventListener('drop', function(e){\n\te.preventDefault();\n\tcodeEl.classList.remove('is-drag');\n\tvar file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];\n\tif (!file) return;\n\tif (file.size > 10 * 1024 * 1024){ setMsg('文件超过 10 MB，请换一个小一些的文件。', 'err'); return; }\n\tvar reader = new FileReader();\n\treader.onload = function(){\n\t\tsetCode(String(reader.result || ''));\n\t\tsetMsg('已导入文件：' + file.name + '，点击「格式化」开始排版。', 'ok');\n\t};\n\treader.onerror = function(){ setMsg('文件读取失败。', 'err'); };\n\treader.readAsText(file, 'UTF-8');\n});\n\nrefreshStat();\nsetMsg('粘贴或导入 XML 后，可选择格式化、压缩或校验；Ctrl / ⌘ + Enter 快速格式化。');\n})();\n"}]</script>
+<script type="application/json" data-tb-scripts="jsonxml-s7">[{"code": "\n$(document).ready(function () {\n    const xmlInput = CodeMirror.fromTextArea(document.getElementById('xml-input'), {\n        lineNumbers: true,\n        lineWrapping: true,\n        matchBrackets: true,\n        mode: \"application/xml\",\n        indentUnit: 4,\n        indentWithTabs: true\n    });\n    const jsonOutput = CodeMirror.fromTextArea(document.getElementById('jsonxml7__json-input'), {\n        lineNumbers: true,\n        lineWrapping: true,\n        matchBrackets: true,\n        mode: \"application/ld+json\",\n        indentUnit: 4,\n        indentWithTabs: true\n    });\n    // XML 转 JSON\n    $('#convert-to-json').click(function () {\n        const xmlText = xmlInput.getValue();\n        try {\n            const jsonObj = parser.parse(xmlText, { ignoreAttributes: false });\n            jsonOutput.setValue(JSON.stringify(jsonObj, null, 2));\n        } catch (e) {\n            console.log(e);\n        }\n    });\n\n    // JSON 转 XML\n    $('#convert-to-xml').click(function () {\n        const jsonText = jsonOutput.getValue();\n      \n        \n        try {\n            const jsonObj = JSON.parse(jsonText);\n            const parser1 = new parser.j2xParser({ format: true,ignoreAttributes: false });\n            const xmlText = parser1.parse(jsonObj);\n            xmlInput.setValue(xmlText);\n           \n        } catch (e) {\n            console.log(jsonText);\n            console.log(e);\n        }\n    });\n    $('#convert-to-json').click();\n});\n"}]</script>
+<script type="application/json" data-tb-scripts="jsonxml-s8">[{"code": "\n    let xmlEditor, xsltEditor, htmlEditor;\n\n    // 初始化 CodeMirror 编辑器\n    function initEditors() {\n        xmlEditor = CodeMirror.fromTextArea(document.getElementById('xmlInput'), {\n            mode: 'xml',\n            lineNumbers: true,\n            lineWrapping: true,\n            autoCloseTags: true,\n            matchBrackets: true\n        });\n\n        xsltEditor = CodeMirror.fromTextArea(document.getElementById('xsltInput'), {\n            mode: 'xml',\n            lineNumbers: true,\n            lineWrapping: true,\n            autoCloseTags: true,\n            matchBrackets: true\n        });\n\n        htmlEditor = CodeMirror.fromTextArea(document.getElementById('htmlOutput'), {\n            mode: 'htmlmixed',\n            lineNumbers: true,\n            lineWrapping: true,\n            readOnly: true\n        });\n\n        // 监听内容变化，实时验证\n        xmlEditor.on('change', () => validateXML());\n        xsltEditor.on('change', () => validateXSLT());\n    }\n\n    // 验证 XML\n    function validateXML() {\n        const xmlText = xmlEditor.getValue().trim();\n        const statusBadge = document.getElementById('xmlStatus');\n        \n        if (!xmlText) {\n            statusBadge.className = 'status-badge status-empty';\n            statusBadge.textContent = '未输入';\n            return false;\n        }\n\n        try {\n            const parser = new DOMParser();\n            const xmlDoc = parser.parseFromString(xmlText, 'text/xml');\n            const parserError = xmlDoc.querySelector('parsererror');\n            \n            if (parserError) {\n                statusBadge.className = 'status-badge status-invalid';\n                statusBadge.textContent = '格式错误';\n                statusBadge.innerHTML = '<i class=\"fas fa-times-circle\"><\/i> 格式错误';\n                return false;\n            }\n            \n            statusBadge.className = 'status-badge status-valid';\n            statusBadge.innerHTML = '<i class=\"fas fa-check-circle\"><\/i> 格式正确';\n            return true;\n        } catch (error) {\n            statusBadge.className = 'status-badge status-invalid';\n            statusBadge.innerHTML = '<i class=\"fas fa-times-circle\"><\/i> 格式错误';\n            return false;\n        }\n    }\n\n    // 验证 XSLT\n    function validateXSLT() {\n        const xsltText = xsltEditor.getValue().trim();\n        const statusBadge = document.getElementById('xsltStatus');\n        \n        if (!xsltText) {\n            statusBadge.className = 'status-badge status-empty';\n            statusBadge.textContent = '未输入';\n            return false;\n        }\n\n        try {\n            const parser = new DOMParser();\n            const xsltDoc = parser.parseFromString(xsltText, 'text/xml');\n            const parserError = xsltDoc.querySelector('parsererror');\n            \n            if (parserError) {\n                statusBadge.className = 'status-badge status-invalid';\n                statusBadge.innerHTML = '<i class=\"fas fa-times-circle\"><\/i> 格式错误';\n                return false;\n            }\n            \n            statusBadge.className = 'status-badge status-valid';\n            statusBadge.innerHTML = '<i class=\"fas fa-check-circle\"><\/i> 格式正确';\n            return true;\n        } catch (error) {\n            statusBadge.className = 'status-badge status-invalid';\n            statusBadge.innerHTML = '<i class=\"fas fa-times-circle\"><\/i> 格式错误';\n            return false;\n        }\n    }\n\n    function showError(message) {\n        const errorAlert = document.getElementById('errorAlert');\n        errorAlert.innerHTML = '<i class=\"fas fa-exclamation-triangle\"><\/i> <strong>错误！<\/strong> ' + message;\n        errorAlert.style.display = 'block';\n        document.getElementById('successAlert').style.display = 'none';\n    }\n\n    function showSuccess(message) {\n        const successAlert = document.getElementById('successAlert');\n        successAlert.innerHTML = '<i class=\"fas fa-check-circle\"><\/i> <strong>成功！<\/strong> ' + message;\n        successAlert.style.display = 'block';\n        document.getElementById('errorAlert').style.display = 'none';\n    }\n\n    function transformXML() {\n        const xmlText = xmlEditor.getValue().trim();\n        const xsltText = xsltEditor.getValue().trim();\n\n        if (!xmlText || !xsltText) {\n            showError('请输入 XML 和 XSLT 内容！');\n            return;\n        }\n\n        // 先验证格式\n        const xmlValid = validateXML();\n        const xsltValid = validateXSLT();\n\n        if (!xmlValid) {\n            showError('XML 格式不正确，请检查语法！');\n            return;\n        }\n\n        if (!xsltValid) {\n            showError('XSLT 格式不正确，请检查语法！');\n            return;\n        }\n\n        try {\n            const parser = new DOMParser();\n            const xmlDoc = parser.parseFromString(xmlText, 'text/xml');\n            const xsltDoc = parser.parseFromString(xsltText, 'text/xml');\n\n            const xsltProcessor = new XSLTProcessor();\n            xsltProcessor.importStylesheet(xsltDoc);\n            \n            const resultDoc = xsltProcessor.transformToFragment(xmlDoc, document);\n            \n            const preview = document.getElementById('preview');\n            preview.innerHTML = '';\n            preview.appendChild(resultDoc.cloneNode(true));\n\n            const serializer = new XMLSerializer();\n            let htmlOutput = serializer.serializeToString(resultDoc);\n            htmlOutput = htmlOutput.replace(/<\\/?div[^>]*>/g, '');\n            htmlOutput = htmlOutput.replace(/^\\s+|\\s+$/g, '');\n            \n            htmlEditor.setValue(htmlOutput);\n\n            showSuccess('转换完成！HTML 已生成。');\n        } catch (error) {\n            showError('转换失败: ' + error.message);\n            console.error(error);\n        }\n    }\n\n    function loadExamples() {\n        const exampleXML = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<catalog>\n<book id=\"1\">\n    <title>深入浅出 XSLT<\/title>\n    <author>张三<\/author>\n    <year>2023<\/year>\n    <price>89.00<\/price>\n    <description>一本全面介绍 XSLT 技术的书籍<\/description>\n<\/book>\n<book id=\"2\">\n    <title>XML 实战指南<\/title>\n    <author>李四<\/author>\n    <year>2024<\/year>\n    <price>79.00<\/price>\n    <description>从零开始学习 XML 处理技术<\/description>\n<\/book>\n<book id=\"3\">\n    <title>Web 开发大全<\/title>\n    <author>王五<\/author>\n    <year>2024<\/year>\n    <price>129.00<\/price>\n    <description>涵盖前端和后端开发的完整教程<\/description>\n<\/book>\n<\/catalog>`;\n\n        const exampleXSLT = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\">\n<xsl:template match=\"/\">\n    <div class=\"container mt-4\">\n        <h2 class=\"text-primary mb-4\"><i class=\"fas fa-book\"><\/i> 图书目录<\/h2>\n        <table class=\"table table-striped table-hover\">\n            <thead class=\"thead-dark\">\n                <tr>\n                    <th>ID<\/th>\n                    <th>书名<\/th>\n                    <th>作者<\/th>\n                    <th>年份<\/th>\n                    <th>价格<\/th>\n                    <th>描述<\/th>\n                <\/tr>\n            <\/thead>\n            <tbody>\n                <xsl:for-each select=\"catalog/book\">\n                    <tr>\n                        <td><xsl:value-of select=\"@id\"/><\/td>\n                        <td><strong><xsl:value-of select=\"title\"/><\/strong><\/td>\n                        <td><xsl:value-of select=\"author\"/><\/td>\n                        <td><xsl:value-of select=\"year\"/><\/td>\n                        <td class=\"text-danger\">¥<xsl:value-of select=\"price\"/><\/td>\n                        <td><xsl:value-of select=\"description\"/><\/td>\n                    <\/tr>\n                <\/xsl:for-each>\n            <\/tbody>\n        <\/table>\n    <\/div>\n<\/xsl:template>\n<\/xsl:stylesheet>`;\n\n        xmlEditor.setValue(exampleXML);\n        xsltEditor.setValue(exampleXSLT);\n        \n        // 自动验证\n        setTimeout(() => {\n            validateXML();\n            validateXSLT();\n        }, 100);\n    }\n\n    function clearAll() {\n        xmlEditor.setValue('');\n        xsltEditor.setValue('');\n        htmlEditor.setValue('');\n        document.getElementById('preview').innerHTML = '<p class=\"text-muted text-center mt-5\">点击\"执行转换\"查看结果...<\/p>';\n        document.getElementById('errorAlert').style.display = 'none';\n        document.getElementById('successAlert').style.display = 'none';\n        \n        document.getElementById('xmlStatus').className = 'status-badge status-empty';\n        document.getElementById('xmlStatus').textContent = '未输入';\n        document.getElementById('xsltStatus').className = 'status-badge status-empty';\n        document.getElementById('xsltStatus').textContent = '未输入';\n    }\n\n    function copyHTMLCode() {\n        const htmlCode = htmlEditor.getValue();\n        \n        if (!htmlCode || htmlCode.trim() === '') {\n            showError('没有可复制的 HTML 代码！请先执行转换。');\n            return;\n        }\n\n        // 使用 Clipboard API 复制\n        navigator.clipboard.writeText(htmlCode).then(() => {\n            const copyBtn = document.getElementById('copyBtn');\n            const originalHTML = copyBtn.innerHTML;\n            \n            // 更改按钮状态\n            copyBtn.innerHTML = '<i class=\"fas fa-check\"><\/i> 已复制！';\n            copyBtn.classList.add('copied');\n            \n            // 显示成功消息\n            showSuccess('HTML 代码已复制到剪贴板！');\n            \n            // 2秒后恢复按钮状态\n            setTimeout(() => {\n                copyBtn.innerHTML = originalHTML;\n                copyBtn.classList.remove('copied');\n            }, 2000);\n        }).catch(err => {\n            // 如果 Clipboard API 失败，使用传统方法\n            const textarea = document.createElement('textarea');\n            textarea.value = htmlCode;\n            textarea.style.position = 'fixed';\n            textarea.style.opacity = '0';\n            document.body.appendChild(textarea);\n            textarea.select();\n            \n            try {\n                document.execCommand('copy');\n                showSuccess('HTML 代码已复制到剪贴板！');\n                \n                const copyBtn = document.getElementById('copyBtn');\n                const originalHTML = copyBtn.innerHTML;\n                copyBtn.innerHTML = '<i class=\"fas fa-check\"><\/i> 已复制！';\n                copyBtn.classList.add('copied');\n                \n                setTimeout(() => {\n                    copyBtn.innerHTML = originalHTML;\n                    copyBtn.classList.remove('copied');\n                }, 2000);\n            } catch (error) {\n                showError('复制失败，请手动复制代码。');\n            }\n            \n            document.body.removeChild(textarea);\n        });\n    }\n\n    // 页面加载完成后初始化\n    window.onload = function() {\n        initEditors();\n        // 自动加载示例\n        loadExamples();\n        // 提示用户\n        setTimeout(() => {\n            showSuccess('已自动加载示例数据，点击\"执行转换\"即可查看效果！');\n        }, 500);\n    };\n"}]</script>
+<script type="application/json" data-tb-scripts="jsonxml-s9">[{"code": "\n(function(){\n'use strict';\nfunction byId(id){ return document.getElementById(id); }\n\nvar srcEl = byId('fmt-src');\nvar dstEl = byId('fmt-dst');\nvar srcType = byId('fmt-src-type');\nvar dstType = byId('fmt-dst-type');\nvar msgEl = byId('fmt-msg');\nvar minifyEl = byId('fmt-minify');\n\nvar tomlPromise = null;\nfunction loadToml(){\n\tif (!tomlPromise){\n\t\tvar url = new URL('assets/vendor/j-toml.mjs', window.location.href).href;\n\t\ttomlPromise = import(url);\n\t}\n\treturn tomlPromise;\n}\n\nfunction setMsg(text, kind){\n\tmsgEl.className = 'fmt-msg' + (kind ? ' ' + kind : '');\n\tmsgEl.textContent = text || '';\n}\n\nfunction updateStat(el, text){\n\tif (!text.trim()){\n\t\tel.textContent = '空';\n\t\treturn;\n\t}\n\tel.textContent = text.split('\\n').length + ' 行 · ' + text.length + ' 字符';\n}\n\nfunction refreshStats(){\n\tupdateStat(byId('fmt-src-stat'), srcEl.value);\n\tupdateStat(byId('fmt-dst-stat'), dstEl.value);\n}\n\nfunction readIndent(){\n\tvar value = byId('fmt-indent').value;\n\tif (value === '1') return '\\t';\n\treturn parseInt(value, 10) || 2;\n}\n\nfunction parseSource(text, type){\n\tif (type === 'json'){\n\t\treturn JSON.parse(text);\n\t}\n\tif (type === 'yaml'){\n\t\tif (!window.jsyaml) throw new Error('YAML 解析库未加载');\n\t\treturn window.jsyaml.load(text);\n\t}\n\tif (type === 'toml'){\n\t\treturn loadToml().then(function(TOML){\n\t\t\treturn TOML.parse(text, { joiner: '\\n', bigint: false, x: { null: true } }) || {};\n\t\t});\n\t}\n\tthrow new Error('未知的源格式');\n}\n\nfunction stringifyTarget(value, type, indent){\n\tif (type === 'json'){\n\t\tif (minifyEl.checked) return JSON.stringify(value);\n\t\treturn JSON.stringify(value, null, indent);\n\t}\n\tif (type === 'yaml'){\n\t\tif (!window.jsyaml) throw new Error('YAML 序列化库未加载');\n\t\tif (minifyEl.checked){\n\t\t\treturn window.jsyaml.dump(value, { flowLevel: 0, lineWidth: -1, noRefs: true, sortKeys: false });\n\t\t}\n\t\treturn window.jsyaml.dump(value, {\n\t\t\tindent: indent === '\\t' ? 2 : indent,\n\t\t\tlineWidth: -1,\n\t\t\tnoRefs: true,\n\t\t\tsortKeys: false\n\t\t});\n\t}\n\tif (type === 'toml'){\n\t\treturn loadToml().then(function(TOML){\n\t\t\tif (value === null || typeof value !== 'object' || Array.isArray(value)){\n\t\t\t\tthrow new Error('TOML 的顶层必须是键值对对象，请先把数据包在 { } 中');\n\t\t\t}\n\t\t\treturn TOML.stringify(markSections(TOML, value), {\n\t\t\t\tnewline: '\\n',\n\t\t\t\tindent: indent,\n\t\t\t\tinteger: Number.MAX_SAFE_INTEGER,\n\t\t\t\txNull: true,\n\t\t\t\tnewlineAround: 'section'\n\t\t\t}).replace(/^\\n+/, '');\n\t\t});\n\t}\n\tthrow new Error('未知的目标格式');\n}\n\n/* 智能地把嵌套对象 / 对象数组标记成 TOML 块表，并统一使用双引号字符串 */\nfunction markSections(TOML, value){\n\tif (typeof value === 'string'){\n\t\treturn TOML.basic(value);\n\t}\n\tif (value === null){\n\t\treturn value;\n\t}\n\tif (Array.isArray(value)){\n\t\tvar items = value.map(function(item){ return markSections(TOML, item); });\n\t\tvar allTables = value.length > 0 && value.every(function(item){\n\t\t\treturn item && typeof item === 'object' && !Array.isArray(item);\n\t\t});\n\t\treturn allTables ? items.map(function(item){ return TOML.Section(item); }) : items;\n\t}\n\tif (typeof value === 'object'){\n\t\tvar out = {};\n\t\tObject.keys(value).forEach(function(key){\n\t\t\tvar item = value[key];\n\t\t\tvar marked = markSections(TOML, item);\n\t\t\tif (item && typeof item === 'object' && !Array.isArray(item)){\n\t\t\t\tout[key] = TOML.Section(marked);\n\t\t\t}else{\n\t\t\t\tout[key] = marked;\n\t\t\t}\n\t\t});\n\t\treturn out;\n\t}\n\treturn value;\n}\n\nfunction convert(){\n\tvar text = srcEl.value;\n\tif (!text.trim()){\n\t\tsetMsg('请先在左侧输入要转换的内容。', 'err');\n\t\treturn;\n\t}\n\tvar source = srcType.value;\n\tvar target = dstType.value;\n\tvar indent = readIndent();\n\tsetMsg('正在转换…');\n\tPromise.resolve()\n\t\t.then(function(){ return parseSource(text, source); })\n\t\t.then(function(value){ return stringifyTarget(value, target, indent); })\n\t\t.then(function(output){\n\t\t\tdstEl.value = output;\n\t\t\trefreshStats();\n\t\t\tsetMsg('已转换：' + source.toUpperCase() + ' → ' + target.toUpperCase() + '（' + output.split('\\n').length + ' 行）', 'ok');\n\t\t})\n\t\t.catch(function(err){\n\t\t\tdstEl.value = '';\n\t\t\trefreshStats();\n\t\t\tsetMsg('转换失败：' + (err && err.message ? err.message : err), 'err');\n\t\t});\n}\n\nfunction copyResult(){\n\tvar text = dstEl.value;\n\tif (!text.trim()){\n\t\tsetMsg('结果为空，没有可复制的内容。', 'err');\n\t\treturn;\n\t}\n\tvar done = function(){\n\t\tsetMsg('已复制到剪贴板。', 'ok');\n\t};\n\tif (navigator.clipboard && window.isSecureContext){\n\t\tnavigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });\n\t}else{\n\t\tfallbackCopy(text);\n\t\tdone();\n\t}\n}\n\nfunction fallbackCopy(text){\n\tvar ta = document.createElement('textarea');\n\tta.value = text;\n\tta.style.cssText = 'position:fixed;opacity:0';\n\tdocument.body.appendChild(ta);\n\tta.select();\n\ttry{ document.execCommand('copy'); }catch(e){}\n\tta.remove();\n}\n\nvar SAMPLE = '{\\n  \"title\": \"示例配置\",\\n  \"version\": 2,\\n  \"enabled\": true,\\n  \"owner\": {\\n    \"name\": \"张三\",\\n    \"email\": \"zhangsan@example.com\"\\n  },\\n  \"servers\": [\\n    { \"host\": \"127.0.0.1\", \"port\": 8080, \"tags\": [\"local\", \"dev\"] },\\n    { \"host\": \"10.0.0.2\", \"port\": 9090, \"tags\": [\"prod\"] }\\n  ]\\n}';\n\nbyId('fmt-run').addEventListener('click', convert);\nbyId('fmt-copy').addEventListener('click', copyResult);\nbyId('fmt-clear').addEventListener('click', function(){\n\tsrcEl.value = '';\n\tdstEl.value = '';\n\trefreshStats();\n\tsetMsg('');\n});\n\nbyId('fmt-sample').addEventListener('click', function(){\n\tvar source = srcType.value;\n\tif (source === 'json'){\n\t\tsrcEl.value = SAMPLE;\n\t}else if (source === 'yaml'){\n\t\tsrcEl.value = window.jsyaml ? window.jsyaml.dump(JSON.parse(SAMPLE), { indent: 2, lineWidth: -1, noRefs: true }) : SAMPLE;\n\t}else{\n\t\tsrcEl.value = 'title = \"示例配置\"\\nversion = 2\\nenabled = true\\n\\n[owner]\\nname = \"张三\"\\nemail = \"zhangsan@example.com\"\\n\\n[[servers]]\\nhost = \"127.0.0.1\"\\nport = 8080\\ntags = [ \"local\", \"dev\" ]\\n\\n[[servers]]\\nhost = \"10.0.0.2\"\\nport = 9090\\ntags = [ \"prod\" ]\\n';\n\t}\n\trefreshStats();\n\tsetMsg('已载入 ' + source.toUpperCase() + ' 示例，点击「转换」查看结果。', 'ok');\n});\n\nbyId('fmt-swap').addEventListener('click', function(){\n\tvar a = srcType.value;\n\tsrcType.value = dstType.value;\n\tdstType.value = a;\n\tvar text = srcEl.value;\n\tsrcEl.value = dstEl.value;\n\tdstEl.value = text;\n\trefreshStats();\n\tsetMsg('已交换源格式与目标格式。');\n});\n\nsrcEl.addEventListener('input', refreshStats);\nsrcEl.addEventListener('keydown', function(e){\n\tif ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){\n\t\te.preventDefault();\n\t\tconvert();\n\t}\n});\n\nrefreshStats();\nsetMsg('提示：支持 JSON、YAML、TOML 任意两种格式互转，Ctrl + Enter 快速转换。');\n})();\n"}]</script>
+<script src="assets/vendor/js-yaml.min.js"></script>
+<script src="assets/vendor/jsoneditor.min-cfe00824.js"></script>
+<script src="assets/vendor/jquery.format-a65466f2.js"></script>
+<script src="assets/vendor/ObjTree.min-eb5d4b1c.js"></script>
+<script src="assets/vendor/codemirror.min-3dd85080.js"></script>
+<script src="assets/vendor/javascript-7a910294.js"></script>
+<script src="assets/vendor/matchbrackets-6249de63.js"></script>
+<script src="assets/vendor/searchcursor-9c54534d.js"></script>
+<script src="assets/vendor/mergely.min-7e74228d.js"></script>
+<script src="assets/vendor/core-375c701d.js"></script>
+<script src="assets/vendor/parser.min-0c4011b1.js"></script>
+<script src="assets/vendor/xml-49cb6d5a.js"></script>
+<script src="assets/vendor/htmlmixed-d532f87c.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

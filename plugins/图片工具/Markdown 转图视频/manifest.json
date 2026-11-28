@@ -1,0 +1,5 @@
+{
+  "name": "Markdown 转图视频",
+  "description": "Markdown / HTML 实时渲染，CSS 模板套用，导出 PNG、WebP 或自动滚动视频。",
+  "icon": "icon.svg"
+}

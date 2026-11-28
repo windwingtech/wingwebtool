@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User-Agent 解析工具 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+	
+<style>
+/* 添加自定义样式以实现自动换行 */
+.badge-wrap {
+	display: inline-block;
+	white-space: normal;
+
+}
+/* 设置子元素为绝对定位，位于父元素底部 */
+.bottom-btn {
+	position: absolute;
+	bottom: 6px;
+}
+</style>
+<div class="row">
+
+	<div class="col-md-12">
+		
+				<div class="card">
+			<div class="card-header">
+			<div class="media">
+			<div class="media-body">
+			<h4 class="media-heading d-inline"><i class="fab fa-edge"></i> User-Agent 解析工具</h4>
+			
+
+
+	
+			</div>
+			</div>
+			</div>
+			<div class="card-body">
+			<div class="form-row">
+          
+            	<div class="col-md-6 border shadow-sm p-3 mb-2 bg-white ">
+					<div class="form-group mb-2 font-weight-bold text-secondary border-bottom" style="font-size: 16px;"><i class="fas fa-user-cog"></i> 请输入 User-Agent 字符串：</div>
+					<div class="form-group">
+						<textarea class="form-control" id="userAgentInput" rows="5" placeholder="例如：Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36"></textarea>
+             
+					</div>
+				
+					<button type="button" class="btn  btn-outline-primary  mt-2 mb-2" id="parseButton"><i class="fa fa-paper-plane"></i> 解析</button>
+					<button type="button" class="btn btn-outline-dark mt-2 mb-2" id="copyButton"><i class="fas fa-clone"></i> 复制</button>
+					<button class="btn  btn-outline-danger  mt-2 mb-2" id="clearButton">
+                        <i class="fas fa-times"></i> 清空
+                    </button>
+					<div class="alert alert-light" role="alert" >
+					当前浏览器的 User-Agent：<span id="currentUserAgent"></span>
+					</div>
+						
+				</div>
+			
+				<div class="col-md-6 border shadow-sm p-3 mb-2 bg-white align-middle">
+						<div class="form-group mb-3 font-weight-bold text-secondary border-bottom" style="font-size: 16px;"><i class="fas fa-check-circle"></i> 
+						解析结果：
+						</div>
+
+
+						<ul id="resultList" class="list-group">
+						<li class="list-group-item" id="userAgentPrompt">
+							
+						</li>
+						</ul>
+							
+						
+					
+					</div>
+					
+				</div>
+				
+			</div>
+			</div>
+		
+
+	</div>
+	<div class="col-md-12 mt-2">
+	
+	<div id="about" class="card">
+		<div class="card-header"><h3>概述</h3></div>
+		<div class="card-body">
+		
+<p>User-Agent 是一个包含在 HTTP 请求头中的字符串，通常由浏览器或其他客户端（如爬虫、应用等）发送到服务器，用于标识请求的来源设备、操作系统、浏览器类型和版本等信息。</p><p>通过 User-Agent，服务器可以根据客户端的信息做出不同的响应，例如提供特定的内容版本、适配移动设备的页面或选择合适的文件格式等。</p>
+<p>例如，当你使用 Chrome 浏览器访问一个网站时，浏览器会向服务器发送一个 HTTP 请求头，其中包含类似以下的 User-Agent 字符串：</p>
+<pre>Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36
+</pre>
+<p>这个字符串告诉服务器，你使用的是 Chrome 浏览器，版本为 91.0.4472.124，运行在 Windows 10 64 位操作系统上。</p>
+<h3>User-Agent 的组成部分</h3>
+<p>User-Agent 字符串通常由多个部分组成，每个部分都提供了关于客户端的不同信息。</p>
+<p>User-Agent 通常包含以下几个部分：</p>
+<ol><li><strong>浏览器或客户端名称</strong>：标识发送请求的浏览器或工具的名称。</li><li><strong>浏览器版本</strong>：指定浏览器的具体版本号。</li><li><strong>操作系统信息</strong>：描述客户端使用的操作系统，包括版本和平台（如 Windows、macOS、Linux、Android、iOS 等）。</li><li><strong>引擎信息</strong>：浏览器使用的渲染引擎（如 Gecko、WebKit、Blink 等）。</li><li><strong>附加信息</strong>：有时还会包含设备信息、语言设置、第三方插件等附加信息。</li></ol>
+<p>以下是一个典型的 User-Agent 字符串的分解：</p>
+<pre>Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36
+</pre>
+<p><strong>1. Mozilla/5.0</strong></p>
+<p><code>Mozilla/5.0</code> 是一个历史遗留的标识符，最初用于标识 Netscape Navigator 浏览器。尽管现代浏览器已经不再使用 Netscape 的代码，但它们仍然保留了这个标识符，以确保与旧网站的兼容性。</p><p>
+<strong>2. (Windows NT 10.0; Win64; x64)</strong></p>
+<p>这部分描述了客户端的操作系统信息。在这个例子中，<code>Windows NT 10.0</code> 表示操作系统是 Windows 10，<code>Win64</code> 表示这是一个 64 位版本的 Windows，<code>x64</code> 表示处理器架构是 64 位的。</p>
+<p><strong>3. AppleWebKit/537.36</strong></p>
+<p><code>AppleWebKit/537.36</code> 是浏览器使用的渲染引擎的标识符。AppleWebKit 是 Safari 浏览器使用的渲染引擎，Chrome 浏览器也基于这个引擎开发。<code>537.36</code> 是引擎的版本号。</p>
+<p><strong>4. (KHTML, like Gecko)</strong></p>
+<p><code>KHTML</code> 是另一个渲染引擎，最初由 KDE 开发。<code>like Gecko</code> 表示这个浏览器的行为类似于 Gecko 引擎（Firefox 使用的渲染引擎）。这部分信息主要用于兼容性。</p><p>
+<strong>5. Chrome/91.0.4472.124</strong></p>
+<p><code>Chrome/91.0.4472.124</code> 是浏览器的名称和版本号。在这个例子中，浏览器是 Chrome，版本号为 91.0.4472.124。</p>
+<p><strong>6. Safari/537.36</strong></p>
+<p><code>Safari/537.36</code> 表示浏览器兼容 Safari 的渲染引擎。尽管这是一个 Chrome 浏览器，但它仍然声明自己与 Safari 的兼容性。</p>
+<h3>User-Agent 的作用</h3>
+<p>User-Agent 的主要作用是帮助服务器识别客户端的类型，从而提供合适的内容或服务。以下是一些常见的应用场景：</p>
+<p><strong>1. 内容适配</strong></p>
+<p>服务器可以根据 User-Agent 来判断客户端的设备类型（如桌面、移动设备、平板等），从而提供不同的网页布局或内容。例如，移动设备可能会收到一个简化版的网页，而桌面设备则可能收到一个功能更丰富的版本。</p><p><strong>
+2. 浏览器兼容性</strong></p>
+<p>某些网站可能会根据 User-Agent 来判断客户端的浏览器类型，从而提供不同的 JavaScript 或 CSS 文件，以确保网页在不同浏览器上的兼容性。</p>
+<p><strong>3. 反爬虫机制</strong></p>
+<p>一些网站会通过分析 User-Agent 来识别爬虫或自动化工具。如果 User-Agent 不符合常规浏览器的格式，服务器可能会拒绝请求或返回错误页面。</p>
+<p><strong>4. 统计和分析</strong></p>
+<p>网站管理员可以通过分析 User-Agent 来了解访问者的设备类型、操作系统、浏览器版本等信息，从而优化网站的性能和用户体验。</p>
+<h3>如何修改 User-Agent</h3>
+<p>在某些情况下，你可能需要修改 User-Agent 来模拟不同的客户端。例如，你可能希望测试网站在不同设备或浏览器上的表现，或者绕过某些反爬虫机制。</p>
+<p><strong>1. 浏览器扩展</strong></p>
+<p>大多数现代浏览器都支持通过扩展程序来修改 User-Agent。例如，Chrome 浏览器可以使用扩展程序如 &quot;User-Agent Switcher&quot; 来轻松切换 User-Agent。</p>
+<p><strong>2. 编程修改</strong></p>
+<p>如果你在编写爬虫或自动化脚本，可以通过编程的方式来修改 User-Agent。以下是一个使用 Python 的 <code>requests</code> 库修改 User-Agent 的示例：</p>
+<pre>import requests
+
+headers = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+}
+
+response = requests.get('https://example.com', headers=headers)
+print(response.text)</pre>
+<p>在这个例子中，我们通过 <code>headers</code> 参数指定了一个自定义的 User-Agent 字符串。</p>
+		</div>
+	</div>
+	</div>
+</div>
+<script src="assets/vendor/ua-parser.min-17cbd8b2.js"></script>
+<script>
+// 页面加载完成后执行
+$(document).ready(function() {
+
+	// 获取当前浏览器的 User-Agent 并设置到 textarea 中
+	
+	var userAgent = navigator.userAgent;
+	$('#userAgentInput').val(userAgent);
+	
+	// 显示当前浏览器的 User-Agent 在右侧提示
+	$('#currentUserAgent').text(userAgent);
+
+	// 自动解析当前浏览器的 User-Agent
+	parseUserAgent(userAgent);
+
+	// 解析按钮点击事件
+	$('#parseButton').click(function() {
+		var userAgent = $('#userAgentInput').val();
+		if (!userAgent) {
+			alert('请输入 User-Agent 字符串！');
+			return;
+		}
+
+		// 解析并显示结果
+		parseUserAgent(userAgent);
+
+		// 解析后去掉右侧的提示
+		$('#userAgentPrompt').remove();
+	});
+
+	// 复制按钮点击事件
+	$('#copyButton').click(function() {
+		var text = $('#userAgentInput')[0];
+		text.select();
+		text.setSelectionRange(0, 99999); // 对于手机设备
+
+		// 执行复制操作
+		try {
+			document.execCommand('copy');
+			// 修改按钮内容为 "复制成功"
+			$('#copyButton').html('<i class="fas fa-check-circle"></i> 复制成功');
+			
+			// 3秒后恢复原来的文本
+			setTimeout(function() {
+				$('#copyButton').html('<i class="fas fa-copy"></i> 复制');
+			}, 3000);
+		} catch (err) {
+			alert('复制失败，请手动复制！');
+		}
+	});
+
+	// 清空按钮点击事件
+	$('#clearButton').click(function() {
+		$('#userAgentInput').val('');
+		$('#resultList').empty(); // 清空解析结果
+		
+		$('#currentUserAgent').text(navigator.userAgent); // 更新当前浏览器的 User-Agent
+	});
+
+	
+});
+
+// 解析 User-Agent 并显示结果
+function parseUserAgent(userAgent) {
+	var parser = new UAParser();
+	parser.setUA(userAgent);
+	var result = parser.getResult();
+	//console.log(result);
+	// 显示解析结果
+	$('#resultList').empty(); // 清空结果列表
+	// 添加图标路径前缀
+	var iconPathBrowser = 'https://static.jyshare.com/assets/ua-parser-js/dist/icons/mono/browser/';
+	var iconPathDevice = 'https://static.jyshare.com/assets/ua-parser-js/dist/icons/mono/device/';
+	var iconPathOs = 'https://static.jyshare.com/assets/ua-parser-js/dist/icons/mono/os/';
+	var resultHtml = `
+		<li class="list-group-item">
+			<img src="${iconPathBrowser}${result.browser.name.toLowerCase().replace("mobile ", "mobile-") || 'ie' }.svg" alt="${result.browser.name} icon" width="24" height="24" class="mr-2">
+			<strong>浏览器：</strong> ${result.browser.name} ${result.browser.version}
+		</li>
+		<li class="list-group-item">
+			<img src="${iconPathOs}${result.os.name.toLowerCase() || 'windows'}.svg" alt="${result.os.name} icon" width="24" height="24" class="mr-2">
+			<strong>操作系统：</strong> ${result.os.name} ${result.os.version}
+		</li>
+		<li class="list-group-item">
+			<strong>设备类型：</strong> ${result.device.vendor || '未知'}
+		</li>
+		<li class="list-group-item">
+			<strong>引擎：</strong> ${result.engine.name} ${result.engine.version}
+		</li>
+		<li class="list-group-item">
+			<strong>CPU 架构：</strong> ${result.cpu.architecture || '未知'}
+		</li>
+	`;
+
+
+	$('#resultList').html(resultHtml);
+}
+</script>
+
+
+
+</main>
+</body>
+</html>

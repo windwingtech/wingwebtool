@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代码转图片 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+<link href="assets/vendor/main.87eb9087-9253d13c.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/vendor/easymde.min-6dcc9f48.css">
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 代码高亮 */
+:where(#pane-1-codetopng) pre {
+    margin: 0 auto;
+    width: fit-content;
+    height: auto;
+    padding: 8px;
+}
+/* 代码转图片 */
+:where(#pane-2-codetopng) header {
+    border: none;
+}
+:where(#pane-2-codetopng) input[type="range"] {
+  margin: 0; /* 重置外边距 */
+  padding: 0; /* 重置内边距 */
+  background-color: transparent; /* 重置背景颜色 */
+  -webkit-appearance: none; /* 移除webkit的默认样式 */
+  appearance: none; /* 移除默认样式 */
+}
+:where(#pane-2-codetopng) .bg-primary { background-color: #fff  !important;; }
+:where(#pane-2-codetopng) pre {
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  background-color: inherit;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  -ms-overflow-style: auto;
+}
+/* Markdown 转图 */
+#pane-3-codetopng {
+  --ab:       #0071e3;
+  --ab-dark:  #0058b0;
+  --ag:       #34c759;
+  --g1:       #1d1d1f;
+  --g2:       #6e6e73;
+  --g3:       #aeaeb2;
+  --g4:       #d1d1d6;
+  --g5:       #e5e5ea;
+  --g6:       #f2f2f7;
+  --surface:  #f5f5f7;
+  --card:     #ffffff;
+  --radius:   6px;
+  --mono:     'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;
+  --ease:     cubic-bezier(.25,.46,.45,.94);
+}
+:where(#pane-3-codetopng) #md2img-tool {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif;
+  /* 修复：使用相对视口高度，并设置最小/最大值，确保不撑破/覆盖网页 */
+  height: 75vh; 
+  min-height: 650px;
+  max-height: 900px;
+  display: flex;
+  flex-direction: column;
+}
+:where(#pane-3-codetopng) #md2img-tool .card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--g4);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+  border-radius: 12px;
+  overflow: hidden;
+}
+:where(#pane-3-codetopng) #md2img-tool .card-header {
+  background: var(--card);
+  border-bottom: 1px solid var(--g5);
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: nowrap;
+  z-index: 100;
+}
+:where(#pane-3-codetopng) .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:where(#pane-3-codetopng) .dropdown-menu-custom {
+  min-width: 300px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--g4);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  margin-top: 8px !important;
+}
+:where(#pane-3-codetopng) .dropdown-section-title {
+  font-size: 12px; font-weight: 700; color: var(--g3);
+  margin-bottom: 12px; margin-top: 16px; display: block;
+}
+:where(#pane-3-codetopng) .dropdown-section-title:first-child { margin-top: 0; }
+:where(#pane-3-codetopng) .ctrl-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+:where(#pane-3-codetopng) .ctrl-input {
+  flex: 1; padding: 6px 10px; border: 1px solid var(--g4);
+  border-radius: var(--radius); font-size: 13px; outline: none;
+}
+:where(#pane-3-codetopng) .ctrl-input:focus { border-color: var(--ab); }
+:where(#pane-3-codetopng) .ctrl-range {
+  flex: 1; height: 4px; border-radius: 2px; background: var(--g4); appearance: none; outline: none;
+}
+:where(#pane-3-codetopng) .ctrl-range::-webkit-slider-thumb {
+  appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ab); cursor: pointer;
+}
+:where(#pane-3-codetopng) .range-val { font-size: 12px; color: var(--g2); min-width: 32px; text-align: right; }
+:where(#pane-3-codetopng) .theme-palette { display: flex; flex-wrap: wrap; gap: 8px; }
+:where(#pane-3-codetopng) .theme-swatch {
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--g4); cursor: pointer; position: relative;
+}
+:where(#pane-3-codetopng) .theme-swatch.active { box-shadow: 0 0 0 2px var(--ab); }
+:where(#pane-3-codetopng) .theme-swatch::after {
+  content: '✓'; position: absolute; inset: 0; display: flex; align-items: center; 
+  justify-content: center; font-size: 10px; color: #fff; opacity: 0;
+}
+:where(#pane-3-codetopng) .theme-swatch.active::after { opacity: 1; }
+:where(#pane-3-codetopng) .color-picker-wrap {
+  width: 26px; height: 26px; border-radius: 50%; overflow: hidden;
+  border: 2px solid #fff; box-shadow: 0 0 0 1px var(--g4);
+  cursor: pointer; background: conic-gradient(red,#ff0,lime,aqua,blue,#f0f,red);
+  position: relative; flex-shrink: 0; transition: transform .15s;
+}
+:where(#pane-3-codetopng) .color-picker-wrap input[type="color"] {
+  position: absolute; inset: -50%; width: 200%; height: 200%; opacity: 0; cursor: pointer;
+}
+:where(#pane-3-codetopng) .font-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+:where(#pane-3-codetopng) .font-card {
+  padding: 6px; border: 1px solid var(--g4); border-radius: var(--radius);
+  cursor: pointer; text-align: center; font-size: 13px; color: var(--g2);
+}
+:where(#pane-3-codetopng) .font-card.active { border-color: var(--ab); color: var(--ab); background: rgba(0,113,227,.05); }
+:where(#pane-3-codetopng) #md2img-tool .card-body {
+  display: flex;
+  flex: 1;
+  padding: 0;
+  overflow: hidden; /* 这里保留hidden，让滚动条只出现在编辑区和预览区内部 */
+  background: var(--surface);
+}
+:where(#pane-3-codetopng) .editor-pane {
+  flex: 1;
+  max-width: 50%;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--g4);
+  background: #fff;
+}
+:where(#pane-3-codetopng) .editor-pane .EasyMDEContainer {
+  display: flex; flex-direction: column; flex: 1; overflow: hidden;
+}
+:where(#pane-3-codetopng) .editor-pane .CodeMirror {
+  flex: 1; border: none; font-size: 14px; border-radius: 0;
+}
+:where(#pane-3-codetopng) .editor-pane .editor-toolbar {
+  border: none; border-bottom: 1px solid var(--g5); border-radius: 0;
+  background: var(--g6); padding: 5px 10px;
+}
+:where(#pane-3-codetopng) .editor-toolbar button.table { width: auto !important; }
+:where(#pane-3-codetopng) .preview-pane {
+  flex: 1;
+  background-image: radial-gradient(var(--g4) 1px, transparent 1px);
+  background-position: 0 0, 25px 25px;
+  background-size: 50px 50px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 20px;
+  overflow: auto;
+  position: relative;
+}
+:where(#pane-3-codetopng) .preview-controls {
+  position: absolute; top: 15px; right: 20px;
+  display: flex; gap: 5px; z-index: 10;
+}
+:where(#pane-3-codetopng) .preview-ctrl-btn {
+  width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--g4);
+  background: rgba(255,255,255,.9); cursor: pointer; display: flex;
+  align-items: center; justify-content: center; font-size: 12px; color: var(--g2);
+}
+:where(#pane-3-codetopng) .preview-ctrl-btn:hover { background: #fff; color: var(--g1); }
+:where(#pane-3-codetopng) #card-capture {
+  position: relative; padding: 40px; transition: transform .2s var(--ease);
+  box-shadow: 0 12px 40px rgba(0,0,0,.15); width: 600px; max-width: 100%; transform-origin: top center;
+}
+:where(#pane-3-codetopng) .card-content {
+  background: rgba(255,255,255,.95); border-radius: 12px; padding: 30px 36px;
+  position: relative; min-height: 200px;
+}
+:where(#pane-3-codetopng) .mac-dots { display: flex; gap: 7px; margin-bottom: 18px; }
+:where(#pane-3-codetopng) .dot { width: 12px; height: 12px; border-radius: 50%; }
+:where(#pane-3-codetopng) .dot-red { background: #ff5f56; }
+:where(#pane-3-codetopng) .dot-yellow { background: #ffbd2e; }
+:where(#pane-3-codetopng) .dot-green { background: #27c93f; }
+:where(#pane-3-codetopng) .markdown-body { color: #333; line-height: 1.7; font-size: 15px; }
+:where(#pane-3-codetopng) .markdown-body h1,
+:where(#pane-3-codetopng) .markdown-body h2,
+:where(#pane-3-codetopng) .markdown-body h3 { margin-top: 1.2em; margin-bottom: .6em; font-weight: 700; color: #111; }
+:where(#pane-3-codetopng) .markdown-body h1 { font-size: 1.7em; border-bottom: 1px solid #eaecef; padding-bottom: 6px; }
+:where(#pane-3-codetopng) .markdown-body p { margin-bottom: 1em; }
+:where(#pane-3-codetopng) .markdown-body blockquote { border-left: 4px solid var(--ab); background: rgba(0,113,227,.05); padding: 10px 15px; margin: 0 0 1em; color: #555; }
+:where(#pane-3-codetopng) .markdown-body code { background: #f0f0f0; color: #d63384; padding: 2px 6px; border-radius: 4px; font-family: var(--mono); font-size: .9em; }
+:where(#pane-3-codetopng) .markdown-body pre { background: #1e1e2e; color: #cdd6f4; padding: 16px; border-radius: 8px; overflow-x: auto; margin-bottom: 1em; }
+:where(#pane-3-codetopng) .markdown-body pre code { background: transparent; color: inherit; padding: 0; }
+:where(#pane-3-codetopng) .markdown-body img { max-width: 100%; border-radius: 6px; }
+:where(#pane-3-codetopng) .markdown-body table { width: 100%; margin-bottom: 1em; border-collapse: collapse; }
+:where(#pane-3-codetopng) .markdown-body th,
+:where(#pane-3-codetopng) .markdown-body td { padding: 8px 12px; border: 1px solid #dfe2e5; }
+:where(#pane-3-codetopng) .markdown-body th { background: #f6f8fa; }
+:where(#pane-3-codetopng) .card-footer-info {
+  margin-top: 24px; padding-top: 16px; border-top: 1px dashed rgba(0,0,0,.15);
+  display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #888;
+}
+:where(#pane-3-codetopng) .author-box { display: flex; align-items: center; gap: 8px; }
+:where(#pane-3-codetopng) .author-avatar {
+  width: 28px; height: 28px; background: var(--ab); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700;
+}
+:where(#pane-3-codetopng) .card-watermark {
+  position: absolute; bottom: 12px; right: 20px; font-size: 12px; font-weight: 600;
+  color: rgba(255,255,255,0.8); text-shadow: 0 1px 2px rgba(0,0,0,0.2); letter-spacing: 1px;
+}
+:where(#pane-3-codetopng) .theme-silver { background: linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%); }
+:where(#pane-3-codetopng) .theme-ocean { background: linear-gradient(135deg,#667eea 0%,#764ba2 100%); }
+:where(#pane-3-codetopng) .theme-sunset { background: linear-gradient(120deg,#f6d365 0%,#fda085 100%); }
+:where(#pane-3-codetopng) .theme-mint { background: linear-gradient(120deg,#84fab0 0%,#8fd3f4 100%); }
+:where(#pane-3-codetopng) .theme-dark { background: linear-gradient(to right,#434343 0%,#000 100%); }
+:where(#pane-3-codetopng) .theme-rose { background: linear-gradient(135deg,#f093fb 0%,#f5576c 100%); }
+:where(#pane-3-codetopng) .theme-forest { background: linear-gradient(135deg,#0f9b58 0%,#00bf8f 100%); }
+:where(#pane-3-codetopng) .theme-aurora { background: linear-gradient(135deg,#4facfe 0%,#00f2fe 50%,#43e97b 100%); }
+:where(#pane-3-codetopng) .theme-charcoal { background: linear-gradient(135deg,#2c3e50 0%,#4a6741 100%); }
+:where(#pane-3-codetopng) .theme-dark .card-content,
+:where(#pane-3-codetopng) .theme-charcoal .card-content { background: rgba(30,30,32,.95); }
+:where(#pane-3-codetopng) .theme-dark .markdown-body,
+:where(#pane-3-codetopng) .theme-charcoal .markdown-body { color: #d1d5db; }
+:where(#pane-3-codetopng) .theme-dark .markdown-body h1,
+:where(#pane-3-codetopng) .theme-dark .markdown-body h2,
+:where(#pane-3-codetopng) .theme-charcoal .markdown-body h1 { color: #fff; border-color: #444; }
+:where(#pane-3-codetopng) #md2img-toast-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+:where(#pane-3-codetopng) .md2img-toast { padding: 12px 20px; border-radius: 8px; color: #fff; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); animation: toastIn .2s ease forwards; }
+:where(#pane-3-codetopng) .toast-success { background: var(--ag); }
+:where(#pane-3-codetopng) .toast-error { background: var(--ar); }
+@keyframes toastIn { from{transform:translateY(10px);opacity:0} to{transform:translateY(0);opacity:1} }
+@keyframes toastOut { to{transform:translateY(-10px);opacity:0} }
+@media (max-width: 768px) {
+:where(#pane-3-codetopng) #md2img-tool .card-body { flex-direction: column; }
+:where(#pane-3-codetopng) .editor-pane { max-width: 100%; height: 50vh; border-right: none; border-bottom: 1px solid var(--g4); }
+:where(#pane-3-codetopng) .preview-pane { height: 50vh; }
+:where(#pane-3-codetopng) #md2img-tool { height: auto; min-height: 100vh; }
+}
+/* 深色补丁 · 代码高亮 */
+
+/* 深色补丁 · 代码转图片 */
+html[data-theme="dark"] #pane-2-codetopng .bg-primary {background-color:var(--panel)!important;color:var(--text)!important}
+/* 深色补丁 · Markdown 转图 */
+html[data-theme="dark"] #pane-3-codetopng .editor-pane {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-codetopng .preview-ctrl-btn {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-codetopng .preview-ctrl-btn:hover {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-codetopng .card-content {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-codetopng .markdown-body {color:var(--text)!important}
+html[data-theme="dark"] #pane-3-codetopng .markdown-body h1,
+html[data-theme="dark"] #pane-3-codetopng .markdown-body h2,
+html[data-theme="dark"] #pane-3-codetopng .markdown-body h3 {color:var(--text)!important}
+html[data-theme="dark"] #pane-3-codetopng .markdown-body blockquote {color:var(--dim)!important}
+html[data-theme="dark"] #pane-3-codetopng .markdown-body code {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-codetopng .markdown-body th {background-color:var(--panel)!important;color:var(--text)!important}
+</style>
+<!-- CodeMirror 5.65.16 本地资源 -->
+<link rel="stylesheet" href="assets/vendor/codemirror/lib/codemirror.css">
+<script src="assets/vendor/codemirror/lib/codemirror.js"></script>
+<script src="assets/vendor/codemirror/mode/xml/xml.js"></script>
+<script src="assets/vendor/codemirror/mode/javascript/javascript.js"></script>
+<script src="assets/vendor/codemirror/mode/css/css.js"></script>
+<script src="assets/vendor/codemirror/mode/htmlmixed/htmlmixed.js"></script>
+<script src="assets/vendor/codemirror/mode/sql/sql.js"></script>
+<script src="assets/vendor/codemirror/mode/stex/stex.js"></script>
+<script src="assets/vendor/codemirror/addon/edit/matchbrackets.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>代码转图片</h1>
+    <p class="tb-lead">代码高亮、代码生成图片与 Markdown 转图片导出。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-codetopng">代码高亮</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-codetopng">代码转图片</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-3-codetopng">Markdown 转图</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-codetopng" data-slug="codetopng-s1" role="tabpanel">
+
+    
+
+<div class="row">
+
+    <div class="col-md-12">
+        <div class="card">
+                    <div id="compiler" class="card-header">
+            <form class="form-inline" role="form">
+            <input type="hidden" id="token" name="token" value="">
+                <label><strong style="font-size: 16px"><i class="fa fa-cogs"></i> 代码在线高亮</strong></label>
+                <select class="form-control mr-1 ml-1" id="sel1">
+                    <option value="no" selected="selected">选择语言...</option>
+                    <option value="html5">HTML</option>
+                    <option value="javascript">CSS</option>
+                    <option value="ag">JavaScript</option>
+                    <option value="php">PHP</option>
+                    <option value="python">Python</option>
+                    <option value="java">Java</option>
+                    <option value="csharp">C#</option>
+                    <option value="c">C</option>
+                    <option value="cpp">C++</option>
+                    <option value="go">Golang</option>
+                    <option value="dot">.Net</option>
+                    <option value="bash">Bash</option>
+                    <option value="sql">SQL</option>
+                    <option value="xml">XML</option>
+                    <option value="swift">Swift</option>
+                    <option value="scala">Scala</option>
+                    <option value="ruby">Ruby</option>
+                    <option value="perl">Perl</option>
+                    <option value="perl6">Perl 6</option>
+                    <option value="lua">Lua</option>
+                    <option value="rust">Rust</option>
+                    <option value="yaml">Yaml</option>
+                </select>
+                <button type="button" class="btn btn-outline-primary mr-1" id="submitBTN"><i class="fa fa-paper-plane"></i> 语法高亮</button>
+                <button type="button" class="btn btn-outline-dark mr-1" id="submitBTN2"><i class="fas fa-code"></i> 测试</button>
+                
+                <button type="button" class="btn btn-warning mr-1" id="submitBTN3"><i class="fa fa-copy"></i> 复制</button>
+                <a href="https://www.jyshare.com/web-developer/#runoob-goto-65" class="btn btn-info mr-1" target="_blank"><i class="fas fa-external-link-alt"></i> 插件</a>
+                <label class="ml-2 mb-0"><input type="checkbox" id="linenumberToggle"> 显示行号</label>
+            
+            
+            </form>
+            </div>
+            <div class="card-body">
+            <form role="form" id="compiler-form">
+                <div class="form-group">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <textarea id="txtRaw" name="txtRaw" cols="60" rows="10" class="form-control" ></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <textarea id="txtGenerated" name="txtGenerated" cols="60" rows="10" class="form-control"></textarea>
+                        </div>
+                    </div>
+                    <div class="row">
+                    <div class="col-md-12">
+                    <button type="button" class="btn btn-outline-info mr-1"><i class="fas fa-eye"></i> 效果预览:</button>
+                    <button type="button" class="btn btn-outline-dark mr-1" onclick="convertImage()"><i class="fas fa-cloud-download-alt"></i> 保存为图片</button>
+                    </div>
+                    <div class="col-md-12" id="format_code"> 
+                    
+                    
+                    </div>
+                    </div>
+                </div>
+            </form>
+            </div>
+        </div>
+    </div>
+    
+
+</div>
+
+
+
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-codetopng" data-slug="codetopng-s2" role="tabpanel">
+
+    
+
+
+
+
+<div class="row">
+
+    <div class="col-md-12">
+        <div class="card">
+                    <div class="card-header">
+            <h3 style="font-size: 18px;font-weight: bolder;"><i class="fas fa-laptop-code"></i> 代码生成图片</h3>            </div>
+            <div class="card-body">
+           
+            <div id="root"></div>
+           
+          
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-3-codetopng" data-slug="codetopng-s3" role="tabpanel">
+
+
+
+
+
+
+<div id="md2img-toast-wrap"></div>
+
+<div class="row">
+  <div class="col-md-12">
+        
+    <div id="md2img-tool">
+      <div class="card">
+        
+        <div class="card-header">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-magic text-primary mr-2"></i>
+            <span style="font-weight: 600; font-size: 15px;">在线 Markdown 转图片工具</span>
+            <span class="badge badge-success ml-2" id="draftBadge" style="display:none;">已保存</span>
+          </div>
+
+          <div class="header-actions">
+            
+            <div class="dropdown">
+              <button class="btn btn-light btn-sm border" type="button" data-toggle="dropdown">
+                <i class="fas fa-palette mr-1"></i> 外观
+              </button>
+              <div class="dropdown-menu dropdown-menu-right dropdown-menu-custom" onclick="event.stopPropagation()">
+                <span class="dropdown-section-title">背景主题</span>
+                <div class="theme-palette mb-3">
+                  <div class="theme-swatch active" data-theme="theme-silver" style="background:linear-gradient(135deg,#f5f7fa,#c3cfe2)"></div>
+                  <div class="theme-swatch" data-theme="theme-ocean" style="background:linear-gradient(135deg,#667eea,#764ba2)"></div>
+                  <div class="theme-swatch" data-theme="theme-sunset" style="background:linear-gradient(120deg,#f6d365,#fda085)"></div>
+                  <div class="theme-swatch" data-theme="theme-mint" style="background:linear-gradient(120deg,#84fab0,#8fd3f4)"></div>
+                  <div class="theme-swatch" data-theme="theme-dark" style="background:linear-gradient(to right,#434343,#000)"></div>
+                  <div class="theme-swatch" data-theme="theme-rose" style="background:linear-gradient(135deg,#f093fb,#f5576c)"></div>
+                  <div class="theme-swatch" data-theme="theme-forest" style="background:linear-gradient(135deg,#0f9b58,#00bf8f)"></div>
+                  <div class="theme-swatch" data-theme="theme-charcoal" style="background:linear-gradient(135deg,#2c3e50,#4a6741)"></div>
+                  <div class="color-picker-wrap" title="自定义颜色">
+                    <input type="color" id="customBgColor" value="#7b2ff7">
+                  </div>
+                </div>
+
+                <span class="dropdown-section-title">字体类型</span>
+                <div class="font-grid">
+                  <div class="font-card active" data-font="system">默认黑体</div>
+                  <div class="font-card" data-font="serif">古典衬线</div>
+                  <div class="font-card" data-font="mono">极客代码</div>
+                  <div class="font-card" data-font="rounded">圆润体</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dropdown">
+              <button class="btn btn-light btn-sm border" type="button" data-toggle="dropdown">
+                <i class="fas fa-sliders-h mr-1"></i> 排版
+              </button>
+              <div class="dropdown-menu dropdown-menu-right dropdown-menu-custom" onclick="event.stopPropagation()">
+                <span class="dropdown-section-title">数值调节</span>
+                <div class="ctrl-row">
+                  <label style="font-size:12px; width:45px; margin:0;">宽度</label>
+                  <input type="range" class="ctrl-range" id="widthRange" min="320" max="900" step="10" value="600">
+                  <span class="range-val" id="widthVal">600px</span>
+                </div>
+                <div class="ctrl-row">
+                  <label style="font-size:12px; width:45px; margin:0;">字号</label>
+                  <input type="range" class="ctrl-range" id="fontRange" min="12" max="24" step="1" value="16">
+                  <span class="range-val" id="fontVal">16px</span>
+                </div>
+                <div class="ctrl-row">
+                  <label style="font-size:12px; width:45px; margin:0;">边距</label>
+                  <input type="range" class="ctrl-range" id="paddingRange" min="16" max="60" step="4" value="40">
+                  <span class="range-val" id="paddingVal">40px</span>
+                </div>
+                
+                <span class="dropdown-section-title">署名信息</span>
+                <div class="ctrl-row">
+                  <input type="text" class="ctrl-input" id="authorInput" placeholder="作者昵称" value="RUNOOB User">
+                </div>
+                <div class="ctrl-row">
+                  <input type="text" class="ctrl-input" id="dateInput" placeholder="发布日期">
+                </div>
+              </div>
+            </div>
+
+            <div class="dropdown">
+              <button class="btn btn-light btn-sm border" type="button" data-toggle="dropdown">
+                <i class="fas fa-eye mr-1"></i> 视图
+              </button>
+              <div class="dropdown-menu dropdown-menu-right p-3" style="min-width: 220px;" onclick="event.stopPropagation()">
+                <div class="custom-control custom-switch mb-3">
+                  <input type="checkbox" class="custom-control-input" id="toggleMacHeader" checked>
+                  <label class="custom-control-label" for="toggleMacHeader" style="cursor:pointer; font-size:14px;">显示 Mac 窗口栏</label>
+                </div>
+                <div class="custom-control custom-switch mb-3">
+                  <input type="checkbox" class="custom-control-input" id="toggleFooter" checked>
+                  <label class="custom-control-label" for="toggleFooter" style="cursor:pointer; font-size:14px;">显示 底部署名栏</label>
+                </div>
+                <div class="custom-control custom-switch">
+                  <input type="checkbox" class="custom-control-input" id="toggleWatermark">
+                  <label class="custom-control-label" for="toggleWatermark" style="cursor:pointer; font-size:14px;">加入 防盗水印</label>
+                </div>
+              </div>
+            </div>
+
+            <div style="width: 1px; height: 20px; background: var(--g4); margin: 0 4px;"></div>
+
+            <select class="form-control form-control-sm" id="exportFormat" style="width: 70px; height: 30px;">
+              <option value="png">PNG</option>
+              <option value="jpeg">JPG</option>
+            </select>
+            <select class="form-control form-control-sm" id="exportScale" style="width: 80px; height: 30px;">
+              <option value="1">1x</option>
+              <option value="2" selected>2x 高清</option>
+              <option value="3">3x</option>
+            </select>
+
+            <button class="btn btn-secondary btn-sm" id="btnCopyImg" title="复制图片"><i class="fas fa-copy"></i> 复制</button>
+            <button class="btn btn-primary btn-sm" id="btnDownload" style="background:var(--ab); border:none;"><i class="fas fa-download"></i> 下载长图</button>
+            <button class="btn btn-danger btn-sm" id="btnClearDraft" title="清空内容"><i class="fas fa-trash-alt"></i></button>
+
+          </div>
+        </div><div class="card-body">
+          
+          <div class="editor-pane">
+            <textarea id="md-input"># Hi，这是一个纯净工作台
+
+> 这是一个在线工具，可以把 Markdown 转化为精美的图片分享给好友。所有的设置都已经收纳到顶部菜单中，尽情沉浸在书写中吧。
+
+### 核心体验
+- ✍️ **左侧专注编辑**：去除多余干扰，让写作更纯粹
+- 🎨 **右侧实时所见**：即刻渲染，像素级还原导出效果
+- ⚡️ **嵌页视窗体验**：保留网页底座，同时获得原生桌面级布局
+
+| 快捷设置 | 位置 | 状态 |
+| ---- | ---- | ---- |
+| 主题颜色 | 顶部 [外观] | ✅ 正常 |
+| 滑块数值 | 顶部 [排版] | ✅ 正常 |
+| 水印/开关 | 顶部 [视图] | ✅ 已修复 |
+
+```javascript
+// 代码块高亮演示
+const status = "Perfect";
+console.log(`UI Optimization is ${status}!`);
+```</textarea>
+          </div>
+
+          <div class="preview-pane">
+            <div class="preview-controls">
+              <button class="preview-ctrl-btn" id="btnZoomOut" title="缩小"><i class="fas fa-minus"></i></button>
+              <button class="preview-ctrl-btn" id="btnZoomReset" title="重置">50%</button> 
+              <button class="preview-ctrl-btn" id="btnZoomIn" title="放大"><i class="fas fa-plus"></i></button>
+            </div>
+
+            <div id="card-capture" class="theme-silver">
+              <div class="card-content" id="cardContent">
+                <div class="mac-dots" id="macHeader">
+                  <div class="dot dot-red"></div>
+                  <div class="dot dot-yellow"></div>
+                  <div class="dot dot-green"></div>
+                </div>
+
+                <div id="mdRender" class="markdown-body"></div>
+
+                <div class="card-footer-info" id="cardFooter">
+                  <div class="author-box">
+                    <div class="author-avatar" id="previewAvatar">R</div>
+                    <div id="previewAuthor" style="font-weight:600;">RUNOOB User</div>
+                  </div>
+                  <div id="previewDate"><i class="far fa-calendar-alt mr-1"></i></div>
+                </div>
+              </div>
+
+              <div class="card-watermark" id="cardWatermark" style="display:none;">runoob.com</div>
+            </div>
+          </div>
+
+        </div></div></div></div>
+</div>
+
+
+
+
+
+
+
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="codetopng-s1">[{"code": "\nvar editor1 = CodeMirror.fromTextArea(document.getElementById(\"txtRaw\"), {\n    lineNumbers: true,\n    matchBrackets: true,\n    mode: \"text/html\",\n    indentUnit: 4,\n    indentWithTabs: true,\n});\neditor1.getDoc().setValue(\"\");\nvar editor2 = CodeMirror.fromTextArea(document.getElementById(\"txtGenerated\"), {\n    lineNumbers: true,\n    matchBrackets: true,\n    mode: \"text/javascript\",\n    indentUnit: 4,\n    indentWithTabs: true,\n});\n\n$(function() {\n    var linenumber = 0;\n    $(\"#submitBTN\").click(function() {\n        var str  = editor1.getValue();\n        var format_language = $( \"#sel1 option:selected\" ).val();\n        linenumber =     $(\"#linenumberToggle\").prop('checked') ? 1 : 0;\n        //$(\"#submitBTN3\").html('<i class=\"fa fa-copy\">复制');\n        if($.trim(str)==''){\n            alert(\"代码不能为空！\");\n            return false;\n        }\n        if(format_language == \"no\") {\n            alert(\"请选择语言！\");\n            return false;\n        }\n        // HMAC 凭证请求：hmacJson 自动向 search_token.php 换取凭证并以 X-Auth-Token 头提交\n        hmacJson(\"/more/ajax.php?type=codehighlight\",\n            {linenumber:linenumber, code:str, format_language:format_language})\n        .then(function(result){\n            if (!result || !result.data) {\n                alert(result && result.msg ? result.msg : '转换失败，请稍后重试！');\n                return;\n            }\n            $( \"#format_code pre\" ).remove( );\n            $(\"#format_code\").append(result.data);\n            editor2.getDoc().setValue(result.data);\n        }).catch(function(){ alert(\"请求失败，请稍后重试！\"); });\n    });\n    $(\"#linenumberToggle\").change(function() {\n        $(\"#submitBTN\").click();\n    });\n    $(\"#submitBTN2\").click(function() {\n        $(\"#linenumberToggle\").prop('checked', true)\n        editor1.getDoc().setValue('public class HelloWorld {\\n    public static void main(String[] args) {\\n        System.out.println(\"Hello World\");\\n    }\\n}');\n        $(\"#sel1\").val(\"java\");\n        $(\"#submitBTN\").click(); \n    });\n});\n\nnew ClipboardJS('.btn-warning', {\n    text: function(trigger) {\n        return editor2.getDoc().getValue();\n    }\n}).on('success', function(e) {\n   $(\"#submitBTN3\").text('已复制');\n   setTimeout(function(){ $(\"#submitBTN3\").html(\"<i class=\\\"fa fa-copy\\\" aria-hidden=\\\"true\\\"><\/i> 复制\"); }, 2000);\n   editor2.execCommand('selectAll'); \n    e.clearSelection();\n}).on('error', function(e) {\n    alert('Error!');\n});\nfunction convertImage() {\n    html2canvas(document.querySelector(\"#format_code pre\"), {\n        scrollX: 0,\n        scrollY: 0,\n        logging:false,\n      }).then(canvas => {\n        var imgUrl = canvas.toDataURL(\"image/png\"); // 将canvas转换成img的src流\n        var a = document.createElement('a');\n        a.href =  imgUrl\n        a.download = 'runoob-code.png';\n        a.click();\n    });\n}\n"}]</script>
+<script type="application/json" data-tb-scripts="codetopng-s2">[]</script>
+<script type="application/json" data-tb-scripts="codetopng-s3">[{"code": "\n(function () {\n  'use strict';\n\n  var STORAGE_KEY = 'md2img_draft_v3';\n\n  /* ── 吐司提示 ── */\n  var _toastWrap = document.getElementById('md2img-toast-wrap');\n  function toast(msg, type) {\n    var el = document.createElement('div');\n    el.className = 'md2img-toast toast-' + (type || 'info');\n    el.innerHTML = msg;\n    _toastWrap.appendChild(el);\n    setTimeout(function(){\n      el.style.animation = 'toastOut .2s forwards';\n      setTimeout(function(){ el.remove(); }, 250);\n    }, 2000);\n  }\n\n  /* ── 初始化编辑器 ── */\n  var easyMDE = new EasyMDE({\n    element: document.getElementById('md-input'),\n    spellChecker: false,\n    status: false,\n    placeholder: '在此输入 Markdown…',\n    toolbar: ['bold','italic','heading','|','quote','code','unordered-list','ordered-list','|','link','image','table','|','preview']\n  });\n\n  /* ── 元素引用 ── */\n  var cardCapture  = document.getElementById('card-capture');\n  var cardContent  = document.getElementById('cardContent');\n  var mdRender     = document.getElementById('mdRender');\n  var previewScale = 1;\n\n  /* ── Markdown 渲染与草稿 ── */\n  var _draftTimer;\n  function renderMarkdown() {\n    var raw = easyMDE.value();\n    mdRender.innerHTML = DOMPurify.sanitize(marked.parse(raw));\n    clearTimeout(_draftTimer);\n    _draftTimer = setTimeout(saveDraft, 1000);\n  }\n  easyMDE.codemirror.on('change', renderMarkdown);\n\n  /* ── UI 控制绑定 ── */\n  \n  // 1. 主题切换\n  var currentTheme = 'theme-silver';\n  document.querySelectorAll('.theme-swatch').forEach(function(sw) {\n    sw.addEventListener('click', function() {\n      document.querySelectorAll('.theme-swatch').forEach(function(s){ s.classList.remove('active'); });\n      sw.classList.add('active');\n      cardCapture.className = sw.dataset.theme;\n      cardCapture.style.background = '';\n      currentTheme = sw.dataset.theme;\n    });\n  });\n  document.getElementById('customBgColor').addEventListener('input', function() {\n    document.querySelectorAll('.theme-swatch').forEach(function(s){ s.classList.remove('active'); });\n    cardCapture.className = '';\n    cardCapture.style.background = this.value;\n    currentTheme = 'theme-custom';\n  });\n\n  // 2. 字体切换\n  var FONTS = {\n    'system':  '-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Segoe UI\", sans-serif',\n    'serif':   'Georgia, \"Times New Roman\", \"Songti SC\", serif',\n    'mono':    '\"SF Mono\", SFMono-Regular, Menlo, Consolas, monospace',\n    'rounded': '\"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif'\n  };\n  document.querySelectorAll('.font-card').forEach(function(card) {\n    card.addEventListener('click', function() {\n      document.querySelectorAll('.font-card').forEach(function(c){ c.classList.remove('active'); });\n      card.classList.add('active');\n      mdRender.style.fontFamily = FONTS[card.dataset.font] || FONTS['system'];\n    });\n  });\n\n  // 3. 尺寸数值调节\n  function bindRange(id, valId, onChange) {\n    var input = document.getElementById(id);\n    var valEl = document.getElementById(valId);\n    input.addEventListener('input', function() {\n      valEl.textContent = this.value + 'px';\n      onChange(Number(this.value));\n    });\n  }\n  bindRange('widthRange', 'widthVal', function(v){ cardCapture.style.width = v + 'px'; });\n  bindRange('fontRange', 'fontVal', function(v){ mdRender.style.fontSize = v + 'px'; });\n  bindRange('paddingRange', 'paddingVal', function(v){ cardCapture.style.padding = v + 'px'; });\n\n  // 4. 信息与开关\n  document.getElementById('authorInput').addEventListener('input', function(){\n    document.getElementById('previewAuthor').textContent = this.value;\n    document.getElementById('previewAvatar').textContent = this.value.charAt(0).toUpperCase() || 'U';\n  });\n  document.getElementById('dateInput').addEventListener('input', function(){\n    document.getElementById('previewDate').innerHTML = '<i class=\"far fa-calendar-alt mr-1\"><\/i>' + this.value;\n  });\n\n  document.getElementById('toggleMacHeader').addEventListener('change', function(){\n    document.getElementById('macHeader').style.display = this.checked ? '' : 'none';\n  });\n  document.getElementById('toggleFooter').addEventListener('change', function(){\n    document.getElementById('cardFooter').style.display = this.checked ? '' : 'none';\n  });\n  document.getElementById('toggleWatermark').addEventListener('change', function(){\n    document.getElementById('cardWatermark').style.display = this.checked ? '' : 'none';\n  });\n\n  // 5. 缩放系统\n  function applyScale() {\n    cardCapture.style.transform = 'scale(' + previewScale + ')';\n    document.getElementById('btnZoomReset').textContent = Math.round(previewScale * 100) + '%';\n  }\n  document.getElementById('btnZoomIn').addEventListener('click', function(){ previewScale = Math.min(2, previewScale + .1); applyScale(); });\n  document.getElementById('btnZoomOut').addEventListener('click', function(){ previewScale = Math.max(.3, previewScale - .1); applyScale(); });\n  document.getElementById('btnZoomReset').addEventListener('click', function(){ previewScale = 1; applyScale(); });\n\n  /* ── 图片生成逻辑 ── */\n  function generateCanvas() {\n    var scale = Number(document.getElementById('exportScale').value);\n    var format = document.getElementById('exportFormat').value;\n    var oldTransform = cardCapture.style.transform;\n    cardCapture.style.transform = 'scale(1)'; // 截图前强制重置缩放\n\n    return html2canvas(cardCapture, {\n      scale: scale, useCORS: true, allowTaint: true, backgroundColor: null, logging: false\n    }).then(function(canvas) {\n      cardCapture.style.transform = oldTransform; // 截图后恢复视图\n      return { canvas: canvas, format: format };\n    });\n  }\n\n  function setBtnLoading(btn, isLoading) {\n    var el = document.getElementById(btn);\n    if(isLoading) {\n      el.dataset.old = el.innerHTML;\n      el.innerHTML = '<i class=\"fas fa-spinner fa-spin\"><\/i>';\n      el.disabled = true;\n    } else {\n      el.innerHTML = el.dataset.old;\n      el.disabled = false;\n    }\n  }\n\n  document.getElementById('btnDownload').addEventListener('click', function(){\n    setBtnLoading('btnDownload', true);\n    setTimeout(function() {\n      generateCanvas().then(function(res) {\n        var mime = res.format === 'jpeg' ? 'image/jpeg' : 'image/png';\n        var dataUrl = res.canvas.toDataURL(mime, 0.95);\n        var link = document.createElement('a');\n        link.download = 'md2img-' + Date.now() + '.' + res.format;\n        link.href = dataUrl;\n        link.click();\n        setBtnLoading('btnDownload', false);\n        toast('🎉 下载完成', 'success');\n      }).catch(function(e){ setBtnLoading('btnDownload', false); toast('生成失败', 'error'); });\n    }, 50);\n  });\n\n  document.getElementById('btnCopyImg').addEventListener('click', function(){\n    if (!navigator.clipboard || !window.ClipboardItem) return toast('浏览器不支持复制图片', 'error');\n    setBtnLoading('btnCopyImg', true);\n    setTimeout(function() {\n      generateCanvas().then(function(res) {\n        res.canvas.toBlob(function(blob) {\n          navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function() {\n            setBtnLoading('btnCopyImg', false);\n            toast('📋 已复制到剪贴板', 'success');\n          });\n        }, 'image/png');\n      });\n    }, 50);\n  });\n\n  document.getElementById('btnClearDraft').addEventListener('click', function(){\n    if(confirm('清除所有内容？')) {\n      easyMDE.value('');\n      localStorage.removeItem(STORAGE_KEY);\n    }\n  });\n\n  /* ── 存储机制 ── */\n  function saveDraft() {\n    try {\n      localStorage.setItem(STORAGE_KEY, JSON.stringify({\n        content: easyMDE.value(), author: document.getElementById('authorInput').value,\n        date: document.getElementById('dateInput').value\n      }));\n      var badge = document.getElementById('draftBadge');\n      badge.style.display = 'inline-block';\n      setTimeout(function(){ badge.style.display = 'none'; }, 2000);\n    } catch(e) {}\n  }\n\n  (function init() {\n    var today = new Date().toISOString().split('T')[0];\n    document.getElementById('dateInput').value = today;\n    document.getElementById('previewDate').innerHTML = '<i class=\"far fa-calendar-alt mr-1\"><\/i>' + today;\n    try {\n      var raw = localStorage.getItem(STORAGE_KEY);\n      if(raw) {\n        var data = JSON.parse(raw);\n        if(data.content) easyMDE.value(data.content);\n        if(data.author) {\n          document.getElementById('authorInput').value = data.author;\n          document.getElementById('previewAuthor').textContent = data.author;\n          document.getElementById('previewAvatar').textContent = data.author.charAt(0).toUpperCase();\n        }\n      }\n    } catch(e) {}\n    renderMarkdown();\n  })();\n})();\n"}]</script>
+<script src="assets/vendor/html2canvas.min-c9503db8.js"></script>
+<script src="assets/vendor/hmac-client-55dda9c9.js"></script>
+<script src="assets/vendor/main.00cdbfa8-3133ae92.js"></script>
+<script src="assets/vendor/marked.umd-13f5f8da.js"></script>
+<script src="assets/vendor/easymde.min-8aaa3f18.js"></script>
+<script src="assets/vendor/purify.min-1a538a52.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "name": "编码转换",
+  "description": "HTML 实体、URL、Unicode 编码与解码，支持批量与多种转义风格。",
+  "icon": "icon.png"
+}

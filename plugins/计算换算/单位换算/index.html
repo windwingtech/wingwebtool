@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>单位换算 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 长度 */
+:where(#pane-1-unit) .converter-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+:where(#pane-1-unit) .unit-group {
+            margin-bottom: 15px;
+        }
+:where(#pane-1-unit) .result-box {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+/* 进制转换 */
+:where(#pane-3-unit) .base-btn {
+    border-radius: 8px;
+    padding: 15px 10px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border-width: 1px;
+}
+:where(#pane-3-unit) .base-btn i {
+    font-size: 1.2rem;
+    opacity: 0.7;
+}
+:where(#pane-3-unit) .base-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+:where(#pane-3-unit) .base-btn.active {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-color: transparent;
+}
+:where(#pane-3-unit) #sourceBaseSelector .base-btn.active {
+    background-color: #4e73df;
+    color: white;
+}
+:where(#pane-3-unit) #sourceBaseSelector .base-btn:not(.active):hover {
+    background-color: #f8f9fa;
+    color: #4e73df;
+    border-color: #4e73df;
+}
+:where(#pane-3-unit) #targetBaseSelector .base-btn.active {
+    background-color: #2cc885;
+    color: white;
+}
+:where(#pane-3-unit) #targetBaseSelector .base-btn:not(.active):hover {
+    background-color: #f8f9fa;
+    color: #2cc885;
+    border-color: #2cc885;
+}
+:where(#pane-3-unit) .input-area {
+    background-color: #2d3436 !important;
+    color: #dfe6e9 !important;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1.5rem;
+    border-radius: 8px;
+    resize: none;
+}
+:where(#pane-3-unit) .input-area::placeholder {
+    color: #636e72;
+}
+:where(#pane-3-unit) .input-area:focus {
+    box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.25);
+}
+:where(#pane-3-unit) .result-container {
+    background-color: #1e272e !important;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+:where(#pane-3-unit) #resultValue {
+    font-family: 'Courier New', Courier, monospace;
+    color: #fff;
+    letter-spacing: 1px;
+}
+:where(#pane-3-unit) .explanation-box {
+    background-color: #f8f9fc;
+    border: 1px solid #e3e6f0;
+    max-height: 400px;
+    overflow-y: auto;
+}
+:where(#pane-3-unit) .step-card {
+    background: white;
+    border: 1px solid #e3e6f0;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-left: 4px solid #4e73df;
+}
+:where(#pane-3-unit) .step-badge {
+    background-color: #4e73df;
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    margin-right: 8px;
+}
+:where(#pane-3-unit) .formula-block {
+    background-color: #2d3436;
+    color: #55efc4;
+    padding: 10px;
+    border-radius: 6px;
+    font-family: 'Courier New', Courier, monospace;
+    margin-top: 10px;
+    font-size: 0.9rem;
+}
+:where(#pane-3-unit) ::-webkit-scrollbar {
+    width: 8px;
+}
+:where(#pane-3-unit) ::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+:where(#pane-3-unit) ::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+:where(#pane-3-unit) ::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+/* 深色补丁 · 长度 */
+html[data-theme="dark"] #pane-1-unit .converter-container {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-unit .result-box {background-color:var(--panel)!important;color:var(--text)!important}
+/* 深色补丁 · 存储容量 */
+
+/* 深色补丁 · 进制转换 */
+html[data-theme="dark"] #pane-3-unit #sourceBaseSelector .base-btn:not(.active):hover {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-unit #targetBaseSelector .base-btn:not(.active):hover {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-unit .input-area::placeholder {color:var(--dim)!important}
+html[data-theme="dark"] #pane-3-unit .explanation-box {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-unit .step-card {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-unit ::-webkit-scrollbar-track {background-color:var(--panel-2)!important;color:var(--text)!important}
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>单位换算</h1>
+    <p class="tb-lead">长度单位、存储容量单位换算与任意进制转换。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-unit">长度</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-unit">存储容量</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-3-unit">进制转换</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-unit" data-slug="unit-s1" role="tabpanel">
+
+        
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                                <div class="card-header">
+                    <h4><i class="fas fa-ruler-combined"></i> 长度单位换算</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row justify-content-center">
+                        <div class="col-md-8 converter-container">
+                            <div class="form-group">
+                                <label for="inputValue">输入数值：</label>
+                                <input type="number" class="form-control form-control-lg" id="inputValue" 
+                                       placeholder="请输入要转换的数值" step="any" value="1">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="fromUnit">从单位：</label>
+                                        <select class="form-control form-control-lg" id="fromUnit">
+                                            <option value="mm">毫米 (mm)</option>
+                                            <option value="cm" selected>厘米 (cm)</option>
+                                            <option value="dm">分米 (dm)</option>
+                                            <option value="m">米 (m)</option>
+                                            <option value="km">千米 (km)</option>
+                                            <option value="um">微米 (μm)</option>
+                                            <option value="nm">纳米 (nm)</option>
+                                            <option value="pm">皮米 (pm)</option>
+                                            <option value="in">英寸 (in)</option>
+                                            <option value="ft">英尺 (ft)</option>
+                                            <option value="yd">码 (yd)</option>
+                                            <option value="mi">英里 (mi)</option>
+                                            <option value="nmi">海里 (nmi)</option>
+                                            <option value="ly">光年 (ly)</option>
+                                            <option value="au">天文单位 (AU)</option>
+                                            <option value="pc">秒差距 (pc)</option>
+                                            <option value="zhang">丈 (中国)</option>
+                                            <option value="chi">尺 (中国)</option>
+                                            <option value="cun">寸 (中国)</option>
+                                            <option value="fen">分 (中国)</option>
+                                            <option value="li">里 (中国)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="toUnit">转换为：</label>
+                                        <select class="form-control form-control-lg" id="toUnit">
+                                            <option value="mm">毫米 (mm)</option>
+                                            <option value="cm">厘米 (cm)</option>
+                                            <option value="dm">分米 (dm)</option>
+                                            <option value="m" selected>米 (m)</option>
+                                            <option value="km">千米 (km)</option>
+                                            <option value="um">微米 (μm)</option>
+                                            <option value="nm">纳米 (nm)</option>
+                                            <option value="pm">皮米 (pm)</option>
+                                            <option value="in">英寸 (in)</option>
+                                            <option value="ft">英尺 (ft)</option>
+                                            <option value="yd">码 (yd)</option>
+                                            <option value="mi">英里 (mi)</option>
+                                            <option value="nmi">海里 (nmi)</option>
+                                            <option value="ly">光年 (ly)</option>
+                                            <option value="au">天文单位 (AU)</option>
+                                            <option value="pc">秒差距 (pc)</option>
+                                            <option value="zhang">丈 (中国)</option>
+                                            <option value="chi">尺 (中国)</option>
+                                            <option value="cun">寸 (中国)</option>
+                                            <option value="fen">分 (中国)</option>
+                                            <option value="li">里 (中国)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <button id="convertBtn" class="btn btn-primary btn-lg btn-block">
+                                <i class="fas fa-exchange-alt"></i> 转换
+                            </button>
+                            <div class="result-box">
+                                <h5 class="text-center">转换结果</h5>
+                                <div id="result" class="text-center" 
+                                     style="font-size: 24px; font-weight: bold;">1 厘米 = 0.01 米</div>
+                            </div>
+                            <div class="mt-4">
+                                <h5><i class="fas fa-info-circle"></i> 单位说明：</h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <ul class="list-unstyled">
+                                            <li><strong>国际单位：</strong></li>
+                                            <li>毫米 (mm) - 1/1000米</li>
+                                            <li>厘米 (cm) - 1/100米</li>
+                                            <li>分米 (dm) - 1/10米</li>
+                                            <li>米 (m) - 国际标准单位</li>
+                                            <li>千米 (km) - 1000米</li>
+                                            <li>微米 (μm) - 1/1,000,000米</li>
+                                            <li>纳米 (nm) - 1/1,000,000,000米</li>
+                                            <li>皮米 (pm) - 1/1,000,000,000,000米</li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <ul class="list-unstyled">
+                                            <li><strong>英制单位：</strong></li>
+                                            <li>英寸 (in) - 0.0254米</li>
+                                            <li>英尺 (ft) - 12英寸</li>
+                                            <li>码 (yd) - 3英尺</li>
+                                            <li>英里 (mi) - 1760码</li>
+                                            <li>海里 (nmi) - 1852米</li>
+                                            <li><strong>天文单位：</strong></li>
+                                            <li>光年 (ly) - 光在真空中一年走的距离</li>
+                                            <li>天文单位 (AU) - 地球到太阳的平均距离</li>
+                                            <li>秒差距 (pc) - 约3.26光年</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <ul class="list-unstyled">
+                                        <li><strong>中国传统单位：</strong></li>
+                                        <li>分 - 1/10寸</li>
+                                        <li>寸 - 1/10尺</li>
+                                        <li>尺 - 约0.3333米</li>
+                                        <li>丈 - 10尺</li>
+                                        <li>里 - 150丈</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div> <!-- end converter-container -->
+                    </div>
+                </div> <!-- end card-body -->
+            </div> <!-- end card -->
+        </div> <!-- end col-md-12 -->
+        <div class="col-md-12 mt-2">
+            <div id="unit1__about" class="card">
+                <div class="card-header"><h3>概述</h3></div>
+                <div class="card-body">
+                    <p>长度单位换算是长度换算的一种方式。长度单位是指丈量空间距离上的基本单元，是人类为了规范长度而制定的基本计量单位。</p>
+<p>常用单位有毫米（mm）、厘米（cm）、分米（dm）、千米（km）、米（m）、微米（μm）、纳米（nm）等等。</p>
+<h3>我国传统的长度单位</h3>
+<p>我国传统的长度单位有里、丈、尺、等。</p>
+<pre>1里=150丈=500米
+2里=1公里(1000米)
+1丈=10尺
+1丈=3.33米
+1尺=3.33分米</pre>
+<h3>国际标准的长度单位</h3>
+<p>国际单位制中，长度的标准单位是“米”，用符号“m”表示。这些长度单位均属于公制单位。</p>
+<h3>英制长度单位</h3>
+<p>以英国和美国为主的少数欧美国家使用英制单位，因此他们使用的长度单位也就与众不同，主要有英里、码、英尺、英寸。</p>
+<pre>英里(mile)1英里=1760码=5280英尺=1.609344公里
+码(yard,yd) 1码=3英尺=0.9144米
+英寻(f,fath,Fa,ftm) 1英寻=2码=1.8288米
+浪(furlong) 1浪=220码=201.17米
+英尺(foot,ft,复数为feet) 1英尺=12英寸=30.48厘米
+英寸(inch,in) 1英寸=2.54厘米</pre>
+<h3>天文学长度单位</h3>
+<p>在天文学中常用“光年”来做长度单位，它是真空状态下光1年所走过的距离，也因此被称为光年。</p>
+<pre>1光年=9.4653&times;10^12km
+1秒差距=3.2616光年
+1天文单位&asymp;1.496亿千米</pre>
+<h3>其他的长度单位还有</h3><p>拍米(Pm)、兆米(Mm)、公里{千米} (km)、分米(dm)、厘米(cm)、毫米(mm)、丝米(dmm)、忽米(cmm)、微米(μm)、纳米(nm)、皮米(pm)、飞米(fm)、阿米(am)等。他们同米的换算关系如下：</p>
+<pre>1PM(拍米)=1&times;10^15m
+1Gm(京米/吉米)=1&times;10^9m
+1Mm(兆米)=1&times;10^6m
+1km(千米)=1&times;10^3m
+1dm(分米)=1&times;10^(-1)m
+1cm(厘米)=1&times;10^(-2)m
+1mm(毫米)=1&times;10^(-3)m
+1dmm(丝米)=1&times;10^(-4)m
+1cmm(忽米)=1&times;10^(-5)m
+1&mu;m(微米)=1&times;10^(-6)m
+1nm(纳米)=1&times;10^(-9)m
+1pm(皮米)=1&times;10^(-12)m
+1fm(飞米)=1&times;10^(-15)m
+1am(阿米)=1&times;10^(-18)m</pre>                </div>
+            </div>
+        </div>
+    </div> <!-- end row -->
+
+    
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-unit" data-slug="unit-s2" role="tabpanel">
+
+    
+
+<div class="row">
+
+<div class="col-md-12">
+    <div class="card">
+            <div class="card-header">
+        <form class="form-inline" role="form">
+          <h4><i class="fas fa-database"></i> 存储单位换算</h4>
+          <button type="button" class="btn btn-outline-primary mb-1 ml-2" onclick="convertTool()"><i class="fa fa-paper-plane"></i> 转换</button>
+        <button type="button" class="btn btn-danger mb-1 ml-2" onclick="resetAll()"><i class="far fa-trash-alt"></i> 清除数据</button> 
+        </form>
+      </div>
+      <div class="card-body">
+          <div class="form-row">
+          
+            <div class="col-md-6 border shadow-sm p-3 mb-5 bg-white ">
+            <div class="form-group mb-3 font-weight-bold text-secondary border-bottom" style="font-size: 16px;"><i class="fas fa-user-cog"></i> 设置</div>
+              <div class="form-group">
+                <label for="userInput" class="font-weight-bold text-primary" style="font-size: 16px;">输入</label>
+                <div class="input-group input-group-lg mb-3">
+                  <input type="number" value="1" id="userInput" class="form-control" placeholder="要转换的角度">
+                  <div class="input-group-append">
+                    <span class="input-group-text" id="unitFrom">天</span>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="exampleFormControlSelect1" class="text-secondary" style="font-size: 16px;">从 <span class="badge badge-warning" id="unit1"></span></label>
+                <select class="form-control"  id="selectfromtime1">
+                    <option value="Bits">比特 (Bit, b)</option>
+                    <option value="Bytes" selected="">字节 (Byte, B) </option>
+                    <option value="Kilobytes">千字节 (Kilobyte, KB) </option>
+                    <option value="Megabytes">兆字节 (Megabyte, MB) </option>
+                    <option value="Gigabytes">吉字节 (Gigabyte, GB) </option>
+                    <option value="Terabytes">太字节 (Terabyte, TB)</option>
+                    <option value="Petabytes">拍字节 (Petabyte, PB)</option>
+                    <option value="Exabytes">艾字节 (Exabyte, EB) </option>
+                    <option value="Zettabytes">泽字节 (Zettabyte, ZB)</option>
+                    <option value="Yottabytes">尧字节 (Yottabyte, YB)</option>
+                    
+                  </select>
+              </div>
+           
+             
+              <div class="form-group">
+                <label for="exampleFormControlSelect1" class="text-secondary" style="font-size: 16px;">转换为 <span class="badge badge-warning" id="unit2"></span>
+                <button type="button" class="btn btn-outline-dark mb-1 ml-2" onclick="exchangeTool()"><i class="fas fa-sync"></i> </button>
+              </label>
+                <select class="form-control"  id="selectfromtime2">
+                <option value="Bits"  selected="">比特 (Bit, b)</option>
+                    <option value="Bytes">字节 (Byte, B) </option>
+                    <option value="Kilobytes">千字节 (Kilobyte, KB) </option>
+                    <option value="Megabytes">兆字节 (Megabyte, MB) </option>
+                    <option value="Gigabytes">吉字节 (Gigabyte, GB) </option>
+                    <option value="Terabytes">太字节 (Terabyte, TB)</option>
+                    <option value="Petabytes">拍字节 (Petabyte, PB)</option>
+                    <option value="Exabytes">艾字节 (Exabyte, EB) </option>
+                    <option value="Zettabytes">泽字节 (Zettabyte, ZB)</option>
+                    <option value="Yottabytes">尧字节 (Yottabyte, YB)</option>
+                    
+                  </select>
+                  </select>
+              </div>
+              <div class="form-group">
+              <label for="convertResult" class="font-weight-bold text-primary" style="font-size: 16px;">转换结果：</label>
+                <div class="input-group input-group-lg mb-3">
+                  <input type="text"  id="convertResult" readonly class="form-control" placeholder="转换结果">
+                  <div class="input-group-append">
+                    <span class="input-group-text" id="unitTo">秒</span>
+                  </div>
+                </div>
+              </div>
+              
+            </div>
+
+            <div class="col-md-6 border shadow-sm p-3 mb-5 bg-white align-middle">
+              <div class="form-group mb-3 font-weight-bold text-secondary border-bottom" style="font-size: 16px;"><i class="fas fa-check-circle"></i> 结果</div>
+              <div class="card-title display-4 font-weight-bold text-danger" id="resultDesc" style="text-align:center;margin: 30px;"><span class="font-weight-lighter">生成结果...</span></div>
+            
+            </div>
+
+
+
+          </div>
+        
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-12 mt-2">
+    <div id="about" class="card">
+      <div class="card-header">
+        <h3>概述</h3>
+      </div>
+      <div class="card-body">
+        <p>常用的存储单位包括以下几种：
+</p>
+<ul><li><strong>比特 (Bit, b)</strong> - 数据的最小单位。</li><li><strong>字节 (Byte, B)</strong> - 1字节 = 8比特。</li></ul><p>
+以下是以字节为基数的常用存储单位：</p>
+
+<ul><li><strong>千字节 (Kilobyte, KB)</strong> - 1 KB = 1,024 字节（在计算机科学中通常用二进制1024，而在某些其他领域中用1000）。</li><li><strong>兆字节 (Megabyte, MB)</strong> - 1 MB = 1,024 KB = 1,048,576 字节。</li><li><strong>吉字节 (Gigabyte, GB)</strong> - 1 GB = 1,024 MB = 1,073,741,824 字节。</li><li><strong>太字节 (Terabyte, TB)</strong> - 1 TB = 1,024 GB = 1,099,511,627,776 字节。</li><li><strong>拍字节 (Petabyte, PB)</strong> - 1 PB = 1,024 TB = 1,125,899,906,842,624 字节。</li><li><strong>艾字节 (Exabyte, EB)</strong> - 1 EB = 1,024 PB = 1,152,921,504,606,846,976 字节。</li><li><strong>泽字节 (Zettabyte, ZB)</strong> - 1 ZB = 1,024 EB = 1,180,591,620,717,411,303,424 字节。</li><li><strong>尧字节 (Yottabyte, YB)</strong> - 1 YB = 1,024 ZB = 1,208,925,819,614,629,174,706,176 字节。</li></ul>      </div>
+    </div>
+  </div>
+    
+</div>
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-3-unit" data-slug="unit-s3" role="tabpanel">
+
+
+	
+
+
+<div class="row">
+
+    <div class="col-md-12">
+        <div class="card">
+            
+            <div class="card-header">
+                <form class="form-inline" role="form">
+                    <strong style="font-size: 24px">
+                        <img src="assets/vendor/10862995_fi_br_binary_icon-e5175f01.png" style="width: 1em; height: 1em; vertical-align: middle;">
+                        在线进制转换器                    </strong>
+
+                    <a target="_blank" class="btn btn-outline-primary ml-2 mr-sm-1" href="/front-end/6904/" rel="noopener">
+                        进制计算器<i class="fa fa-external-link-alt"></i>
+                    </a>
+
+                    <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
+                        <div class="btn-group ml-2">
+                            <button type="button" class="btn btn-outline-dark dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-th-list"></i> 相关工具
+                            </button>
+                            <div class="dropdown-menu">
+                                                                <a class="dropdown-item" target="_blank" href="/unit-conversion/7988/">
+                                    <i class="fa fa-external-link-alt"></i> 二进制转十进制                                </a>
+                                                                <a class="dropdown-item" target="_blank" href="/unit-conversion/7989/">
+                                    <i class="fa fa-external-link-alt"></i> 二进制转十六进制                                </a>
+                                                                <a class="dropdown-item" target="_blank" href="/unit-conversion/7990/">
+                                    <i class="fa fa-external-link-alt"></i> 二进制转八进制                                </a>
+                                                                <a class="dropdown-item" target="_blank" href="/unit-conversion/7992/">
+                                    <i class="fa fa-external-link-alt"></i> 十进制转二进制                                </a>
+                                                                <a class="dropdown-item" target="_blank" href="/unit-conversion/7994/">
+                                    <i class="fa fa-external-link-alt"></i> 十进制转十六进制                                </a>
+                                                                <a class="dropdown-item" target="_blank" href="/unit-conversion/7995/">
+                                    <i class="fa fa-external-link-alt"></i> 十进制转八进制                                </a>
+                                                                <a class="dropdown-item" target="_blank" href="/unit-conversion/7997/">
+                                    <i class="fa fa-external-link-alt"></i> 十六进制转二进制                                </a>
+                                                                <a class="dropdown-item" target="_blank" href="/unit-conversion/7999/">
+                                    <i class="fa fa-external-link-alt"></i> 十六进制转十进制                                </a>
+                                                                <a class="dropdown-item" target="_blank" href="/unit-conversion/7998/">
+                                    <i class="fa fa-external-link-alt"></i> 十六进制转八进制                                </a>
+                                                                <a class="dropdown-item" target="_blank" href="/unit-conversion/8000/">
+                                    <i class="fa fa-external-link-alt"></i> 八进制转二进制                                </a>
+                                                                <a class="dropdown-item" target="_blank" href="/unit-conversion/8001/">
+                                    <i class="fa fa-external-link-alt"></i> 八进制转十进制                                </a>
+                                                                <a class="dropdown-item" target="_blank" href="/unit-conversion/8002/">
+                                    <i class="fa fa-external-link-alt"></i> 八进制转十六进制                                </a>
+                                                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-body">
+                <div class="row no-gutters">
+
+                    <!-- Left -->
+                    <div class="col-lg-6 p-4 border">
+                        <h5 class="text-primary font-weight-bold mb-2 border-bottom" ><i class="fas fa-keyboard mr-2"></i>输入设置</h5>
+
+                        <div class="mb-2">
+                            <label class="text-muted font-weight-bold text-uppercase">源进制 (From)</label>
+                            <div class="row no-gutters base-selector" id="sourceBaseSelector">
+                                <div class="col-3 pr-1">
+                                    <button class="btn btn-outline-secondary btn-block base-btn" data-value="2">
+                                        <i class="fas fa-microchip d-block mb-1"></i>2 进制
+                                    </button>
+                                </div>
+                                <div class="col-3 px-1">
+                                    <button class="btn btn-outline-secondary btn-block base-btn" data-value="8">
+                                        <i class="fas fa-cube d-block mb-1"></i>8 进制
+                                    </button>
+                                </div>
+                                <div class="col-3 px-1">
+                                    <button class="btn btn-primary btn-block base-btn active" data-value="10">
+                                        <i class="fas fa-sort-numeric-down d-block mb-1"></i>10 进制
+                                    </button>
+                                </div>
+                                <div class="col-3 pl-1">
+                                    <button class="btn btn-outline-secondary btn-block base-btn" data-value="16">
+                                        <i class="fas fa-code d-block mb-1"></i>16 进制
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mt-2 text-right">
+                                <a href="#" class="small text-muted" id="toggleCustomSource">自定义进制...</a>
+                                <input type="number" class="form-control form-control-lg mt-1 d-none"
+                                    id="customSourceInput" placeholder="输入 2-36" min="2" max="36">
+                            </div>
+                        </div>
+
+                        <div class="mb-2 position-relative">
+                            <label class="text-muted font-weight-bold text-uppercase">输入数值</label>
+                            <textarea class="form-control bg-dark text-white border-0 p-3 input-area"
+                                id="inputNumber" rows="2" placeholder="在此输入数字..."></textarea>
+                        </div>
+
+                        <div class="text-center mb-2">
+                            <button class="btn btn-light rounded-circle shadow-sm p-3" id="swapBtn">
+                                <i class="fas fa-exchange-alt text-primary"></i> 
+                            </button>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="text-muted font-weight-bold text-uppercase">目标进制 (To)</label>
+                            <div class="row no-gutters base-selector" id="targetBaseSelector">
+                                <div class="col-3 pr-1">
+                                    <button class="btn btn-success btn-block base-btn active" data-value="2">
+                                        <i class="fas fa-microchip d-block mb-1"></i>2 进制
+                                    </button>
+                                </div>
+                                <div class="col-3 px-1">
+                                    <button class="btn btn-outline-secondary btn-block base-btn" data-value="8">
+                                        <i class="fas fa-cube d-block mb-1"></i>8 进制
+                                    </button>
+                                </div>
+                                <div class="col-3 px-1">
+                                    <button class="btn btn-outline-secondary btn-block base-btn" data-value="10">
+                                        <i class="fas fa-sort-numeric-down d-block mb-1"></i>10 进制
+                                    </button>
+                                </div>
+                                <div class="col-3 pl-1">
+                                    <button class="btn btn-outline-secondary btn-block base-btn " data-value="16">
+                                        <i class="fas fa-code d-block mb-1"></i>16 进制
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mt-2 text-right">
+                                <a href="#" class="small text-muted" id="toggleCustomTarget">自定义进制...</a>
+                                <input type="number" class="form-control form-control-lg mt-1 d-none"
+                                    id="customTargetInput" placeholder="输入 2-36" min="2" max="36">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right -->
+                    <div class="col-lg-6 p-4 border bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-2 border-bottom">
+                            <h5 class="text-primary font-weight-bold mb-0 ">
+                                <i class="fas fa-list-ul mr-2"></i>转换结果与过程
+                            </h5>
+                           
+                        </div>
+
+                        <div class="result-container bg-dark text-white rounded p-4 mb-2 text-center position-relative shadow-sm">
+                            <div class="small text-uppercase text-white-50 mb-2">转换结果</div>
+                            <div class="h1 font-weight-bold text-break mb-0" id="resultValue">--</div>
+                            <div class="position-absolute" style="top: 10px; right: 10px;">
+                                <button class="btn btn-sm btn-outline-light border-0" id="copyBtn" title="复制结果">
+                                    <i class="far fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h6 class="text-muted font-weight-bold mb-3">
+                                <i class="fas fa-stream mr-2"></i>详细转换步骤
+                            </h6>
+                            <div id="explanationContent" class="explanation-box bg-white rounded p-3 border shadow-sm">
+                                <div class="text-center text-muted py-5">
+                                    <i class="fas fa-calculator fa-3x mb-3 text-black-50"></i>
+                                    <p>请输入数字并选择进制以查看详细步骤</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- END row no-gutters -->
+            </div><!-- END card-body -->
+
+        </div><!-- END card -->
+    </div><!-- END col-md-12 -->
+
+    <div class="col-md-12 mt-2">
+        <div id="unit3__about" class="card">
+            <div class="card-header">概述</div>
+            <div class="card-body">
+                <h3><i class="fas fa-list-alt"></i> 常见进位制及其用途</h3><div class="table-responsive">
+<table class="table table-striped table-bordered">
+
+    <thead>
+        <tr>
+            <th>进位制</th>
+            <th>简称/标记</th>
+            <th>基数</th>
+            <th>数字范围</th>
+            <th>常见用途说明</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>二进制</td>
+            <td>Bin / <code>0b</code></td>
+            <td>2</td>
+            <td>0–1</td>
+            <td>计算机底层语言，逻辑电路，机器码</td>
+        </tr>
+        <tr>
+            <td>八进制</td>
+            <td>Oct / <code>0o</code></td>
+            <td>8</td>
+            <td>0–7</td>
+            <td>早期 Unix 系统权限表示；简化二进制表示</td>
+        </tr>
+        <tr>
+            <td>十进制</td>
+            <td>Dec</td>
+            <td>10</td>
+            <td>0–9</td>
+            <td>日常生活和数学中通用进制</td>
+        </tr>
+        <tr>
+            <td>十六进制</td>
+            <td>Hex / <code>0x</code></td>
+            <td>16</td>
+            <td>0–9 + A–F</td>
+            <td>内存地址表示、颜色代码（如网页中的 <code>#FF5733</code>）、调试和逆向工程</td>
+        </tr>
+        <tr>
+            <td>三进制</td>
+            <td>-</td>
+            <td>3</td>
+            <td>0–2</td>
+            <td>理论研究，如平衡三进制（在部分高级计算架构中使用）</td>
+        </tr>
+        <tr>
+            <td>六十四进制</td>
+            <td>Base64</td>
+            <td>64</td>
+            <td>A–Z, a–z, 0–9, +, /</td>
+            <td>数据编码传输（如电子邮件、图片编码）</td>
+        </tr>
+        <tr>
+            <td>六十二进制</td>
+            <td>Base62</td>
+            <td>62</td>
+            <td>A–Z, a–z, 0–9</td>
+            <td>短链接、唯一ID生成</td>
+        </tr>
+        <tr>
+            <td>三十六进制</td>
+            <td>Base36</td>
+            <td>36</td>
+            <td>0–9, A–Z</td>
+            <td>URL压缩、数据库编码</td>
+        </tr>
+        <tr>
+            <td>二百五十六进制</td>
+            <td>-</td>
+            <td>256</td>
+            <td>0x00–0xFF（字节）</td>
+            <td>二进制文件、图像、音频、网络协议中的字节操作</td>
+        </tr>
+    </tbody>
+</table>
+</div>
+
+
+<blockquote><p><strong>为什么是 2 的幂？</strong></p><p>
+因为计算机底层基于开关（高低电平），自然使用 2 的幂（如 8、16、256）做数据表示最为高效。</p>
+<p><strong>
+十六进制 ≈ 二进制的压缩格式</strong></p><p>
+一个十六进制位可以表示 4 位二进制，常用于更短地表示二进制数据。</p>
+<p><strong>
+Base64 与 Base62</strong></p><p>
+并不是“进位制”，但属于“编码方式”，在网络传输、加密中用途非常广泛。</p></blockquote>
+
+
+
+
+
+
+<h3><i class="fas fa-list-alt"></i> <span class="marked">二、八、十、十六进制基数对照表</span></h3>
+
+<div class="table-responsive">
+  <table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>十进制 (Dec)</th>
+            <th>二进制 (Bin)</th>
+            <th>八进制 (Oct)</th>
+            <th>十六进制 (Hex)</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>0</td>
+            <td>00000</td>
+            <td>0</td>
+            <td>0</td>
+        </tr>
+        <tr>
+            <td>1</td>
+            <td>00001</td>
+            <td>1</td>
+            <td>1</td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td>00010</td>
+            <td>2</td>
+            <td>2</td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td>00011</td>
+            <td>3</td>
+            <td>3</td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td>00100</td>
+            <td>4</td>
+            <td>4</td>
+        </tr>
+        <tr>
+            <td>5</td>
+            <td>00101</td>
+            <td>5</td>
+            <td>5</td>
+        </tr>
+        <tr>
+            <td>6</td>
+            <td>00110</td>
+            <td>6</td>
+            <td>6</td>
+        </tr>
+        <tr>
+            <td>7</td>
+            <td>00111</td>
+            <td>7</td>
+            <td>7</td>
+        </tr>
+        <tr>
+            <td>8</td>
+            <td>01000</td>
+            <td>10</td>
+            <td>8</td>
+        </tr>
+        <tr>
+            <td>9</td>
+            <td>01001</td>
+            <td>11</td>
+            <td>9</td>
+        </tr>
+        <tr>
+            <td>10</td>
+            <td>01010</td>
+            <td>12</td>
+            <td>A</td>
+        </tr>
+        <tr>
+            <td>11</td>
+            <td>01011</td>
+            <td>13</td>
+            <td>B</td>
+        </tr>
+        <tr>
+            <td>12</td>
+            <td>01100</td>
+            <td>14</td>
+            <td>C</td>
+        </tr>
+        <tr>
+            <td>13</td>
+            <td>01101</td>
+            <td>15</td>
+            <td>D</td>
+        </tr>
+        <tr>
+            <td>14</td>
+            <td>01110</td>
+            <td>16</td>
+            <td>E</td>
+        </tr>
+        <tr>
+            <td>15</td>
+            <td>01111</td>
+            <td>17</td>
+            <td>F</td>
+        </tr>
+        <tr>
+            <td>16</td>
+            <td>10000</td>
+            <td>20</td>
+            <td>10</td>
+        </tr>
+        <tr>
+            <td>17</td>
+            <td>10001</td>
+            <td>21</td>
+            <td>11</td>
+        </tr>
+        <tr>
+            <td>18</td>
+            <td>10010</td>
+            <td>22</td>
+            <td>12</td>
+        </tr>
+        <tr>
+            <td>19</td>
+            <td>10011</td>
+            <td>23</td>
+            <td>13</td>
+        </tr>
+        <tr>
+            <td>20</td>
+            <td>10100</td>
+            <td>24</td>
+            <td>14</td>
+        </tr>
+        <tr>
+            <td>21</td>
+            <td>10101</td>
+            <td>25</td>
+            <td>15</td>
+        </tr>
+        <tr>
+            <td>22</td>
+            <td>10110</td>
+            <td>26</td>
+            <td>16</td>
+        </tr>
+        <tr>
+            <td>23</td>
+            <td>10111</td>
+            <td>27</td>
+            <td>17</td>
+        </tr>
+        <tr>
+            <td>24</td>
+            <td>11000</td>
+            <td>30</td>
+            <td>18</td>
+        </tr>
+        <tr>
+            <td>25</td>
+            <td>11001</td>
+            <td>31</td>
+            <td>19</td>
+        </tr>
+        <tr>
+            <td>26</td>
+            <td>11010</td>
+            <td>32</td>
+            <td>1A</td>
+        </tr>
+        <tr>
+            <td>27</td>
+            <td>11011</td>
+            <td>33</td>
+            <td>1B</td>
+        </tr>
+        <tr>
+            <td>28</td>
+            <td>11100</td>
+            <td>34</td>
+            <td>1C</td>
+        </tr>
+        <tr>
+            <td>29</td>
+            <td>11101</td>
+            <td>35</td>
+            <td>1D</td>
+        </tr>
+        <tr>
+            <td>30</td>
+            <td>11110</td>
+            <td>36</td>
+            <td>1E</td>
+        </tr>
+        <tr>
+            <td>31</td>
+            <td>11111</td>
+            <td>37</td>
+            <td>1F</td>
+        </tr>
+    </tbody>
+</table>
+</div>
+<p >在线进制转换器提供了二进制，八进制，十进制，十六进制等相互转换功能。如：</p>
+
+<ul class="list-group">
+  <li class="list-group-item"><a target="_blank" href="/unit-conversion/7988/" rel="noopener"> 二进制转十进制 <i class="fa fa-external-link-alt"></i></a></li>
+  <li class="list-group-item"><a target="_blank" href="/unit-conversion/7990/" rel="noopener"> 二进制转八进制 <i class="fa fa-external-link-alt"></i></a></li>
+  <li class="list-group-item"><a target="_blank" href="/unit-conversion/7989/" rel="noopener"> 二进制转十六进制 <i class="fa fa-external-link-alt"></i></a></li>
+  <li class="list-group-item"><a target="_blank" href="/unit-conversion/8001/" rel="noopener"> 八进制转十进制 <i class="fa fa-external-link-alt"></i></a></li>
+  <li class="list-group-item"><a target="_blank" href="/unit-conversion/8002/" rel="noopener"> 八进制转换成十六进制 <i class="fa fa-external-link-alt"></i></a></li>
+  <li class="list-group-item"><a target="_blank" href="/unit-conversion/8000/" rel="noopener"> 八进制转二进制 <i class="fa fa-external-link-alt"></i></a></li>
+  <li class="list-group-item"><a target="_blank" href="/unit-conversion/7992/" rel="noopener"> 十进制转二进制 <i class="fa fa-external-link-alt"></i></a></li>
+  <li class="list-group-item"><a target="_blank" href="/unit-conversion/7995/" rel="noopener"> 十进制转八进制 <i class="fa fa-external-link-alt"></i></a></li>
+  <li class="list-group-item"><a target="_blank" href="/unit-conversion/7994/" rel="noopener"> 十进制转十六进制 <i class="fa fa-external-link-alt"></i></a></li>
+  <li class="list-group-item"><a target="_blank" href="/unit-conversion/7997/" rel="noopener"> 十六进制转二进制 <i class="fa fa-external-link-alt"></i></a></li>
+  <li class="list-group-item"><a target="_blank" href="/unit-conversion/7998/" rel="noopener"> 十六进制转八进制 <i class="fa fa-external-link-alt"></i></a></li>
+  <li class="list-group-item"><a target="_blank" href="/unit-conversion/7999/" rel="noopener"> 十六进制转十进制 <i class="fa fa-external-link-alt"></i></a></li>
+  <li class="list-group-item">……</li>
+  </ul>            </div>
+        </div>
+    </div>
+
+</div><!-- END row -->
+
+
+
+
+
+
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="unit-s1">[{"code": "\n        $(document).ready(function() {\n            // 单位转换系数（以米为基准）\n            const unitFactors = {\n                'mm': 0.001,\n                'cm': 0.01,\n                'dm': 0.1,\n                'm': 1,\n                'km': 1000,\n                'um': 0.000001,\n                'nm': 0.000000001,\n                'pm': 0.000000000001,\n                'in': 0.0254,\n                'ft': 0.3048,\n                'yd': 0.9144,\n                'mi': 1609.344,\n                'nmi': 1852,\n                'ly': 9460730472580800,\n                'au': 149597870700,\n                'pc': 30856775814913672.789,\n                'zhang': 3.3333,\n                'chi': 0.33333,\n                'cun': 0.033333,\n                'fen': 0.0033333,\n                'li': 500\n            };\n            \n            const unitNames = {\n                'mm': '毫米',\n                'cm': '厘米',\n                'dm': '分米',\n                'm': '米',\n                'km': '千米',\n                'um': '微米',\n                'nm': '纳米',\n                'pm': '皮米',\n                'in': '英寸',\n                'ft': '英尺',\n                'yd': '码',\n                'mi': '英里',\n                'nmi': '海里',\n                'ly': '光年',\n                'au': '天文单位',\n                'pc': '秒差距',\n                'zhang': '丈',\n                'chi': '尺',\n                'cun': '寸',\n                'fen': '分',\n                'li': '里'\n            };\n            \n            function convert() {\n                const inputValue = parseFloat($('#inputValue').val());\n                if (isNaN(inputValue)) {\n                    $('#result').html('<span class=\"text-danger\">请输入有效的数值<\/span>');\n                    return;\n                }\n                const fromUnit = $('#fromUnit').val();\n                const toUnit = $('#toUnit').val();\n                const valueInMeters = inputValue * unitFactors[fromUnit];\n                const result = valueInMeters / unitFactors[toUnit];\n                let formattedResult;\n                if (Math.abs(result) >= 1000000 || Math.abs(result) <= 0.0001) {\n                    formattedResult = result.toExponential(6);\n                } else {\n                    formattedResult = result.toString().match(/^-?\\d+(?:\\.\\d{0,6})?/)[0];\n                }\n                $('#result').html(`${inputValue} ${unitNames[fromUnit]} = ${formattedResult} ${unitNames[toUnit]}`);\n            }\n            \n            $('#convertBtn').click(convert);\n            $('#inputValue, #fromUnit, #toUnit').change(convert);\n            convert();\n        });\n    "}]</script>
+<script type="application/json" data-tb-scripts="unit-s2">[{"code": "\n  \n$(function() {\n    $('#selectfromtime1').change(function() { \n        _theVal = parseFloat($(\"#userInput\").val()) ;\n        selectedVal1=  $(\"#selectfromtime1\").children(\"option:selected\").val();\n        selectedValText1=  $(\"#selectfromtime1\").children(\"option:selected\").text().split(\" \")[0];\n        fromFuncName= \"from\" + selectedVal1;\n        selectedVal2= $(\"#selectfromtime2\").children(\"option:selected\").val();\n        selectedValText2=  $(\"#selectfromtime2\").children(\"option:selected\").text().split(\" \")[0];\n        toFuncName= \"to\" + selectedVal2;\n       console.log(fromFuncName, toFuncName);\n        var unit = UnitOf.DataStorage; // 修改\n        unit = unit[fromFuncName](_theVal);\n        var x = unit[toFuncName];  //0.041666666666666664\n        var resultStr = _theVal + \" \" + selectedValText1 + \" = \" + x + \" \" + selectedValText2;\n      //  console.log(x);\n        $(\"#convertResult\").val(x);\n        $(\"#unit1\").html(selectedValText1);\n        $(\"#unitFrom\").html(selectedValText1);\n        $(\"#unit2\").html(selectedValText2);\n        $(\"#unitTo\").html(selectedValText2);\n      $(\"#resultDesc span\").html(resultStr);\n    });\n    $('#selectfromtime2').change(function() { \n      $('#selectfromtime1').change();\n    });\n    $(\"#userInput\").keyup(function() {\n        $('#selectfromtime1').change();\n    })\n    $('#selectfromtime1').change();\n});\nfunction convertTool() {\n  $('#selectfromtime1').change();\n}\nfunction exchangeTool() {\n \n  $(\"#selectfromtime2\").val(selectedVal1);\n  $(\"#selectfromtime1\").val(selectedVal2).change();\n\n}\nfunction resetAll() {\n    $('#userInput').each(function(index, value) { $(this).val(\"\")})\n    $(\"#convertResult\").val(\"\");\n    $(\"#resultDesc span\").html(\"...\");\n}\n"}]</script>
+<script type="application/json" data-tb-scripts="unit-s3">[{"code": "\n/**\n * Minified by jsDelivr using Terser v5.39.0.\n * Original file: /npm/bignumber.js@9.1.1/bignumber.js\n *\n * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files\n */\n!function(e){\"use strict\";var r,n=/^-?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?$/i,t=Math.ceil,i=Math.floor,o=\"[BigNumber Error] \",s=o+\"Number primitive has more than 15 significant digits: \",f=1e14,u=14,l=9007199254740991,c=[1,10,100,1e3,1e4,1e5,1e6,1e7,1e8,1e9,1e10,1e11,1e12,1e13],a=1e7,h=1e9;function g(e){var r=0|e;return e>0||e===r?r:r-1}function p(e){for(var r,n,t=1,i=e.length,o=e[0]+\"\";t<i;){for(r=e[t++]+\"\",n=u-r.length;n--;r=\"0\"+r);o+=r}for(i=o.length;48===o.charCodeAt(--i););return o.slice(0,i+1||1)}function w(e,r){var n,t,i=e.c,o=r.c,s=e.s,f=r.s,u=e.e,l=r.e;if(!s||!f)return null;if(n=i&&!i[0],t=o&&!o[0],n||t)return n?t?0:-f:s;if(s!=f)return s;if(n=s<0,t=u==l,!i||!o)return t?0:!i^n?1:-1;if(!t)return u>l^n?1:-1;for(f=(u=i.length)<(l=o.length)?u:l,s=0;s<f;s++)if(i[s]!=o[s])return i[s]>o[s]^n?1:-1;return u==l?0:u>l^n?1:-1}function d(e,r,n,t){if(e<r||e>n||e!==i(e))throw Error(o+(t||\"Argument\")+(\"number\"==typeof e?e<r||e>n?\" out of range: \":\" not an integer: \":\" not a primitive number: \")+String(e))}function m(e){var r=e.c.length-1;return g(e.e/u)==r&&e.c[r]%2!=0}function v(e,r){return(e.length>1?e.charAt(0)+\".\"+e.slice(1):e)+(r<0?\"e\":\"e+\")+r}function N(e,r,n){var t,i;if(r<0){for(i=n+\".\";++r;i+=n);e=i+e}else if(++r>(t=e.length)){for(i=n,r-=t;--r;i+=n);e+=i}else r<t&&(e=e.slice(0,r)+\".\"+e.slice(r));return e}r=function e(r){var O,y,b,E,A,S,R,_,B,D,P=z.prototype={constructor:z,toString:null,valueOf:null},x=new z(1),L=20,U=4,I=-7,T=21,C=-1e7,M=1e7,G=!1,k=1,F=0,q={prefix:\"\",groupSize:3,secondaryGroupSize:0,groupSeparator:\",\",decimalSeparator:\".\",fractionGroupSize:0,fractionGroupSeparator:\" \",suffix:\"\"},j=\"0123456789abcdefghijklmnopqrstuvwxyz\",$=!0;function z(e,r){var t,o,f,c,a,h,g,p,w=this;if(!(w instanceof z))return new z(e,r);if(null==r){if(e&&!0===e._isBigNumber)return w.s=e.s,void(!e.c||e.e>M?w.c=w.e=null:e.e<C?w.c=[w.e=0]:(w.e=e.e,w.c=e.c.slice()));if((h=\"number\"==typeof e)&&0*e==0){if(w.s=1/e<0?(e=-e,-1):1,e===~~e){for(c=0,a=e;a>=10;a/=10,c++);return void(c>M?w.c=w.e=null:(w.e=c,w.c=[e]))}p=String(e)}else{if(!n.test(p=String(e)))return b(w,p,h);w.s=45==p.charCodeAt(0)?(p=p.slice(1),-1):1}(c=p.indexOf(\".\"))>-1&&(p=p.replace(\".\",\"\")),(a=p.search(/e/i))>0?(c<0&&(c=a),c+=+p.slice(a+1),p=p.substring(0,a)):c<0&&(c=p.length)}else{if(d(r,2,j.length,\"Base\"),10==r&&$)return X(w=new z(e),L+w.e+1,U);if(p=String(e),h=\"number\"==typeof e){if(0*e!=0)return b(w,p,h,r);if(w.s=1/e<0?(p=p.slice(1),-1):1,z.DEBUG&&p.replace(/^0\\.0*|\\./,\"\").length>15)throw Error(s+e)}else w.s=45===p.charCodeAt(0)?(p=p.slice(1),-1):1;for(t=j.slice(0,r),c=a=0,g=p.length;a<g;a++)if(t.indexOf(o=p.charAt(a))<0){if(\".\"==o){if(a>c){c=g;continue}}else if(!f&&(p==p.toUpperCase()&&(p=p.toLowerCase())||p==p.toLowerCase()&&(p=p.toUpperCase()))){f=!0,a=-1,c=0;continue}return b(w,String(e),h,r)}h=!1,(c=(p=y(p,r,10,w.s)).indexOf(\".\"))>-1?p=p.replace(\".\",\"\"):c=p.length}for(a=0;48===p.charCodeAt(a);a++);for(g=p.length;48===p.charCodeAt(--g););if(p=p.slice(a,++g)){if(g-=a,h&&z.DEBUG&&g>15&&(e>l||e!==i(e)))throw Error(s+w.s*e);if((c=c-a-1)>M)w.c=w.e=null;else if(c<C)w.c=[w.e=0];else{if(w.e=c,w.c=[],a=(c+1)%u,c<0&&(a+=u),a<g){for(a&&w.c.push(+p.slice(0,a)),g-=u;a<g;)w.c.push(+p.slice(a,a+=u));a=u-(p=p.slice(a)).length}else a-=g;for(;a--;p+=\"0\");w.c.push(+p)}}else w.c=[w.e=0]}function H(e,r,n,t){var i,o,s,f,u;if(null==n?n=U:d(n,0,8),!e.c)return e.toString();if(i=e.c[0],s=e.e,null==r)u=p(e.c),u=1==t||2==t&&(s<=I||s>=T)?v(u,s):N(u,s,\"0\");else if(o=(e=X(new z(e),r,n)).e,f=(u=p(e.c)).length,1==t||2==t&&(r<=o||o<=I)){for(;f<r;u+=\"0\",f++);u=v(u,o)}else if(r-=s,u=N(u,o,\"0\"),o+1>f){if(--r>0)for(u+=\".\";r--;u+=\"0\");}else if((r+=o-f)>0)for(o+1==f&&(u+=\".\");r--;u+=\"0\");return e.s<0&&i?\"-\"+u:u}function V(e,r){for(var n,t=1,i=new z(e[0]);t<e.length;t++){if(!(n=new z(e[t])).s){i=n;break}r.call(i,n)&&(i=n)}return i}function W(e,r,n){for(var t=1,i=r.length;!r[--i];r.pop());for(i=r[0];i>=10;i/=10,t++);return(n=t+n*u-1)>M?e.c=e.e=null:n<C?e.c=[e.e=0]:(e.e=n,e.c=r),e}function X(e,r,n,o){var s,l,a,h,g,p,w,d=e.c,m=c;if(d){e:{for(s=1,h=d[0];h>=10;h/=10,s++);if((l=r-s)<0)l+=u,a=r,w=(g=d[p=0])/m[s-a-1]%10|0;else if((p=t((l+1)/u))>=d.length){if(!o)break e;for(;d.length<=p;d.push(0));g=w=0,s=1,a=(l%=u)-u+1}else{for(g=h=d[p],s=1;h>=10;h/=10,s++);w=(a=(l%=u)-u+s)<0?0:g/m[s-a-1]%10|0}if(o=o||r<0||null!=d[p+1]||(a<0?g:g%m[s-a-1]),o=n<4?(w||o)&&(0==n||n==(e.s<0?3:2)):w>5||5==w&&(4==n||o||6==n&&(l>0?a>0?g/m[s-a]:0:d[p-1])%10&1||n==(e.s<0?8:7)),r<1||!d[0])return d.length=0,o?(r-=e.e+1,d[0]=m[(u-r%u)%u],e.e=-r||0):d[0]=e.e=0,e;if(0==l?(d.length=p,h=1,p--):(d.length=p+1,h=m[u-l],d[p]=a>0?i(g/m[s-a]%m[a])*h:0),o)for(;;){if(0==p){for(l=1,a=d[0];a>=10;a/=10,l++);for(a=d[0]+=h,h=1;a>=10;a/=10,h++);l!=h&&(e.e++,d[0]==f&&(d[0]=1));break}if(d[p]+=h,d[p]!=f)break;d[p--]=0,h=1}for(l=d.length;0===d[--l];d.pop());}e.e>M?e.c=e.e=null:e.e<C&&(e.c=[e.e=0])}return e}function Y(e){var r,n=e.e;return null===n?e.toString():(r=p(e.c),r=n<=I||n>=T?v(r,n):N(r,n,\"0\"),e.s<0?\"-\"+r:r)}return z.clone=e,z.ROUND_UP=0,z.ROUND_DOWN=1,z.ROUND_CEIL=2,z.ROUND_FLOOR=3,z.ROUND_HALF_UP=4,z.ROUND_HALF_DOWN=5,z.ROUND_HALF_EVEN=6,z.ROUND_HALF_CEIL=7,z.ROUND_HALF_FLOOR=8,z.EUCLID=9,z.config=z.set=function(e){var r,n;if(null!=e){if(\"object\"!=typeof e)throw Error(o+\"Object expected: \"+e);if(e.hasOwnProperty(r=\"DECIMAL_PLACES\")&&(d(n=e[r],0,h,r),L=n),e.hasOwnProperty(r=\"ROUNDING_MODE\")&&(d(n=e[r],0,8,r),U=n),e.hasOwnProperty(r=\"EXPONENTIAL_AT\")&&((n=e[r])&&n.pop?(d(n[0],-h,0,r),d(n[1],0,h,r),I=n[0],T=n[1]):(d(n,-h,h,r),I=-(T=n<0?-n:n))),e.hasOwnProperty(r=\"RANGE\"))if((n=e[r])&&n.pop)d(n[0],-h,-1,r),d(n[1],1,h,r),C=n[0],M=n[1];else{if(d(n,-h,h,r),!n)throw Error(o+r+\" cannot be zero: \"+n);C=-(M=n<0?-n:n)}if(e.hasOwnProperty(r=\"CRYPTO\")){if((n=e[r])!==!!n)throw Error(o+r+\" not true or false: \"+n);if(n){if(\"undefined\"==typeof crypto||!crypto||!crypto.getRandomValues&&!crypto.randomBytes)throw G=!n,Error(o+\"crypto unavailable\");G=n}else G=n}if(e.hasOwnProperty(r=\"MODULO_MODE\")&&(d(n=e[r],0,9,r),k=n),e.hasOwnProperty(r=\"POW_PRECISION\")&&(d(n=e[r],0,h,r),F=n),e.hasOwnProperty(r=\"FORMAT\")){if(\"object\"!=typeof(n=e[r]))throw Error(o+r+\" not an object: \"+n);q=n}if(e.hasOwnProperty(r=\"ALPHABET\")){if(\"string\"!=typeof(n=e[r])||/^.?$|[+\\-.\\s]|(.).*\\1/.test(n))throw Error(o+r+\" invalid: \"+n);$=\"0123456789\"==n.slice(0,10),j=n}}return{DECIMAL_PLACES:L,ROUNDING_MODE:U,EXPONENTIAL_AT:[I,T],RANGE:[C,M],CRYPTO:G,MODULO_MODE:k,POW_PRECISION:F,FORMAT:q,ALPHABET:j}},z.isBigNumber=function(e){if(!e||!0!==e._isBigNumber)return!1;if(!z.DEBUG)return!0;var r,n,t=e.c,s=e.e,l=e.s;e:if(\"[object Array]\"=={}.toString.call(t)){if((1===l||-1===l)&&s>=-h&&s<=h&&s===i(s)){if(0===t[0]){if(0===s&&1===t.length)return!0;break e}if((r=(s+1)%u)<1&&(r+=u),String(t[0]).length==r){for(r=0;r<t.length;r++)if((n=t[r])<0||n>=f||n!==i(n))break e;if(0!==n)return!0}}}else if(null===t&&null===s&&(null===l||1===l||-1===l))return!0;throw Error(o+\"Invalid BigNumber: \"+e)},z.maximum=z.max=function(){return V(arguments,P.lt)},z.minimum=z.min=function(){return V(arguments,P.gt)},z.random=(E=9007199254740992,A=Math.random()*E&2097151?function(){return i(Math.random()*E)}:function(){return 8388608*(1073741824*Math.random()|0)+(8388608*Math.random()|0)},function(e){var r,n,s,f,l,a=0,g=[],p=new z(x);if(null==e?e=L:d(e,0,h),f=t(e/u),G)if(crypto.getRandomValues){for(r=crypto.getRandomValues(new Uint32Array(f*=2));a<f;)(l=131072*r[a]+(r[a+1]>>>11))>=9e15?(n=crypto.getRandomValues(new Uint32Array(2)),r[a]=n[0],r[a+1]=n[1]):(g.push(l%1e14),a+=2);a=f/2}else{if(!crypto.randomBytes)throw G=!1,Error(o+\"crypto unavailable\");for(r=crypto.randomBytes(f*=7);a<f;)(l=281474976710656*(31&r[a])+1099511627776*r[a+1]+4294967296*r[a+2]+16777216*r[a+3]+(r[a+4]<<16)+(r[a+5]<<8)+r[a+6])>=9e15?crypto.randomBytes(7).copy(r,a):(g.push(l%1e14),a+=7);a=f/7}if(!G)for(;a<f;)(l=A())<9e15&&(g[a++]=l%1e14);for(f=g[--a],e%=u,f&&e&&(l=c[u-e],g[a]=i(f/l)*l);0===g[a];g.pop(),a--);if(a<0)g=[s=0];else{for(s=-1;0===g[0];g.splice(0,1),s-=u);for(a=1,l=g[0];l>=10;l/=10,a++);a<u&&(s-=u-a)}return p.e=s,p.c=g,p}),z.sum=function(){for(var e=1,r=arguments,n=new z(r[0]);e<r.length;)n=n.plus(r[e++]);return n},y=function(){var e=\"0123456789\";function r(e,r,n,t){for(var i,o,s=[0],f=0,u=e.length;f<u;){for(o=s.length;o--;s[o]*=r);for(s[0]+=t.indexOf(e.charAt(f++)),i=0;i<s.length;i++)s[i]>n-1&&(null==s[i+1]&&(s[i+1]=0),s[i+1]+=s[i]/n|0,s[i]%=n)}return s.reverse()}return function(n,t,i,o,s){var f,u,l,c,a,h,g,w,d=n.indexOf(\".\"),m=L,v=U;for(d>=0&&(c=F,F=0,n=n.replace(\".\",\"\"),h=(w=new z(t)).pow(n.length-d),F=c,w.c=r(N(p(h.c),h.e,\"0\"),10,i,e),w.e=w.c.length),l=c=(g=r(n,t,i,s?(f=j,e):(f=e,j))).length;0==g[--c];g.pop());if(!g[0])return f.charAt(0);if(d<0?--l:(h.c=g,h.e=l,h.s=o,g=(h=O(h,w,m,v,i)).c,a=h.r,l=h.e),d=g[u=l+m+1],c=i/2,a=a||u<0||null!=g[u+1],a=v<4?(null!=d||a)&&(0==v||v==(h.s<0?3:2)):d>c||d==c&&(4==v||a||6==v&&1&g[u-1]||v==(h.s<0?8:7)),u<1||!g[0])n=a?N(f.charAt(1),-m,f.charAt(0)):f.charAt(0);else{if(g.length=u,a)for(--i;++g[--u]>i;)g[u]=0,u||(++l,g=[1].concat(g));for(c=g.length;!g[--c];);for(d=0,n=\"\";d<=c;n+=f.charAt(g[d++]));n=N(n,l,f.charAt(0))}return n}}(),O=function(){function e(e,r,n){var t,i,o,s,f=0,u=e.length,l=r%a,c=r/a|0;for(e=e.slice();u--;)f=((i=l*(o=e[u]%a)+(t=c*o+(s=e[u]/a|0)*l)%a*a+f)/n|0)+(t/a|0)+c*s,e[u]=i%n;return f&&(e=[f].concat(e)),e}function r(e,r,n,t){var i,o;if(n!=t)o=n>t?1:-1;else for(i=o=0;i<n;i++)if(e[i]!=r[i]){o=e[i]>r[i]?1:-1;break}return o}function n(e,r,n,t){for(var i=0;n--;)e[n]-=i,i=e[n]<r[n]?1:0,e[n]=i*t+e[n]-r[n];for(;!e[0]&&e.length>1;e.splice(0,1));}return function(t,o,s,l,c){var a,h,p,w,d,m,v,N,O,y,b,E,A,S,R,_,B,D=t.s==o.s?1:-1,P=t.c,x=o.c;if(!(P&&P[0]&&x&&x[0]))return new z(t.s&&o.s&&(P?!x||P[0]!=x[0]:x)?P&&0==P[0]||!x?0*D:D/0:NaN);for(O=(N=new z(D)).c=[],D=s+(h=t.e-o.e)+1,c||(c=f,h=g(t.e/u)-g(o.e/u),D=D/u|0),p=0;x[p]==(P[p]||0);p++);if(x[p]>(P[p]||0)&&h--,D<0)O.push(1),w=!0;else{for(S=P.length,_=x.length,p=0,D+=2,(d=i(c/(x[0]+1)))>1&&(x=e(x,d,c),P=e(P,d,c),_=x.length,S=P.length),A=_,b=(y=P.slice(0,_)).length;b<_;y[b++]=0);B=x.slice(),B=[0].concat(B),R=x[0],x[1]>=c/2&&R++;do{if(d=0,(a=r(x,y,_,b))<0){if(E=y[0],_!=b&&(E=E*c+(y[1]||0)),(d=i(E/R))>1)for(d>=c&&(d=c-1),v=(m=e(x,d,c)).length,b=y.length;1==r(m,y,v,b);)d--,n(m,_<v?B:x,v,c),v=m.length,a=1;else 0==d&&(a=d=1),v=(m=x.slice()).length;if(v<b&&(m=[0].concat(m)),n(y,m,b,c),b=y.length,-1==a)for(;r(x,y,_,b)<1;)d++,n(y,_<b?B:x,b,c),b=y.length}else 0===a&&(d++,y=[0]);O[p++]=d,y[0]?y[b++]=P[A]||0:(y=[P[A]],b=1)}while((A++<S||null!=y[0])&&D--);w=null!=y[0],O[0]||O.splice(0,1)}if(c==f){for(p=1,D=O[0];D>=10;D/=10,p++);X(N,s+(N.e=p+h*u-1)+1,l,w)}else N.e=h,N.r=+w;return N}}(),S=/^(-?)0([xbo])(?=\\w[\\w.]*$)/i,R=/^([^.]+)\\.$/,_=/^\\.([^.]+)$/,B=/^-?(Infinity|NaN)$/,D=/^\\s*\\+(?=[\\w.])|^\\s+|\\s+$/g,b=function(e,r,n,t){var i,s=n?r:r.replace(D,\"\");if(B.test(s))e.s=isNaN(s)?null:s<0?-1:1;else{if(!n&&(s=s.replace(S,(function(e,r,n){return i=\"x\"==(n=n.toLowerCase())?16:\"b\"==n?2:8,t&&t!=i?e:r})),t&&(i=t,s=s.replace(R,\"$1\").replace(_,\"0.$1\")),r!=s))return new z(s,i);if(z.DEBUG)throw Error(o+\"Not a\"+(t?\" base \"+t:\"\")+\" number: \"+r);e.s=null}e.c=e.e=null},P.absoluteValue=P.abs=function(){var e=new z(this);return e.s<0&&(e.s=1),e},P.comparedTo=function(e,r){return w(this,new z(e,r))},P.decimalPlaces=P.dp=function(e,r){var n,t,i,o=this;if(null!=e)return d(e,0,h),null==r?r=U:d(r,0,8),X(new z(o),e+o.e+1,r);if(!(n=o.c))return null;if(t=((i=n.length-1)-g(this.e/u))*u,i=n[i])for(;i%10==0;i/=10,t--);return t<0&&(t=0),t},P.dividedBy=P.div=function(e,r){return O(this,new z(e,r),L,U)},P.dividedToIntegerBy=P.idiv=function(e,r){return O(this,new z(e,r),0,1)},P.exponentiatedBy=P.pow=function(e,r){var n,s,f,l,c,a,h,g,p=this;if((e=new z(e)).c&&!e.isInteger())throw Error(o+\"Exponent not an integer: \"+Y(e));if(null!=r&&(r=new z(r)),c=e.e>14,!p.c||!p.c[0]||1==p.c[0]&&!p.e&&1==p.c.length||!e.c||!e.c[0])return g=new z(Math.pow(+Y(p),c?e.s*(2-m(e)):+Y(e))),r?g.mod(r):g;if(a=e.s<0,r){if(r.c?!r.c[0]:!r.s)return new z(NaN);(s=!a&&p.isInteger()&&r.isInteger())&&(p=p.mod(r))}else{if(e.e>9&&(p.e>0||p.e<-1||(0==p.e?p.c[0]>1||c&&p.c[1]>=24e7:p.c[0]<8e13||c&&p.c[0]<=9999975e7)))return l=p.s<0&&m(e)?-0:0,p.e>-1&&(l=1/l),new z(a?1/l:l);F&&(l=t(F/u+2))}for(c?(n=new z(.5),a&&(e.s=1),h=m(e)):h=(f=Math.abs(+Y(e)))%2,g=new z(x);;){if(h){if(!(g=g.times(p)).c)break;l?g.c.length>l&&(g.c.length=l):s&&(g=g.mod(r))}if(f){if(0===(f=i(f/2)))break;h=f%2}else if(X(e=e.times(n),e.e+1,1),e.e>14)h=m(e);else{if(0===(f=+Y(e)))break;h=f%2}p=p.times(p),l?p.c&&p.c.length>l&&(p.c.length=l):s&&(p=p.mod(r))}return s?g:(a&&(g=x.div(g)),r?g.mod(r):l?X(g,F,U,undefined):g)},P.integerValue=function(e){var r=new z(this);return null==e?e=U:d(e,0,8),X(r,r.e+1,e)},P.isEqualTo=P.eq=function(e,r){return 0===w(this,new z(e,r))},P.isFinite=function(){return!!this.c},P.isGreaterThan=P.gt=function(e,r){return w(this,new z(e,r))>0},P.isGreaterThanOrEqualTo=P.gte=function(e,r){return 1===(r=w(this,new z(e,r)))||0===r},P.isInteger=function(){return!!this.c&&g(this.e/u)>this.c.length-2},P.isLessThan=P.lt=function(e,r){return w(this,new z(e,r))<0},P.isLessThanOrEqualTo=P.lte=function(e,r){return-1===(r=w(this,new z(e,r)))||0===r},P.isNaN=function(){return!this.s},P.isNegative=function(){return this.s<0},P.isPositive=function(){return this.s>0},P.isZero=function(){return!!this.c&&0==this.c[0]},P.minus=function(e,r){var n,t,i,o,s=this,l=s.s;if(r=(e=new z(e,r)).s,!l||!r)return new z(NaN);if(l!=r)return e.s=-r,s.plus(e);var c=s.e/u,a=e.e/u,h=s.c,p=e.c;if(!c||!a){if(!h||!p)return h?(e.s=-r,e):new z(p?s:NaN);if(!h[0]||!p[0])return p[0]?(e.s=-r,e):new z(h[0]?s:3==U?-0:0)}if(c=g(c),a=g(a),h=h.slice(),l=c-a){for((o=l<0)?(l=-l,i=h):(a=c,i=p),i.reverse(),r=l;r--;i.push(0));i.reverse()}else for(t=(o=(l=h.length)<(r=p.length))?l:r,l=r=0;r<t;r++)if(h[r]!=p[r]){o=h[r]<p[r];break}if(o&&(i=h,h=p,p=i,e.s=-e.s),(r=(t=p.length)-(n=h.length))>0)for(;r--;h[n++]=0);for(r=f-1;t>l;){if(h[--t]<p[t]){for(n=t;n&&!h[--n];h[n]=r);--h[n],h[t]+=f}h[t]-=p[t]}for(;0==h[0];h.splice(0,1),--a);return h[0]?W(e,h,a):(e.s=3==U?-1:1,e.c=[e.e=0],e)},P.modulo=P.mod=function(e,r){var n,t,i=this;return e=new z(e,r),!i.c||!e.s||e.c&&!e.c[0]?new z(NaN):!e.c||i.c&&!i.c[0]?new z(i):(9==k?(t=e.s,e.s=1,n=O(i,e,0,3),e.s=t,n.s*=t):n=O(i,e,0,k),(e=i.minus(n.times(e))).c[0]||1!=k||(e.s=i.s),e)},P.multipliedBy=P.times=function(e,r){var n,t,i,o,s,l,c,h,p,w,d,m,v,N,O,y=this,b=y.c,E=(e=new z(e,r)).c;if(!(b&&E&&b[0]&&E[0]))return!y.s||!e.s||b&&!b[0]&&!E||E&&!E[0]&&!b?e.c=e.e=e.s=null:(e.s*=y.s,b&&E?(e.c=[0],e.e=0):e.c=e.e=null),e;for(t=g(y.e/u)+g(e.e/u),e.s*=y.s,(c=b.length)<(w=E.length)&&(v=b,b=E,E=v,i=c,c=w,w=i),i=c+w,v=[];i--;v.push(0));for(N=f,O=a,i=w;--i>=0;){for(n=0,d=E[i]%O,m=E[i]/O|0,o=i+(s=c);o>i;)n=((h=d*(h=b[--s]%O)+(l=m*h+(p=b[s]/O|0)*d)%O*O+v[o]+n)/N|0)+(l/O|0)+m*p,v[o--]=h%N;v[o]=n}return n?++t:v.splice(0,1),W(e,v,t)},P.negated=function(){var e=new z(this);return e.s=-e.s||null,e},P.plus=function(e,r){var n,t=this,i=t.s;if(r=(e=new z(e,r)).s,!i||!r)return new z(NaN);if(i!=r)return e.s=-r,t.minus(e);var o=t.e/u,s=e.e/u,l=t.c,c=e.c;if(!o||!s){if(!l||!c)return new z(i/0);if(!l[0]||!c[0])return c[0]?e:new z(l[0]?t:0*i)}if(o=g(o),s=g(s),l=l.slice(),i=o-s){for(i>0?(s=o,n=c):(i=-i,n=l),n.reverse();i--;n.push(0));n.reverse()}for((i=l.length)-(r=c.length)<0&&(n=c,c=l,l=n,r=i),i=0;r;)i=(l[--r]=l[r]+c[r]+i)/f|0,l[r]=f===l[r]?0:l[r]%f;return i&&(l=[i].concat(l),++s),W(e,l,s)},P.precision=P.sd=function(e,r){var n,t,i,o=this;if(null!=e&&e!==!!e)return d(e,1,h),null==r?r=U:d(r,0,8),X(new z(o),e,r);if(!(n=o.c))return null;if(t=(i=n.length-1)*u+1,i=n[i]){for(;i%10==0;i/=10,t--);for(i=n[0];i>=10;i/=10,t++);}return e&&o.e+1>t&&(t=o.e+1),t},P.shiftedBy=function(e){return d(e,-9007199254740991,l),this.times(\"1e\"+e)},P.squareRoot=P.sqrt=function(){var e,r,n,t,i,o=this,s=o.c,f=o.s,u=o.e,l=L+4,c=new z(\"0.5\");if(1!==f||!s||!s[0])return new z(!f||f<0&&(!s||s[0])?NaN:s?o:1/0);if(0==(f=Math.sqrt(+Y(o)))||f==1/0?(((r=p(s)).length+u)%2==0&&(r+=\"0\"),f=Math.sqrt(+r),u=g((u+1)/2)-(u<0||u%2),n=new z(r=f==1/0?\"5e\"+u:(r=f.toExponential()).slice(0,r.indexOf(\"e\")+1)+u)):n=new z(f+\"\"),n.c[0])for((f=(u=n.e)+l)<3&&(f=0);;)if(i=n,n=c.times(i.plus(O(o,i,l,1))),p(i.c).slice(0,f)===(r=p(n.c)).slice(0,f)){if(n.e<u&&--f,\"9999\"!=(r=r.slice(f-3,f+1))&&(t||\"4999\"!=r)){+r&&(+r.slice(1)||\"5\"!=r.charAt(0))||(X(n,n.e+L+2,1),e=!n.times(n).eq(o));break}if(!t&&(X(i,i.e+L+2,0),i.times(i).eq(o))){n=i;break}l+=4,f+=4,t=1}return X(n,n.e+L+1,U,e)},P.toExponential=function(e,r){return null!=e&&(d(e,0,h),e++),H(this,e,r,1)},P.toFixed=function(e,r){return null!=e&&(d(e,0,h),e=e+this.e+1),H(this,e,r)},P.toFormat=function(e,r,n){var t,i=this;if(null==n)null!=e&&r&&\"object\"==typeof r?(n=r,r=null):e&&\"object\"==typeof e?(n=e,e=r=null):n=q;else if(\"object\"!=typeof n)throw Error(o+\"Argument not an object: \"+n);if(t=i.toFixed(e,r),i.c){var s,f=t.split(\".\"),u=+n.groupSize,l=+n.secondaryGroupSize,c=n.groupSeparator||\"\",a=f[0],h=f[1],g=i.s<0,p=g?a.slice(1):a,w=p.length;if(l&&(s=u,u=l,l=s,w-=s),u>0&&w>0){for(s=w%u||u,a=p.substr(0,s);s<w;s+=u)a+=c+p.substr(s,u);l>0&&(a+=c+p.slice(s)),g&&(a=\"-\"+a)}t=h?a+(n.decimalSeparator||\"\")+((l=+n.fractionGroupSize)?h.replace(new RegExp(\"\\\\d{\"+l+\"}\\\\B\",\"g\"),\"$&\"+(n.fractionGroupSeparator||\"\")):h):a}return(n.prefix||\"\")+t+(n.suffix||\"\")},P.toFraction=function(e){var r,n,t,i,s,f,l,a,h,g,w,d,m=this,v=m.c;if(null!=e&&(!(l=new z(e)).isInteger()&&(l.c||1!==l.s)||l.lt(x)))throw Error(o+\"Argument \"+(l.isInteger()?\"out of range: \":\"not an integer: \")+Y(l));if(!v)return new z(m);for(r=new z(x),h=n=new z(x),t=a=new z(x),d=p(v),s=r.e=d.length-m.e-1,r.c[0]=c[(f=s%u)<0?u+f:f],e=!e||l.comparedTo(r)>0?s>0?r:h:l,f=M,M=1/0,l=new z(d),a.c[0]=0;g=O(l,r,0,1),1!=(i=n.plus(g.times(t))).comparedTo(e);)n=t,t=i,h=a.plus(g.times(i=h)),a=i,r=l.minus(g.times(i=r)),l=i;return i=O(e.minus(n),t,0,1),a=a.plus(i.times(h)),n=n.plus(i.times(t)),a.s=h.s=m.s,w=O(h,t,s*=2,U).minus(m).abs().comparedTo(O(a,n,s,U).minus(m).abs())<1?[h,t]:[a,n],M=f,w},P.toNumber=function(){return+Y(this)},P.toPrecision=function(e,r){return null!=e&&d(e,1,h),H(this,e,r,2)},P.toString=function(e){var r,n=this,t=n.s,i=n.e;return null===i?t?(r=\"Infinity\",t<0&&(r=\"-\"+r)):r=\"NaN\":(null==e?r=i<=I||i>=T?v(p(n.c),i):N(p(n.c),i,\"0\"):10===e&&$?r=N(p((n=X(new z(n),L+i+1,U)).c),n.e,\"0\"):(d(e,2,j.length,\"Base\"),r=y(N(p(n.c),i,\"0\"),10,e,t,!0)),t<0&&n.c[0]&&(r=\"-\"+r)),r},P.valueOf=P.toJSON=function(){return Y(this)},P._isBigNumber=!0,null!=r&&z.set(r),z}(),r.default=r.BigNumber=r,\"function\"==typeof define&&define.amd?define((function(){return r})):\"undefined\"!=typeof module&&module.exports?module.exports=r:(e||(e=\"undefined\"!=typeof self&&self?self:window),e.BigNumber=r)}(this);\n//# sourceMappingURL=/sm/300d1a8ec0384a2ca736fc782beb53d88ef3383a9031cd8295167dcdc0510d38.map\n"}, {"code": "\n$(document).ready(function () {\n\n    // Initialize BigNumber configuration\n    BigNumber.config({ DECIMAL_PLACES: 20, ROUNDING_MODE: BigNumber.ROUND_HALF_UP });\n\n    let sourceBase = 10;\n    let targetBase = 2;\n\n    // --- Event Listeners ---\n\n    // Source Base Selection\n    $('#sourceBaseSelector .base-btn').click(function () {\n        $('#sourceBaseSelector .base-btn').removeClass('active btn-primary').addClass('btn-outline-secondary');\n        $(this).removeClass('btn-outline-secondary').addClass('active btn-primary');\n        sourceBase = parseInt($(this).data('value'));\n        $('#customSourceInput').addClass('d-none');\n        convert();\n    });\n\n    // Target Base Selection\n    $('#targetBaseSelector .base-btn').click(function () {\n        $('#targetBaseSelector .base-btn').removeClass('active btn-success').addClass('btn-outline-secondary');\n        $(this).removeClass('btn-outline-secondary').addClass('active btn-success');\n        targetBase = parseInt($(this).data('value'));\n        $('#customTargetInput').addClass('d-none');\n        convert();\n    });\n\n    // Custom Base Toggles\n    $('#toggleCustomSource').click(function (e) {\n        e.preventDefault();\n        $('#customSourceInput').toggleClass('d-none').focus();\n        $('#sourceBaseSelector .base-btn').removeClass('active btn-primary').addClass('btn-outline-secondary');\n    });\n\n    $('#toggleCustomTarget').click(function (e) {\n        e.preventDefault();\n        $('#customTargetInput').toggleClass('d-none').focus();\n        $('#targetBaseSelector .base-btn').removeClass('active btn-success').addClass('btn-outline-secondary');\n    });\n\n    // Custom Base Inputs\n    $('#customSourceInput').on('input', function () {\n        const val = parseInt($(this).val());\n        if (val >= 2 && val <= 36) {\n            sourceBase = val;\n            convert();\n        }\n    });\n\n    $('#customTargetInput').on('input', function () {\n        const val = parseInt($(this).val());\n        if (val >= 2 && val <= 36) {\n            targetBase = val;\n            convert();\n        }\n    });\n\n    // Input Value Change\n    $('#inputNumber').on('input', convert);\n\n    // Swap Button\n    $('#swapBtn').click(function () {\n        // Swap Bases\n        const tempBase = sourceBase;\n        sourceBase = targetBase;\n        targetBase = tempBase;\n\n        // Update UI Buttons\n        updateBaseButtons('#sourceBaseSelector', sourceBase, 'btn-primary');\n        updateBaseButtons('#targetBaseSelector', targetBase, 'btn-success');\n\n        // Swap Input/Result (Optional, but usually expected)\n        // For now, let's just re-convert the current input with swapped bases\n        // Or we could take the result and put it in input? Let's keep input as is for now to avoid confusion unless user wants that flow.\n        // Actually, swapping usually implies \"I want to convert back\".\n        // Let's just swap the bases and re-calculate.\n\n        convert();\n    });\n\n    // Copy Button\n    $('#copyBtn').click(function () {\n        const text = $('#resultValue').text();\n        if (text && text !== '--') {\n            navigator.clipboard.writeText(text).then(() => {\n                const originalIcon = $(this).html();\n                $(this).html('<i class=\"fas fa-check\"><\/i>');\n                setTimeout(() => $(this).html(originalIcon), 1500);\n            });\n        }\n    });\n\n    // --- Core Functions ---\n\n    function updateBaseButtons(selector, base, activeClass) {\n        $(`${selector} .base-btn`).removeClass(`active ${activeClass}`).addClass('btn-outline-secondary');\n        const btn = $(`${selector} .base-btn[data-value=\"${base}\"]`);\n        if (btn.length) {\n            btn.removeClass('btn-outline-secondary').addClass(`active ${activeClass}`);\n            $(selector).siblings('input').addClass('d-none');\n        } else {\n            // It's a custom base\n            $(selector).siblings('input').removeClass('d-none').val(base);\n        }\n    }\n\n    function convert() {\n        const inputVal = $('#inputNumber').val().trim();\n\n        if (!inputVal) {\n            $('#resultValue').text('--');\n            $('#explanationContent').html('<div class=\"text-center text-muted py-5\"><i class=\"fas fa-calculator fa-3x mb-3 text-black-50\"><\/i><p>请输入数字并选择进制以查看详细步骤<\/p><\/div>');\n            return;\n        }\n\n        try {\n            // 1. Validate Input\n            if (!isValidForBase(inputVal, sourceBase)) {\n                throw new Error(`输入包含非 ${sourceBase} 进制字符`);\n            }\n\n            // 2. Convert to Decimal (using BigNumber)\n            // BigNumber(value, base)\n            const decimalVal = new BigNumber(inputVal, sourceBase);\n\n            if (decimalVal.isNaN()) {\n                throw new Error(\"无效的数字格式\");\n            }\n\n            // 3. Convert to Target Base\n            const resultVal = decimalVal.toString(targetBase).toUpperCase();\n\n            // 4. Update Result\n            $('#resultValue').text(resultVal);\n\n            // 5. Generate Explanation\n            generateExplanation(inputVal, sourceBase, targetBase, decimalVal, resultVal);\n\n        } catch (e) {\n            $('#resultValue').text('Error');\n            $('#explanationContent').html(`<div class=\"alert alert-danger\"><i class=\"fas fa-exclamation-circle mr-2\"><\/i>${e.message}<\/div>`);\n        }\n    }\n\n    function isValidForBase(val, base) {\n        // Allow dot for decimals\n        const validChars = \"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\".substring(0, base);\n        const regex = new RegExp(`^[${validChars}.]+$`, 'i');\n        // Check for multiple dots\n        if ((val.match(/\\./g) || []).length > 1) return false;\n        return regex.test(val);\n    }\n\n    function generateExplanation(input, from, to, decimalBN, result) {\n        const $container = $('#explanationContent');\n        let html = '';\n\n        if (from === to) {\n            html = '<div class=\"alert alert-info\">源进制与目标进制相同，无需转换。<\/div>';\n            $container.html(html);\n            return;\n        }\n\n        // Step 1: To Decimal (if needed)\n        if (from !== 10) {\n            html += `<div class=\"step-card\">`;\n            html += `<h6 class=\"font-weight-bold\"><span class=\"step-badge\">1<\/span>${from} 进制转 10 进制<\/h6>`;\n            html += `<p class=\"small text-muted mb-2\">按权展开求和：将每一位数字乘以其对应的位权。<\/p>`;\n\n            const parts = input.split('.');\n            const integerPart = parts[0].toUpperCase();\n            const fractionalPart = parts[1] ? parts[1].toUpperCase() : '';\n\n            let formula = [];\n\n            // Integer part\n            integerPart.split('').reverse().forEach((char, index) => {\n                const val = parseInt(char, from);\n                formula.push(`(${char} × ${from}<sup>${index}<\/sup>)`);\n            });\n\n            // Fractional part\n            if (fractionalPart) {\n                fractionalPart.split('').forEach((char, index) => {\n                    const val = parseInt(char, from);\n                    formula.push(`(${char} × ${from}<sup>-${index + 1}<\/sup>)`);\n                });\n            }\n\n            html += `<div class=\"formula-block\">${formula.reverse().join(' + ')} = ${decimalBN.toString(10)}<\/div>`;\n            html += `<\/div>`;\n        }\n\n        // Step 2: From Decimal to Target (if needed)\n        if (to !== 10) {\n            html += `<div class=\"step-card\">`;\n            html += `<h6 class=\"font-weight-bold\"><span class=\"step-badge\">${from === 10 ? '1' : '2'}<\/span>10 进制转 ${to} 进制<\/h6>`;\n\n            // Integer part: Division\n            const integerVal = decimalBN.integerValue(BigNumber.ROUND_FLOOR);\n            html += `<p class=\"small text-muted mb-2\">整数部分：除基取余法<\/p>`;\n\n            // Show first few steps of division if it's not too long\n            if (integerVal.gt(0)) {\n                html += `<div class=\"formula-block\">`;\n                let curr = integerVal;\n                let steps = 0;\n                while (curr.gt(0) && steps < 5) {\n                    const rem = curr.mod(to);\n                    const quot = curr.dividedToIntegerBy(to);\n                    html += `${curr.toString(10)} ÷ ${to} = ${quot.toString(10)} ... ${rem.toString(10).toUpperCase()}<br>`;\n                    curr = quot;\n                    steps++;\n                }\n                if (curr.gt(0)) html += `... (继续计算)<br>`;\n                html += `<\/div>`;\n            }\n\n            // Fractional part: Multiplication (if exists)\n            const decimalFrac = decimalBN.minus(integerVal);\n            if (!decimalFrac.isZero()) {\n                html += `<p class=\"small text-muted mt-3 mb-2\">小数部分：乘基取整法<\/p>`;\n                html += `<div class=\"formula-block\">`;\n                let curr = decimalFrac;\n                let steps = 0;\n                while (!curr.isZero() && steps < 5) {\n                    const next = curr.times(to);\n                    const integerPart = next.integerValue(BigNumber.ROUND_FLOOR);\n                    const fracPart = next.minus(integerPart);\n                    html += `${curr.toString(10)} × ${to} = ${next.toString(10)} (取整 ${integerPart.toString(to).toUpperCase()})<br>`;\n                    curr = fracPart;\n                    steps++;\n                }\n                if (!curr.isZero()) html += `...<br>`;\n                html += `<\/div>`;\n            }\n\n            html += `<div class=\"mt-2 font-weight-bold text-warning\">结果：${result}<\/div>`;\n            html += `<\/div>`;\n        }\n\n        $container.html(html);\n    }\n});\n\n"}]</script>
+<script src="assets/vendor/UnitOf.min-6e122a0a.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

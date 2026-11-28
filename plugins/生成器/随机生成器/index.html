@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>随机生成器 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* UUID 极简 */
+#pane-2-randomgen {
+      --bg: #0a0d14; --panel: #131824; --panel-2: #0e131d; --border: #242c3c;
+      --text: #e9edf6; --dim: #9aa5bd; --faint: #69738a;
+      --accent: #7c8cff; --accent-2: #5eead4; --on-accent: #0b1020;
+      --danger: #fb7185; --ok: #34d399;
+      color-scheme: dark;
+    }
+html[data-theme="light"] #pane-2-randomgen {
+      --bg: #f4f6fb; --panel: #ffffff; --panel-2: #f7f9fd; --border: #e2e8f2;
+      --text: #161b26; --dim: #5b6579; --faint: #8a94a8;
+      --accent: #5563ef; --accent-2: #0d9488; --on-accent: #ffffff;
+      --danger: #dc2626; --ok: #059669;
+      color-scheme: light;
+    }
+:where(#pane-2-randomgen) * { box-sizing: border-box; }
+#pane-2-randomgen {
+      margin: 0; min-height: 100vh; padding: 32px 20px 48px;
+      background: var(--bg); color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+:where(#pane-2-randomgen) .wrap { max-width: none; margin: 0 auto; }
+:where(#pane-2-randomgen) .back { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; text-decoration: none; }
+:where(#pane-2-randomgen) .back:hover { color: var(--text); }
+:where(#pane-2-randomgen) header { margin: 18px 0 22px; }
+:where(#pane-2-randomgen) h1 { margin: 0 0 6px; font-size: 26px; }
+:where(#pane-2-randomgen) .lead { margin: 0; color: var(--dim); font-size: 14px; }
+:where(#pane-2-randomgen) .panel { padding: 18px; margin-top: 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; }
+:where(#pane-2-randomgen) .row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+:where(#pane-2-randomgen) .check { display: inline-flex; align-items: center; gap: 7px; color: var(--dim); font-size: 13px; cursor: pointer; }
+:where(#pane-2-randomgen) .check input { accent-color: var(--accent); cursor: pointer; }
+:where(#pane-2-randomgen) input[type="number"] {
+      width: 92px; padding: 9px 12px; color: var(--text); background: var(--panel-2);
+      border: 1px solid var(--border); border-radius: 9px; font: inherit; font-size: 14px; outline: none;
+    }
+:where(#pane-2-randomgen) input[type="number"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+:where(#pane-2-randomgen) .field-label { color: var(--faint); font-size: 12px; margin-right: 2px; }
+:where(#pane-2-randomgen) .btn {
+      padding: 9px 16px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--panel-2); color: var(--text); font: inherit; font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: 0.18s;
+    }
+:where(#pane-2-randomgen) .btn:hover { border-color: var(--accent); color: var(--accent); }
+:where(#pane-2-randomgen) .btn.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+:where(#pane-2-randomgen) .btn.primary:hover { color: var(--on-accent); filter: brightness(1.08); }
+:where(#pane-2-randomgen) .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+:where(#pane-2-randomgen) .toolbar .spacer { flex: 1; }
+:where(#pane-2-randomgen) textarea {
+      width: 100%; min-height: 230px; margin-top: 16px; padding: 14px;
+      color: var(--text); background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 13px; line-height: 1.8; outline: none; resize: vertical;
+    }
+:where(#pane-2-randomgen) textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+:where(#pane-2-randomgen) .status { min-height: 20px; margin-top: 12px; color: var(--dim); font-size: 13px; }
+:where(#pane-2-randomgen) .status.error { color: var(--danger); }
+:where(#pane-2-randomgen) .status.ok { color: var(--ok); }
+/* 随机密码 */
+:where(#pane-3-randomgen) .pwd-card-container { border: 1px solid #e9ecef; border-radius: 8px; overflow: hidden; background: #fff; }
+:where(#pane-3-randomgen) .left-settings { background-color: #f8f9fa; border-right: 1px solid #e9ecef; padding: 1.2rem; }
+:where(#pane-3-randomgen) .right-results { background-color: #ffffff; padding: 1.2rem; min-height: 550px; }
+:where(#pane-3-randomgen) .custom-checkbox .custom-control-label { cursor: pointer; padding-top: 2px; font-weight: 500; color: #495057; }
+:where(#pane-3-randomgen) .form-group label { font-weight: 600; color: #333; margin-bottom: 0.5rem; }
+:where(#pane-3-randomgen) #len-num { width: 70px; height: calc(1.5em + 0.5rem + 2px); padding: 0.25rem 0.5rem; font-size: 0.875rem; border-radius: 4px; border: 1px solid #ced4da; text-align: center; font-weight: bold;  }
+:where(#pane-3-randomgen) .result-box { background: #f1f3f5; border-radius: 6px; padding: 20px; position: relative; margin-top: 1rem; border: 1px solid #dee2e6; }
+:where(#pane-3-randomgen) .password-text { 
+    font-family: 'SFMono-Regular', Consolas, monospace; 
+    font-size: 1.4rem; 
+    word-break: break-all; 
+    color: #212529; 
+    letter-spacing: 1px;
+    margin-right: 50px;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+}
+:where(#pane-3-randomgen) .copy-main-btn { position: absolute; top: 18px; right: 15px; }
+:where(#pane-3-randomgen) .strength-meter-mini { height: 6px; border-radius: 3px; background: #e9ecef; margin-top: 10px; overflow: hidden; }
+:where(#pane-3-randomgen) .strength-progress { height: 100%; transition: width 0.3s ease; width: 0%; }
+:where(#pane-3-randomgen) .history-section { border-top: 1px dashed #dee2e6; margin-top: 2.5rem; padding-top: 1.5rem; }
+:where(#pane-3-randomgen) .history-item { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    padding: 8px 12px; 
+    background: #f8f9fa; 
+    border-radius: 5px; 
+    margin-bottom: 8px;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+:where(#pane-3-randomgen) .history-pwd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 15px; flex-grow: 1; }
+:where(#pane-3-randomgen) .btn-history-copy { padding: 0.1rem 0.4rem; font-size: 0.75rem; min-width: 32px; }
+@media (max-width: 767.98px) {
+:where(#pane-3-randomgen) .left-settings { border-right: none; border-bottom: 1px solid #e9ecef; }
+}
+/* 密码极简 */
+#pane-4-randomgen {
+      --bg: #0a0d14; --panel: #131824; --panel-2: #0e131d; --border: #242c3c;
+      --text: #e9edf6; --dim: #9aa5bd; --faint: #69738a;
+      --accent: #7c8cff; --accent-2: #5eead4; --on-accent: #0b1020;
+      --danger: #fb7185; --ok: #34d399; --warn: #fbbf24;
+      color-scheme: dark;
+    }
+html[data-theme="light"] #pane-4-randomgen {
+      --bg: #f4f6fb; --panel: #ffffff; --panel-2: #f7f9fd; --border: #e2e8f2;
+      --text: #161b26; --dim: #5b6579; --faint: #8a94a8;
+      --accent: #5563ef; --accent-2: #0d9488; --on-accent: #ffffff;
+      --danger: #dc2626; --ok: #059669; --warn: #b45309;
+      color-scheme: light;
+    }
+:where(#pane-4-randomgen) * { box-sizing: border-box; }
+#pane-4-randomgen {
+      margin: 0; min-height: 100vh; padding: 32px 20px 48px;
+      background: var(--bg); color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+:where(#pane-4-randomgen) .wrap { max-width: none; margin: 0 auto; }
+:where(#pane-4-randomgen) .back { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; text-decoration: none; }
+:where(#pane-4-randomgen) .back:hover { color: var(--text); }
+:where(#pane-4-randomgen) header { margin: 18px 0 22px; }
+:where(#pane-4-randomgen) h1 { margin: 0 0 6px; font-size: 26px; }
+:where(#pane-4-randomgen) .lead { margin: 0; color: var(--dim); font-size: 14px; }
+:where(#pane-4-randomgen) .panel { padding: 20px; margin-top: 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; }
+:where(#pane-4-randomgen) .output-box {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+      padding: 18px; background: var(--panel-2); border: 1px dashed var(--border); border-radius: 12px;
+    }
+:where(#pane-4-randomgen) .password {
+      flex: 1 1 260px; min-width: 0; color: var(--accent); font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 22px; font-weight: 600; letter-spacing: 0.03em; word-break: break-all;
+    }
+:where(#pane-4-randomgen) .btn {
+      padding: 9px 16px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--panel-2); color: var(--text); font: inherit; font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: 0.18s;
+    }
+:where(#pane-4-randomgen) .btn:hover { border-color: var(--accent); color: var(--accent); }
+:where(#pane-4-randomgen) .btn.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+:where(#pane-4-randomgen) .btn.primary:hover { color: var(--on-accent); filter: brightness(1.08); }
+:where(#pane-4-randomgen) .strength { margin-top: 14px; }
+:where(#pane-4-randomgen) .strength-track { height: 6px; overflow: hidden; background: var(--panel-2); border-radius: 999px; }
+:where(#pane-4-randomgen) .strength-bar { width: 0; height: 100%; border-radius: inherit; background: var(--danger); transition: width 0.25s ease, background 0.25s ease; }
+:where(#pane-4-randomgen) .strength-meta { display: flex; justify-content: space-between; margin-top: 6px; color: var(--faint); font-size: 12px; }
+:where(#pane-4-randomgen) .options { display: grid; gap: 16px; margin-top: 20px; }
+:where(#pane-4-randomgen) .length-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+:where(#pane-4-randomgen) .length-row label { color: var(--dim); font-size: 13px; }
+:where(#pane-4-randomgen) input[type="range"] { flex: 1 1 220px; accent-color: var(--accent); cursor: pointer; }
+:where(#pane-4-randomgen) .length-value { min-width: 34px; color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+:where(#pane-4-randomgen) .checks { display: flex; flex-wrap: wrap; gap: 12px 22px; }
+:where(#pane-4-randomgen) .check { display: inline-flex; align-items: center; gap: 7px; color: var(--dim); font-size: 13px; cursor: pointer; }
+:where(#pane-4-randomgen) .check input { accent-color: var(--accent); cursor: pointer; }
+:where(#pane-4-randomgen) .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+:where(#pane-4-randomgen) .actions .spacer { flex: 1; }
+:where(#pane-4-randomgen) .status { min-height: 20px; margin-top: 12px; color: var(--dim); font-size: 13px; }
+:where(#pane-4-randomgen) .status.error { color: var(--danger); }
+:where(#pane-4-randomgen) .status.ok { color: var(--ok); }
+/* 随机数 */
+:where(#pane-6-randomgen) .rng-tools {--rg-bg:#faf9f6;--rg-soft:#f3f3ef;--rg-border:#dfe4e1;--rg-text:#202a30;--rg-muted:#657176;--rg-accent:#526c60;--rg-accent-dark:#435b50;--rg-accent-soft:#e9ede9;--rg-red:#b02a37;color:var(--rg-text);font-size:14px}
+:where(#pane-6-randomgen) .rng-tools .card {background:var(--rg-bg);border:1px solid var(--rg-border);border-radius:14px;box-shadow:0 1px 3px rgba(32,42,48,.05);overflow:hidden}
+:where(#pane-6-randomgen) .rng-tools .card-header {background:#fff;border-bottom:1px solid var(--rg-border);padding:16px 22px}
+:where(#pane-6-randomgen) .rng-tools .card-header h4 {margin:0;font-size:17px;font-weight:600;line-height:1.5;display:flex;align-items:center;gap:10px}
+:where(#pane-6-randomgen) .rng-tools .rng-icon {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--rg-accent);color:#fff;flex:none}
+:where(#pane-6-randomgen) .rng-tools .rng-icon svg {width:20px;height:20px;display:block}
+:where(#pane-6-randomgen) .rng-tools .card-body {padding:22px;background:var(--rg-bg)}
+:where(#pane-6-randomgen) .rng-intro {display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--rg-border)}
+:where(#pane-6-randomgen) .rng-intro p {margin:0;flex:1 1 320px;min-width:0;color:#59656b;font-size:14px;line-height:1.7}
+:where(#pane-6-randomgen) .rng-badge {flex:none;font-size:12px;color:var(--rg-accent);background:var(--rg-accent-soft);border-radius:6px;padding:4px 10px;white-space:nowrap}
+:where(#pane-6-randomgen) .rng-layout {display:grid;grid-template-columns:minmax(300px,.9fr) minmax(0,1.1fr);gap:20px;align-items:start}
+:where(#pane-6-randomgen) .rng-right {min-width:0}
+@media (max-width:991.98px) {
+:where(#pane-6-randomgen) .rng-layout {grid-template-columns:minmax(0,1fr)}
+}
+:where(#pane-6-randomgen) .rng-stagecard {background:#fff;border:1px solid var(--rg-border);border-radius:12px;padding:18px 18px 16px;margin-bottom:20px}
+:where(#pane-6-randomgen) .rng-stage {background:var(--rg-bg);border:1px solid var(--rg-border);border-radius:10px;min-height:150px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;gap:10px;padding:20px;overflow:auto}
+:where(#pane-6-randomgen) .rng-big {font-size:56px;font-weight:700;line-height:1.2;color:var(--rg-red);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:center;animation:rg-pop .22s ease}
+:where(#pane-6-randomgen) .rng-chip {display:inline-flex;align-items:center;justify-content:center;padding:8px 16px;border:1px solid #e7cdd0;border-radius:9px;background:#fff;color:var(--rg-red);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;animation:rg-pop .22s ease}
+@keyframes rg-pop {from{transform:scale(.94);opacity:.45}to{transform:scale(1);opacity:1}}
+:where(#pane-6-randomgen) .rng-stage.rolling .rng-big,
+:where(#pane-6-randomgen) .rng-stage.rolling .rng-chip {animation:none}
+:where(#pane-6-randomgen) .rng-actions {display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:16px 0 0;padding-top:14px;border-top:1px dashed var(--rg-border)}
+:where(#pane-6-randomgen) .rng-panel {background:#fff;border:1px solid var(--rg-border);border-radius:12px;padding:18px}
+:where(#pane-6-randomgen) .rng-panel-title {display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--rg-text);margin:0 0 16px;line-height:1.5}
+:where(#pane-6-randomgen) .rng-panel-title i {color:var(--rg-accent)}
+:where(#pane-6-randomgen) .rng-tools label {font-weight:500;font-size:13px;color:#4c585e;margin-bottom:6px}
+:where(#pane-6-randomgen) .rng-tools .form-control,
+:where(#pane-6-randomgen) .rng-tools .custom-select {border-color:var(--rg-border);border-radius:8px;font-size:15px;height:42px}
+:where(#pane-6-randomgen) .rng-tools .form-control:focus,
+:where(#pane-6-randomgen) .rng-tools .custom-select:focus {border-color:var(--rg-accent);box-shadow:0 0 0 .2rem rgba(82,108,96,.15)}
+:where(#pane-6-randomgen) .rng-presets {display:flex;flex-wrap:wrap;gap:8px}
+:where(#pane-6-randomgen) .rng-presets .btn {padding:5px 11px;font-size:13px}
+:where(#pane-6-randomgen) .rng-hint {font-size:12px;color:var(--rg-muted);line-height:1.75;margin:14px 0 0}
+:where(#pane-6-randomgen) .rng-tools .btn {border-radius:8px;font-weight:500;box-shadow:none}
+:where(#pane-6-randomgen) .rng-tools .btn:focus {outline:2px solid var(--rg-accent);outline-offset:2px;box-shadow:none}
+:where(#pane-6-randomgen) .rng-tools .btn-primary {background:var(--rg-accent);border-color:var(--rg-accent);color:#fff}
+:where(#pane-6-randomgen) .rng-tools .btn-primary:hover,
+:where(#pane-6-randomgen) .rng-tools .btn-primary:not(:disabled):active {background:var(--rg-accent-dark);border-color:var(--rg-accent-dark);color:#fff}
+:where(#pane-6-randomgen) .rng-tools .btn-primary:focus {box-shadow:0 0 0 .2rem rgba(82,108,96,.25)}
+:where(#pane-6-randomgen) .rng-tools .btn-outline-primary {color:var(--rg-accent);border-color:var(--rg-accent)}
+:where(#pane-6-randomgen) .rng-tools .btn-outline-primary:hover,
+:where(#pane-6-randomgen) .rng-tools .btn-outline-primary:not(:disabled):active {background:var(--rg-accent);border-color:var(--rg-accent);color:#fff}
+:where(#pane-6-randomgen) .rng-tools .btn-outline-secondary {color:#5a6a72;border-color:#c9d2cd}
+:where(#pane-6-randomgen) .rng-tools .btn-outline-secondary:hover {background:var(--rg-soft);border-color:#aebbb4;color:#43504f}
+:where(#pane-6-randomgen) .rng-tools .btn-roll {color:#9c6410;border-color:#d3a04c;background:#fdf6e7}
+:where(#pane-6-randomgen) .rng-tools .btn-roll:hover,
+:where(#pane-6-randomgen) .rng-tools .btn-roll:focus {background:#9c6410;border-color:#9c6410;color:#fff}
+:where(#pane-6-randomgen) .rng-tools .btn-stop {color:#fff;background:var(--rg-red);border-color:var(--rg-red)}
+:where(#pane-6-randomgen) .rng-tools .btn-stop:hover,
+:where(#pane-6-randomgen) .rng-tools .btn-stop:focus {background:#8f1f2b;border-color:#8f1f2b;color:#fff}
+:where(#pane-6-randomgen) .rng-tools .btn-copy {color:#3d6a94;border-color:#94b6d4;background:#eef4fa}
+:where(#pane-6-randomgen) .rng-tools .btn-copy:hover,
+:where(#pane-6-randomgen) .rng-tools .btn-copy:focus {background:#3d6a94;border-color:#3d6a94;color:#fff}
+:where(#pane-6-randomgen) .rng-tools .btn-copy.is-ok {color:#2e7d32;border-color:#7cb981;background:#eaf5ea}
+:where(#pane-6-randomgen) .rng-tools [data-status] {margin:14px 0;padding:10px 14px;background:#fff;border:1px solid var(--rg-border);border-left:3px solid var(--rg-accent);border-radius:8px;min-height:20px}
+:where(#pane-6-randomgen) .rng-history-head {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+:where(#pane-6-randomgen) .rng-history-head h5 {margin:0;font-size:13px;font-weight:600;color:#4c585e}
+:where(#pane-6-randomgen) .rng-history {display:flex;flex-direction:column;gap:8px}
+:where(#pane-6-randomgen) .rng-history-item {display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--rg-border);border-radius:8px;padding:8px 12px;font-size:13px}
+:where(#pane-6-randomgen) .rng-history-item time {flex:none;color:var(--rg-muted);font-size:12px}
+:where(#pane-6-randomgen) .rng-history-item .rng-vals {flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
+:where(#pane-6-randomgen) .rng-empty {padding:26px 16px;text-align:center;background:var(--rg-bg);border:1px dashed var(--rg-border);border-radius:10px;color:var(--rg-muted);font-size:13px;margin:0}
+:where(#pane-6-randomgen) .rng-tools .edit-link {display:block;margin-bottom:8px}
+@media (max-width:575.98px) {
+:where(#pane-6-randomgen) .rng-tools .card-body {padding:14px}
+:where(#pane-6-randomgen) .rng-tools .card-header {padding:12px 14px}
+:where(#pane-6-randomgen) .rng-stagecard {padding:12px 12px 12px}
+:where(#pane-6-randomgen) .rng-panel {padding:14px}
+:where(#pane-6-randomgen) .rng-big {font-size:44px}
+:where(#pane-6-randomgen) .rng-chip {font-size:19px;padding:6px 12px}
+}
+/* 深色补丁 · UUID */
+
+/* 深色补丁 · 随机密码 */
+html[data-theme="dark"] #pane-3-randomgen .pwd-card-container {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-randomgen .left-settings {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-randomgen .right-results {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-randomgen .custom-checkbox .custom-control-label {color:var(--dim)!important}
+html[data-theme="dark"] #pane-3-randomgen .form-group label {color:var(--text)!important}
+html[data-theme="dark"] #pane-3-randomgen .result-box {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-randomgen .password-text {color:var(--text)!important}
+html[data-theme="dark"] #pane-3-randomgen .strength-meter-mini {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-randomgen .history-item {background-color:var(--panel)!important;color:var(--text)!important}
+/* 深色补丁 · 随机字符串 */
+
+/* 深色补丁 · 随机数 */
+html[data-theme="dark"] #pane-6-randomgen .rng-tools {--rg-bg:var(--panel);--rg-soft:var(--panel-2);--rg-border:var(--border);--rg-text:var(--text);--rg-muted:var(--dim)}
+html[data-theme="dark"] #pane-6-randomgen .rng-tools .card-header {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-randomgen .rng-intro p {color:var(--dim)!important}
+html[data-theme="dark"] #pane-6-randomgen .rng-stagecard {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-randomgen .rng-chip {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-randomgen .rng-panel {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-randomgen .rng-tools label {color:var(--dim)!important}
+html[data-theme="dark"] #pane-6-randomgen .rng-tools .btn-outline-secondary {color:var(--dim)!important}
+html[data-theme="dark"] #pane-6-randomgen .rng-tools .btn-outline-secondary:hover {color:var(--dim)!important}
+html[data-theme="dark"] #pane-6-randomgen .rng-tools .btn-roll {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-randomgen .rng-tools .btn-copy {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-randomgen .rng-tools .btn-copy.is-ok {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-randomgen .rng-tools [data-status] {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-6-randomgen .rng-history-head h5 {color:var(--dim)!important}
+html[data-theme="dark"] #pane-6-randomgen .rng-history-item {background-color:var(--panel)!important;color:var(--text)!important}
+/* 深色补丁 · MAC 地址 */
+
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>随机生成器</h1>
+    <p class="tb-lead">随机 UUID、密码、字符串、数字与 MAC 地址生成，可自定义长度与字符集。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-randomgen">UUID</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-randomgen">UUID 极简</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-3-randomgen">随机密码</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-4-randomgen">密码极简</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-5-randomgen">随机字符串</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-6-randomgen">随机数</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-7-randomgen">MAC 地址</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-randomgen" data-slug="randomgen-s1" role="tabpanel">
+
+	
+
+<div class="row">
+	<div class="col-md-12">
+		<div class="card">
+					<div  class="card-header">
+			<strong style="font-size: 16px"><i class="fas fa-random"></i> 在线 UUID 生成器</strong>
+			</div>
+			<div class="card-body">
+        <div class="form-group">
+          <div class="row">
+					 <div class="col-md-12">
+
+<!-- start -->
+<form>
+<div class="form-row">
+
+<div class="col-md-4 bg-light border shadow-sm p-3 bg-white" >
+<div class="form-group mb-3 font-weight-bold text-secondary border-bottom"><i class="fas fa-user-cog"></i> 设置</div>
+ 
+  <div class="form-group row ">
+  <div class="col-md-12">
+
+<div class="input-group  input-group-lg">
+  <div class="input-group-prepend">
+    <span class="input-group-text" >数量：</span>
+  </div>
+  <input type="number" id="randomgen1__pgNumber" class="form-control" value="5" placeholder="数量" step="1" min="1" max="10000">
+</div>
+
+
+
+    </div>
+   
+      
+    
+  </div>
+  
+
+
+<div class="form-group form-check-inline">
+  <div class="form-check">
+  <label class="form-check-label">
+    <input type="radio"  value="lowercase" class="form-check-input" name="randomgen1__optradio" checked>小写
+  </label>
+</div>
+</div>
+<div class="form-group form-check-inline">
+<div class="form-check">
+  <label class="form-check-label">
+    <input type="radio" value="uppercase" class="form-check-input" name="randomgen1__optradio">大写
+</div>
+</div>
+  
+ 
+   
+</div>
+  <div class="col-md-8 bg-light col-md-6 border shadow-sm p-3  bg-white align-middle">
+    <div class="card text-center">
+      <div class="card-header">
+      <button type="button" class="btn btn-outline-primary " onclick="randomgen_s1_generateString();"><i class="fa fa-sync" aria-hidden="true"></i> 生成 UUID</button>
+
+      <button type="button" class="btn btn-outline-warning " id="randomgen1__copycode"><i class="fa fa-copy" aria-hidden="true"></i> 复制</button>
+      <button type="button" class="btn btn-outline-dark " id="randomgen1__switchTextTable">显示为表格</button>
+      </div>
+      <div class="card-body">
+     
+      <div class="form-group">
+         <textarea class="form-control" style="font-family:Consolas, Courier, Monacoo, monospace;font-size:16px;" id="randomgen1__output" rows="10"></textarea>
+         <div class="table-responsive" style="display:none">
+          <table class="table table-striped table-bordered">
+              <thead  class="thead-dark">
+              <tr>
+              <th scope="col">UUID</th>
+              <th scope="col">操作</th>
+              </tr>
+              </thead>
+              <tbody id="randomgen1__stringTable" class="font-weight-bold"></tbody>
+        </table>
+        </div>
+       </div>
+
+      </div>
+    </div>
+
+  </div>
+  </div>
+
+</form>
+
+
+<!-- end -->
+
+
+
+					 </div>
+					</div>
+      </div>
+    </div>
+  </div>
+</div>
+	<div class="col-md-12 mt-2">
+		<div id="randomgen1__about" class="card">
+			<div class="card-header"><h3>概述</h3></div> 
+			<div class="card-body">
+			<p>UUID（Universally Unique Identifier）是一个标准化的唯一性标识符，用于在分布式系统中无需中央协调就能保证唯一性。</p>
+<p>UUID 由一组 32 位的十六进制数字组成，以连字符分为五组，形式为 <span class="marked">8-4-4-4-12</span>，总共 36 个字符（包括 4 个连字符）,例如：</p><pre>123e4567-e89b-12d3-a456-426614174000</pre>
+<p><img decoding="async" class="img-fluid" src="assets/vendor/1_S_6eybdOemTxNQmn-D-HTQ-e7144022.png"></p>
+<p>UUID 的主要特点：</p>
+<ul>
+<li>
+<p><strong>唯一性</strong>：理论上，UUID的生成算法确保了每个UUID都是唯一的，即使在不同的系统和环境中。</p>
+</li>
+<li>
+<p><strong>无序性</strong>：UUID不包含顺序信息，它们是随机生成的。</p>
+</li>
+<li>
+<p><strong>自包含</strong>：UUID不依赖于网络中的任何中央数据库，可以在本地生成。</p>
+</li>
+<li>
+<p><strong>标准化</strong>：UUID遵循开放软件基金会（Open Software Foundation, OSF）的分布式计算环境（DCE）标准。</p>
+</li>
+</ul>
+<p>
+UUID 的生成通常依赖于随机数生成器，但也可能结合时间戳、机器标识符和序列生成器来确保唯一性。在某些实现中，UUID 的某些部分（如时间戳和机器标识符）可以提供关于 UUID 生成时间地点的信息。</p>
+<p>
+UUID 广泛应用于数据库、软件系统、网络协议等领域，用于标识对象、记录和其他需要唯一标识符的场合。由于其唯一性和无需中央协调的特性，UUID 在分布式系统中尤其有用。</p>			</div>
+        </div>
+	</div>
+</div>
+ 
+
+
+
+
+	
+
+      
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-randomgen" data-slug="randomgen-s2" role="tabpanel">
+
+  <div class="wrap">
+    
+    
+
+    <div class="panel">
+      <div class="row">
+        <span class="field-label">数量</span>
+        <input id="count" type="number" min="1" max="100" value="5" aria-label="生成数量">
+        <label class="check"><input id="randomgen2__uppercase" type="checkbox"> 大写</label>
+        <label class="check"><input id="hyphens" type="checkbox" checked> 保留连字符</label>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn primary" type="button" id="randomgen2__generate">生成</button>
+        <button class="btn" type="button" id="randomgen2__copy">复制全部</button>
+        <span class="spacer"></span>
+        <button class="btn" type="button" id="clear">清空</button>
+      </div>
+
+      <textarea id="randomgen2__output" readonly spellcheck="false" placeholder="生成的 UUID 会显示在这里"></textarea>
+      <div id="randomgen2__status" class="status" role="status"></div>
+    </div>
+  </div>
+
+  
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-3-randomgen" data-slug="randomgen-s3" role="tabpanel">
+
+ 
+
+
+<div class="card  shadow-sm">
+    <div class="card-header py-3">
+        <h5 class="mb-0 text-primary"><i class="fas fa-shield-alt mr-2"></i>随机密码生成器</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="container-fluid pwd-card-container">
+            <div class="row">
+                <div class="col-md-5 left-settings">
+                    <h6 class="text-uppercase text-muted font-weight-bold py-2 mb-2 border-bottom" style="font-size:1rem"><i class="fas fa-user-cog"></i> 生成配置</h6>
+                    
+                    <div class="form-group">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="mb-0 font-weight-bold">密码长度</label>
+                            <input type="number" id="len-num" min="4" max="100" value="16" oninput="syncLength(this.value, 'range')">
+                        </div>
+                        <input type="range" class="custom-range" id="len-range" min="4" max="100" value="16" oninput="syncLength(this.value, 'number')">
+                    </div>
+
+                    <div class="mt-4">
+                        <label class="d-block mb-3 font-weight-bold text-muted">包含字符</label>
+                        <div class="custom-control custom-checkbox mb-2">
+                            <input type="checkbox" class="custom-control-input" id="lowercase" checked onchange="triggerGenerate()">
+                            <label class="custom-control-label" for="lowercase">小写字母 (a-z)</label>
+                        </div>
+                        <div class="custom-control custom-checkbox mb-2">
+                            <input type="checkbox" class="custom-control-input" id="randomgen3__uppercase" checked onchange="triggerGenerate()">
+                            <label class="custom-control-label" for="randomgen3__uppercase">大写字母 (A-Z)</label>
+                        </div>
+                        <div class="custom-control custom-checkbox mb-2">
+                            <input type="checkbox" class="custom-control-input" id="numbers" checked onchange="triggerGenerate()">
+                            <label class="custom-control-label" for="numbers">数字 (0-9)</label>
+                        </div>
+                        <div class="custom-control custom-checkbox mb-2">
+                            <input type="checkbox" class="custom-control-input" id="special" checked onchange="triggerGenerate()">
+                            <label class="custom-control-label" for="special">特殊符号 (!@#$)</label>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-primary btn-block mt-4 py-2" onclick="triggerGenerate()">
+                        <i class="fas fa-random mr-2"></i>刷新随机密码
+                    </button>
+                </div>
+
+                <div class="col-md-7 right-results">
+                    <h6 class="text-uppercase text-muted font-weight-bold py-2 mb-2 border-bottom" style="font-size:1rem"><i class="fas fa-eye"></i> 当前生成</h6>
+                    <div class="result-box">
+                        <div class="password-text" id="passwordDisplay"></div>
+                        <div class="copy-main-btn">
+                            <button class="btn btn-outline-warning btn-sm" onclick="copyText('passwordDisplay', this)" title="复制">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between">
+                            <span id="strengthText" class=" font-weight-bold">强度: --</span>
+                        </div>
+                        <div class="strength-meter-mini">
+                            <div id="strengthFill" class="strength-progress"></div>
+                        </div>
+                    </div>
+
+                    <div class="history-section">
+                        <h6 class="text-uppercase text-muted font-weight-bold mb-3" style="font-size: 0.75rem;">
+                            <i class="fas fa-history mr-1"></i> 最近 5 条生成记录
+                        </h6>
+                        <div id="historyList">
+                            <div class="text-center text-muted py-3 opacity-50">暂无记录</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-4-randomgen" data-slug="randomgen-s4" role="tabpanel">
+
+  <div class="wrap">
+    
+    
+
+    <div class="panel">
+      <div class="output-box">
+        <span class="password" id="password">—</span>
+        <button class="btn" type="button" id="randomgen4__copy">复制</button>
+        <button class="btn primary" type="button" id="randomgen4__generate">重新生成</button>
+      </div>
+
+      <div class="strength">
+        <div class="strength-track"><div class="strength-bar" id="strength-bar"></div></div>
+        <div class="strength-meta">
+          <span id="strength-label">—</span>
+          <span id="strength-bits">—</span>
+        </div>
+      </div>
+
+      <div class="options">
+        <div class="length-row">
+          <label for="length">密码长度</label>
+          <input id="length" type="range" min="4" max="64" value="16">
+          <span class="length-value" id="length-value">16</span>
+        </div>
+
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="lower" checked> 小写字母</label>
+          <label class="check"><input type="checkbox" id="upper" checked> 大写字母</label>
+          <label class="check"><input type="checkbox" id="digits" checked> 数字</label>
+          <label class="check"><input type="checkbox" id="symbols" checked> 符号</label>
+          <label class="check"><input type="checkbox" id="exclude-ambiguous" checked> 排除易混淆字符 (0O1lI)</label>
+        </div>
+      </div>
+
+      <div class="actions">
+        <span class="spacer"></span>
+        <button class="btn" type="button" id="reset">恢复默认</button>
+      </div>
+
+      <div id="randomgen4__status" class="status" role="status"></div>
+    </div>
+  </div>
+
+  
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-5-randomgen" data-slug="randomgen-s5" role="tabpanel">
+
+	
+
+<div class="row">
+	<div class="col-md-12">
+		<div class="card">
+					<div id="compiler" class="card-header">
+			<strong style="font-size: 16px"><i class="fas fa-random"></i> 随机字符串生成器</strong>
+			</div>
+			<div class="card-body">
+        <div class="form-group">
+          <div class="row">
+					 <div class="col-md-12">
+
+<!-- start -->
+<form>
+<div class="form-row">
+
+<div class="col-md-4 bg-light border shadow-sm p-3 mb-5 bg-white" >
+<div class="form-group mb-3 font-weight-bold text-secondary border-bottom"><i class="fas fa-user-cog"></i> 设置</div>
+ 
+  <div class="form-group row mb-2">
+  <div class="col-md-8 mb-3">
+
+<div class="input-group mb-3">
+  <div class="input-group-prepend">
+    <span class="input-group-text" >数量：</span>
+  </div>
+  <input type="number" id="randomgen5__pgNumber" class="form-control" value="5" placeholder="数量" step="1" min="1" max="10000">
+</div>
+<div class="input-group mb-3">
+  <div class="input-group-prepend">
+    <span class="input-group-text" >长度：</span>
+  </div>
+  <input type="number" id="pgLength" class="form-control" value="8" placeholder="数量" step="1" min="1" max="1000">
+</div>
+
+
+    </div>
+   
+      
+    
+  </div>
+  
+
+  <div class="form-group form-check-inline">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" value="" checked id="chkl" name="chku">
+      <label class="form-check-label" for="chkl">
+      小写字母(a..z)
+      </label>
+    </div>
+  </div>
+
+  <div class="form-group form-check-inline">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" checked value=""  id="chku" name="chku">
+      <label class="form-check-label" for="chku">
+      大写字母(A..Z)
+      </label>
+    </div>
+  </div>
+  
+
+ 
+  <div class="form-group form-check-inline">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" checked value=""  id="chkn" name="chkn">
+      <label class="form-check-label" for="chkn">
+      数字(0..9)
+      </label>
+    </div>
+  </div>
+
+  <div class="form-group form-check-inline">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" value="" id="chksc" name="chku">
+      <label class="form-check-label" for="chksc">
+      特殊字符
+      </label>
+    </div>
+    
+  </div>
+ 
+   
+</div>
+  <div class="col-md-8 bg-light col-md-6 border shadow-sm p-3 mb-5 bg-white align-middle">
+    <div class="card text-center">
+      <div class="card-header">
+      <button type="button" class="btn btn-outline-primary " onclick="randomgen_s5_generateString();"><i class="fa fa-sync" aria-hidden="true"></i> 生成字符串</button>
+
+      <button type="button" class="btn btn-outline-warning " id="randomgen5__copycode"><i class="fa fa-copy" aria-hidden="true"></i> 复制</button>
+      
+      </div>
+      <div class="card-body">
+     
+      <div class="form-group">
+         <textarea class="form-control" style="font-family:Consolas, Courier, Monacoo, monospace;font-size:16px;" id="randomgen5__output" rows="10"></textarea>
+       </div>
+
+      </div>
+    </div>
+
+  </div>
+  </div>
+
+</form>
+
+
+<!-- end -->
+
+
+
+					 </div>
+					</div>
+      </div>
+    </div>
+  </div>
+</div>
+	<div class="col-md-12 mt-2">
+		<div id="randomgen5__about" class="card">
+			<div class="card-header"><h3>概述</h3></div> 
+			<div class="card-body">
+			随机字符串生成器可以实现在线生成随机密码、随机数，通过设置小写字母(a..z)、大写字母(A..Z)、数字(0..9)、特殊字符等来随机生成你想要的一个或多个字符串。			</div>
+        </div>
+	</div>
+</div>
+ 
+
+
+
+
+	
+
+      
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-6-randomgen" data-slug="randomgen-s6" role="tabpanel">
+
+<div class="row rng-tools"><div class="col-md-12">
+
+
+<div class="card">
+	<div class="card-header"><h4><span class="rng-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM7.5 16a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg></span> 随机数生成器</h4></div>
+	<div class="card-body">
+<div class="rng-stagecard">
+<div class="rng-stage" id="rng-stage" aria-live="polite"><p class="rng-empty">设置好范围后，点击“直接生成”或按回车键。</p></div>
+<div class="rng-actions"><button type="button" class="btn btn-primary" id="rng-generate"><i class="fas fa-sync-alt" aria-hidden="true"></i> 直接生成</button><button type="button" class="btn btn-roll" id="rng-start"><i class="fas fa-clock" aria-hidden="true"></i> 开始滚动</button><button type="button" class="btn btn-stop" id="rng-stop" hidden><i class="fas fa-stop-circle" aria-hidden="true"></i> 停止并定格</button><button type="button" class="btn btn-copy" id="rng-copy" disabled><i class="far fa-copy" aria-hidden="true"></i> 复制结果</button></div>
+</div>
+<div class="rng-layout">
+<section class="rng-panel">
+<h5 class="rng-panel-title"><i class="fas fa-sliders-h" aria-hidden="true"></i> 设置</h5>
+<div class="form-row"><div class="form-group col-6"><label for="rng-count">数目（1–100）</label><input type="number" id="rng-count" class="form-control" min="1" max="100" step="1" value="1"></div><div class="form-group col-6"><label for="rng-only">重复出现</label><select id="rng-only" class="custom-select"><option value="1" selected>不重复</option><option value="2">可重复</option></select></div></div>
+<div class="form-row"><div class="form-group col-6"><label for="rng-min">最小值</label><input type="number" id="rng-min" class="form-control" step="1" value="1"></div><div class="form-group col-6"><label for="rng-max">最大值</label><input type="number" id="rng-max" class="form-control" step="1" value="100"></div></div>
+<label>常用个数</label><div class="rng-presets mb-3" id="rng-preset-count"><button type="button" class="btn btn-outline-secondary" data-count="1">1 个</button><button type="button" class="btn btn-outline-secondary" data-count="2">2 个</button><button type="button" class="btn btn-outline-secondary" data-count="3">3 个</button><button type="button" class="btn btn-outline-secondary" data-count="5">5 个</button><button type="button" class="btn btn-outline-secondary" data-count="10">10 个</button></div>
+<label>常用范围</label><div class="rng-presets mb-1" id="rng-preset-range"><button type="button" class="btn btn-outline-secondary" data-min="1" data-max="10">1–10</button><button type="button" class="btn btn-outline-secondary" data-min="1" data-max="100">1–100</button><button type="button" class="btn btn-outline-secondary" data-min="100" data-max="200">100–200</button><button type="button" class="btn btn-outline-secondary" data-min="1" data-max="1000">1–1000</button></div>
+<p class="rng-hint">仅支持整数，可为负数（范围 ±10 亿）。快捷键：回车或空格 = 生成 / 停止滚动（输入框内除外）。</p>
+</section>
+<div class="rng-right">
+<p data-status id="rng-status" role="status" aria-live="polite" class="mt-0"></p>
+<div class="rng-history-head"><h5><i class="fas fa-history" aria-hidden="true"></i> 最近结果（点击恢复）</h5><button type="button" class="btn btn-sm btn-outline-secondary" id="rng-clear-history" disabled>清空</button></div>
+<div class="rng-history" id="rng-history"><p class="rng-empty">暂无记录，最近 10 次结果将在这里显示。</p></div>
+</div>
+</div>
+<div class="rng-intro"><span class="rng-badge"><i class="fas fa-bolt" aria-hidden="true"></i> 在线工具 · 本地生成</span><p>设置范围与个数，一键生成随机整数；支持不重复抽取与定时滚动定格，适合抽奖、点名、抽签、分组等场景。数据全程在浏览器本地生成，不联网、不上传。</p></div>
+<noscript>请启用 JavaScript。</noscript>
+	</div>
+</div>
+</div></div>
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-7-randomgen" data-slug="randomgen-s7" role="tabpanel">
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+                        <div class="card-header">
+                <strong style="font-size: 16px"><i class="fas fa-random"></i> 在线 MAC 地址生成器</strong>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <form>
+                                <div class="form-row">
+                                    <div class="col-md-4 bg-light border shadow-sm p-3 bg-white">
+                                        <div class="form-group mb-3 font-weight-bold text-secondary border-bottom"><i class="fas fa-user-cog"></i> 设置</div>
+                                        <div class="form-group row">
+                                            <div class="col-md-12">
+                                                <div class="input-group input-group-lg">
+                                                    <div class="input-group-prepend">
+                                                        <span class="input-group-text">数量：</span>
+                                                    </div>
+                                                    <input type="number" id="randomgen7__pgNumber" class="form-control" value="5" placeholder="数量" step="1" min="1" max="10000">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="form-group form-check-inline">
+                                            <div class="form-check">
+                                                <label class="form-check-label">
+                                                    <input type="radio" value="lowercase" class="form-check-input" name="randomgen7__optradio" checked>小写
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="form-group form-check-inline">
+                                            <div class="form-check">
+                                                <label class="form-check-label">
+                                                    <input type="radio" value="uppercase" class="form-check-input" name="randomgen7__optradio">大写
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8 bg-light col-md-6 border shadow-sm p-3 bg-white align-middle">
+                                        <div class="card text-center">
+                                            <div class="card-header">
+                                                <button type="button" class="btn btn-outline-primary" onclick="generateMAC();"><i class="fa fa-sync" aria-hidden="true"></i> 生成 MAC 地址</button>
+                                                <button type="button" class="btn btn-outline-warning" id="randomgen7__copycode"><i class="fa fa-copy" aria-hidden="true"></i> 复制</button>
+                                                <button type="button" class="btn btn-outline-dark" id="randomgen7__switchTextTable">显示为表格</button>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="form-group">
+                                                    <textarea class="form-control" style="font-family:Consolas, Courier, Monacoo, monospace;font-size:16px;" id="randomgen7__output" rows="10"></textarea>
+                                                    <div class="table-responsive" style="display:none">
+                                                        <table class="table table-striped table-bordered">
+                                                            <thead class="thead-dark">
+                                                                <tr>
+                                                                    <th scope="col">MAC 地址</th>
+                                                                    <th scope="col">操作</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody id="randomgen7__stringTable" class="font-weight-bold"></tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12 mt-2">
+        <div id="randomgen7__about" class="card">
+            <div class="card-header"><h3>概述</h3></div>
+            <div class="card-body">
+                <p>MAC 地址（Media Access Control Address）是网络设备在数据链路层（OSI 模型的第二层）中的唯一标识符。它用于在网络中唯一标识一个网卡（Network Interface Card, NIC），确保数据包能够准确地发送到目标设备。每个网卡都有一个全球唯一的 MAC 地址，即使设备有多个网卡，每个网卡也会有自己的MAC地址。</p>
+<p><img decoding="async" src="assets/vendor/mac-addresse-numbers-387eea3f.jpg"></p>
+<h3>
+MAC地址的格式</h3><p>
+MAC地址由48位（6个字节）组成，通常以十六进制表示，格式为 <span class="marked">XX:XX:XX:XX:XX:XX</span>，其中每个 <span class="marked">XX</span> 代表一个字节（8位）。例如，<span class="marked">00:1A:2B:3C:4D:5E</span> 就是一个典型的 MAC 地址。</p>
+<h3>
+MAC 地址的结构</h3>
+
+<ol><li><p><strong>前24位（前3个字节）</strong>：这部分称为 OUI（Organizationally Unique Identifier），由 IEEE（电气和电子工程师协会）分配给设备制造商。每个制造商都有一个唯一的 OUI，确保不同厂商的设备 MAC 地址不会重复。</p></li><li><p><strong>后 24 位（后 3 个字节）</strong>：这部分由制造商自行分配，确保同一厂商生产的设备之间的 MAC 地址也不会重复。</p></li></ol>
+<h3>
+MAC地址的特殊位</h3><p>
+第一个字节的最低有效位（LSB）：</p>
+	<ul>
+<li>
+如果该位为0，表示这是一个单播地址（Unicast Address），即该地址指向一个特定的设备。</li>
+
+	<li>
+如果该位为1，表示这是一个多播地址（Multicast Address），即该地址指向一组设备。</li></ul>
+
+
+
+<p>
+第一个字节的次低有效位（从最低有效位数起的第2位）：</p><ul><li><p>如果该位为<code>0</code>，表示这是一个全局管理地址（全球唯一的MAC地址）。</p></li><li><p>如果该位为<code>1</code>，表示这是一个本地管理地址（通常由网络管理员手动配置）。</p></li></ul>
+<h3>
+特殊 MAC 地址</h3><ul><li><p><strong>广播地址</strong>：<code>FF:FF:FF:FF:FF:FF</code>，表示数据包将发送给网络中的所有设备。</p></li><li><p><strong>多播地址</strong>：以<code>01:xx:xx:xx:xx:xx</code>开头的地址是多播地址，表示数据包将发送给一组设备。</p><ul><li><p>例如，<code>01:00:5E:xx:xx:xx</code>是IPv4多播地址的MAC地址表示形式。</p></li></ul></li></ul><h3>MAC 地址的作用</h3><ul><li><p><strong>设备标识</strong>：MAC 地址用于在局域网（LAN）中唯一标识一个设备。当数据包在局域网中传输时，交换机根据 MAC 地址将数据包转发到正确的设备。</p></li><li><p><strong>地址解析协议（ARP）</strong>：在 IPv4 网络中，ARP 协议用于将 IP 地址映射到 MAC 地址，以便在局域网中正确传输数据包。</p></li><li><p><strong>网络管理</strong>：网络管理员可以通过 MAC 地址来识别和管理网络中的设备。</p></li></ul>            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="randomgen-s1">[{"code": "\n\nvar randomgen_s1__buttonString = '<td><button type=\"button\" class=\"btn btn-outline-dark uuid-copy-button\"><i class=\"fa fa-copy\" aria-hidden=\"true\"><\/i> 复制<\/button><\/td>';\n$(function() {\n  \n  $('input[type=\"radio\"]').change(function() {\n    randomgen_s1_changeText();\n  });\n  $( \"#randomgen1__pgNumber\" ).on('keyup',function() {\n    randomgen_s1_generateString()\n  });\n  $(\"#randomgen1__switchTextTable\").click(function() {\n   $(\"#randomgen1__output\").hide();\n   $(\".table-responsive\").show();\n  });\n  var isDiv1Visible = true; // 初始状态，div1是隐藏的\n  var isDiv2Visible = false;  // 初始状态，div2是显示的\n\n  $(\"#randomgen1__switchTextTable\").click(function(){\n        if (isDiv1Visible) {\n            $(\"#randomgen1__output\").hide(); // 如果div1是显示的，则隐藏\n            $(\".table-responsive\").show(); // 如果div2是隐藏的，则显示\n            $(\"#randomgen1__switchTextTable\").text(\"显示为文本\"); // 更新按钮文本\n            isDiv1Visible = false;\n            isDiv2Visible = true;\n            $(\"#randomgen1__copycode\").hide();\n        } else {\n            $(\"#randomgen1__output\").show(); // 如果div1是隐藏的，则显示\n            $(\".table-responsive\").hide(); // 如果div2是显示的，则隐藏\n            $(\"#randomgen1__switchTextTable\").text(\"显示为表格\"); // 更新按钮文本\n            $(\"#randomgen1__copycode\").show();\n            isDiv1Visible = true;\n            isDiv2Visible = false;\n        }\n    });\n  \n    \n  \n})\n\nfunction randomgen_s1_changeText()  {\n  // 改为大小写\n  var optradio = $('input[name=\"optradio\"]:checked').val(); \n  var lines = $(\"#randomgen1__output\").val().trim().split('\\n'); // 按行分割\n  var textLines, tableLines;\n  if(optradio == \"uppercase\") {\n    textLines = lines.map(function(line){ // 对每一行进行大写转换\n        return line.toUpperCase();\n    });\n\n    tableLines = lines.map(function(line){ // 对每一行进行大写转换\n        return \"<tr><td>\"+ line.toUpperCase() +\"<\/td>\" + randomgen_s1__buttonString +\"<\/tr>\";\n    });\n  } else {\n    textLines = lines.map(function(line){ // 对每一行进行大写转换\n        return line.toLowerCase();\n    });\n\n    tableLines = lines.map(function(line){ // 对每一行进行大写转换\n        return \"<tr><td>\"+ line.toLowerCase() +\"<\/td>\" + randomgen_s1__buttonString +\"<\/tr>\";\n    });\n\n  }\n  $(\"#randomgen1__output\").val(textLines.join('\\n'));\n  $(\"#randomgen1__stringTable\").html(tableLines.join());\n\n // 绑定点击事件到所有的复制按钮\n $('.uuid-copy-button').on('click', function(){\n        var $button = $(this); // 当前按钮的jQuery对象\n        var uuid = $button.closest('tr').find('td:first').text(); // 获取UUID\n\n        // 复制UUID到剪贴板\n        navigator.clipboard.writeText(uuid).then(function() {\n            // 复制成功，更改按钮文本为“复制成功”\n            $button.text(\"复制成功\");\n            \n            // 设置定时器，3秒后恢复按钮状态\n            setTimeout(function(){\n                $button.text(\"复制\"); // 恢复按钮文本为“复制”\n            }, 3000);\n        }).catch(function(err) {\n            console.error('复制失败:', err);\n            // 处理复制失败的情况，例如弹出提示\n            alert('复制失败，请手动复制。');\n        });\n    });\n}\n\nfunction randomgen_s1_generateString() {\n  var _num = $(\"#randomgen1__pgNumber\").val();\n  \n  var _string = \"\";\n  var _stringTable = \"\";\n  \n  if(_num<1) {\n    $(\"#randomgen1__output\").val(\"数量不能小于 1\");\n    return;\n  }\n \n  if(_num == 1) {\n    _string +=  self.crypto.randomUUID();\n    _stringTable += \"<tr><td>\"+ self.crypto.randomUUID() +\"<\/td>\" + randomgen_s1__buttonString +\"<\/tr>\";\n  } else {\n    for(i=1; i<=_num;i++) {\n      _string +=  self.crypto.randomUUID()+\"\\n\";\n      _stringTable += \"<tr><td>\"+ self.crypto.randomUUID() +\"<\/td>\" + randomgen_s1__buttonString +\"<\/tr>\";\n    }\n  }\n \n  $(\"#randomgen1__output\").val(_string);\n  $(\"#randomgen1__stringTable\").html(_stringTable);\n  randomgen_s1_changeText();\n}\nrandomgen_s1_generateString();\nnew ClipboardJS('#randomgen1__copycode', {\n\ttext: function(trigger) {\n\n\t\treturn  $(\"#randomgen1__output\").val();\n\t}\n}).on('success', function(e) {\n  $(\"#randomgen1__copycode\").html(\"已复制\") \n  setTimeout(function(){ $(\"#randomgen1__copycode\").html(\"<i class=\\\"fa fa-copy\\\" aria-hidden=\\\"true\\\"><\/i>&nbsp; 复制\"); }, 2000);\n  e.clearSelection();\n}).on('error', function(e) {\n    alert('Error!');\n});\n"}]</script>
+<script type="application/json" data-tb-scripts="randomgen-s2">[{"code": "\n    (() => {\n      const count = document.getElementById('count');\n      const uppercase = document.getElementById('randomgen2__uppercase');\n      const hyphens = document.getElementById('hyphens');\n      const output = document.getElementById('randomgen2__output');\n      const status = document.getElementById('randomgen2__status');\n\n      const setStatus = (message, type = '') => {\n        status.textContent = message;\n        status.className = `status ${type}`.trim();\n      };\n\n      function createUuid() {\n        if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();\n\n        const bytes = crypto.getRandomValues(new Uint8Array(16));\n        bytes[6] = (bytes[6] & 0x0f) | 0x40;\n        bytes[8] = (bytes[8] & 0x3f) | 0x80;\n        const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');\n        return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;\n      }\n\n      function generate() {\n        let amount = Number.parseInt(count.value, 10);\n        if (!Number.isFinite(amount)) amount = 1;\n        amount = Math.min(100, Math.max(1, amount));\n        count.value = amount;\n\n        const list = Array.from({ length: amount }, () => {\n          let value = createUuid();\n          if (!hyphens.checked) value = value.replace(/-/g, '');\n          if (uppercase.checked) value = value.toUpperCase();\n          return value;\n        });\n\n        output.value = list.join('\\n');\n        setStatus(`已生成 ${amount} 个 UUID。`, 'ok');\n      }\n\n      document.getElementById('randomgen2__generate').addEventListener('click', generate);\n\n      document.getElementById('randomgen2__copy').addEventListener('click', async () => {\n        if (!output.value) {\n          setStatus('还没有可复制的 UUID。', 'error');\n          return;\n        }\n        try {\n          await navigator.clipboard.writeText(output.value);\n          setStatus('已复制全部 UUID。', 'ok');\n        } catch {\n          output.select();\n          setStatus('复制失败，已为你选中内容。', 'error');\n        }\n      });\n\n      document.getElementById('clear').addEventListener('click', () => {\n        output.value = '';\n        setStatus('');\n      });\n\n      count.addEventListener('keydown', (event) => {\n        if (event.key === 'Enter') generate();\n      });\n\n      generate();\n    })();\n  "}]</script>
+<script type="application/json" data-tb-scripts="randomgen-s3">[{"code": "\n    const characterSets = {\n        lowercase: 'abcdefghijklmnopqrstuvwxyz',\n        uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',\n        numbers: '0123456789',\n        special: '!@#$%^&*()_+-=[]{}|;:,.<>?'\n    };\n\n    let historyRecords = [];\n\n    // 转义 HTML 字符的工具函数\n    function escapeHtml(text) {\n        const div = document.createElement('div');\n        div.textContent = text;\n        return div.innerHTML;\n    }\n\n    function syncLength(val, targetType) {\n        let value = parseInt(val) || 4;\n        value = Math.max(4, Math.min(100, value));\n        document.getElementById(targetType === 'number' ? 'len-num' : 'len-range').value = value;\n        triggerGenerate();\n    }\n\n    function triggerGenerate() {\n        const pwd = randomgen_s3_generatePassword();\n        if(pwd) updateHistory(pwd);\n    }\n\n    function randomgen_s3_generatePassword() {\n        const length = parseInt(document.getElementById('len-num').value);\n        let charset = '';\n        ['lowercase', 'uppercase', 'numbers', 'special'].forEach(opt => {\n            if(document.getElementById(opt).checked) charset += characterSets[opt];\n        });\n\n        if (!charset) {\n            document.getElementById('passwordDisplay').innerText = '请至少选择一项';\n            return null;\n        }\n\n        let password = '';\n        for (let i = 0; i < length; i++) {\n            password += charset.charAt(Math.floor(Math.random() * charset.length));\n        }\n\n        // 主显示区直接用 textContent 也是安全的\n        document.getElementById('passwordDisplay').textContent = password;\n        updateStrengthUI(password);\n        return password;\n    }\n\n    function updateHistory(newPwd) {\n        if(historyRecords[0] === newPwd) return;\n\n        historyRecords.unshift(newPwd);\n        if(historyRecords.length > 5) historyRecords.pop();\n\n        const container = document.getElementById('historyList');\n        // 在生成 HTML 字符串时对密码进行转义\n        container.innerHTML = historyRecords.map((pwd, index) => {\n            const safePwd = escapeHtml(pwd);\n            return `\n                <div class=\"history-item\">\n                    <div class=\"history-pwd\" id=\"hist-${index}\">${safePwd}<\/div>\n                    <button class=\"btn btn-light btn-history-copy border\" onclick=\"copyText('hist-${index}', this)\">\n                        <i class=\"fas fa-copy\"><\/i>\n                    <\/button>\n                <\/div>\n            `;\n        }).join('');\n    }\n\n    function updateStrengthUI(pwd) {\n        let score = 0;\n        if (pwd.length > 10) score += 25;\n        if (/[A-Z]/.test(pwd)) score += 25;\n        if (/[0-9]/.test(pwd)) score += 25;\n        if (/[^A-Za-z0-9]/.test(pwd)) score += 25;\n\n        const fill = document.getElementById('strengthFill');\n        const text = document.getElementById('strengthText');\n        \n        let color = '#ff4757', label = '弱 (建议增加长度或字符类型)';\n        if (score >= 100) { color = '#2ed573'; label = '非常安全'; }\n        else if (score >= 50) { color = '#ffa502'; label = '中等安全'; }\n\n        fill.style.width = score + '%';\n        fill.style.backgroundColor = color;\n        text.innerText = '强度: ' + label;\n        text.style.color = color;\n    }\n\n    function copyText(elementId, btn) {\n        // 使用 textContent 获取原始文本（非转义字符）\n        const text = document.getElementById(elementId).textContent;\n        const originalHtml = btn.innerHTML;\n        \n        navigator.clipboard.writeText(text).then(() => {\n            btn.innerHTML = '<i class=\"fas fa-check text-success\"><\/i>';\n            setTimeout(() => { btn.innerHTML = originalHtml; }, 1500);\n        });\n    }\n\n    window.onload = triggerGenerate;\n"}]</script>
+<script type="application/json" data-tb-scripts="randomgen-s4">[{"code": "\n    (() => {\n      const CHARSETS = {\n        lower: 'abcdefghijklmnopqrstuvwxyz',\n        upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',\n        digits: '0123456789',\n        symbols: '!@#$%^&*()-_=+[]{};:,.<>?/~',\n      };\n      const AMBIGUOUS = new Set(['0', 'O', '1', 'l', 'I']);\n\n      const lengthInput = document.getElementById('length');\n      const lengthValue = document.getElementById('length-value');\n      const passwordEl = document.getElementById('password');\n      const status = document.getElementById('randomgen4__status');\n      const strengthBar = document.getElementById('strength-bar');\n      const strengthLabel = document.getElementById('strength-label');\n      const strengthBits = document.getElementById('strength-bits');\n\n      const setStatus = (message, type = '') => {\n        status.textContent = message;\n        status.className = `status ${type}`.trim();\n      };\n\n      const optionIds = ['lower', 'upper', 'digits', 'symbols'];\n\n      function getPools() {\n        const excludeAmbiguous = document.getElementById('exclude-ambiguous').checked;\n        return optionIds\n          .filter((id) => document.getElementById(id).checked)\n          .map((id) => {\n            const source = CHARSETS[id];\n            return excludeAmbiguous\n              ? [...source].filter((char) => !AMBIGUOUS.has(char)).join('')\n              : source;\n          })\n          .filter((pool) => pool.length > 0);\n      }\n\n      function randomInt(max) {\n        if (max <= 0) return 0;\n        const limit = Math.floor(0x100000000 / max) * max;\n        const buffer = new Uint32Array(1);\n        let value;\n        do {\n          crypto.getRandomValues(buffer);\n          value = buffer[0];\n        } while (value >= limit);\n        return value % max;\n      }\n\n      function buildPassword(length, pools) {\n        const all = pools.join('');\n        const chars = pools.map((pool) => pool[randomInt(pool.length)]);\n\n        while (chars.length < length) {\n          chars.push(all[randomInt(all.length)]);\n        }\n\n        for (let i = chars.length - 1; i > 0; i -= 1) {\n          const j = randomInt(i + 1);\n          [chars[i], chars[j]] = [chars[j], chars[i]];\n        }\n        return chars.slice(0, length).join('');\n      }\n\n      function updateStrength(length, poolSize) {\n        const bits = Math.round(length * Math.log2(poolSize || 1));\n        let label = '弱';\n        let color = 'var(--danger)';\n        if (bits >= 128) { label = '极强'; color = 'var(--accent-2)'; }\n        else if (bits >= 80) { label = '强'; color = 'var(--ok)'; }\n        else if (bits >= 50) { label = '中等'; color = 'var(--warn)'; }\n\n        strengthBar.style.width = `${Math.min(100, Math.round(bits / 1.28))}%`;\n        strengthBar.style.background = color;\n        strengthLabel.textContent = `强度：${label}`;\n        strengthBits.textContent = `约 ${bits} 位熵`;\n      }\n\n      function generate() {\n        const length = Number(lengthInput.value);\n        lengthValue.textContent = length;\n\n        const pools = getPools();\n        if (pools.length === 0) {\n          passwordEl.textContent = '—';\n          setStatus('请至少选择一种字符类型。', 'error');\n          updateStrength(length, 0);\n          return;\n        }\n\n        passwordEl.textContent = buildPassword(length, pools);\n        updateStrength(length, pools.join('').length);\n        setStatus('密码只在本地生成，不会发送到服务器。', 'ok');\n      }\n\n      lengthInput.addEventListener('input', generate);\n\n      optionIds.forEach((id) => {\n        document.getElementById(id).addEventListener('change', generate);\n      });\n      document.getElementById('exclude-ambiguous').addEventListener('change', generate);\n      document.getElementById('randomgen4__generate').addEventListener('click', generate);\n\n      document.getElementById('randomgen4__copy').addEventListener('click', async () => {\n        const password = passwordEl.textContent;\n        if (!password || password === '—') {\n          setStatus('请先生成密码。', 'error');\n          return;\n        }\n        try {\n          await navigator.clipboard.writeText(password);\n          setStatus('已复制到剪贴板。', 'ok');\n        } catch {\n          setStatus('复制失败，请手动选择密码。', 'error');\n        }\n      });\n\n      document.getElementById('reset').addEventListener('click', () => {\n        lengthInput.value = 16;\n        optionIds.forEach((id) => { document.getElementById(id).checked = true; });\n        document.getElementById('exclude-ambiguous').checked = true;\n        generate();\n      });\n\n      generate();\n    })();\n  "}]</script>
+<script type="application/json" data-tb-scripts="randomgen-s5">[{"code": "\n$(function() {\n  $( \"#pgLength\" ).change(function() {\n    randomgen_s5_generateString()\n  });\n  $( \"#randomgen5__pgNumber\" ).change(function() {\n    randomgen_s5_generateString()\n  });\n  $( \"#chkl\" ).change(function() {\n    randomgen_s5_generateString()\n  });\n  $( \"#chku\" ).change(function() {\n    randomgen_s5_generateString()\n  });\n  $( \"#chkn\" ).change(function() {\n    randomgen_s5_generateString()\n  });\n  $( \"#chksc\" ).change(function() {\n    randomgen_s5_generateString()\n  });\n})\nfunction randomgen_s5_generatePassword(){\n     var length = $(\"#pgLength\").val();\n     var string = \"abcdefghijklmnopqrstuvwxyz\";\n     var strUpper=\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\";\n     var numeric = '0123456789';\n     var punctuation = '!@#$%^&*()_+~`|}{[]\\:;?><,./-=';\n     var password = \"\";\n     while( password.length<length ) {\n         entity1 = Math.ceil(string.length*Math.random()) - 1;\n         entity2 = Math.ceil(numeric.length*Math.random()) - 1;\n         entity3 = Math.ceil(punctuation.length*Math.random()) - 1;\n         entity4 = Math.ceil(strUpper.length*Math.random()) - 1;\n          if($(\"#chkl\").is(\":checked\") || $(\"#chku\").is(\":checked\") || $(\"#chkn\").is(\":checked\") || $(\"#chksc\").is(\":checked\")) {\n            if($(\"#chkl\").is(\":checked\") && password.length<length){\n              password += string.charAt( entity1 );\n            }\n            if($(\"#chku\").is(\":checked\") && password.length<length){\n              password += strUpper.charAt( entity4 );\n            }\n            if($(\"#chkn\").is(\":checked\") && password.length<length ){\n              password += numeric.charAt( entity2 );\n            }\n            if($(\"#chksc\").is(\":checked\") && password.length<length){\n              password += punctuation.charAt( entity3 );\n            }\n          } else {\n            break;\n          }\n     }\n     if(password.trim()) {\n      return  password.trim();\n     } else {\n      $(\"#randomgen5__output\").val(\"请勾选选项！\");\n      return;\n     }\n}\n\nfunction randomgen_s5_generateString() {\n  var _num = $(\"#randomgen5__pgNumber\").val();\n  var _length = $(\"#pgLength\").val();\n  console.log(_num)\n  var _string = \"\";\n  if(_num<1) {\n    $(\"#randomgen5__output\").val(\"数量不能小于 1\");\n    return;\n  }\n  if(_length<1) {\n    $(\"#randomgen5__output\").val(\"长度不能小于 1\");\n    return;\n  }\n  if(_num == 1) {\n    _string += randomgen_s5_generatePassword();\n  } else {\n    for(i=1;i<=_num;i++) {\n      _string +=  randomgen_s5_generatePassword()+\"\\n\";\n    }\n    \n  }\n  $(\"#randomgen5__output\").val(_string);\n}\nrandomgen_s5_generateString();\nnew ClipboardJS('#randomgen5__copycode', {\n\ttext: function(trigger) {\n\n\t\treturn  $(\"#randomgen5__output\").val();\n\t}\n}).on('success', function(e) {\n  $(\"#randomgen5__copycode\").html(\"已复制\")\n  setTimeout(function(){ $(\"#randomgen5__copycode\").html(\"<i class=\\\"fa fa-copy\\\" aria-hidden=\\\"true\\\"><\/i>&nbsp; 复制\"); }, 2000);\n  e.clearSelection();\n}).on('error', function(e) {\n    alert('Error!');\n});\n"}]</script>
+<script type="application/json" data-tb-scripts="randomgen-s6">[{"code": "\n(function(){\n'use strict';\nvar $=function(s){return document.querySelector(s);};\nvar minI=$('#rng-min'),maxI=$('#rng-max'),countI=$('#rng-count'),uniqS=$('#rng-only');\nvar stage=$('#rng-stage'),statusN=$('#rng-status'),histBox=$('#rng-history');\nvar btnGen=$('#rng-generate'),btnStart=$('#rng-start'),btnStop=$('#rng-stop'),btnCopy=$('#rng-copy'),btnClear=$('#rng-clear-history');\nvar timer=null,current=[],history=[];\nvar LIMIT_VAL=1e9;\n\nfunction el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}\nfunction note(msg){statusN.textContent=msg;}\n\n/* [min,max] 内取密码学随机整数（拒绝采样，无偏差） */\nfunction randInt(min,max){\n\tvar range=max-min+1,buf=new Uint32Array(1),limit=Math.floor(4294967296/range)*range,v;\n\tdo{crypto.getRandomValues(buf);v=buf[0];}while(v>=limit);\n\treturn min+(v%range);\n}\n\nfunction opts(){\n\tvar min=parseInt(minI.value,10),max=parseInt(maxI.value,10),msg='';\n\tif(isNaN(min))min=1;if(isNaN(max))max=100;\n\tif(min>LIMIT_VAL)min=LIMIT_VAL;if(min<-LIMIT_VAL)min=-LIMIT_VAL;\n\tif(max>LIMIT_VAL)max=LIMIT_VAL;if(max<-LIMIT_VAL)max=-LIMIT_VAL;\n\tif(min>max){var t=min;min=max;max=t;minI.value=min;maxI.value=max;msg='最小值大于最大值，已自动交换。';}\n\tvar count=parseInt(countI.value,10);\n\tif(isNaN(count)||count<1)count=1;\n\tif(count>100)count=100;\n\tcountI.value=count;\n\tif(uniqS.value==='1'&&count>max-min+1){count=max-min+1;countI.value=count;msg='不重复模式下，数目不能超过范围内的整数个数，已调整为 '+count+'。';}\n\treturn {min:min,max:max,count:count,uniq:uniqS.value==='1',msg:msg};\n}\n\nfunction compute(){\n\tvar o=opts(),out=[],set,guard=0,i;\n\tif(o.uniq){\n\t\tset=new Set();\n\t\twhile(set.size<o.count&&guard++<1000000)set.add(randInt(o.min,o.max));\n\t\tout=Array.from(set);\n\t}else{\n\t\tfor(i=0;i<o.count;i++)out.push(randInt(o.min,o.max));\n\t}\n\treturn {out:out,msg:o.msg};\n}\n\nfunction generate(){\n\tvar r=compute();\n\tcurrent=r.out;\n\trender(r.out,false);\n\treturn r;\n}\n\nfunction render(out,rolling){\n\tstage.replaceChildren();\n\tif(!out||!out.length){stage.append(el('p','rng-empty','没有可显示的结果。'));return;}\n\tif(out.length===1)stage.append(el('div','rng-big',String(out[0])));\n\telse out.forEach(function(v){stage.append(el('span','rng-chip',String(v)));});\n\tstage.classList.toggle('rolling',!!rolling);\n\tbtnCopy.disabled=false;\n}\n\nfunction rollText(){return current.map(String).join(' ');}\n\nfunction pushHistory(){\n\tif(!current.length)return;\n\thistory.unshift({time:new Date().toLocaleTimeString('zh-CN',{hour12:false}),vals:rollText()});\n\thistory=history.slice(0,10);\n\trenderHistory();\n}\n\nfunction renderHistory(){\n\thistBox.replaceChildren();\n\tbtnClear.disabled=!history.length;\n\tif(!history.length){histBox.append(el('p','rng-empty','暂无记录，最近 10 次结果将在这里显示。'));return;}\n\thistory.forEach(function(h){\n\t\tvar item=el('div','rng-history-item');\n\t\tvar vals=el('span','rng-vals',h.vals);\n\t\tvals.title='点击恢复本次结果';\n\t\tvals.style.cursor='pointer';\n\t\tvals.addEventListener('click',function(){\n\t\t\tcurrent=h.vals.split(' ').map(Number);\n\t\t\trender(current,false);\n\t\t\tnote('已恢复历史结果。');\n\t\t});\n\t\titem.append(el('time','',h.time),vals);\n\t\thistBox.append(item);\n\t});\n}\n\nfunction startRoll(){\n\tif(timer)return;\n\tbtnStart.hidden=true;btnStop.hidden=false;btnGen.disabled=true;\n\tvar tick=function(){var r=compute();current=r.out;render(r.out,true);};\n\ttick();\n\ttimer=setInterval(tick,80);\n\tnote('滚动中，点击“停止并定格”或按回车 / 空格键定格结果。');\n}\nfunction stopRoll(){\n\tif(!timer)return;\n\tclearInterval(timer);timer=null;\n\tbtnStop.hidden=true;btnStart.hidden=false;btnGen.disabled=false;\n\tstage.classList.remove('rolling');\n\tnote('已定格：'+rollText());\n\tpushHistory();\n}\n\nfunction announce(r){\n\tnote((r.msg?r.msg+' ':'')+'已生成 '+r.out.length+' 个随机数。');\n}\n\nbtnGen.addEventListener('click',function(){announce(generate());pushHistory();});\nbtnStart.addEventListener('click',startRoll);\nbtnStop.addEventListener('click',stopRoll);\nbtnCopy.addEventListener('click',function(){\n\tvar text=rollText(),btn=btnCopy,old=btn.innerHTML;\n\tvar done=function(){btn.innerHTML='<i class=\"fas fa-check\" aria-hidden=\"true\"><\/i> 已复制';setTimeout(function(){btn.innerHTML=old;},2000);};\n\tif(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,function(){note('复制失败，请手动选择复制。');});}\n\telse{\n\t\tvar ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();\n\t\ttry{document.execCommand('copy');done();}catch(e){note('复制失败，请手动选择复制。');}\n\t\tta.remove();\n\t}\n});\nbtnClear.addEventListener('click',function(){history=[];renderHistory();note('已清空历史记录。');});\n$('#rng-preset-count').addEventListener('click',function(e){\n\tvar b=e.target.closest('button');if(!b)return;\n\tcountI.value=b.dataset.count;\n\tannounce(generate());pushHistory();\n});\n$('#rng-preset-range').addEventListener('click',function(e){\n\tvar b=e.target.closest('button');if(!b)return;\n\tminI.value=b.dataset.min;maxI.value=b.dataset.max;\n\tannounce(generate());pushHistory();\n});\ndocument.addEventListener('keydown',function(e){\n\tif(e.key!=='Enter'&&e.key!==' ')return;\n\tvar t=e.target.tagName;\n\tif(t==='INPUT'||t==='SELECT'||t==='TEXTAREA'||t==='BUTTON'||e.target.isContentEditable)return;\n\te.preventDefault();\n\tif(timer)stopRoll();else{announce(generate());pushHistory();}\n});\n})();\n"}]</script>
+<script type="application/json" data-tb-scripts="randomgen-s7">[{"code": "\nfunction _0x2c35(){var _0x1367b5=['.table-res','<td><butto','0123456789','click','bhqQr','den=\\x22true\\x22','yqQiS','<\/td>','nRPGv','=\\x22radio\\x22]','change','OIsTY','显示为表格','nuzxb','0|5|3|7|1|','Lrfqe','ixsLg','72frETSa','egIbi','FKSsS','QEKtZ','ewVIh','OEECs','AJUjy','tion','WRdsS','JGAyS','-outline-d','GVRgz','tMOog','QJNYQ','FSrOb','61698EgoBNS','n\\x20type=\\x22bu','ZaIXB','PCqac','TouNC','SzbtE','i>\\x20复制<\/but','NiJhe','UgCBs','FJYWF','success','SUfIJ','find','fa-copy\\x22\\x20a','UpeYt','=\\x22optradio','bHdJK','Error!','ImuIY','td:first','input[name','nkZjB','aWIlS','31865jmGmWM','xrvjm','Axqmi','tUpPm','rzZDA','split','LZwyq','wfCzH','qIKdg','lTVPc','ABCDEF','kwWyO','zNTif','1|7|5|2|0|','fgUab','clipboard','floor','raKzO','mHEaa','KoVrA','zwBrV','复制失败，请手动复制','dWNQb','gNWNJ','racbo','error','Urwqe','2|5|3|4|1|','PKxDn','hiaSz','yxRTO','yORpv','<i\\x20class=\\x22','ponsive','dgrzO','DnWfq','then','sTTCF','bYpcs','s=\\x22btn\\x20btn','keyup','XQdZP','TBnjg','已复制','wUlyQ','lFFcG','1|7|0|6|5|','KjEGS','hide','nMqNB','ETMjD','eRYoD','<\/tr>','ton><\/td>','WLCPO','ria-hidden','random','数量不能小于\\x201','\\x22\\x20aria-hid','clearSelec','2|6|4','VbfZD','#randomgen7__pgNumber','#randomgen7__copycode','ursgC','MOYlk','VAeCF','qGMyE','oRoyJ','4|3|2','.copy-butt','tton\\x22\\x20clas','复制失败:','ark\\x20copy-b','<tr><td>','show','UvpGb','658680cqoXZt','RTLUK','closest','quFaF','vBAPA','BuRuy','fUBVb','vroKH','tTable','显示为文本','html','mgmiQ','map','trim','tTsmS','0|4|1|5|3|','zJiVo','CSHwE','odIIe','10SoWATn','1143042uskAMQ','OxuwL','7SSxpoh','HNgGg','=\\x22true\\x22><\/','6|3|4','LbUjW',';\\x20复制','val','mYstZ','#randomgen7__output','KhJZO','#stringTab','fFNoO','YrFdA','EOYjy','catch','charAt','toLowerCas','toUpperCas','uNZfw','qLknO','IbBBy','复制成功','tsAZR','#switchTex','><\/i>&nbsp','text','7103080UXPxSa','eNinc','WxRTD','ogQqP','RpiNG','ubYux','BpveG','XXGxP','writeText','RGzHd','nNKcU','mmTWS','yVjJR','uppercase','utton\\x22><i\\x20','WqIKC','9uyhKdj','join','IBcNg','6023644EoMidA','JIvPP','UNwTr','XLeWV','LbJzA','FpVqQ','MoSSB','qJvCK','lhxgh','EWVjN','NTxlM','fa\\x20fa-copy','input[type','516ddlnGo','class=\\x22fa\\x20','20928576FalamW','\\x22]:checked','hHqwt','OOejv'];_0x2c35=function(){return _0x1367b5;};return _0x2c35();}var _0x31dd3d=_0x5608;(function(_0x59fd6c,_0x1f149f){var _0x534cb2=_0x5608,_0x249678=_0x59fd6c();while(!![]){try{var _0x138222=-parseInt(_0x534cb2(0x14d))/(-0x755+0x756+0x0)+parseInt(_0x534cb2(0x1c3))/(-0x1*-0x1ef7+0x259c+-0x4491)*(parseInt(_0x534cb2(0x1b4))/(-0x93+0xac8+-0xa32))+-parseInt(_0x534cb2(0x19d))/(0x1*-0x119b+-0x1e7a+0x1*0x3019)*(parseInt(_0x534cb2(0x1da))/(0x25cf+0x1c3c+-0x4206))+parseInt(_0x534cb2(0x161))/(0xc0e+-0x161*-0xb+0x1b33*-0x1)*(-parseInt(_0x534cb2(0x163))/(0x3d9+-0x1a79+0x16a7))+-parseInt(_0x534cb2(0x17d))/(-0x1739+-0x7a5*0x3+0x2e30)*(parseInt(_0x534cb2(0x18d))/(-0xb*-0x33b+-0xac5*0x3+-0x331))+-parseInt(_0x534cb2(0x160))/(-0x30e+-0x1ff7+0x5*0x703)*(-parseInt(_0x534cb2(0x190))/(-0x1193+0x125a+0x2*-0x5e))+parseInt(_0x534cb2(0x19f))/(0x2*-0xb19+-0x1b15+0x57b*0x9);if(_0x138222===_0x1f149f)break;else _0x249678['push'](_0x249678['shift']());}catch(_0x307659){_0x249678['push'](_0x249678['shift']());}}}(_0x2c35,0x1d3*-0x7f+-0x6087b+0xe272f));var randomgen_s7__buttonString=_0x31dd3d(0x1a4)+_0x31dd3d(0x1c4)+_0x31dd3d(0x147)+_0x31dd3d(0x127)+_0x31dd3d(0x1be)+_0x31dd3d(0x149)+_0x31dd3d(0x18b)+_0x31dd3d(0x19e)+_0x31dd3d(0x1d0)+_0x31dd3d(0x137)+_0x31dd3d(0x165)+_0x31dd3d(0x1c9)+_0x31dd3d(0x135);function _0x5608(_0x558424,_0x59a3d6){var _0x177beb=_0x2c35();return _0x5608=function(_0xd58c75,_0x482539){_0xd58c75=_0xd58c75-(-0x1882+0x1*-0x173b+0x30c0);var _0x322f32=_0x177beb[_0xd58c75];return _0x322f32;},_0x5608(_0x558424,_0x59a3d6);}$(function(){var _0x15f869=_0x31dd3d,_0x229d53={'CSHwE':_0x15f869(0x10d)+_0x15f869(0x166),'eRYoD':function(_0x2f7cc2){return _0x2f7cc2();},'qJvCK':function(_0x45e636){return _0x45e636();},'SzbtE':function(_0x115f49,_0x5022d0){return _0x115f49(_0x5022d0);},'qIKdg':_0x15f869(0x16b),'xrvjm':function(_0x564514,_0x51c03d){return _0x564514(_0x51c03d);},'mYstZ':_0x15f869(0x1a3)+_0x15f869(0x121),'fFNoO':_0x15f869(0x15c)+'2','XXGxP':_0x15f869(0x17a)+_0x15f869(0x155),'ogQqP':_0x15f869(0x156),'KoVrA':_0x15f869(0x13f),'quFaF':function(_0x49902e,_0x579bec){return _0x49902e(_0x579bec);},'IBcNg':_0x15f869(0x11b)+'0','yORpv':_0x15f869(0x1af),'lFFcG':_0x15f869(0x178),'eNinc':function(_0x57b287,_0x1e3a4f,_0x3dad72){return _0x57b287(_0x1e3a4f,_0x3dad72);},'raKzO':_0x15f869(0x148),'yxRTO':_0x15f869(0x115)+'。','egIbi':_0x15f869(0x1d6),'qLknO':function(_0x17973e,_0x4bf14d){return _0x17973e(_0x4bf14d);},'bHdJK':function(_0x37c772,_0x53b734){return _0x37c772(_0x53b734);},'PCqac':function(_0x59d2f3,_0x363ee0){return _0x59d2f3(_0x363ee0);},'qGMyE':_0x15f869(0x146)+'on','dgrzO':_0x15f869(0x1a6),'BpveG':_0x15f869(0x13e),'IbBBy':_0x15f869(0x128),'ZaIXB':function(_0x19a92e,_0x451f12){return _0x19a92e(_0x451f12);},'nuzxb':_0x15f869(0x19c)+_0x15f869(0x1ac)},_0xb75c6e=_0x229d53[_0x15f869(0x15e)][_0x15f869(0x105)]('|'),_0x50c487=-0x94+0xa06+-0x972;while(!![]){switch(_0xb75c6e[_0x50c487++]){case'0':var _0x500a80=!![];continue;case'1':var _0x4a0b80={'OxuwL':function(_0x24ada2){var _0x1332d2=_0x15f869;return _0x229d53[_0x1332d2(0x133)](_0x24ada2);},'PKxDn':function(_0xbd9e7b){var _0x3cb8b2=_0x15f869;return _0x229d53[_0x3cb8b2(0x197)](_0xbd9e7b);},'Urwqe':function(_0x86e6c8,_0x50550b){var _0x8984aa=_0x15f869;return _0x229d53[_0x8984aa(0x1c8)](_0x86e6c8,_0x50550b);},'ImuIY':_0x229d53[_0x15f869(0x108)],'XQdZP':function(_0x27860b,_0x10f020){var _0xfd9ccb=_0x15f869;return _0x229d53[_0xfd9ccb(0x1db)](_0x27860b,_0x10f020);},'fgUab':_0x229d53[_0x15f869(0x16a)],'odIIe':_0x229d53[_0x15f869(0x16e)],'NTxlM':function(_0x454cc0,_0x469c3e){var _0x55b631=_0x15f869;return _0x229d53[_0x55b631(0x1c8)](_0x454cc0,_0x469c3e);},'FJYWF':_0x229d53[_0x15f869(0x184)],'tsAZR':_0x229d53[_0x15f869(0x180)],'hHqwt':_0x229d53[_0x15f869(0x113)],'EWVjN':function(_0x53e55f,_0x2f1116){var _0x54b0b9=_0x15f869;return _0x229d53[_0x54b0b9(0x150)](_0x53e55f,_0x2f1116);},'nkZjB':_0x229d53[_0x15f869(0x18f)],'LbJzA':function(_0x18efa0,_0x4972be){var _0x3044d4=_0x15f869;return _0x229d53[_0x3044d4(0x1db)](_0x18efa0,_0x4972be);},'KhJZO':_0x229d53[_0x15f869(0x11f)],'RpiNG':function(_0x1dd2cf,_0x126f9b){var _0x4b2b09=_0x15f869;return _0x229d53[_0x4b2b09(0x1c8)](_0x1dd2cf,_0x126f9b);},'MoSSB':_0x229d53[_0x15f869(0x12d)],'WxRTD':function(_0x3306f6,_0x581644,_0x5b2087){var _0x4666a3=_0x15f869;return _0x229d53[_0x4666a3(0x17e)](_0x3306f6,_0x581644,_0x5b2087);},'uNZfw':_0x229d53[_0x15f869(0x111)],'OEECs':_0x229d53[_0x15f869(0x11e)],'sTTCF':_0x229d53[_0x15f869(0x1b5)]};continue;case'2':_0x229d53[_0x15f869(0x176)]($,_0x229d53[_0x15f869(0x184)])[_0x15f869(0x1a6)](function(){var _0x5a38fa=_0x15f869;_0x4a0b80[_0x5a38fa(0x11a)]($,_0x4a0b80[_0x5a38fa(0x1d5)])[_0x5a38fa(0x130)](),_0x4a0b80[_0x5a38fa(0x129)]($,_0x4a0b80[_0x5a38fa(0x10e)])[_0x5a38fa(0x14b)]();});continue;case'3':_0x229d53[_0x15f869(0x1d3)]($,_0x229d53[_0x15f869(0x184)])[_0x15f869(0x1a6)](function(){var _0x196e6c=_0x15f869;if(_0x500a80){var _0x3ebd26=_0x4a0b80[_0x196e6c(0x15f)][_0x196e6c(0x105)]('|'),_0x54da3e=-0x2455+0xdbd+-0x4*-0x5a6;while(!![]){switch(_0x3ebd26[_0x54da3e++]){case'0':_0x4a0b80[_0x196e6c(0x11a)]($,_0x4a0b80[_0x196e6c(0x1d5)])[_0x196e6c(0x130)]();continue;case'1':_0x4a0b80[_0x196e6c(0x19a)]($,_0x4a0b80[_0x196e6c(0x1cc)])[_0x196e6c(0x17c)](_0x4a0b80[_0x196e6c(0x179)]);continue;case'2':_0x4a0b80[_0x196e6c(0x129)]($,_0x4a0b80[_0x196e6c(0x1a1)])[_0x196e6c(0x130)]();continue;case'3':_0x319a24=!![];continue;case'4':_0x4a0b80[_0x196e6c(0x199)]($,_0x4a0b80[_0x196e6c(0x10e)])[_0x196e6c(0x14b)]();continue;case'5':_0x500a80=![];continue;}break;}}else{var _0x908b04=_0x4a0b80[_0x196e6c(0x1d8)][_0x196e6c(0x105)]('|'),_0xcf2275=-0x1*-0x7dc+0x96a*0x4+-0x2*0x16c2;while(!![]){switch(_0x908b04[_0xcf2275++]){case'0':_0x319a24=![];continue;case'1':_0x500a80=!![];continue;case'2':_0x4a0b80[_0x196e6c(0x11a)]($,_0x4a0b80[_0x196e6c(0x1d5)])[_0x196e6c(0x14b)]();continue;case'3':_0x4a0b80[_0x196e6c(0x194)]($,_0x4a0b80[_0x196e6c(0x1cc)])[_0x196e6c(0x17c)](_0x4a0b80[_0x196e6c(0x16c)]);continue;case'4':_0x4a0b80[_0x196e6c(0x129)]($,_0x4a0b80[_0x196e6c(0x1a1)])[_0x196e6c(0x14b)]();continue;case'5':_0x4a0b80[_0x196e6c(0x181)]($,_0x4a0b80[_0x196e6c(0x10e)])[_0x196e6c(0x130)]();continue;}break;}}});continue;case'4':_0x229d53[_0x15f869(0x1c6)]($,_0x229d53[_0x15f869(0x143)])['on'](_0x229d53[_0x15f869(0x122)],function(){var _0x2cd4b2=_0x15f869,_0x190f9d={'NiJhe':_0x4a0b80[_0x2cd4b2(0x175)],'MOYlk':function(_0x2471e0,_0xf14aca){var _0x1b08ff=_0x2cd4b2;return _0x4a0b80[_0x1b08ff(0x129)](_0x2471e0,_0xf14aca);},'EOYjy':_0x4a0b80[_0x2cd4b2(0x1b9)]},_0x3d80d4=_0x4a0b80[_0x2cd4b2(0x19a)]($,this),_0x3d348e=_0x3d80d4[_0x2cd4b2(0x14f)]('tr')[_0x2cd4b2(0x1cf)](_0x4a0b80[_0x2cd4b2(0x125)])[_0x2cd4b2(0x17c)]();navigator[_0x2cd4b2(0x10f)][_0x2cd4b2(0x185)](_0x3d348e)[_0x2cd4b2(0x124)](function(){var _0x46637e=_0x2cd4b2;_0x3d80d4[_0x46637e(0x17c)](_0x4a0b80[_0x46637e(0x196)]),_0x4a0b80[_0x46637e(0x17f)](setTimeout,function(){var _0x175165=_0x46637e;_0x3d80d4[_0x175165(0x17c)]('复制');},0x1*0x19bb+-0x2364+0x1561);})[_0x2cd4b2(0x171)](function(_0x37c17c){var _0x381f38=_0x2cd4b2;console[_0x381f38(0x119)](_0x190f9d[_0x381f38(0x1ca)],_0x37c17c),_0x190f9d[_0x381f38(0x141)](alert,_0x190f9d[_0x381f38(0x170)]);});});continue;case'5':_0x229d53[_0x15f869(0x1c8)]($,_0x229d53[_0x15f869(0x183)])['on'](_0x229d53[_0x15f869(0x177)],function(){var _0x17ff95=_0x15f869;_0x4a0b80[_0x17ff95(0x11c)](generateMAC);});continue;case'6':var _0x319a24=![];continue;case'7':_0x229d53[_0x15f869(0x1c5)]($,_0x229d53[_0x15f869(0x1b0)])[_0x15f869(0x1ad)](function(){var _0x132bd6=_0x15f869;_0x4a0b80[_0x132bd6(0x162)](randomgen_s7_changeText);});continue;}break;}});function randomgen_s7_changeText(){var _0x70361c=_0x31dd3d,_0x5d8bc6={'UpeYt':_0x70361c(0x1b1)+_0x70361c(0x13c),'UgCBs':function(_0x71397f,_0x3a7a6a){return _0x71397f+_0x3a7a6a;},'LZwyq':_0x70361c(0x14a),'Lrfqe':_0x70361c(0x1aa),'mmTWS':_0x70361c(0x134),'LbUjW':function(_0x2548ef,_0x4b6ae3){return _0x2548ef+_0x4b6ae3;},'XLeWV':function(_0x4f173a,_0xf8b8eb){return _0x4f173a+_0xf8b8eb;},'JIvPP':function(_0x11c40e,_0x331f41){return _0x11c40e+_0x331f41;},'hiaSz':_0x70361c(0x178),'aWIlS':function(_0x3a2cce,_0x58be6f,_0x36364a){return _0x3a2cce(_0x58be6f,_0x36364a);},'TouNC':_0x70361c(0x148),'rzZDA':function(_0x3a5c32,_0x363d27){return _0x3a5c32(_0x363d27);},'UvpGb':_0x70361c(0x115)+'。','RTLUK':_0x70361c(0x1d6),'QEKtZ':function(_0x4d686c,_0x25a4b8){return _0x4d686c==_0x25a4b8;},'oRoyJ':_0x70361c(0x18a),'BuRuy':_0x70361c(0x16b),'KjEGS':function(_0x3f2bf1,_0x1cb5bb){return _0x3f2bf1(_0x1cb5bb);},'bhqQr':function(_0x5364dd,_0x1a6766){return _0x5364dd(_0x1a6766);},'UNwTr':_0x70361c(0x146)+'on','mHEaa':_0x70361c(0x1a6),'wfCzH':_0x70361c(0x1d7)+_0x70361c(0x1d2)+_0x70361c(0x1a0),'FKSsS':function(_0x212f93,_0x209326){return _0x212f93(_0x209326);},'tUpPm':_0x70361c(0x16d)+'le'},_0x448bff=_0x5d8bc6[_0x70361c(0x1d1)][_0x70361c(0x105)]('|'),_0x52a9db=-0x4c+-0x436+0x482;while(!![]){switch(_0x448bff[_0x52a9db++]){case'0':var _0x55a695={'Axqmi':function(_0x38a5ac,_0x4423c8){var _0x2fc9a4=_0x70361c;return _0x5d8bc6[_0x2fc9a4(0x1cb)](_0x38a5ac,_0x4423c8);},'HNgGg':_0x5d8bc6[_0x70361c(0x106)],'fUBVb':_0x5d8bc6[_0x70361c(0x1b2)],'lhxgh':_0x5d8bc6[_0x70361c(0x188)],'ewVIh':function(_0x3ff987,_0x4fe78d){var _0x47b2cb=_0x70361c;return _0x5d8bc6[_0x47b2cb(0x167)](_0x3ff987,_0x4fe78d);},'mgmiQ':function(_0x16c6d9,_0x3c9a31){var _0x9b8d96=_0x70361c;return _0x5d8bc6[_0x9b8d96(0x193)](_0x16c6d9,_0x3c9a31);},'GVRgz':function(_0x523a48,_0x27fc28){var _0x86ac76=_0x70361c;return _0x5d8bc6[_0x86ac76(0x191)](_0x523a48,_0x27fc28);},'yVjJR':_0x5d8bc6[_0x70361c(0x11d)],'SUfIJ':function(_0x3940bb,_0x453985,_0x4b1340){var _0x3def90=_0x70361c;return _0x5d8bc6[_0x3def90(0x1d9)](_0x3940bb,_0x453985,_0x4b1340);},'DnWfq':_0x5d8bc6[_0x70361c(0x1c7)],'kwWyO':function(_0x3bffdd,_0x2e2dcd){var _0x204876=_0x70361c;return _0x5d8bc6[_0x204876(0x104)](_0x3bffdd,_0x2e2dcd);},'wUlyQ':_0x5d8bc6[_0x70361c(0x14c)],'OIsTY':_0x5d8bc6[_0x70361c(0x14e)]};continue;case'1':_0x5d8bc6[_0x70361c(0x1b7)](_0x35d4b6,_0x5d8bc6[_0x70361c(0x144)])?(_0x440a00=_0x5bb978[_0x70361c(0x159)](function(_0x534911){var _0x4d0ec5=_0x70361c;return _0x534911[_0x4d0ec5(0x174)+'e']();}),_0x2f7961=_0x5bb978[_0x70361c(0x159)](function(_0x5b4c91){var _0x2e5253=_0x70361c;return _0x55a695[_0x2e5253(0x1dc)](_0x55a695[_0x2e5253(0x1dc)](_0x55a695[_0x2e5253(0x1dc)](_0x55a695[_0x2e5253(0x1dc)](_0x55a695[_0x2e5253(0x164)],_0x5b4c91[_0x2e5253(0x174)+'e']()),_0x55a695[_0x2e5253(0x153)]),randomgen_s7__buttonString),_0x55a695[_0x2e5253(0x198)]);})):(_0x440a00=_0x5bb978[_0x70361c(0x159)](function(_0x31e490){var _0x1b0f02=_0x70361c;return _0x31e490[_0x1b0f02(0x173)+'e']();}),_0x2f7961=_0x5bb978[_0x70361c(0x159)](function(_0x13e647){var _0x532904=_0x70361c;return _0x55a695[_0x532904(0x1b8)](_0x55a695[_0x532904(0x158)](_0x55a695[_0x532904(0x1bf)](_0x55a695[_0x532904(0x1b8)](_0x55a695[_0x532904(0x164)],_0x13e647[_0x532904(0x173)+'e']()),_0x55a695[_0x532904(0x153)]),randomgen_s7__buttonString),_0x55a695[_0x532904(0x198)]);}));continue;case'2':_0x5d8bc6[_0x70361c(0x104)]($,_0x5d8bc6[_0x70361c(0x152)])[_0x70361c(0x169)](_0x440a00[_0x70361c(0x18e)]('\\x0a'));continue;case'3':var _0x5bb978=_0x5d8bc6[_0x70361c(0x12f)]($,_0x5d8bc6[_0x70361c(0x152)])[_0x70361c(0x169)]()[_0x70361c(0x15a)]()[_0x70361c(0x105)]('\\x0a');continue;case'4':_0x5d8bc6[_0x70361c(0x1a7)]($,_0x5d8bc6[_0x70361c(0x192)])['on'](_0x5d8bc6[_0x70361c(0x112)],function(){var _0x42899d=_0x70361c,_0x3228d0={'tMOog':_0x55a695[_0x42899d(0x189)],'WqIKC':function(_0x1a5f9f,_0x49a432,_0x38a089){var _0x5569fe=_0x42899d;return _0x55a695[_0x5569fe(0x1ce)](_0x1a5f9f,_0x49a432,_0x38a089);},'RGzHd':_0x55a695[_0x42899d(0x123)],'VAeCF':function(_0x580a15,_0x552af4){var _0x208296=_0x42899d;return _0x55a695[_0x208296(0x10b)](_0x580a15,_0x552af4);},'WRdsS':_0x55a695[_0x42899d(0x12c)]},_0x8c4677=_0x55a695[_0x42899d(0x10b)]($,this),_0x277afd=_0x8c4677[_0x42899d(0x14f)]('tr')[_0x42899d(0x1cf)](_0x55a695[_0x42899d(0x1ae)])[_0x42899d(0x17c)]();navigator[_0x42899d(0x10f)][_0x42899d(0x185)](_0x277afd)[_0x42899d(0x124)](function(){var _0x18157e=_0x42899d;_0x8c4677[_0x18157e(0x17c)](_0x3228d0[_0x18157e(0x1c0)]),_0x3228d0[_0x18157e(0x18c)](setTimeout,function(){var _0x2c8342=_0x18157e;_0x8c4677[_0x2c8342(0x17c)]('复制');},-0x129a*0x2+0x8c4+0x2828);})[_0x42899d(0x171)](function(_0x2e9476){var _0x29f478=_0x42899d;console[_0x29f478(0x119)](_0x3228d0[_0x29f478(0x186)],_0x2e9476),_0x3228d0[_0x29f478(0x142)](alert,_0x3228d0[_0x29f478(0x1bc)]);});});continue;case'5':var _0x35d4b6=_0x5d8bc6[_0x70361c(0x104)]($,_0x5d8bc6[_0x70361c(0x107)])[_0x70361c(0x169)]();continue;case'6':_0x5d8bc6[_0x70361c(0x1b6)]($,_0x5d8bc6[_0x70361c(0x103)])[_0x70361c(0x157)](_0x2f7961[_0x70361c(0x18e)]());continue;case'7':var _0x440a00,_0x2f7961;continue;}break;}}function generateMAC(){var _0x14b82a=_0x31dd3d,_0x43de4e={'gNWNJ':_0x14b82a(0x12e)+_0x14b82a(0x145),'FpVqQ':function(_0x2367b5,_0x588ffa){return _0x2367b5(_0x588ffa);},'yqQiS':_0x14b82a(0x13e),'QJNYQ':function(_0x34ab40){return _0x34ab40();},'OOejv':_0x14b82a(0x16d)+'le','racbo':_0x14b82a(0x16b),'TBnjg':function(_0x3742f7,_0x3fdb16){return _0x3742f7<=_0x3fdb16;},'AJUjy':function(_0x492500,_0x27a71f){return _0x492500+_0x27a71f;},'WLCPO':function(_0x487c80,_0x1cea3e){return _0x487c80+_0x1cea3e;},'nNKcU':function(_0x64f24b,_0x4626e4){return _0x64f24b+_0x4626e4;},'lTVPc':_0x14b82a(0x14a),'ixsLg':_0x14b82a(0x1aa),'nMqNB':_0x14b82a(0x134),'vBAPA':function(_0x37553f,_0x220143){return _0x37553f<_0x220143;},'ubYux':function(_0x518f51,_0x3ce014){return _0x518f51(_0x3ce014);},'zwBrV':_0x14b82a(0x139)},_0x1ac39c=_0x43de4e[_0x14b82a(0x117)][_0x14b82a(0x105)]('|'),_0xc1c27b=0x3a4+0x124b+0x15ef*-0x1;while(!![]){switch(_0x1ac39c[_0xc1c27b++]){case'0':var _0x5b2017='';continue;case'1':var _0x13b809=_0x43de4e[_0x14b82a(0x195)]($,_0x43de4e[_0x14b82a(0x1a9)])[_0x14b82a(0x169)]();continue;case'2':_0x43de4e[_0x14b82a(0x1c1)](randomgen_s7_changeText);continue;case'3':_0x43de4e[_0x14b82a(0x195)]($,_0x43de4e[_0x14b82a(0x1a2)])[_0x14b82a(0x157)](_0x2fbaa6);continue;case'4':_0x43de4e[_0x14b82a(0x195)]($,_0x43de4e[_0x14b82a(0x118)])[_0x14b82a(0x169)](_0x5b2017[_0x14b82a(0x15a)]());continue;case'5':for(var _0x1b33bb=0x831+-0xcee*0x1+-0x25f*-0x2;_0x43de4e[_0x14b82a(0x12a)](_0x1b33bb,_0x13b809);_0x1b33bb++){var _0x14e762=_0x43de4e[_0x14b82a(0x1c1)](generateRandomMAC);_0x5b2017+=_0x43de4e[_0x14b82a(0x1ba)](_0x14e762,'\\x0a'),_0x2fbaa6+=_0x43de4e[_0x14b82a(0x1ba)](_0x43de4e[_0x14b82a(0x1ba)](_0x43de4e[_0x14b82a(0x136)](_0x43de4e[_0x14b82a(0x187)](_0x43de4e[_0x14b82a(0x109)],_0x14e762),_0x43de4e[_0x14b82a(0x1b3)]),randomgen_s7__buttonString),_0x43de4e[_0x14b82a(0x131)]);}continue;case'6':var _0x2fbaa6='';continue;case'7':if(_0x43de4e[_0x14b82a(0x151)](_0x13b809,-0x31*0x5e+0x1*0x1bb6+-0x9b7*0x1)){_0x43de4e[_0x14b82a(0x182)]($,_0x43de4e[_0x14b82a(0x118)])[_0x14b82a(0x169)](_0x43de4e[_0x14b82a(0x114)]);return;}continue;}break;}}function generateRandomMAC(){var _0x153676=_0x31dd3d,_0x39d9d1={'YrFdA':_0x153676(0x1a5)+_0x153676(0x10a),'zNTif':function(_0x32c454,_0x4aa724){return _0x32c454<_0x4aa724;},'FSrOb':function(_0x42ed4f,_0x43637){return _0x42ed4f*_0x43637;},'tTsmS':function(_0x2592d0,_0x462f28){return _0x2592d0!=_0x462f28;}},_0x3c69a9=_0x39d9d1[_0x153676(0x16f)],_0xe73a07='';for(var _0x18f1b3=0x1186+0x25a1*-0x1+0x141b;_0x39d9d1[_0x153676(0x10c)](_0x18f1b3,0x1744+-0x177d+0x3*0x15);_0x18f1b3++){_0xe73a07+=_0x3c69a9[_0x153676(0x172)](Math[_0x153676(0x110)](_0x39d9d1[_0x153676(0x1c2)](Math[_0x153676(0x138)](),-0x1d66+-0x12df+-0x3055*-0x1))),_0xe73a07+=_0x3c69a9[_0x153676(0x172)](Math[_0x153676(0x110)](_0x39d9d1[_0x153676(0x1c2)](Math[_0x153676(0x138)](),-0x918+-0xa3a+0x1*0x1362)));if(_0x39d9d1[_0x153676(0x15b)](_0x18f1b3,0x145d+-0x1946+0x4ee*0x1))_0xe73a07+=':';}return _0xe73a07;}generateMAC(),new ClipboardJS(_0x31dd3d(0x13f),{'text':function(_0x5b2945){var _0x1bc511=_0x31dd3d,_0x263a80={'dWNQb':function(_0x1c44bc,_0x2f40c1){return _0x1c44bc(_0x2f40c1);},'VbfZD':_0x1bc511(0x16b)};return _0x263a80[_0x1bc511(0x116)]($,_0x263a80[_0x1bc511(0x13d)])[_0x1bc511(0x169)]();}})['on'](_0x31dd3d(0x1cd),function(_0x29466f){var _0x4b25b3=_0x31dd3d,_0x24bd8e={'vroKH':function(_0x40ab7a,_0x4d13b1){return _0x40ab7a(_0x4d13b1);},'ursgC':_0x4b25b3(0x13f),'nRPGv':_0x4b25b3(0x120)+_0x4b25b3(0x19b)+_0x4b25b3(0x13a)+_0x4b25b3(0x1a8)+_0x4b25b3(0x17b)+_0x4b25b3(0x168),'zJiVo':_0x4b25b3(0x12b),'ETMjD':function(_0x3b7ac5,_0x2ace42,_0x4ed3f5){return _0x3b7ac5(_0x2ace42,_0x4ed3f5);}};_0x24bd8e[_0x4b25b3(0x154)]($,_0x24bd8e[_0x4b25b3(0x140)])[_0x4b25b3(0x157)](_0x24bd8e[_0x4b25b3(0x15d)]),_0x24bd8e[_0x4b25b3(0x132)](setTimeout,function(){var _0x15b07b=_0x4b25b3;_0x24bd8e[_0x15b07b(0x154)]($,_0x24bd8e[_0x15b07b(0x140)])[_0x15b07b(0x157)](_0x24bd8e[_0x15b07b(0x1ab)]);},-0x267*-0x2+0xd29+0x71*-0x17),_0x29466f[_0x4b25b3(0x13b)+_0x4b25b3(0x1bb)]();})['on'](_0x31dd3d(0x119),function(_0x5bd460){var _0x49a71a=_0x31dd3d,_0x3b74e8={'JGAyS':function(_0xcbea2d,_0x50bbdc){return _0xcbea2d(_0x50bbdc);},'bYpcs':_0x49a71a(0x1d4)};_0x3b74e8[_0x49a71a(0x1bd)](alert,_0x3b74e8[_0x49a71a(0x126)]);});\n"}]</script>
+
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

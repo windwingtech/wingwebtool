@@ -1,0 +1,4 @@
+{
+  "name": "JavaScript 运行器",
+  "description": "在浏览器中运行 JavaScript 代码片段，捕获 console 输出、返回值、异常与执行耗时，支持 await。"
+}

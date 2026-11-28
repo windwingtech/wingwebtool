@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投资复利计算器 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+ 
+
+<script src="assets/vendor/chart.umd.min-53101bf3.js"></script>
+
+<style>
+/* 核心布局 */
+.compound-card-container { border: 1px solid #e9ecef; border-radius: 8px; overflow: hidden; background: #fff; }
+.left-settings { background-color: #f8f9fa; border-right: 1px solid #e9ecef; padding: 2rem; }
+.right-results { background-color: #ffffff; padding: 2rem; min-height: 500px; }
+
+/* 控件样式 */
+.form-group label { font-weight: 600; color: #333; margin-bottom: 0.4rem; font-size: 0.85rem; }
+.input-group-text { font-size: 0.8rem; background: #f1f3f5; color: #495057; border-left: none; }
+.form-control-lg { border-right: none; }
+
+/* 结果面板 */
+.final-amount-box { 
+    background: linear-gradient(135deg, #e7f1ff 0%, #ffffff 100%); 
+    border-radius: 12px; padding: 20px; border: 1px solid #dee2e6; margin-bottom: 25px;
+}
+.final-amount { font-size: 2rem; font-weight: 800; color: #28a745; font-family: 'SFMono-Regular', Consolas, monospace; }
+.stat-box { padding: 12px 0; border-bottom: 1px dashed #eee; display: flex; justify-content: space-between; align-items: center; }
+.stat-label { color: #6c757d; font-size: 0.9rem; }
+.stat-val { font-weight: 600; color: #333; font-family: monospace; }
+
+/* 案例按钮样式 */
+.case-btn { font-size: 1rem; border-radius: 20px; transition: all 0.2s; margin-bottom: 8px; }
+.case-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+
+@media (max-width: 767.98px) {
+    .left-settings { border-right: none; border-bottom: 1px solid #e9ecef; }
+}
+</style>
+
+<div class="card  shadow-sm">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 text-primary font-weight-bold"><i class="fas fa-seedling mr-2"></i>投资复利计算器</h5>
+        <i class="fas fa-calculator text-muted"></i>
+    </div>
+    <div class="card-body p-0">
+        <div class="container-fluid compound-card-container">
+            <div class="row">
+                <div class="col-md-5 left-settings">
+                    <h6 class="text-uppercase text-muted font-weight-bold mb-2 py-2 border-bottom" style="font-size:1rem; letter-spacing: 1px;">
+                        <i class="fas fa-sliders-h mr-1"></i> 策略配置
+                    </h6>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-piggy-bank mr-1 text-secondary"></i> 初始本金</label>
+                        <div class="input-group input-group-lg">
+                            <input type="number" id="init-capital" class="form-control form-control-lg" value="10000" oninput="drawChart()">
+                            <div class="input-group-append"><span class="input-group-text">¥</span></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-hand-holding-usd mr-1 text-secondary"></i> 每月追加定投</label>
+                        <div class="input-group input-group-lg">
+                            <input type="number" id="monthly-invest" class="form-control form-control-lg" value="2000" oninput="drawChart()">
+                            <div class="input-group-append"><span class="input-group-text">¥</span></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-percentage mr-1 text-secondary"></i> 预期年化收益率</label>
+                        <div class="input-group input-group-lg">
+                            <input type="number" id="annual-rate" class="form-control form-control-lg" value="10" step="0.1" oninput="drawChart()">
+                            <div class="input-group-append"><span class="input-group-text">%</span></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar-alt mr-1 text-secondary"></i> 投资时长: <span id="years-val" class="text-primary font-weight-bold">20</span> 年</label>
+                        <input type="range" class="custom-range" id="invest-years" min="1" max="50" value="20" oninput="updateYears(this.value)">
+                    </div>
+
+                    <div class="mt-4">
+                        <label class="d-block text-muted  font-weight-bold mb-3"><i class="fas fa-history mr-1"></i> 参考历史指数</label>
+                        <div class="d-flex flex-wrap">
+                            <button class="btn btn-outline-dark btn-sm case-btn mr-2" onclick="fillCase(10)">
+                                <i class="fas fa-chart-area mr-1"></i>标普500 (10%)
+                            </button>
+                            <button class="btn btn-outline-dark btn-sm case-btn mr-2" onclick="fillCase(15)">
+                                <i class="fas fa-rocket mr-1"></i>纳指100 (15%)
+                            </button>
+                            <button class="btn btn-outline-dark btn-sm case-btn" onclick="fillCase(3.5)">
+                                <i class="fas fa-shield-alt mr-1"></i>稳健理财 (3.5%)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-7 right-results">
+                    <div class="final-amount-box text-center">
+                        <div class="stat-total-label text-muted small mb-1"><i class="fas fa-flag-checkered mr-1"></i> 到期预估总资产</div>
+                        <div class="final-amount" id="res-final">¥ 0.00</div>
+                    </div>
+
+                    <div style="height: 280px; position: relative;">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+
+                    <div class="mt-4">
+                        <div class="stat-box">
+                            <span class="stat-label"><i class="fas fa-wallet mr-2 text-muted"></i>累计投入本金</span>
+                            <span class="stat-val" id="res-principal">¥ 0.00</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label"><i class="fas fa-coins mr-2 text-warning"></i>累计复利收益</span>
+                            <span class="stat-val text-danger" id="res-interest">¥ 0.00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-light border mt-4 mb-0 py-2 small text-muted">
+                        <i class="fas fa-info-circle mr-2"></i>计算基于月度复利。历史表现不代表未来收益。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let myChart = null;
+
+    function updateYears(val) {
+        document.getElementById('years-val').innerText = val;
+        drawChart();
+    }
+
+    function fillCase(rate) {
+        document.getElementById('annual-rate').value = rate;
+        drawChart();
+    }
+
+    function calculateCompound() {
+        const p = parseFloat(document.getElementById('init-capital').value) || 0;
+        const pmT = parseFloat(document.getElementById('monthly-invest').value) || 0;
+        const r = (parseFloat(document.getElementById('annual-rate').value) || 0) / 100 / 12;
+        const years = parseInt(document.getElementById('invest-years').value);
+        const months = years * 12;
+
+        let total = p;
+        let labels = [];
+        let dataTotal = [];
+        let dataPrincipal = [];
+        let currentPrincipal = p;
+
+        for (let i = 0; i <= months; i++) {
+            if (i > 0) {
+                total = (total + pmT) * (1 + r);
+                currentPrincipal += pmT;
+            }
+            if (i % 12 === 0) {
+                labels.push(i / 12 + '年');
+                dataTotal.push(Math.round(total));
+                dataPrincipal.push(currentPrincipal);
+            }
+        }
+        return { labels, dataTotal, dataPrincipal, finalAmount: total, totalPrincipal: currentPrincipal };
+    }
+
+    function drawChart() {
+        const result = calculateCompound();
+        document.getElementById('res-final').innerText = '¥ ' + result.finalAmount.toLocaleString(undefined, {maximumFractionDigits: 0});
+        document.getElementById('res-principal').innerText = '¥ ' + result.totalPrincipal.toLocaleString();
+        document.getElementById('res-interest').innerText = '¥ ' + (result.finalAmount - result.totalPrincipal).toLocaleString(undefined, {maximumFractionDigits: 0});
+
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        if (myChart) myChart.destroy();
+
+        myChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: result.labels,
+                datasets: [{
+                    label: '总资产增长',
+                    data: result.dataTotal,
+                    borderColor: '#007bff',
+                    backgroundColor: 'rgba(0, 123, 255, 0.05)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 3,
+                    pointHoverRadius: 6
+                }, {
+                    label: '本金投入',
+                    data: result.dataPrincipal,
+                    borderColor: '#adb5bd',
+                    borderDash: [4, 4],
+                    fill: false,
+                    tension: 0,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 12 } } }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { 
+                        beginAtZero: true,
+                        ticks: {
+                            callback: value => value >= 10000 ? (value / 10000) + '万' : value
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    window.onload = drawChart;
+</script>
+
+
+</main>
+</body>
+</html>

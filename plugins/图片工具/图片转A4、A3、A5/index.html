@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图片转A4、A3、A5 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+
+ 
+
+<style>
+    .dropzone {
+        border: 2px dashed #ccc;
+        transition: all 0.3s ease;
+    }
+    .dropzone.active {
+        border-color: #007bff;
+        background-color: #f0f7ff;
+    }
+    .preview-container {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    .paper-preview {
+        background-color: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        position: relative;
+    }
+    .paper-preview::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1);
+        pointer-events: none;
+    }
+    .rotate-btn {
+        transition: all 0.3s ease;
+    }
+    .rotate-btn:hover {
+        transform: rotate(15deg);
+    }
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+                <div class="card">
+            <div class="card-header d-flex justify-content-start align-items-center">
+                <h4><i class="fas fa-laptop-code"></i> 图片转A4、A3、A5</h4>
+                
+            </div>
+            <div class="card-body">
+                <!--star-->
+                <div class="py-2">
+                   
+                    <div class="row">
+                        <!-- 上传区域 -->
+                        <div class="col-lg-4 mb-4">
+                            <div class="card shadow-sm no-print">
+                                <div class="card-body">
+                                    <h2 class="h5 text-dark mb-4 d-flex align-items-center">
+                                        <i class="fas fa-upload mr-2 text-primary"></i> 上传图片
+                                    </h2>
+                                    <div id="dropzone" class="dropzone rounded p-4 text-center mb-4">
+                                        <div>
+                                            <i class="fas fa-cloud-upload-alt text-primary mb-3" style="font-size:2rem;"></i>
+                                            <p class="text-secondary mb-2">拖拽图片到此处</p>
+                                            <p class="text-muted mb-3">或</p>
+                                            <label for="fileInput" class="btn btn-primary">选择文件</label>
+                                            <input type="file" id="fileInput" accept="image/*" class="d-none">
+                                        </div>
+                                    </div>
+                                    <h3 class="h6 text-dark mb-3 d-flex align-items-center" style="border-top: 1.5px solid #e3e6f0; padding-top: 12px;">
+                                        <i class="fas fa-file-alt mr-2 text-primary"></i> 纸张设置
+                                    </h3>
+                                    <div class="form-row mb-3">
+                                        <div class="form-group col-6">
+                                            <label class="small">纸张大小</label>
+                                            <select id="paperSize" class="form-control">
+                                                <option value="a4">A4 (210 × 297 毫米)</option>
+                                                <option value="a3">A3 (297 × 420 毫米)</option>
+                                                <option value="a5">A5 (148 × 210 毫米)</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-6">
+                                            <label class="small">方向</label>
+                                            <div class="btn-group btn-group-toggle d-flex" data-toggle="buttons">
+                                                <label id="portraitBtn" class="btn btn-outline-primary active flex-fill">
+                                                    <input type="radio" name="orientation" autocomplete="off" checked>
+                                                    <i class="fas fa-align-justify mr-1"></i> 纵向
+                                                </label>
+                                                <label id="landscapeBtn" class="btn btn-outline-secondary flex-fill">
+                                                    <input type="radio" name="orientation" autocomplete="off">
+                                                    <i class="fas fa-align-left mr-1"></i> 横向
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <label class="small">图片适应方式</label>
+                                        <select id="imageFit" class="form-control">
+                                            <option value="contain">适应（完整显示）</option>
+                                            <option value="cover">填充（铺满纸张）</option>
+                                            <option value="fill">拉伸（忽略比例）</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <div class="form-check">
+                                            <input type="checkbox" id="addMargin" class="form-check-input" checked>
+                                            <label class="form-check-label small" for="addMargin">添加白边（10毫米）</label>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex">
+                                        <button id="resetBtn" class="btn btn-light flex-fill mr-2">
+                                            <i class="fas fa-redo-alt mr-1"></i> 重置
+                                        </button>
+                                        <button id="downloadBtn" class="btn btn-primary flex-fill" disabled>
+                                            <i class="fas fa-file-pdf mr-1"></i> 导出PDF
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 预览区域 -->
+                        <div class="col-lg-8">
+                            <div class="card shadow-sm mb-4">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h2 class="h5 text-dark d-flex align-items-center mb-0">
+                                            <i class="fas fa-eye mr-2 text-primary"></i> 预览
+                                        </h2>
+                                        <div class="d-flex align-items-center">
+                                            <span id="currentSize" class="text-muted mr-2">A4 纵向</span>
+                                            <button id="rotateBtn" class="rotate-btn btn btn-light p-2 rounded-circle" title="旋转图片">
+                                                <i class="fas fa-redo-alt"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="previewContainer" class="preview-container bg-light rounded p-4 d-flex align-items-center justify-content-center shadow-sm" style="min-height:380px; border: 1px solid #e3e6f0;">
+                                        <div id="paperPreview" class="paper-preview bg-white position-relative rounded shadow" style="transition: box-shadow 0.3s; border: 1.5px solid #dee2e6;">
+                                            <div id="imageContainer" class="w-100 h-100 d-flex align-items-center justify-content-center overflow-hidden" style="min-height:320px;">
+                                                <p class="text-muted font-italic" style="font-size:1.1rem;">请上传图片以预览</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 text-muted d-flex align-items-center">
+                                        <i class="fas fa-info-circle mr-2 text-primary"></i>
+                                        <span>提示：预览区域显示所选纸张的实际比例</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- 帮助区域 -->
+                            <div class="card shadow-sm no-print">
+                                <div class="card-body">
+                                    <h3 class="h6 text-dark mb-3 d-flex align-items-center">
+                                        <i class="fas fa-question-circle mr-2 text-primary"></i> 使用说明
+                                    </h3>
+                                    <ul class="list-unstyled text-muted mb-0">
+                                        <li class="d-flex align-items-start mb-2">
+                                            <i class="fas fa-check-circle text-success mr-2 mt-1"></i>
+                                            <span>拖拽图片或点击“选择文件”上传图片</span>
+                                        </li>
+                                        <li class="d-flex align-items-start mb-2">
+                                            <i class="fas fa-check-circle text-success mr-2 mt-1"></i>
+                                            <span>选择纸张大小（A3、A4、A5）和方向</span>
+                                        </li>
+                                        <li class="d-flex align-items-start mb-2">
+                                            <i class="fas fa-check-circle text-success mr-2 mt-1"></i>
+                                            <span>如有需要可调整图片适应方式</span>
+                                        </li>
+                                        <li class="d-flex align-items-start mb-2">
+                                            <i class="fas fa-check-circle text-success mr-2 mt-1"></i>
+                                            <span>点击“导出PDF”下载转换后的文档</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!--end-->
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12 mt-2">
+        <div id="about" class="card">
+            <div class="card-header"><h3>概述</h3></div> 
+            <div class="card-body">
+                <p>A3、A4、A5是国际标准 ISO 216 中定义的纸张尺寸，属于 A 系列纸张。</p><p>其特点是：</p>
+
+	<ul>
+<li><p>
+<strong>长宽比一致：</strong>所有A系列纸张的长宽比为√2:1（约1.414:1），对折后尺寸比例不变。</p></li>
+	<li>
+<p>
+<strong>递进关系：</strong>每升高一个编号（如A4→A3），纸张面积扩大一倍；每降低一个编号（如A4→A5），面积缩小一半。</p></li></ul>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-striped"><thead><tr><th>类型</th><th>尺寸（毫米）</th><th>尺寸（英寸）</th><th>相当于</th></tr></thead><tbody><tr><td>A3</td><td>297×420</td><td>11.7×16.5</td><td>2张A4</td></tr><tr><td>A4</td><td>210×297</td><td>8.3×11.7</td><td>标准打印纸</td></tr><tr><td>A5</td><td>148×210</td><td>5.8×8.3</td><td>半张A4</td></tr></tbody></table>
+</div>
+<p><img decoding="async" class="img-fluid " src="assets/vendor/A_all-96a228be.png"></p>
+
+<h4><strong>常见用途</strong></h4>
+    <ul>
+        <li>
+            <p><strong>A3</strong>：</p>
+            <ul>
+                <li>
+                    <p>海报、工程制图、设计草图、小型展板。</p>
+                </li>
+                <li>
+                    <p>需大幅面展示的表格或图表（如Excel横向打印）。</p>
+                </li>
+            </ul>
+        </li>
+        <li>
+            <p><strong>A4</strong>：</p>
+            <ul>
+                <li>
+                    <p><strong>最常用的办公/学习纸张</strong>，适用于打印文档、合同、简历、作业等。</p>
+                </li>
+                <li>
+                    <p>打印机默认纸张尺寸，多数书籍、杂志的内页尺寸。</p>
+                </li>
+            </ul>
+        </li>
+        <li>
+            <p><strong>A5</strong>：</p>
+            <ul>
+                <li>
+                    <p>笔记本、日记本、手册（如旅行手账）。</p>
+                </li>
+                <li>
+                    <p>传单、折页、小说或口袋书的尺寸。</p>
+                </li>
+            </ul>
+        </li>
+    </ul>
+    <h4><strong>其他注意事项</strong></h4>
+    <ul>
+        <li>
+            <p><strong>打印设置</strong>：在打印机中选择正确的纸张尺寸（如A3需支持大幅面打印机）。</p>
+        </li>
+        <li>
+            <p><strong>设计适配</strong>：制作海报或手册时，需按实际尺寸调整分辨率（A3建议300dpi以上）。</p>
+        </li>
+        <li>
+            <p><strong>全球通用性</strong>：A系列是除北美外的主流标准（北美常用Letter、Legal尺寸）。</p>
+        </li>
+    </ul>            </div>
+        </div>
+    </div>
+</div>
+<script src="assets/vendor/jspdf.umd.min-7e6ca981.js"></script>
+<script src="assets/vendor/html2canvas.min-c9503db8.js"></script>
+ <script>
+    // 初始化变量
+    let currentImage = null;
+    let currentOrientation = 'portrait';
+    let currentPaperSize = 'a4';
+    let currentImageFit = 'contain';
+    let currentImageElement = null;
+
+    // 纸张尺寸（毫米，纵向）
+    const paperDimensions = {
+        a3: { width: 297, height: 420 },
+        a4: { width: 210, height: 297 },
+        a5: { width: 148, height: 210 }
+    };
+
+    // DOM 元素
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const paperSizeSelect = document.getElementById('paperSize');
+    const portraitBtn = document.getElementById('portraitBtn');
+    const landscapeBtn = document.getElementById('landscapeBtn');
+    const imageFitSelect = document.getElementById('imageFit');
+    const addMarginCheckbox = document.getElementById('addMargin');
+    const resetBtn = document.getElementById('resetBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const previewContainer = document.getElementById('previewContainer');
+    const paperPreview = document.getElementById('paperPreview');
+    const imageContainer = document.getElementById('imageContainer');
+    const rotateBtn = document.getElementById('rotateBtn');
+    const currentSizeLabel = document.getElementById('currentSize');
+
+    // 拖拽上传
+    dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('active');
+    });
+    dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('active');
+    });
+    dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('active');
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            handleFileUpload(e.dataTransfer.files[0]);
+        }
+    });
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length) {
+            handleFileUpload(fileInput.files[0]);
+        }
+    });
+
+    paperSizeSelect.addEventListener('change', updatePreview);
+    portraitBtn.addEventListener('click', () => setOrientation('portrait'));
+    landscapeBtn.addEventListener('click', () => setOrientation('landscape'));
+    imageFitSelect.addEventListener('change', updatePreview);
+    addMarginCheckbox.addEventListener('change', updatePreview);
+    resetBtn.addEventListener('click', resetAll);
+    downloadBtn.addEventListener('click', generatePDF);
+    rotateBtn.addEventListener('click', rotateImage);
+
+    function handleFileUpload(file) {
+        if (!file.type.match('image.*')) {
+            alert('请上传图片文件');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            currentImage = e.target.result;
+            if (currentImageElement) {
+                imageContainer.removeChild(currentImageElement);
+            }
+            currentImageElement = new Image();
+            currentImageElement.src = currentImage;
+            currentImageElement.classList.add('img-fluid');
+            currentImageElement.style.maxWidth = '100%';
+            currentImageElement.style.maxHeight = '100%';
+            currentImageElement.onload = () => {
+                imageContainer.innerHTML = '';
+                imageContainer.appendChild(currentImageElement);
+                updatePreview();
+                downloadBtn.disabled = false;
+            };
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function setOrientation(orientation) {
+        currentOrientation = orientation;
+        if (orientation === 'portrait') {
+            portraitBtn.classList.add('btn-outline-primary', 'active');
+            portraitBtn.classList.remove('btn-outline-secondary');
+            landscapeBtn.classList.remove('btn-outline-primary', 'active');
+            landscapeBtn.classList.add('btn-outline-secondary');
+        } else {
+            landscapeBtn.classList.add('btn-outline-primary', 'active');
+            landscapeBtn.classList.remove('btn-outline-secondary');
+            portraitBtn.classList.remove('btn-outline-primary', 'active');
+            portraitBtn.classList.add('btn-outline-secondary');
+        }
+        updatePreview();
+    }
+
+    function updatePreview() {
+        if (!currentImage) return;
+        currentPaperSize = paperSizeSelect.value;
+        currentImageFit = imageFitSelect.value;
+        const addMargin = addMarginCheckbox.checked;
+        const sizeNames = { a3: 'A3', a4: 'A4', a5: 'A5' };
+        currentSizeLabel.textContent = `${sizeNames[currentPaperSize]} ${currentOrientation === 'portrait' ? '纵向' : '横向'}`;
+        let width, height;
+        if (currentOrientation === 'portrait') {
+            width = paperDimensions[currentPaperSize].width;
+            height = paperDimensions[currentPaperSize].height;
+        } else {
+            width = paperDimensions[currentPaperSize].height;
+            height = paperDimensions[currentPaperSize].width;
+        }
+        const margin = addMargin ? 10 : 0;
+        const totalWidth = width + (margin * 2);
+        const totalHeight = height + (margin * 2);
+        const scaleFactor = Math.min(
+            previewContainer.clientWidth * 0.9 / totalWidth,
+            previewContainer.clientHeight * 0.9 / totalHeight
+        );
+        paperPreview.style.width = `${totalWidth * scaleFactor}px`;
+        paperPreview.style.height = `${totalHeight * scaleFactor}px`;
+        imageContainer.style.width = `${width * scaleFactor}px`;
+        imageContainer.style.height = `${height * scaleFactor}px`;
+        imageContainer.style.padding = `${margin * scaleFactor}px`;
+        imageContainer.style.margin = '';
+        if (currentImageFit === 'contain') {
+            currentImageElement.style.objectFit = 'contain';
+            currentImageElement.style.width = '100%';
+            currentImageElement.style.height = '100%';
+        } else if (currentImageFit === 'cover') {
+            currentImageElement.style.objectFit = 'cover';
+            currentImageElement.style.width = '100%';
+            currentImageElement.style.height = '100%';
+        } else {
+            currentImageElement.style.objectFit = 'fill';
+            currentImageElement.style.width = '100%';
+            currentImageElement.style.height = '100%';
+        }
+    }
+
+    function rotateImage() {
+        if (!currentImageElement) return;
+        const currentRotation = parseInt(currentImageElement.style.transform.replace('rotate(', '').replace('deg)', '')) || 0;
+        const newRotation = (currentRotation + 90) % 360;
+        currentImageElement.style.transform = `rotate(${newRotation}deg)`;
+    }
+
+    function resetAll() {
+        paperSizeSelect.value = 'a4';
+        imageFitSelect.value = 'contain';
+        addMarginCheckbox.checked = true;
+        setOrientation('portrait');
+        if (currentImageElement) {
+            currentImageElement.style.transform = '';
+            imageContainer.innerHTML = '<p class="text-muted font-italic">请上传图片以预览</p>';
+            currentImageElement = null;
+        }
+        currentImage = null;
+        downloadBtn.disabled = true;
+        updatePreview();
+    }
+
+    async function generatePDF() {
+        if (!currentImage) return;
+        downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> 处理中...';
+        downloadBtn.disabled = true;
+        let width = paperDimensions[currentPaperSize].width;
+        let height = paperDimensions[currentPaperSize].height;
+        if (currentOrientation === 'landscape') {
+            [width, height] = [height, width];
+        }
+        const margin = addMarginCheckbox.checked ? 10 : 0;
+        const contentWidth = width - margin * 2;
+        const contentHeight = height - margin * 2;
+        const img = new Image();
+        img.src = currentImage;
+        await new Promise(resolve => { img.onload = resolve; });
+        let drawWidth = contentWidth, drawHeight = contentHeight, dx = margin, dy = margin;
+        const imgAspect = img.width / img.height;
+        const paperAspect = contentWidth / contentHeight;
+        if (currentImageFit === 'contain') {
+            if (imgAspect > paperAspect) {
+                drawWidth = contentWidth;
+                drawHeight = contentWidth / imgAspect;
+                dy = margin + (contentHeight - drawHeight) / 2;
+            } else {
+                drawHeight = contentHeight;
+                drawWidth = contentHeight * imgAspect;
+                dx = margin + (contentWidth - drawWidth) / 2;
+            }
+        } else if (currentImageFit === 'cover') {
+            if (imgAspect > paperAspect) {
+                drawHeight = contentHeight;
+                drawWidth = contentHeight * imgAspect;
+                dx = margin - (drawWidth - contentWidth) / 2;
+            } else {
+                drawWidth = contentWidth;
+                drawHeight = contentWidth / imgAspect;
+                dy = margin - (drawHeight - contentHeight) / 2;
+            }
+        } else {
+            drawWidth = contentWidth;
+            drawHeight = contentHeight;
+            dx = margin;
+            dy = margin;
+        }
+        const dpi = 300;
+        const pxWidth = Math.round(width / 25.4 * dpi);
+        const pxHeight = Math.round(height / 25.4 * dpi);
+        const pxDrawWidth = Math.round(drawWidth / 25.4 * dpi);
+        const pxDrawHeight = Math.round(drawHeight / 25.4 * dpi);
+        const pxDx = Math.round(dx / 25.4 * dpi);
+        const pxDy = Math.round(dy / 25.4 * dpi);
+        const canvas = document.createElement('canvas');
+        canvas.width = pxWidth;
+        canvas.height = pxHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, pxWidth, pxHeight);
+        ctx.drawImage(img, pxDx, pxDy, pxDrawWidth, pxDrawHeight);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+            orientation: currentOrientation,
+            unit: 'mm',
+            format: [width, height]
+        });
+        const imgData = canvas.toDataURL('image/jpeg', 1.0);
+        pdf.addImage(imgData, 'JPEG', 0, 0, width, height, undefined, 'FAST');
+        pdf.save(`转换_${currentPaperSize}_${currentOrientation}.pdf`);
+        downloadBtn.innerHTML = '<i class="fa fa-file-pdf-o mr-1"></i> 导出PDF';
+        downloadBtn.disabled = false;
+    }
+
+    setOrientation('portrait');
+</script>
+
+
+
+</main>
+</body>
+</html>

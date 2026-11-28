@@ -1,0 +1,1119 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base64 工具 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 极简版 */
+#pane-2-base64 {
+      --bg: #0a0d14; --panel: #131824; --panel-2: #0e131d; --border: #242c3c;
+      --text: #e9edf6; --dim: #9aa5bd; --faint: #69738a;
+      --accent: #7c8cff; --accent-2: #5eead4; --on-accent: #0b1020;
+      --danger: #fb7185; --ok: #34d399;
+      color-scheme: dark;
+    }
+html[data-theme="light"] #pane-2-base64 {
+      --bg: #f4f6fb; --panel: #ffffff; --panel-2: #f7f9fd; --border: #e2e8f2;
+      --text: #161b26; --dim: #5b6579; --faint: #8a94a8;
+      --accent: #5563ef; --accent-2: #0d9488; --on-accent: #ffffff;
+      --danger: #dc2626; --ok: #059669;
+      color-scheme: light;
+    }
+:where(#pane-2-base64) * { box-sizing: border-box; }
+#pane-2-base64 {
+      margin: 0; min-height: 100vh; padding: 32px 20px 48px;
+      background: var(--bg); color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+:where(#pane-2-base64) .wrap { max-width: none; margin: 0 auto; }
+:where(#pane-2-base64) .back { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; text-decoration: none; }
+:where(#pane-2-base64) .back:hover { color: var(--text); }
+:where(#pane-2-base64) header { margin: 18px 0 22px; }
+:where(#pane-2-base64) h1 { margin: 0 0 6px; font-size: 26px; }
+:where(#pane-2-base64) .lead { margin: 0; color: var(--dim); font-size: 14px; }
+:where(#pane-2-base64) .panel { padding: 18px; margin-top: 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; }
+:where(#pane-2-base64) .field + .field { margin-top: 16px; }
+:where(#pane-2-base64) .label { margin-bottom: 8px; color: var(--faint); font-size: 12px; }
+:where(#pane-2-base64) textarea,
+:where(#pane-2-base64) select {
+      width: 100%; padding: 13px 14px; color: var(--text); background: var(--panel-2);
+      border: 1px solid var(--border); border-radius: 10px; font: inherit; font-size: 13px;
+      line-height: 1.65; outline: none; resize: vertical;
+    }
+:where(#pane-2-base64) textarea { min-height: 140px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+:where(#pane-2-base64) textarea:focus,
+:where(#pane-2-base64) select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+:where(#pane-2-base64) select { width: auto; padding: 9px 12px; cursor: pointer; }
+:where(#pane-2-base64) .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+:where(#pane-2-base64) .toolbar .spacer { flex: 1; }
+:where(#pane-2-base64) .check { display: inline-flex; align-items: center; gap: 7px; color: var(--dim); font-size: 13px; cursor: pointer; }
+:where(#pane-2-base64) .check input { accent-color: var(--accent); cursor: pointer; }
+:where(#pane-2-base64) .btn {
+      padding: 9px 16px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--panel-2); color: var(--text); font: inherit; font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: 0.18s;
+    }
+:where(#pane-2-base64) .btn:hover { border-color: var(--accent); color: var(--accent); }
+:where(#pane-2-base64) .btn.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+:where(#pane-2-base64) .btn.primary:hover { color: var(--on-accent); filter: brightness(1.08); }
+:where(#pane-2-base64) .status { min-height: 20px; margin-top: 12px; color: var(--dim); font-size: 13px; }
+:where(#pane-2-base64) .status.error { color: var(--danger); }
+:where(#pane-2-base64) .status.ok { color: var(--ok); }
+/* 高级编解码 */
+:where(#pane-3-base64) .nav-tabs {
+    background: #f8f9fa
+}
+:where(#pane-3-base64) .nav-tabs .nav-link {
+    border: none;
+    color: #6c757d;
+    font-weight: 500;
+    padding: 15px 20px;
+    font-size: 1em;
+    transition: all 0.3s ease
+}
+:where(#pane-3-base64) .nav-tabs .nav-link.active {
+    border-bottom: 2px solid rgb(75, 81, 104)
+}
+:where(#pane-3-base64) .nav-tabs .nav-link:hover:not(.active) {
+    background: #e9ecef
+}
+:where(#pane-3-base64) .tab-content {
+    padding: 30px 0
+}
+:where(#pane-3-base64) .tab-pane {
+    animation: fadeIn 0.3s ease
+}
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px)
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0)
+    }
+}
+:where(#pane-3-base64) .textarea-container {
+    position: relative
+}
+:where(#pane-3-base64) .char-count {
+    position: absolute;
+    bottom: 10px;
+    right: 15px;
+    font-size: 12px;
+    color: #6c757d;
+    background: #f8f9fa;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 1em;
+    font-weight: bold
+}
+:where(#pane-3-base64) .file-input-label {
+    display: block;
+    padding: 15px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center
+}
+:where(#pane-3-base64) .file-input-label:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2)
+}
+:where(#pane-3-base64) .file-input-label.dragover {
+    background: rgba(79, 172, 254, 0.1);
+    color: #4facfe
+}
+:where(#pane-3-base64) .file-info {
+    margin: 15px 0;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 4px;
+    border-left: 4px solid #325d88
+}
+:where(#pane-3-base64) .preview-container {
+    margin-top: 20px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    border: 1px solid #e9ecef
+}
+:where(#pane-3-base64) .preview-container img {
+    max-width: 100%;
+    max-height: 300px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1)
+}
+:where(#pane-3-base64) .stat-item {
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    text-align: center
+}
+:where(#pane-3-base64) .stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #325d88;
+    margin-bottom: 5px
+}
+:where(#pane-3-base64) .stat-label {
+    color: #6c757d;
+    font-size: 14px
+}
+@media (max-width:768px) {
+:where(#pane-3-base64) .nav-tabs .nav-link {
+        padding: 10px;
+        font-size: 14px
+    }
+}
+/* 图片转 Base64 */
+:where(#pane-4-base64) #base64-buttons-container {  
+	margin:0 auto;
+	width:80%;
+	height:auto;
+}
+:where(#pane-4-base64) .editorMain {
+      margin:4% auto 2% auto;
+      width:80%;
+      height:60%;
+      border:2px dashed #333;
+      border-radius:10px;
+      -webkit-border-radius:10px;
+      text-align:center;
+      padding:30px 0 80px 0;
+      text-align:center;
+      cursor:pointer;
+}
+:where(#pane-4-base64) .fileInputStyle {
+      position:absolute;
+      left:-9999px;
+      top:-9999px;
+      z-index:-9999;
+}
+/* 深色补丁 · 文本编解码 */
+
+/* 深色补丁 · 高级编解码 */
+html[data-theme="dark"] #pane-3-base64 .nav-tabs {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-base64 .nav-tabs .nav-link {color:var(--dim)!important}
+html[data-theme="dark"] #pane-3-base64 .nav-tabs .nav-link:hover:not(.active) {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-base64 .char-count {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-base64 .file-info {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-base64 .preview-container {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-base64 .stat-label {color:var(--dim)!important}
+/* 深色补丁 · 图片转 Base64 */
+
+</style>
+<!-- CodeMirror 5.65.16 本地资源 -->
+<link rel="stylesheet" href="assets/vendor/codemirror/lib/codemirror.css">
+<script src="assets/vendor/codemirror/lib/codemirror.js"></script>
+<script src="assets/vendor/codemirror/mode/xml/xml.js"></script>
+<script src="assets/vendor/codemirror/mode/javascript/javascript.js"></script>
+<script src="assets/vendor/codemirror/mode/css/css.js"></script>
+<script src="assets/vendor/codemirror/mode/htmlmixed/htmlmixed.js"></script>
+<script src="assets/vendor/codemirror/mode/sql/sql.js"></script>
+<script src="assets/vendor/codemirror/mode/stex/stex.js"></script>
+<script src="assets/vendor/codemirror/addon/edit/matchbrackets.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>Base64 工具</h1>
+    <p class="tb-lead">文本与图片的 Base64 编解码，支持 URL 安全字符集、文件转码与一键复制。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-base64">文本编解码</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-base64">极简版</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-3-base64">高级编解码</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-4-base64">图片转 Base64</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-base64" data-slug="base64-s1" role="tabpanel">
+
+
+<div class="row">
+
+	<div class="col-md-12">
+		<div class="card">
+						<div class="card-header d-flex align-items-center justify-content-between flex-wrap">
+				<div class="d-flex align-items-center flex-wrap">
+					<button type="button" class="btn btn-outline-primary mr-2" id="submitBTN"><i class="fa fa-compress"></i> 编码</button>
+					<button type="button" class="btn btn-outline-dark mr-2" id="submitBTN2"><i class="fa fa-expand"></i> 解码</button>
+					<button type="button" class="btn btn-warning mr-2" id="copycode"><i class="fa fa-copy"></i> 复制</button>
+					<button type="button" class="btn btn-danger mr-2" onclick="javascript:clearAll()"><i class="fas fa-eraser"></i> 清空</button>
+					
+				</div>
+				<div class="d-flex align-items-center">
+											<img src="assets/vendor/45920-07c11be7.png" style="width:32px;height:32px;object-fit:cover;margin-right:10px;border-radius:4px;">
+										<label class="mb-0" style="font-size: 16px; font-weight: bold;">
+						Base64 编码/解码					</label>
+				</div>
+			</div>
+			<div class="card-body">
+				<form role="form" id="compiler-form">
+					<div class="form-group">
+						<div class="row">
+							<div class="col-md-6">
+								<textarea class="form-control" id="code" name="code" rows="10">runoob</textarea>
+							</div>
+							<div class="col-md-6">
+								<textarea placeholder="运行结果……" class="form-control" id="compiler-textarea-result" rows="10">cnVub29i</textarea>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<div class="col-md-12 mt-2">
+		<div id="base641__about" class="card">
+			<div class="card-header"><h3>概述</h3></div>
+			<div class="card-body">
+				<h2>Base64 编码说明</h2>
+
+<p><strong>Base64</strong> 是一种基于 64 个可打印字符来表示二进制数据的表示方法，由于 2^6=64，所以每 6 个比特为一个单元，对应某个可打印字符。
+
+</p><p><strong>Base64</strong> 常用于在通常处理文本数据的场合，表示、传输、存储一些二进制数据，包括 MIME 的电子邮件及 XML 的一些复杂数据。</p>
+<p><strong>Base64</strong> 编码要求把 3 个 8 位字节（3*8=24）转化为 4 个 6 位的字节（4*6=24），之后在 6 位的前面补两个 0，形成 8 位一个字节的形式。 如果剩下的字符不足 3 个字节，则用 0 填充，输出字符使用 <strong>=</strong>，因此编码后输出的文本末尾可能会出现 1 或 2 个 =。</p><p>为了保证所输出的编码位可读字符，<strong>Base64</strong> 制定了一个编码表，以便进行统一转换。编码表的大小为 <strong>2^6=64</strong>，这也是 <strong>Base64</strong> 名称的由来。</p>
+<p>
+在 <strong>Base64</strong> 中的可打印字符包括字母 <strong>A-Z</strong>、<strong>a-z</strong>、数字<strong> 0-9</strong>，这样共有 62 个字符，此外两个可打印符号在不同的系统中而不同。</p>
+<p>
+以下是 Base64 编码的基本步骤：</p>
+
+<ul><li>将数据划分为 3 个字节一组（24位）。</li><li>将每个字节转换为 8 位二进制形式。</li><li>将 24 位数据按照 6 位一组进行划分，得到 4 个 6 位的组。</li><li>将每个 6 位的组转换为对应的 Base64 字符。</li><li>如果数据不足 3 字节，进行填充。</li><li>将所有转换后的 Base64 字符连接起来，形成最终的编码结果。</li></ul>
+<p>解码 Base64 编码的过程与编码相反，将每个 Base64 字符转换为对应的6位二进制值，然后将这些 6 位值组合成原始的二进制数据。</p>
+<p>
+Base64 编码具有以下特点：</p>
+
+<ul><li>编码后的数据长度总是比原始数据长约 1/3。</li><li>编码后的数据可以包含 A-Z、a-z、0-9 和两个额外字符的任意组合。</li><li>Base64 编码是一种可逆的编码方式，可以通过解码还原原始数据。</li></ul>
+<h3>
+Base64 编码表</h3>
+<table class="table font-weight-bold text-primary table-bordered table-striped">
+<tbody><tr>
+<th class="table-secondary">码值</th>
+<th class="table-secondary">字符</th>
+<td rowspan="18">&nbsp;</td>
+<th class="table-secondary" scope="col">码值</th>
+<th class="table-secondary" scope="col">字符</th>
+<td rowspan="18">&nbsp;</td>
+<th  class="table-secondary" scope="col">码值</th>
+<th class="table-secondary" scope="col">字符</th>
+<td rowspan="18">&nbsp;</td>
+<th class="table-secondary" scope="col">码值</th>
+<th class="table-secondary" scope="col">字符</th>
+</tr>
+<tr>
+<td>0</td>
+<td>A</td>
+<td>16</td>
+<td>Q</td>
+<td>32</td>
+<td>g</td>
+<td>48</td>
+<td>w</td>
+</tr>
+<tr>
+<td>1</td>
+<td>B</td>
+<td>17</td>
+<td>R</td>
+<td>33</td>
+<td>h</td>
+<td>49</td>
+<td>x</td>
+</tr>
+<tr>
+<td>2</td>
+<td>C</td>
+<td>18</td>
+<td>S</td>
+<td>34</td>
+<td>i</td>
+<td>50</td>
+<td>y</td>
+</tr>
+<tr>
+<td>3</td>
+<td>D</td>
+<td>19</td>
+<td>T</td>
+<td>35</td>
+<td>j</td>
+<td>51</td>
+<td>z</td>
+</tr>
+<tr>
+<td>4</td>
+<td>E</td>
+<td>20</td>
+<td>U</td>
+<td>36</td>
+<td>k</td>
+<td>52</td>
+<td>0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>F</td>
+<td>21</td>
+<td>V</td>
+<td>37</td>
+<td>l</td>
+<td>53</td>
+<td>1</td>
+</tr>
+<tr>
+<td>6</td>
+<td>G</td>
+<td>22</td>
+<td>W</td>
+<td>38</td>
+<td>m</td>
+<td>54</td>
+<td>2</td>
+</tr>
+<tr>
+<td>7</td>
+<td>H</td>
+<td>23</td>
+<td>X</td>
+<td>39</td>
+<td>n</td>
+<td>55</td>
+<td>3</td>
+</tr>
+<tr>
+<td>8</td>
+<td>I</td>
+<td>24</td>
+<td>Y</td>
+<td>40</td>
+<td>o</td>
+<td>56</td>
+<td>4</td>
+</tr>
+<tr>
+<td>9</td>
+<td>J</td>
+<td>25</td>
+<td>Z</td>
+<td>41</td>
+<td>p</td>
+<td>57</td>
+<td>5</td>
+</tr>
+<tr>
+<td>10</td>
+<td>K</td>
+<td>26</td>
+<td>a</td>
+<td>42</td>
+<td>q</td>
+<td>58</td>
+<td>6</td>
+</tr>
+<tr>
+<td>11</td>
+<td>L</td>
+<td>27</td>
+<td>b</td>
+<td>43</td>
+<td>r</td>
+<td>59</td>
+<td>7</td>
+</tr>
+<tr>
+<td>12</td>
+<td>M</td>
+<td>28</td>
+<td>c</td>
+<td>44</td>
+<td>s</td>
+<td>60</td>
+<td>8</td>
+</tr>
+<tr>
+<td>13</td>
+<td>N</td>
+<td>29</td>
+<td>d</td>
+<td>45</td>
+<td>t</td>
+<td>61</td>
+<td>9</td>
+</tr>
+<tr>
+<td>14</td>
+<td>O</td>
+<td>30</td>
+<td>e</td>
+<td>46</td>
+<td>u</td>
+<td>62</td>
+<td>+</td>
+</tr>
+<tr>
+<td>15</td>
+<td>P</td>
+<td>31</td>
+<td>f</td>
+<td>47</td>
+<td>v</td>
+<td>63</td>
+<td>/</td>
+</tr>
+</tbody></table>
+
+<p>举例来说，一段引用自托马斯·霍布斯《利维坦》的文本：</p>
+
+
+<blockquote class="blockquote"><p>Man is distinguished, not only by his reason, but by this singular passion from other animals, which is a lust of the mind, that by a perseverance of delight in the continued and indefatigable generation of knowledge, exceeds the short vehemence of any carnal pleasure.</p></blockquote>
+
+<p>使用 Base64 编码之后变成：</p>
+
+<pre>TWFuIGlzIGRpc3Rpbmd1aXNoZWQsIG5vdCBvbmx5IGJ5IGhpcyByZWFzb24sIGJ1dCBieSB0aGlzIHNpbmd1bGFyIHBhc3Npb24gZnJvbSBvdGhlciBhbmltYWxzLCB3aGljaCBpcyBhIGx1c3Qgb2YgdGhlIG1pbmQsIHRoYXQgYnkgYSBwZXJzZXZlcmFuY2Ugb2YgZGVsaWdodCBpbiB0aGUgY29udGludWVkIGFuZCBpbmRlZmF0aWdhYmxlIGdlbmVyYXRpb24gb2Yga25vd2xlZGdlLCBleGNlZWRzIHRoZSBzaG9ydCB2ZWhlbWVuY2Ugb2YgYW55IGNhcm5hbCBwbGVhc3VyZS4=</pre>
+
+<p>编码 “Man” 的结果为 <strong>TWFu</strong>，转换过程如下：</p>
+
+<table class="table table table-bordered table-striped font-weight-bold">
+
+<tbody><tr>
+<th scope="row" class="table-secondary">文本
+</th>
+<td colspan="8" align="center"><b>M</b>
+</td>
+<td colspan="8" align="center"><b>a</b>
+</td>
+<td colspan="8" align="center"><b>n</b>
+</td></tr>
+<tr>
+<th class="table-secondary" scope="row">ASCII 编码
+</th>
+<td colspan="8" align="center">77
+</td>
+<td colspan="8" align="center">97
+</td>
+<td colspan="8" align="center">110
+</td></tr>
+<tr>
+<th scope="row" class="table-secondary">二进制位
+</th>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0
+</td></tr>
+<tr>
+<th scope="row" class="table-secondary">索引
+</th>
+<td colspan="6" align="center">19
+</td>
+<td colspan="6" align="center">22
+</td>
+<td colspan="6" align="center">5
+</td>
+<td colspan="6" align="center">46
+</td></tr>
+<tr>
+<th scope="row" class="table-secondary">Base64 编码
+</th>
+<td colspan="6" align="center"><b>T</b>
+</td>
+<td colspan="6" align="center"><b>W</b>
+</td>
+<td colspan="6" align="center"><b>F</b>
+</td>
+<td colspan="6" align="center"><b>u</b>
+</td></tr></tbody></table>			</div>
+		</div>
+	</div>
+
+</div>
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-base64" data-slug="base64-s2" role="tabpanel">
+
+  <div class="wrap">
+    
+    
+
+    <div class="panel">
+      <div class="field">
+        <div class="label">原文</div>
+        <textarea id="source" spellcheck="false" placeholder="输入待编码的文本，或粘贴待解码的 Base64 字符串…"></textarea>
+      </div>
+
+      <div class="toolbar">
+        <select id="mode" aria-label="转换方式">
+          <option value="encode">编码：文本 → Base64</option>
+          <option value="decode">解码：Base64 → 文本</option>
+        </select>
+        <label class="check"><input id="url-safe" type="checkbox"> URL 安全</label>
+        <button class="btn primary" type="button" id="run">转换</button>
+        <button class="btn" type="button" id="swap">交换结果</button>
+        <button class="btn" type="button" id="copy">复制结果</button>
+        <span class="spacer"></span>
+        <button class="btn" type="button" id="clear">清空</button>
+      </div>
+
+      <div class="field" style="margin-top:16px">
+        <div class="label">结果</div>
+        <textarea id="result" readonly placeholder="转换结果会显示在这里"></textarea>
+      </div>
+
+      <div id="status" class="status" role="status"></div>
+    </div>
+  </div>
+
+  
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-3-base64" data-slug="base64-s3" role="tabpanel">
+
+ 
+
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+                        <div class="card-header d-flex justify-content-start align-items-center">
+                <h4><i class="fas fa-exchange-alt mr-2"></i>在线 base64 编码解码器</h4>
+                
+            </div>
+            <div class="card-body">
+                <ul class="nav nav-tabs border w-100" id="myTab" role="tablist" style="width:100%;">
+                    <li class="nav-item flex-fill text-center" style="width:25%;">
+                        <a class="nav-link active" id="text-tab" data-toggle="tab" href="#text" role="tab" aria-controls="text" aria-selected="true">
+                            <i class="fas fa-file-alt mr-1"></i>文本编码
+                        </a>
+                    </li>
+                    <li class="nav-item flex-fill text-center" style="width:25%;">
+                        <a class="nav-link" id="file-tab" data-toggle="tab" href="#file" role="tab" aria-controls="file" aria-selected="false">
+                            <i class="fas fa-file mr-1"></i>文件处理
+                        </a>
+                    </li>
+                    <li class="nav-item flex-fill text-center" style="width:25%;">
+                        <a class="nav-link" id="image-tab" data-toggle="tab" href="#image" role="tab" aria-controls="image" aria-selected="false">
+                            <i class="fas fa-image mr-1"></i>图片处理
+                        </a>
+                    </li>
+                    <li class="nav-item flex-fill text-center" style="width:25%;">
+                        <a class="nav-link" id="batch-tab" data-toggle="tab" href="#batch" role="tab" aria-controls="batch" aria-selected="false">
+                            <i class="fas fa-tasks mr-1"></i>批量处理
+                        </a>
+                    </li>
+                </ul>
+                <div class="tab-content" id="myTabContent">
+                    <!-- 文本编码标签页 -->
+                    <div class="tab-pane fade show active" id="text" role="tabpanel" aria-labelledby="text-tab">
+                        <div class="form-group">
+                            <label for="textInput"><strong>原始文本:</strong></label>
+                            <div class="textarea-container">
+                                <textarea class="form-control" id="textInput" rows="6" placeholder="请输入要编码的文本..."></textarea>
+                                <div class="char-count" id="textCharCount">0 字符</div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap mb-3">
+                            <div class="custom-control custom-radio mr-3">
+                                <input type="radio" id="utf8" name="textEncoding" class="custom-control-input" value="utf8" checked>
+                                <label class="custom-control-label" for="utf8">UTF-8</label>
+                            </div>
+                            <div class="custom-control custom-radio mr-3">
+                                <input type="radio" id="ascii" name="textEncoding" class="custom-control-input" value="ascii">
+                                <label class="custom-control-label" for="ascii">ASCII</label>
+                            </div>
+                            <div class="custom-control custom-radio">
+                                <input type="radio" id="latin1" name="textEncoding" class="custom-control-input" value="latin1">
+                                <label class="custom-control-label" for="latin1">Latin-1</label>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap mb-3">
+                            <button class="btn btn-primary mr-2 mb-2" onclick="encodeText()">
+                                <i class="fas fa-lock mr-1"></i>编码
+                            </button>
+                            <button class="btn btn-dark mr-2 mb-2" onclick="decodeText()">
+                                <i class="fas fa-unlock mr-1"></i>解码
+                            </button>
+                            <button class="btn btn-warning mr-2 mb-2" onclick="copyResult('textOutput')">
+                                <i class="fas fa-copy mr-1"></i>复制结果
+                            </button>
+                            <button class="btn btn-danger mr-2 mb-2" onclick="clearText()">
+                                <i class="fas fa-trash mr-1"></i>清空
+                            </button>
+                            <button class="btn btn-info mb-2" onclick="exportResults()">
+                                <i class="fas fa-file-export mr-1"></i>导出结果
+                            </button>
+                        </div>
+                        <div id="alertContainer"></div>
+                        <div class="form-group">
+                            <label for="textOutput"><strong>编码结果:</strong></label>
+                            <div class="textarea-container">
+                                <textarea class="form-control" id="textOutput" rows="6" readonly placeholder="编码结果将显示在这里..."></textarea>
+                                <div class="char-count" id="outputCharCount">0 字符</div>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-4 mb-3">
+                                <div class="stat-item bg-light">
+                                    <div class="stat-value" id="originalSize">0</div>
+                                    <div class="stat-label">原始字节数</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="stat-item bg-light">
+                                    <div class="stat-value" id="encodedSize">0</div>
+                                    <div class="stat-label">编码后字节数</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="stat-item bg-light">
+                                    <div class="stat-value" id="compressionRatio">0%</div>
+                                    <div class="stat-label">大小变化</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 文件处理标签页 -->
+                    <div class="tab-pane fade" id="file" role="tabpanel" aria-labelledby="file-tab">
+                        <div class="file-input-container mb-3">
+                            <input type="file" id="base643__fileInput" class="d-none" onchange="handleFileSelect(event)">
+                            <label for="base643__fileInput" class="file-input-label" id="fileInputLabel">
+                                <i class="fas fa-cloud-upload-alt mr-2"></i>选择文件或拖拽到此处
+                            </label>
+                        </div>
+                        <div id="fileInfo" class="file-info" style="display: none;">
+                            <strong>文件信息:</strong>
+                            <div id="fileDetails"></div>
+                        </div>
+                        <div class="d-flex flex-wrap mb-3">
+                            <button class="btn btn-primary mr-2 mb-2" onclick="encodeFile()" id="encodeFileBtn" disabled>
+                                <i class="fas fa-lock mr-1"></i>编码文件
+                            </button>
+                            <button class="btn btn-dark mr-2 mb-2" onclick="decodeFile()">
+                                <i class="fas fa-unlock mr-1"></i>解码Base64
+                            </button>
+                            <button class="btn btn-warning mr-2 mb-2" onclick="copyResult('fileOutput')" id="copyFileBtn" disabled>
+                                <i class="fas fa-copy mr-1"></i>复制结果
+                            </button>
+                            <button class="btn btn-info mb-2" onclick="downloadResult()" id="downloadBtn" disabled>
+                                <i class="fas fa-download mr-1"></i>下载结果
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <label for="fileOutput"><strong>Base64结果:</strong></label>
+                            <div class="textarea-container">
+                                <textarea class="form-control" id="fileOutput" rows="6" readonly placeholder="文件编码结果将显示在这里..."></textarea>
+                                <div class="char-count" id="fileOutputCharCount">0 字符</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 图片处理标签页 -->
+                    <div class="tab-pane fade" id="image" role="tabpanel" aria-labelledby="image-tab">
+                        <div class="file-input-container mb-3">
+                            <input type="file" id="imageInput" class="d-none" accept="image/*" onchange="handleImageSelect(event)">
+                            <label for="imageInput" class="file-input-label">
+                                <i class="fas fa-image mr-2"></i>选择图片文件
+                            </label>
+                        </div>
+                        <div class="d-flex flex-wrap mb-3">
+                            <button class="btn btn-primary mr-2 mb-2" onclick="encodeImage()" id="encodeImageBtn" disabled>
+                                <i class="fas fa-lock mr-1"></i>编码图片
+                            </button>
+                            <button class="btn btn-dark mr-2 mb-2" onclick="decodeImage()">
+                                <i class="fas fa-unlock mr-1"></i>解码显示
+                            </button>
+                            <button class="btn btn-warning mb-2" onclick="copyResult('imageOutput')" id="copyImageBtn" disabled>
+                                <i class="fas fa-copy mr-1"></i>复制结果
+                            </button>
+                        </div>
+                        <div id="imagePreview" class="preview-container" style="display: none;">
+                            <h5><i class="fas fa-eye mr-2"></i>图片预览:</h5>
+                            <img id="previewImg" class="img-fluid" alt="图片预览">
+                        </div>
+                        <div class="form-group mt-3">
+                            <label for="imageOutput"><strong>Data URL结果:</strong></label>
+                            <div class="textarea-container">
+                                <textarea class="form-control" id="imageOutput" rows="6" readonly placeholder="图片的Data URL将显示在这里..."></textarea>
+                                <div class="char-count" id="imageOutputCharCount">0 字符</div>
+                            </div>
+                        </div>
+                        <div id="decodedImagePreview" class="preview-container mt-3" style="display: none;">
+                            <h5><i class="fas fa-image mr-2"></i>解码结果:</h5>
+                            <img id="decodedImg" class="img-fluid" alt="解码图片">
+                        </div>
+                    </div>
+                    <!-- 批量处理标签页 -->
+                    <div class="tab-pane fade" id="batch" role="tabpanel" aria-labelledby="batch-tab">
+                        <div class="form-group">
+                            <label for="batchInput"><strong>批量文本 (每行一个):</strong></label>
+                            <div class="textarea-container">
+                                <textarea class="form-control" id="batchInput" rows="6" placeholder="请输入要批量处理的文本，每行一个..."></textarea>
+                                <div class="char-count" id="batchCharCount">0 行</div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap mb-3">
+                            <button class="btn btn-primary mr-2 mb-2" onclick="batchEncode()">
+                                <i class="fas fa-lock mr-1"></i>批量编码
+                            </button>
+                            <button class="btn btn-dark mr-2 mb-2" onclick="batchDecode()">
+                                <i class="fas fa-unlock mr-1"></i>批量解码
+                            </button>
+                            <button class="btn btn-warning mr-2 mb-2" onclick="copyResult('batchOutput')">
+                                <i class="fas fa-copy mr-1"></i>复制结果
+                            </button>
+                            <button class="btn btn-danger mr-2 mb-2" onclick="clearBatch()">
+                                <i class="fas fa-trash mr-1"></i>清空
+                            </button>
+                            <button class="btn btn-info mb-2" onclick="exportResults()">
+                                <i class="fas fa-file-export mr-1"></i>导出结果
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <label for="batchOutput"><strong>批量结果:</strong></label>
+                            <div class="textarea-container">
+                                <textarea class="form-control" id="batchOutput" rows="6" readonly placeholder="批量处理结果将显示在这里..."></textarea>
+                                <div class="char-count" id="batchOutputCharCount">0 行</div>
+                            </div>
+                        </div>
+                        <div id="batchStats" class="row mt-3" style="display: none;">
+                            <div class="col-md-4 mb-3">
+                                <div class="stat-item bg-light">
+                                    <div class="stat-value" id="batchTotal">0</div>
+                                    <div class="stat-label">总计处理</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="stat-item bg-light">
+                                    <div class="stat-value" id="batchSuccess">0</div>
+                                    <div class="stat-label">成功处理</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="stat-item bg-light">
+                                    <div class="stat-value" id="batchFailed">0</div>
+                                    <div class="stat-label">处理失败</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12 mt-2">
+        <div id="base643__about" class="card">
+            <div class="card-header">
+                <h3>概述</h3>
+            </div>
+            <div class="card-body">
+                            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-4-base64" data-slug="base64-s4" role="tabpanel">
+
+	
+
+
+<div class="row">
+
+	<div class="col-md-12">
+		<div class="card">
+					<div class="card-header">
+			<strong style="font-size: 18px"><i class="fa fa-image"></i> 图片转 BASE64 编码</strong>
+			</div>
+			<div class="card-body">
+
+  <div class="form-group">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="picEditor">
+
+          <!-- 上传区域 -->
+          <div class="editorMain" id="drop_area">
+            <i class="fa fa-cloud-upload-alt" style="font-size:64px; color:#aaa;"></i><br>
+            <h4>拖曳图片至此处，或 <span style="color:#007bff;text-decoration:underline;cursor:pointer;">点击选择文件</span><br>
+            <small class="text-muted">支持 JPG / PNG / GIF / SVG / WEBP，单图上传</small></h4>
+          </div>
+          <input type="file" id="base644__fileInput" class="fileInputStyle" accept="image/*">
+
+          <!-- 文件信息栏 -->
+          <div id="file-info-bar" class="alert alert-dark d-flex justify-content-between align-items-center mt-2" style="display:none !important;">
+            <span><i class="fas fa-file-image mr-2"></i>
+              <strong id="file-name">-</strong>
+              <span class="ml-3 text-muted">类型：<span id="file-type">-</span></span>
+              <span class="ml-3 text-muted">原始大小：<span id="file-size">-</span></span>
+              <span class="ml-3 text-muted">Base64 大小：<span id="base64-size">-</span></span>
+            </span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-reset"><i class="fas fa-redo"></i> 重置</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+      <!-- 结果区（上传后显示） -->
+      <div id="manual" style="display:none;">
+
+        <!-- 预览 + Base64 输出并排 -->
+        <div class="row mt-3">
+
+          <!-- 左列：图片预览 -->
+          <div class="col-md-4">
+            <div class="card h-100">
+              <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-eye mr-1"></i> 图片预览</span>
+                <span id="img-dimensions" class="badge badge-secondary" style="font-weight:normal;"></span>
+              </div>
+              <div class="card-body text-center" style="background:#f8f9fa;">
+                <img src="" id="preview-img" class="img-fluid img-rounded rounded mx-auto" style="max-height:260px;">
+              </div>
+            </div>
+          </div>
+
+          <!-- 右列：Base64 输出 -->
+          <div class="col-md-8">
+            <div class="card h-100">
+              <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-code mr-1"></i> Base64 编码结果</span>
+                <div>
+                  <button type="button" class="btn btn-sm btn-warning mr-1" id="btn-copy-base64">
+                    <i class="fa fa-copy"></i> 复制 Base64
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-download-txt">
+                    <i class="fas fa-download"></i> 下载 .txt
+                  </button>
+                </div>
+              </div>
+              <div class="card-body p-2">
+                <textarea id="base64-output" class="form-control" rows="10"
+                  style="font-size:11px;font-family:monospace;resize:none;background:#f8f9fa;"
+                  readonly placeholder="Base64 编码将显示在此处..."></textarea>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 用法代码区 -->
+        <div class="row mt-3">
+
+          <!-- HTML 用法 -->
+          <div class="col-md-6 mb-3">
+            <div class="card">
+              <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                <span><i class="fab fa-html5 mr-1" style="color:#e44d26;"></i> HTML &lt;img&gt; 用法</span>
+                <button type="button" class="btn btn-sm btn-warning" id="btn-copy-html">
+                  <i class="fa fa-copy"></i> 复制
+                </button>
+              </div>
+              <div class="card-body p-2">
+                <textarea id="html-output" class="form-control" rows="4"
+                  style="font-size:11px;font-family:monospace;resize:none;background:#f8f9fa;" readonly></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- CSS 用法 -->
+          <div class="col-md-6 mb-3">
+            <div class="card">
+              <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                <span><i class="fab fa-css3-alt mr-1" style="color:#264de4;"></i> CSS background 用法</span>
+                <button type="button" class="btn btn-sm btn-warning" id="btn-copy-css">
+                  <i class="fa fa-copy"></i> 复制
+                </button>
+              </div>
+              <div class="card-body p-2">
+                <textarea id="css-output" class="form-control" rows="4"
+                  style="font-size:11px;font-family:monospace;resize:none;background:#f8f9fa;" readonly></textarea>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 复制成功提示 -->
+        <div class="alert alert-success" id="copy-success" style="display:none;">
+          <i class="fas fa-check-circle"></i> 复制成功！
+        </div>
+
+      </div><!-- /#manual -->
+
+    </div><!-- /.form-group -->
+
+  </div>
+             
+            
+			</div>
+			
+		</div>
+	
+	
+	<div class="col-md-12 mt-2">
+		<div id="base644__about" class="card">
+			<div class="card-header"><h2>概述</h2></div>
+        <div class="card-body">
+        
+
+<p>Base64 是一种基于 64 个可打印字符来表示二进制数据的表示方法。</p>
+<p>Base64 常用于在通常处理文本数据的场合，表示、传输、存储一些二进制数据，包括 MIME 的电子邮件及 XML 的一些复杂数据。</p>
+<p>图片的 BASE64 编码就是可以将一幅图片数据编码成一串字符串，使用该字符串代替图片地址，从而不需要使用图片的 URL 地址。</p>
+<p>图片转 BASE64 编码工具提供了 <strong>PNG 转换 Base64</strong>，<strong>GIF 转换 Base64</strong>，<strong>JPEG 转换 BASE64</strong>等各种图片的格式转换，你只需拖动图片到指定区域，即可完成操作！</p>
+<h3>Base64 格式</h3>
+<pre  class="code-block">
+data:[][;charset=][;base64],
+</pre>
+<h3>
+Base64 在 CSS 中的使用</h3>
+<pre class="code-block">
+.demoImg{ background-image: url("data:image/jpg;base64,/9j/4QMZRXhpZgAASUkqAAgAAAAL...."); }
+</pre>
+<p><a target="_blank" href="https://www.jyshare.com/codedemo/6825/" class="btn btn-outline-primary" rel="noopener">查看实例</a></p>
+<h3>Base64 在 HTML 中的使用</h3>
+<pre  class="code-block">
+&lt;img width="40" height="30" src="data:image/jpg;base64,/9j/4QMZRXhpZgAASUkqAAgAAAAL...." /&gt;
+</pre>
+<p><a target="_blank" href="https://www.jyshare.com/codedemo/6824/" class="btn btn-outline-primary" rel="noopener">查看实例</a><p>        </div>
+      </div>
+	   
+		
+		</div>
+	</div>
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="base64-s1">[{"code": "\n//string encoding-decoding\nvar Base64={_keyStr:\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=\",encode:function(input){var output=\"\";var chr1,chr2,chr3,enc1,enc2,enc3,enc4;var i=0;input=Base64._utf8_encode(input);while(i<input.length){chr1=input.charCodeAt(i++);chr2=input.charCodeAt(i++);chr3=input.charCodeAt(i++);enc1=chr1>>2;enc2=((chr1&3)<<4)|(chr2>>4);enc3=((chr2&15)<<2)|(chr3>>6);enc4=chr3&63;if(isNaN(chr2)){enc3=enc4=64;}else if(isNaN(chr3)){enc4=64;}\noutput=output+this._keyStr.charAt(enc1)+this._keyStr.charAt(enc2)+this._keyStr.charAt(enc3)+this._keyStr.charAt(enc4);}\nreturn output;},decode:function(input){var output=\"\";var chr1,chr2,chr3;var enc1,enc2,enc3,enc4;var i=0;input=input.replace(/[^A-Za-z0-9\\+\\/\\=]/g,\"\");while(i<input.length){enc1=this._keyStr.indexOf(input.charAt(i++));enc2=this._keyStr.indexOf(input.charAt(i++));enc3=this._keyStr.indexOf(input.charAt(i++));enc4=this._keyStr.indexOf(input.charAt(i++));chr1=(enc1<<2)|(enc2>>4);chr2=((enc2&15)<<4)|(enc3>>2);chr3=((enc3&3)<<6)|enc4;output=output+String.fromCharCode(chr1);if(enc3!=64){output=output+String.fromCharCode(chr2);}\nif(enc4!=64){output=output+String.fromCharCode(chr3);}}\noutput=Base64._utf8_decode(output);return output;},_utf8_encode:function(string){string=string.replace(/\\r\\n/g,\"\\n\");var utftext=\"\";for(var n=0;n<string.length;n++){var c=string.charCodeAt(n);if(c<128){utftext+=String.fromCharCode(c);}\nelse if((c>127)&&(c<2048)){utftext+=String.fromCharCode((c>>6)|192);utftext+=String.fromCharCode((c&63)|128);}\nelse{utftext+=String.fromCharCode((c>>12)|224);utftext+=String.fromCharCode(((c>>6)&63)|128);utftext+=String.fromCharCode((c&63)|128);}}\nreturn utftext;},_utf8_decode:function(utftext){var string=\"\";var i=0;var c=c1=c2=0;while(i<utftext.length){c=utftext.charCodeAt(i);if(c<128){string+=String.fromCharCode(c);i++;}\nelse if((c>191)&&(c<224)){c2=utftext.charCodeAt(i+1);string+=String.fromCharCode(((c&31)<<6)|(c2&63));i+=2;}\nelse{c2=utftext.charCodeAt(i+1);c3=utftext.charCodeAt(i+2);string+=String.fromCharCode(((c&15)<<12)|((c2&63)<<6)|(c3&63));i+=3;}}\nreturn string;}}\n\n\n\n\nvar editor1 = CodeMirror.fromTextArea(document.getElementById(\"code\"), {\n\tlineNumbers: true,\n\tmatchBrackets: true,\n\tmode: \"text/html\",\n\tindentUnit: 4,\n\tindentWithTabs: true,\n});\nvar editor2 = CodeMirror.fromTextArea(document.getElementById(\"compiler-textarea-result\"), {\n\tlineNumbers: true,\n\tlineWrapping: true,\n\tmatchBrackets: true,\n\tmode: \"text/html\",\n\tindentUnit: 4,\n\tindentWithTabs: true,\n});\n\n$(\"#submitBTN\").click(function() {\n\tvar str  = editor1.getValue();\n\tvar data= Base64.encode(str)\n\teditor2.getDoc().setValue(data);\n});\n\n$(\"#submitBTN2\").click(function() {\n\tvar str     = editor1.getValue();\n\tvar data= Base64.decode(str)\n\teditor2.getDoc().setValue(data);\n});\nnew ClipboardJS('#copycode', {\n    text: function(trigger) {\n        return editor2.getDoc().getValue();\n    }\n}).on('success', function(e) {\n   $(\"#copycode\").text('已复制');\n   selectAll();\n   setTimeout(function() { \n      $(\"#copycode\").html('<i class=\"fa fa-copy\"><\/i> 复制')\n   }, 2000);\n   e.clearSelection();\n}).on('error', function(e) {\n    alert('Error!');\n});\n\nfunction selectAll() {\n  if (editor2) {\n    editor2.execCommand('selectAll'); \n  }\n}\n\nfunction clearAll() {\n  if (editor1 && editor2) {\n    editor1.setValue('');\n    editor2.setValue('');\n\teditor1.clearHistory();\n\teditor2.clearHistory();\n  }\n  return false;\n}\n\n"}]</script>
+<script type="application/json" data-tb-scripts="base64-s2">[{"code": "\n    (() => {\n      const source = document.getElementById('source');\n      const result = document.getElementById('result');\n      const mode = document.getElementById('mode');\n      const urlSafe = document.getElementById('url-safe');\n      const status = document.getElementById('status');\n\n      const setStatus = (message, type = '') => {\n        status.textContent = message;\n        status.className = `status ${type}`.trim();\n      };\n\n      function encode(text) {\n        const bytes = new TextEncoder().encode(text);\n        let binary = '';\n        bytes.forEach((byte) => { binary += String.fromCharCode(byte); });\n        let encoded = btoa(binary);\n        if (urlSafe.checked) {\n          encoded = encoded.replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\n        }\n        return encoded;\n      }\n\n      function decode(value) {\n        let normalized = value.trim();\n        if (urlSafe.checked || /[-_]/.test(normalized)) {\n          normalized = normalized.replace(/-/g, '+').replace(/_/g, '/');\n        }\n        normalized = normalized.replace(/\\s+/g, '');\n        while (normalized.length % 4 !== 0) normalized += '=';\n\n        const binary = atob(normalized);\n        const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));\n        return new TextDecoder('utf-8', { fatal: true }).decode(bytes);\n      }\n\n      function run() {\n        const text = source.value;\n        if (!text) {\n          result.value = '';\n          setStatus('请先输入内容。', 'error');\n          return;\n        }\n\n        try {\n          if (mode.value === 'encode') {\n            result.value = encode(text);\n            setStatus(`编码完成，共 ${result.value.length} 个字符。`, 'ok');\n          } else {\n            result.value = decode(text);\n            setStatus('解码完成。', 'ok');\n          }\n        } catch {\n          result.value = '';\n          setStatus(mode.value === 'encode' ? '编码失败，请检查输入。' : '解码失败：不是有效的 Base64 或 UTF-8 内容。', 'error');\n        }\n      }\n\n      document.getElementById('run').addEventListener('click', run);\n\n      document.getElementById('swap').addEventListener('click', () => {\n        if (!result.value) {\n          setStatus('还没有可交换的结果。', 'error');\n          return;\n        }\n        source.value = result.value;\n        result.value = '';\n        mode.value = mode.value === 'encode' ? 'decode' : 'encode';\n        setStatus('已交换输入与转换方向。', 'ok');\n      });\n\n      document.getElementById('copy').addEventListener('click', async () => {\n        if (!result.value) {\n          setStatus('没有可复制的结果。', 'error');\n          return;\n        }\n        try {\n          await navigator.clipboard.writeText(result.value);\n          setStatus('已复制到剪贴板。', 'ok');\n        } catch {\n          result.select();\n          setStatus('复制失败，已为你选中结果。', 'error');\n        }\n      });\n\n      document.getElementById('clear').addEventListener('click', () => {\n        source.value = '';\n        result.value = '';\n        setStatus('');\n        source.focus();\n      });\n\n      source.addEventListener('keydown', (event) => {\n        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) run();\n      });\n    })();\n  "}]</script>
+<script type="application/json" data-tb-scripts="base64-s3">[{"code": "\n    let currentFile = null;\n    let currentImage = null;\n    \n    // 显示提示信息\n    function showAlert(message, type = 'success') {\n        const alertContainer = document.getElementById('alertContainer');\n        const alert = document.createElement('div');\n        alert.className = `alert alert-${type}`;\n        alert.innerHTML = `\n            <div class=\"d-flex align-items-center\">\n                <i class=\"fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-2\"><\/i>\n                ${message}\n            <\/div>\n        `;\n        \n        alertContainer.appendChild(alert);\n        \n        setTimeout(() => {\n            $(alert).fadeOut(300, () => alert.remove());\n        }, 3000);\n    }\n    \n    // 文本编码\n    function encodeText() {\n        const input = document.getElementById('textInput').value;\n        const encoding = document.querySelector('input[name=\"textEncoding\"]:checked').value;\n        \n        if (!input.trim()) {\n            showAlert('请输入要编码的文本', 'danger');\n            return;\n        }\n        \n        try {\n            let encoded;\n            if (encoding === 'utf8') {\n                encoded = btoa(unescape(encodeURIComponent(input)));\n            } else {\n                encoded = btoa(input);\n            }\n            \n            document.getElementById('textOutput').value = encoded;\n            updateStats(input, encoded);\n            updateCharCount('textOutput', 'outputCharCount');\n            showAlert('文本编码成功！');\n        } catch (error) {\n            showAlert('编码失败: ' + error.message, 'danger');\n        }\n    }\n    \n    // 文本解码\n    function decodeText() {\n        const input = document.getElementById('textInput').value;\n        const encoding = document.querySelector('input[name=\"textEncoding\"]:checked').value;\n        \n        if (!input.trim()) {\n            showAlert('请输入要解码的Base64文本', 'danger');\n            return;\n        }\n        \n        try {\n            let decoded;\n            if (encoding === 'utf8') {\n                decoded = decodeURIComponent(escape(atob(input)));\n            } else {\n                decoded = atob(input);\n            }\n            \n            document.getElementById('textOutput').value = decoded;\n            updateStats(decoded, input);\n            updateCharCount('textOutput', 'outputCharCount');\n            showAlert('文本解码成功！');\n        } catch (error) {\n            showAlert('解码失败: 请检查Base64格式是否正确', 'danger');\n        }\n    }\n    \n    // 复制结果\n    function copyResult(elementId) {\n        const element = document.getElementById(elementId);\n        if (!element.value.trim()) {\n            showAlert('没有可复制的内容', 'danger');\n            return;\n        }\n        \n        element.select();\n        document.execCommand('copy');\n        \n        // 显示复制成功的动画\n        const copyBtn = document.querySelector(`button[onclick=\"copyResult('${elementId}')\"]`);\n        const originalHtml = copyBtn.innerHTML;\n        copyBtn.innerHTML = '<i class=\"fas fa-check mr-1\"><\/i>已复制';\n        //copyBtn.classList.add('btn-warning');\n        \n        setTimeout(() => {\n            copyBtn.innerHTML = originalHtml;\n           // copyBtn.classList.remove('btn-warning');\n        }, 2000);\n        \n       // showAlert('复制成功！');\n    }\n    \n    // 清空文本\n    function clearText() {\n        document.getElementById('textInput').value = '';\n        document.getElementById('textOutput').value = '';\n        updateCharCount('textInput', 'textCharCount');\n        updateCharCount('textOutput', 'outputCharCount');\n        updateStats('', '');\n        showAlert('已清空文本内容', 'info');\n    }\n    \n    // 更新字符计数\n    function updateCharCount(inputId, countId) {\n        const input = document.getElementById(inputId);\n        const count = document.getElementById(countId);\n        \n        if (inputId === 'batchInput' || inputId === 'batchOutput') {\n            const lines = input.value.split('\\n').filter(line => line.trim() !== '');\n            count.textContent = `${lines.length} 行`;\n        } else {\n            count.textContent = `${input.value.length} 字符`;\n        }\n    }\n    \n    // 更新统计信息\n    function updateStats(original, encoded) {\n        const originalBytes = new Blob([original]).size;\n        const encodedBytes = encoded.length;\n        const ratio = originalBytes === 0 ? 0 : ((encodedBytes - originalBytes) / originalBytes * 100);\n        \n        document.getElementById('originalSize').textContent = originalBytes;\n        document.getElementById('encodedSize').textContent = encodedBytes;\n        document.getElementById('compressionRatio').textContent = (ratio > 0 ? '+' : '') + ratio.toFixed(1) + '%';\n    }\n    \n    // 文件处理\n    function handleFileSelect(event) {\n        const file = event.target.files[0];\n        if (file) {\n            currentFile = file;\n            showFileInfo(file);\n            document.getElementById('encodeFileBtn').disabled = false;\n            showAlert(`已选择文件: ${file.name}`, 'success');\n        }\n    }\n    \n    function showFileInfo(file) {\n        const fileInfo = document.getElementById('fileInfo');\n        const fileDetails = document.getElementById('fileDetails');\n        \n        fileDetails.innerHTML = `\n            <p><strong>文件名:<\/strong> ${file.name}<\/p>\n            <p><strong>文件大小:<\/strong> ${formatFileSize(file.size)}<\/p>\n            <p><strong>文件类型:<\/strong> ${file.type || '未知'}<\/p>\n            <p><strong>最后修改:<\/strong> ${new Date(file.lastModified).toLocaleString()}<\/p>\n        `;\n        \n        fileInfo.style.display = 'block';\n    }\n    \n    function formatFileSize(bytes) {\n        if (bytes === 0) return '0 Bytes';\n        const k = 1024;\n        const sizes = ['Bytes', 'KB', 'MB', 'GB'];\n        const i = Math.floor(Math.log(bytes) / Math.log(k));\n        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];\n    }\n    \n    function encodeFile() {\n        if (!currentFile) {\n            showAlert('请先选择文件', 'danger');\n            return;\n        }\n        \n        const reader = new FileReader();\n        reader.onload = function(e) {\n            const base64 = btoa(String.fromCharCode(...new Uint8Array(e.target.result)));\n            document.getElementById('fileOutput').value = base64;\n            updateCharCount('fileOutput', 'fileOutputCharCount');\n            document.getElementById('copyFileBtn').disabled = false;\n            document.getElementById('downloadBtn').disabled = false;\n            showAlert('文件编码成功！');\n        };\n        \n        reader.onerror = function() {\n            showAlert('文件读取失败', 'danger');\n        };\n        \n        reader.readAsArrayBuffer(currentFile);\n    }\n    \n    function decodeFile() {\n        const base64Input = document.getElementById('fileOutput').value;\n        if (!base64Input.trim()) {\n            showAlert('请输入Base64编码或先编码文件', 'danger');\n            return;\n        }\n        \n        try {\n            const binary = atob(base64Input);\n            const bytes = new Uint8Array(binary.length);\n            for (let i = 0; i < binary.length; i++) {\n                bytes[i] = binary.charCodeAt(i);\n            }\n            \n            const blob = new Blob([bytes]);\n            const url = URL.createObjectURL(blob);\n            \n            // 创建下载链接\n            const a = document.createElement('a');\n            a.href = url;\n            a.download = 'decoded_file';\n            a.style.display = 'none';\n            document.body.appendChild(a);\n            \n            document.getElementById('downloadBtn').disabled = false;\n            document.getElementById('downloadBtn').onclick = function() {\n                a.click();\n                URL.revokeObjectURL(url);\n            };\n            \n            showAlert('文件解码成功！点击下载按钮保存文件');\n        } catch (error) {\n            showAlert('解码失败: 请检查Base64格式', 'danger');\n        }\n    }\n    \n    function downloadResult() {\n        const base64Input = document.getElementById('fileOutput').value;\n        if (!base64Input.trim()) {\n            showAlert('没有可下载的内容', 'danger');\n            return;\n        }\n        \n        try {\n            const binary = atob(base64Input);\n            const bytes = new Uint8Array(binary.length);\n            for (let i = 0; i < binary.length; i++) {\n                bytes[i] = binary.charCodeAt(i);\n            }\n            \n            const blob = new Blob([bytes]);\n            const url = URL.createObjectURL(blob);\n            const a = document.createElement('a');\n            a.href = url;\n            a.download = currentFile ? `decoded_${currentFile.name}` : 'decoded_file';\n            a.click();\n            URL.revokeObjectURL(url);\n            \n            showAlert('文件下载成功！', 'success');\n        } catch (error) {\n            showAlert('下载失败: ' + error.message, 'danger');\n        }\n    }\n    \n    // 图片处理\n    function handleImageSelect(event) {\n        const file = event.target.files[0];\n        if (file && file.type.startsWith('image/')) {\n            currentImage = file;\n            showImagePreview(file);\n            document.getElementById('encodeImageBtn').disabled = false;\n            showAlert(`已选择图片: ${file.name}`, 'success');\n        } else {\n            showAlert('请选择有效的图片文件', 'danger');\n        }\n    }\n    \n    function showImagePreview(file) {\n        const reader = new FileReader();\n        reader.onload = function(e) {\n            const preview = document.getElementById('imagePreview');\n            const img = document.getElementById('previewImg');\n            img.src = e.target.result;\n            preview.style.display = 'block';\n        };\n        reader.readAsDataURL(file);\n    }\n    \n    function encodeImage() {\n        if (!currentImage) {\n            showAlert('请先选择图片文件', 'danger');\n            return;\n        }\n        \n        const reader = new FileReader();\n        reader.onload = function(e) {\n            document.getElementById('imageOutput').value = e.target.result;\n            updateCharCount('imageOutput', 'imageOutputCharCount');\n            document.getElementById('copyImageBtn').disabled = false;\n            showAlert('图片编码成功！');\n        };\n        \n        reader.onerror = function() {\n            showAlert('图片读取失败', 'danger');\n        };\n        \n        reader.readAsDataURL(currentImage);\n    }\n    \n    function decodeImage() {\n        const dataUrl = document.getElementById('imageOutput').value;\n        if (!dataUrl.trim()) {\n            showAlert('请输入图片的Data URL', 'danger');\n            return;\n        }\n        \n        if (!dataUrl.startsWith('data:image/')) {\n            showAlert('请输入有效的图片Data URL', 'danger');\n            return;\n        }\n        \n        const preview = document.getElementById('decodedImagePreview');\n        const img = document.getElementById('decodedImg');\n        img.src = dataUrl;\n        preview.style.display = 'block';\n        \n        showAlert('图片解码成功！');\n    }\n    \n    // 批量处理\n    function batchEncode() {\n        const input = document.getElementById('batchInput').value;\n        const lines = input.split('\\n').filter(line => line.trim() !== '');\n        \n        if (lines.length === 0) {\n            showAlert('请输入要批量编码的文本', 'danger');\n            return;\n        }\n        \n        const results = [];\n        let success = 0;\n        let failed = 0;\n        \n        lines.forEach((line, index) => {\n            try {\n                const encoded = btoa(unescape(encodeURIComponent(line.trim())));\n                results.push(encoded);\n                success++;\n            } catch (error) {\n                results.push(`[错误: 第${index + 1}行编码失败]`);\n                failed++;\n            }\n        });\n        \n        document.getElementById('batchOutput').value = results.join('\\n');\n        updateCharCount('batchOutput', 'batchOutputCharCount');\n        updateBatchStats(lines.length, success, failed);\n        showAlert(`批量编码完成！成功: ${success}, 失败: ${failed}`);\n    }\n    \n    function batchDecode() {\n        const input = document.getElementById('batchInput').value;\n        const lines = input.split('\\n').filter(line => line.trim() !== '');\n        \n        if (lines.length === 0) {\n            showAlert('请输入要批量解码的Base64文本', 'danger');\n            return;\n        }\n        \n        const results = [];\n        let success = 0;\n        let failed = 0;\n        \n        lines.forEach((line, index) => {\n            try {\n                const decoded = decodeURIComponent(escape(atob(line.trim())));\n                results.push(decoded);\n                success++;\n            } catch (error) {\n                results.push(`[错误: 第${index + 1}行解码失败]`);\n                failed++;\n            }\n        });\n        \n        document.getElementById('batchOutput').value = results.join('\\n');\n        updateCharCount('batchOutput', 'batchOutputCharCount');\n        updateBatchStats(lines.length, success, failed);\n        showAlert(`批量解码完成！成功: ${success}, 失败: ${failed}`);\n    }\n    \n    function clearBatch() {\n        document.getElementById('batchInput').value = '';\n        document.getElementById('batchOutput').value = '';\n        updateCharCount('batchInput', 'batchCharCount');\n        updateCharCount('batchOutput', 'batchOutputCharCount');\n        document.getElementById('batchStats').style.display = 'none';\n        showAlert('已清空批量处理内容', 'info');\n    }\n    \n    function updateBatchStats(total, success, failed) {\n        document.getElementById('batchTotal').textContent = total;\n        document.getElementById('batchSuccess').textContent = success;\n        document.getElementById('batchFailed').textContent = failed;\n        document.getElementById('batchStats').style.display = 'flex';\n    }\n    \n    // 拖拽功能\n    function setupDragAndDrop() {\n        const fileLabel = document.getElementById('fileInputLabel');\n        \n        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {\n            fileLabel.addEventListener(eventName, preventDefaults, false);\n        });\n        \n        function preventDefaults(e) {\n            e.preventDefault();\n            e.stopPropagation();\n        }\n        \n        ['dragenter', 'dragover'].forEach(eventName => {\n            fileLabel.addEventListener(eventName, highlight, false);\n        });\n        \n        ['dragleave', 'drop'].forEach(eventName => {\n            fileLabel.addEventListener(eventName, unhighlight, false);\n        });\n        \n        function highlight(e) {\n            fileLabel.classList.add('dragover');\n        }\n        \n        function unhighlight(e) {\n            fileLabel.classList.remove('dragover');\n        }\n        \n        fileLabel.addEventListener('drop', handleDrop, false);\n        \n        function handleDrop(e) {\n            const dt = e.dataTransfer;\n            const files = dt.files;\n            \n            if (files.length > 0) {\n                currentFile = files[0];\n                showFileInfo(files[0]);\n                document.getElementById('encodeFileBtn').disabled = false;\n                showAlert('文件拖拽成功！', 'success');\n            }\n        }\n    }\n    \n    // 键盘快捷键\n    function setupKeyboardShortcuts() {\n        document.addEventListener('keydown', function(e) {\n            // Ctrl+Enter 快速编码\n            if (e.ctrlKey && e.key === 'Enter') {\n                e.preventDefault();\n                const activeTab = document.querySelector('.tab-pane.active');\n                if (activeTab) {\n                    if (activeTab.id === 'text') {\n                        encodeText();\n                    } else if (activeTab.id === 'batch') {\n                        batchEncode();\n                    }\n                }\n            }\n            \n            // Ctrl+Shift+Enter 快速解码\n            if (e.ctrlKey && e.shiftKey && e.key === 'Enter') {\n                e.preventDefault();\n                const activeTab = document.querySelector('.tab-pane.active');\n                if (activeTab) {\n                    if (activeTab.id === 'text') {\n                        decodeText();\n                    } else if (activeTab.id === 'batch') {\n                        batchDecode();\n                    }\n                }\n            }\n            \n            // Ctrl+C 复制结果\n            if (e.ctrlKey && e.key === 'c' && e.target.tagName !== 'TEXTAREA') {\n                e.preventDefault();\n                const activeTab = document.querySelector('.tab-pane.active');\n                if (activeTab) {\n                    if (activeTab.id === 'text') {\n                        copyResult('textOutput');\n                    } else if (activeTab.id === 'file') {\n                        copyResult('fileOutput');\n                    } else if (activeTab.id === 'image') {\n                        copyResult('imageOutput');\n                    } else if (activeTab.id === 'batch') {\n                        copyResult('batchOutput');\n                    }\n                }\n            }\n        });\n    }\n    \n    // URL参数处理\n    function handleURLParams() {\n        const urlParams = new URLSearchParams(window.location.search);\n        const text = urlParams.get('text');\n        const action = urlParams.get('action');\n        \n        if (text) {\n            document.getElementById('textInput').value = decodeURIComponent(text);\n            updateCharCount('textInput', 'textCharCount');\n            \n            if (action === 'encode') {\n                encodeText();\n            } else if (action === 'decode') {\n                decodeText();\n            }\n        }\n    }\n    \n    // 导出功能\n    function exportResults() {\n        const activeTab = document.querySelector('.tab-pane.active');\n        let content = '';\n        let filename = 'base64_result.txt';\n        \n        if (activeTab.id === 'text') {\n            const input = document.getElementById('textInput').value;\n            const output = document.getElementById('textOutput').value;\n            content = `原始文本:\\n${input}\\n\\nBase64结果:\\n${output}`;\n            filename = 'text_base64.txt';\n        } else if (activeTab.id === 'batch') {\n            const input = document.getElementById('batchInput').value;\n            const output = document.getElementById('batchOutput').value;\n            content = `批量输入:\\n${input}\\n\\n批量结果:\\n${output}`;\n            filename = 'batch_base64.txt';\n        } else {\n            showAlert('当前标签页不支持导出功能', 'info');\n            return;\n        }\n        \n        if (content) {\n            const blob = new Blob([content], { type: 'text/plain' });\n            const url = URL.createObjectURL(blob);\n            const a = document.createElement('a');\n            a.href = url;\n            a.download = filename;\n            a.click();\n            URL.revokeObjectURL(url);\n            showAlert('结果已导出！', 'success');\n        }\n    }\n    \n    // 初始化\n    $(document).ready(function() {\n        // 设置字符计数监听器\n        const textInputs = ['textInput', 'textOutput', 'fileOutput', 'imageOutput', 'batchInput', 'batchOutput'];\n        textInputs.forEach(inputId => {\n            const input = document.getElementById(inputId);\n            const countId = inputId.includes('Output') ? \n                inputId.replace('Output', 'OutputCharCount') : \n                inputId.replace('Input', 'CharCount');\n            \n            if (input && document.getElementById(countId)) {\n                input.addEventListener('input', () => updateCharCount(inputId, countId));\n            }\n        });\n        \n        // 初始化拖拽功能\n        setupDragAndDrop();\n        \n        // 初始化键盘快捷键\n        setupKeyboardShortcuts();\n        \n        // 处理URL参数\n        handleURLParams();\n        \n        // 显示使用提示\n        setTimeout(() => {\n            showAlert('<i class=\"fas fa-lightbulb mr-1\"><\/i>提示: 使用 Ctrl+Enter 快速编码，Ctrl+Shift+Enter 快速解码', 'info');\n        }, 1000);\n    });\n"}]</script>
+<script type="application/json" data-tb-scripts="base64-s4">[]</script>
+
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP 状态码查询 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-shell { max-width: none; margin: 0 auto; }
+
+.hs-panel {
+  border: 1px solid var(--border); border-radius: 14px;
+  background-color: var(--panel); padding: 16px 18px 18px;
+}
+.hs-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 12px; }
+.hs-input {
+  flex: 1 1 240px; min-width: 160px; padding: 9px 12px;
+  border: 1px solid var(--border); border-radius: 9px;
+  background-color: var(--panel-2); color: var(--text); font: inherit; font-size: 13px;
+}
+.hs-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(85,99,239,.16); }
+.hs-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.hs-cat {
+  padding: 6px 13px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel-2); color: var(--dim); font: inherit; font-size: 12.5px;
+  cursor: pointer; transition: .15s;
+}
+.hs-cat:hover { color: var(--text); border-color: var(--dim); }
+.hs-cat.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.hs-legend {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px;
+  margin: 0 0 16px;
+}
+.hs-legend div {
+  padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px;
+  background-color: var(--panel-2); font-size: 12.5px; color: var(--dim);
+}
+.hs-legend b { display: block; font-size: 13px; margin-bottom: 2px; }
+.hs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+.hs-card {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px;
+  background-color: var(--panel-2); transition: .15s;
+}
+.hs-card:hover { border-color: var(--accent); background-color: var(--panel); }
+.hs-code {
+  flex: 0 0 auto; min-width: 54px; padding: 5px 9px; border-radius: 8px;
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 16px; font-weight: 700;
+  text-align: center; color: #fff; background-color: var(--accent);
+}
+.hs-code.c1 { background-color: #4f8ecb; }
+.hs-code.c2 { background-color: #2e9e6b; }
+.hs-code.c3 { background-color: #c08b23; }
+.hs-code.c4 { background-color: #c9534a; }
+.hs-code.c5 { background-color: #8e44ad; }
+.hs-body { min-width: 0; flex: 1 1 auto; }
+.hs-name { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.45; }
+.hs-name em { font-style: normal; font-weight: 500; color: var(--dim); font-size: 13px; margin-left: 6px; }
+.hs-en {
+  display: block; margin-top: 1px; font-size: 12px; color: var(--dim);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+.hs-desc { margin: 6px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--dim); }
+.hs-copy {
+  flex: 0 0 auto; align-self: center; padding: 5px 9px;
+  border: 1px solid var(--border); border-radius: 7px; background-color: var(--panel);
+  color: var(--dim); font: inherit; font-size: 12px; cursor: pointer; transition: .15s;
+}
+.hs-copy:hover { border-color: var(--accent); color: var(--accent); }
+.hs-empty { padding: 46px 0; text-align: center; color: var(--dim); font-size: 13px; }
+.hs-stat { margin: 14px 0 0; font-size: 12.5px; color: var(--dim); }
+.hs-stat b { color: var(--text); }
+.hs-msg { margin: 6px 0 0; font-size: 12.5px; color: #2e9e6b; min-height: 18px; }
+.hs-msg.is-err { color: #e5534b; }
+
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>HTTP 状态码查询</h1>
+    <p class="tb-lead">HTTP 状态码速查：按类别筛选、关键词搜索，查看英文名称、中文含义与常见原因。</p>
+  </header>
+  <main class="tool-body">
+    <section class="hs-panel">
+      <div class="hs-toolbar">
+        <input type="search" class="hs-input" id="hs-search" placeholder="搜索状态码或关键词，例如：404、重定向、限流……" autocomplete="off">
+        <button type="button" class="hs-copy" id="hs-reset" style="padding:9px 14px;">重置</button>
+      </div>
+      <div class="hs-cats" id="hs-cats"></div>
+      <div class="hs-legend">
+        <div><b>1xx · 信息响应</b>服务器已收到请求，需要请求方继续操作。</div>
+        <div><b>2xx · 成功</b>请求已被成功接收、理解并处理。</div>
+        <div><b>3xx · 重定向</b>需要进一步操作才能完成请求。</div>
+        <div><b>4xx · 客户端错误</b>请求有语法错误或无法完成。</div>
+        <div><b>5xx · 服务器错误</b>服务器在处理请求时发生错误。</div>
+      </div>
+      <div class="hs-grid" id="hs-grid"></div>
+      <div class="hs-stat" id="hs-stat"></div>
+      <div class="hs-msg" id="hs-msg"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DATA = [
+    ['100', 'Continue', '继续', '客户端应继续发送请求的剩余部分，服务器已收到请求头。'],
+    ['101', 'Switching Protocols', '切换协议', '服务器同意客户端升级协议的请求，例如升级到 WebSocket。'],
+    ['102', 'Processing', '处理中', 'WebDAV 扩展，服务器已收到并正在处理请求，但尚无结果。'],
+    ['103', 'Early Hints', '早期提示', '在最终响应前返回部分响应头，便于客户端预加载资源。'],
+
+    ['200', 'OK', '成功', '请求已成功处理，响应体包含所需内容。'],
+    ['201', 'Created', '已创建', '请求成功并创建了新资源，通常在响应头 Location 中返回地址。'],
+    ['202', 'Accepted', '已接受', '请求已接收但尚未处理完成，适用于异步任务。'],
+    ['203', 'Non-Authoritative Information', '非授权信息', '返回的元信息来自第三方副本，可能并非源服务器原始内容。'],
+    ['204', 'No Content', '无内容', '请求成功但无响应体，常用于删除或更新操作。'],
+    ['205', 'Reset Content', '重置内容', '请求成功，客户端应重置表单或视图。'],
+    ['206', 'Partial Content', '部分内容', '返回资源的一部分，用于断点续传与分片下载。'],
+    ['207', 'Multi-Status', '多状态', 'WebDAV 批量操作，响应体包含多个独立状态。'],
+    ['208', 'Already Reported', '已报告', 'WebDAV 中避免重复枚举同一资源的状态。'],
+    ['226', 'IM Used', '已使用实例操纵', '服务器已完成实例操纵，返回 Delta 编码结果。'],
+
+    ['300', 'Multiple Choices', '多项选择', '请求的资源有多个可选表示，客户端需选择一个。'],
+    ['301', 'Moved Permanently', '永久重定向', '资源已永久移动到新地址，搜索引擎会更新索引。'],
+    ['302', 'Found', '临时重定向', '资源临时移动到新地址，后续请求仍使用原地址。'],
+    ['303', 'See Other', '参见其他', '应使用 GET 方法访问响应头 Location 指定的地址。'],
+    ['304', 'Not Modified', '未修改', '协商缓存命中，客户端可继续使用本地缓存副本。'],
+    ['305', 'Use Proxy', '使用代理', '必须通过指定代理访问资源，已不推荐使用。'],
+    ['307', 'Temporary Redirect', '临时重定向', '临时重定向，并保持原有的请求方法不变。'],
+    ['308', 'Permanent Redirect', '永久重定向', '永久重定向，并保持原有的请求方法不变。'],
+
+    ['400', 'Bad Request', '错误请求', '请求语法错误、参数缺失或格式不合法，服务器无法解析。'],
+    ['401', 'Unauthorized', '未授权', '缺少有效的身份凭证，或凭证已过期 / 无效。'],
+    ['402', 'Payment Required', '需要付款', '保留状态码，用于付费接口或需要结算的场景。'],
+    ['403', 'Forbidden', '禁止访问', '身份已识别但无权访问该资源。'],
+    ['404', 'Not Found', '未找到', '请求的资源不存在，或地址拼写错误。'],
+    ['405', 'Method Not Allowed', '方法不允许', '请求方法不被该资源支持，响应头 Allow 会列出可用方法。'],
+    ['406', 'Not Acceptable', '不可接受', '无法满足请求头 Accept 指定的内容类型。'],
+    ['407', 'Proxy Authentication Required', '代理需要认证', '需要先通过代理服务器的身份认证。'],
+    ['408', 'Request Timeout', '请求超时', '客户端在服务器允许的时间内未完成请求。'],
+    ['409', 'Conflict', '冲突', '请求与资源当前状态冲突，例如并发修改同一记录。'],
+    ['410', 'Gone', '已删除', '资源已永久不可用，且没有转发地址。'],
+    ['411', 'Length Required', '需要长度', '请求缺少 Content-Length 头。'],
+    ['412', 'Precondition Failed', '前置条件失败', 'If-Match、If-Unmodified-Since 等条件不满足。'],
+    ['413', 'Payload Too Large', '负载过大', '请求体超出服务器允许的大小限制。'],
+    ['414', 'URI Too Long', 'URI 过长', '请求地址超出服务器允许的长度。'],
+    ['415', 'Unsupported Media Type', '不支持的媒体类型', '请求体格式不被服务器支持，需检查 Content-Type。'],
+    ['416', 'Range Not Satisfiable', '范围无法满足', 'Range 请求头指定的范围无法满足。'],
+    ['417', 'Expectation Failed', '期望失败', 'Expect 请求头的要求无法被服务器满足。'],
+    ['418', "I'm a teapot", '我是茶壶', '源自 RFC 2324 的愚人节玩笑状态码，常被用于彩蛋。'],
+    ['421', 'Misdirected Request', '请求错误定向', '请求被发送到无法产生响应的服务器，通常与连接复用有关。'],
+    ['422', 'Unprocessable Entity', '无法处理的实体', '请求格式正确但语义有误，无法处理。'],
+    ['423', 'Locked', '已锁定', 'WebDAV 中资源被锁定，无法修改。'],
+    ['424', 'Failed Dependency', '依赖失败', '因前置请求失败导致当前请求失败。'],
+    ['425', 'Too Early', '过早', '请求可能被重放，服务器拒绝提前处理。'],
+    ['426', 'Upgrade Required', '需要升级', '客户端需要升级到更高版本的协议。'],
+    ['428', 'Precondition Required', '需要前置条件', '服务器要求请求必须带条件头，避免并发覆盖。'],
+    ['429', 'Too Many Requests', '请求过多', '触发了限流，需降低频率或稍后重试。'],
+    ['431', 'Request Header Fields Too Large', '请求头过大', '请求头字段或总大小超出服务器限制。'],
+    ['451', 'Unavailable For Legal Reasons', '因法律原因不可用', '因法律要求该资源被屏蔽或不可访问。'],
+
+    ['500', 'Internal Server Error', '服务器内部错误', '服务器遇到未预期的错误，无法完成请求。'],
+    ['501', 'Not Implemented', '未实现', '服务器不支持完成请求所需的功能。'],
+    ['502', 'Bad Gateway', '网关错误', '网关或代理从上游服务器收到无效响应。'],
+    ['503', 'Service Unavailable', '服务不可用', '服务器暂时过载或维护，通常可通过 Retry-After 重试。'],
+    ['504', 'Gateway Timeout', '网关超时', '网关或代理等待上游服务器响应超时。'],
+    ['505', 'HTTP Version Not Supported', '不支持的 HTTP 版本', '服务器不支持请求中使用的 HTTP 版本。'],
+    ['506', 'Variant Also Negotiates', '变体协商错误', '内容协商配置错误，导致请求循环。'],
+    ['507', 'Insufficient Storage', '存储空间不足', 'WebDAV 中服务器存储空间不足。'],
+    ['508', 'Loop Detected', '检测到循环', 'WebDAV 处理请求时检测到无限循环。'],
+    ['510', 'Not Extended', '未扩展', '需要对请求进行进一步扩展才能满足策略要求。'],
+    ['511', 'Network Authentication Required', '需要网络认证', '客户端需要先登录网络，例如公共 WiFi 认证页面。']
+  ];
+
+  var CATS = [
+    { id: 'all', name: '全部' },
+    { id: '1', name: '1xx 信息' },
+    { id: '2', name: '2xx 成功' },
+    { id: '3', name: '3xx 重定向' },
+    { id: '4', name: '4xx 客户端' },
+    { id: '5', name: '5xx 服务器' }
+  ];
+
+  var ITEMS = DATA.map(function (row) {
+    return { code: row[0], en: row[1], zh: row[2], desc: row[3], cat: row[0].charAt(0) };
+  });
+
+  var state = { cat: 'all', query: '' };
+  var $ = function (id) { return document.getElementById(id); };
+  var grid = $('hs-grid');
+  var catsBox = $('hs-cats');
+
+  function setMsg(text, isErr) {
+    var el = $('hs-msg');
+    el.textContent = text || '';
+    el.className = 'hs-msg' + (isErr ? ' is-err' : '');
+  }
+
+  function renderCats() {
+    catsBox.innerHTML = '';
+    CATS.forEach(function (cat) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hs-cat' + (state.cat === cat.id ? ' is-active' : '');
+      b.textContent = cat.name;
+      b.addEventListener('click', function () {
+        state.cat = cat.id;
+        renderCats();
+        renderGrid();
+      });
+      catsBox.appendChild(b);
+    });
+  }
+
+  function renderGrid() {
+    var q = state.query.trim().toLowerCase();
+    var list = ITEMS.filter(function (it) {
+      if (state.cat !== 'all' && it.cat !== state.cat) return false;
+      if (!q) return true;
+      return it.code.indexOf(q) === 0 || it.en.toLowerCase().indexOf(q) >= 0 ||
+        it.zh.toLowerCase().indexOf(q) >= 0 || it.desc.toLowerCase().indexOf(q) >= 0;
+    });
+
+    grid.innerHTML = '';
+    if (!list.length) {
+      var empty = document.createElement('div');
+      empty.className = 'hs-empty';
+      empty.textContent = '没有匹配的状态码，试试其他关键词。';
+      grid.appendChild(empty);
+    } else {
+      var frag = document.createDocumentFragment();
+      list.forEach(function (it) {
+        var card = document.createElement('div');
+        card.className = 'hs-card';
+
+        var code = document.createElement('div');
+        code.className = 'hs-code c' + it.cat;
+        code.textContent = it.code;
+
+        var body = document.createElement('div');
+        body.className = 'hs-body';
+
+        var name = document.createElement('div');
+        name.className = 'hs-name';
+        name.textContent = it.zh;
+        var em = document.createElement('em');
+        em.textContent = it.code;
+        name.appendChild(em);
+
+        var en = document.createElement('span');
+        en.className = 'hs-en';
+        en.textContent = it.en;
+
+        var desc = document.createElement('p');
+        desc.className = 'hs-desc';
+        desc.textContent = it.desc;
+
+        body.appendChild(name);
+        body.appendChild(en);
+        body.appendChild(desc);
+
+        var copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'hs-copy';
+        copy.textContent = '复制';
+        copy.title = '复制 ' + it.code + ' ' + it.en;
+        copy.addEventListener('click', function () {
+          var text = it.code + ' ' + it.en;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { setMsg('已复制：' + text); });
+          } else {
+            setMsg('当前浏览器不支持自动复制，请手动选择。', true);
+          }
+        });
+
+        card.appendChild(code);
+        card.appendChild(body);
+        card.appendChild(copy);
+        frag.appendChild(card);
+      });
+      grid.appendChild(frag);
+    }
+
+    var label = CATS.filter(function (c) { return c.id === state.cat; })[0];
+    $('hs-stat').innerHTML = '当前显示 <b>' + list.length + '</b> 个状态码 · 共 <b>' +
+      ITEMS.length + '</b> 个 · 分类：' + (label ? label.name : '全部');
+  }
+
+  $('hs-search').addEventListener('input', function () {
+    state.query = this.value || '';
+    renderGrid();
+  });
+  $('hs-reset').addEventListener('click', function () {
+    $('hs-search').value = '';
+    state.query = '';
+    state.cat = 'all';
+    renderCats();
+    renderGrid();
+    setMsg('');
+  });
+
+  renderCats();
+  renderGrid();
+  setMsg('');
+})();
+</script>
+</body>
+</html>

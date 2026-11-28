@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图片编辑器 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="assets/vendor/cropper.min-b60b4790.css">
+<link href="assets/vendor/literallycanvas-b7cf7e64.css" rel="stylesheet">
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 尺寸 */
+:where(#pane-1-imgedit) .form-card {
+    box-shadow: 0 4px 8px 0 rgb(0 0 0 / 20%);
+    transition: 0.3s;
+    padding: 20px;
+}
+:where(#pane-1-imgedit) .form-card label {
+    font-weight: bold;
+}
+:where(#pane-1-imgedit) .form-row>.col,
+:where(#pane-1-imgedit) .form-row>[class*=col-] {
+    padding-right: 20px;
+    padding-left: 20px;
+}
+:where(#pane-1-imgedit) .center {
+  margin: 0;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  -ms-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+}
+:where(#pane-1-imgedit) .box {
+  position: relative;
+  background: #ffffff;
+  width: 100%;
+}
+:where(#pane-1-imgedit) .box-header {
+  color: #444;
+  display: block;
+  padding: 10px;
+  position: relative;
+  border-bottom: 1px solid #f4f4f4;
+  margin-bottom: 10px;
+}
+:where(#pane-1-imgedit) .box-tools {
+  position: absolute;
+  right: 10px;
+  top: 5px;
+}
+:where(#pane-1-imgedit) .dropzone-wrapper {
+  border: 2px dashed #91b0b3;
+  color: #92b0b3;
+  position: relative;
+  min-height: 250px;
+  height: 100%;
+  text-align: center;
+  transition: background 0.2s;
+}
+:where(#pane-1-imgedit) .dropzone-desc {
+  position: absolute;
+  margin: 0 auto;
+  left: 0;
+  right: 0;
+  text-align: center;
+  width: 40%;
+  top: 50px;
+  font-size: 16px;
+}
+:where(#pane-1-imgedit) .dropzone,
+:where(#pane-1-imgedit) .dropzone:focus {
+  position: absolute;
+  outline: none !important;
+  width: 100%;
+  height: 150px;
+  cursor: pointer;
+  opacity: 0;
+  text-align: center;
+}
+:where(#pane-1-imgedit) .dropzone-wrapper:hover,
+:where(#pane-1-imgedit) .dropzone-wrapper.dragover {
+  background: #ecf0f5;
+}
+:where(#pane-1-imgedit) .preview-zone {
+  text-align: center;
+}
+:where(#pane-1-imgedit) .preview-zone .box {
+  box-shadow: none;
+  border-radius: 0;
+  margin-bottom: 0;
+}
+:where(#pane-1-imgedit) .btn-primary {
+  border: 1px solid #212121;
+}
+/* 裁剪 */
+:where(#pane-2-imgedit) .tool-image-cropper-wrap {font-size:.9rem}
+:where(#pane-2-imgedit) .tool-image-cropper-hint {font-size:.8rem;color:#6c757d;margin-bottom:.5rem}
+:where(#pane-2-imgedit) .tool-image-cropper-area {position:relative;height:500px;background:#1f2329;border:1px solid #343a40;border-radius:.375rem;overflow:hidden;display:flex;align-items:center;justify-content:center}
+:where(#pane-2-imgedit) .tool-image-cropper-area .tool-image-cropper-empty {color:#adb5bd;text-align:center;padding:1rem}
+:where(#pane-2-imgedit) .tool-image-cropper-area .tool-image-cropper-empty i {font-size:2.6rem;display:block;margin-bottom:.5rem}
+:where(#pane-2-imgedit) .tool-image-cropper-area.tool-image-cropper-dragover {border-color:#007bff;background:#2a3142}
+:where(#pane-2-imgedit) .tool-image-cropper-area img {display:block;max-width:100%}
+:where(#pane-2-imgedit) .tool-image-cropper-side {background:#f8f9fa;border:1px solid #e9ecef;border-radius:.375rem;padding:.75rem}
+:where(#pane-2-imgedit) .tool-image-cropper-sec {margin-bottom:.85rem}
+:where(#pane-2-imgedit) .tool-image-cropper-sec-title {font-weight:700;color:#495057;margin-bottom:.35rem;font-size:.85rem}
+:where(#pane-2-imgedit) .tool-image-cropper-btngroup {display:flex;flex-wrap:wrap;gap:.3rem}
+:where(#pane-2-imgedit) .tool-image-cropper-btngroup .btn {padding:.2rem .55rem;font-size:.8rem}
+:where(#pane-2-imgedit) .tool-image-cropper-ratio-btn.active {background-color:#007bff;border-color:#007bff;color:#fff}
+:where(#pane-2-imgedit) .tool-image-cropper-range-row {display:flex;align-items:center;gap:.5rem}
+:where(#pane-2-imgedit) .tool-image-cropper-range-row .custom-range {flex:1}
+:where(#pane-2-imgedit) .tool-image-cropper-range-row .tool-image-cropper-range-val {width:48px;text-align:right;font-weight:700;color:#007bff;font-size:.82rem}
+:where(#pane-2-imgedit) .tool-image-cropper-preview-box {width:100%;height:160px;background:#fff repeating-conic-gradient(#eee 0% 25%,transparent 0% 50%);background-size:16px 16px;border:1px solid #dee2e6;border-radius:.25rem;overflow:hidden;display:flex;align-items:center;justify-content:center}
+:where(#pane-2-imgedit) .tool-image-cropper-preview-box img {max-width:100%;max-height:100%}
+:where(#pane-2-imgedit) .tool-image-cropper-preview-box .text-muted {font-size:.78rem}
+:where(#pane-2-imgedit) .tool-image-cropper-info {font-size:.78rem;color:#6c757d;margin-top:.35rem}
+:where(#pane-2-imgedit) .tool-image-cropper-stat {display:flex;justify-content:space-between;font-size:.78rem;color:#495057;padding:.2rem 0;border-bottom:1px dashed #e9ecef}
+:where(#pane-2-imgedit) .tool-image-cropper-toast {position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:rgba(40,44,52,.95);color:#fff;padding:.5rem 1.1rem;border-radius:20px;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:99999}
+:where(#pane-2-imgedit) .tool-image-cropper-toast.tool-image-cropper-toast-show {opacity:1;transform:translateX(-50%) translateY(0)}
+:where(#pane-2-imgedit) .cropper-view-box,
+:where(#pane-2-imgedit) .cropper-face {border-radius:0}
+/* 调色 */
+:where(#pane-3-imgedit) .tool-image-color-adjust-wrap {font-size:.9rem}
+:where(#pane-3-imgedit) .tool-image-color-adjust-hint {font-size:.8rem;color:#6c757d;margin-bottom:.5rem}
+:where(#pane-3-imgedit) .tool-image-color-adjust-area {position:relative;height:320px;background:#1f2329;border:1px solid #343a40;border-radius:.375rem;overflow:hidden;display:flex;align-items:center;justify-content:center}
+:where(#pane-3-imgedit) .tool-image-color-adjust-area .tool-image-color-adjust-empty {color:#adb5bd;text-align:center;padding:1rem;cursor:pointer}
+:where(#pane-3-imgedit) .tool-image-color-adjust-area .tool-image-color-adjust-empty i {font-size:2.4rem;display:block;margin-bottom:.5rem}
+:where(#pane-3-imgedit) .tool-image-color-adjust-area.tool-image-color-adjust-dragover {border-color:#007bff;background:#2a3142}
+:where(#pane-3-imgedit) .tool-image-color-adjust-box {background:#fff;border:1px solid #e9ecef;border-radius:.375rem;padding:.5rem;margin-bottom:.75rem;text-align:center}
+:where(#pane-3-imgedit) .tool-image-color-adjust-box img {max-width:100%;max-height:300px}
+:where(#pane-3-imgedit) .tool-image-color-adjust-box .text-muted {font-size:.78rem;padding:.4rem 0}
+:where(#pane-3-imgedit) .tool-image-color-adjust-side {background:#f8f9fa;border:1px solid #e9ecef;border-radius:.375rem;padding:.75rem}
+:where(#pane-3-imgedit) .tool-image-color-adjust-range-row {display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}
+:where(#pane-3-imgedit) .tool-image-color-adjust-range-row label {width:70px;font-weight:600;color:#495057;font-size:.82rem;margin:0}
+:where(#pane-3-imgedit) .tool-image-color-adjust-range-row .custom-range {flex:1}
+:where(#pane-3-imgedit) .tool-image-color-adjust-range-row .tool-image-color-adjust-range-val {width:56px;text-align:right;font-weight:700;color:#007bff;font-size:.82rem}
+:where(#pane-3-imgedit) .tool-image-color-adjust-info {font-size:.78rem;color:#6c757d;margin-top:.35rem}
+:where(#pane-3-imgedit) .tool-image-color-adjust-toast {position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:rgba(40,44,52,.95);color:#fff;padding:.5rem 1.1rem;border-radius:20px;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:99999}
+:where(#pane-3-imgedit) .tool-image-color-adjust-toast.tool-image-color-adjust-toast-show {opacity:1;transform:translateX(-50%) translateY(0)}
+/* 边框/圆角 */
+:where(#pane-4-imgedit) .tool-image-border-effect-wrap {font-size:.9rem}
+:where(#pane-4-imgedit) .tool-image-border-effect-hint {font-size:.8rem;color:#6c757d;margin-bottom:.5rem}
+:where(#pane-4-imgedit) .tool-image-border-effect-area {position:relative;height:220px;background:#f8f9fa;border:2px dashed #ced4da;border-radius:.5rem;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-bottom:.75rem}
+:where(#pane-4-imgedit) .tool-image-border-effect-area:hover,
+:where(#pane-4-imgedit) .tool-image-border-effect-area.tool-image-border-effect-dragover {border-color:#007bff;background:#e9f2ff}
+:where(#pane-4-imgedit) .tool-image-border-effect-area i {font-size:2.2rem;display:block;margin-bottom:.4rem;color:#6c757d}
+:where(#pane-4-imgedit) .tool-image-border-effect-box {background:#fff;border:1px solid #e9ecef;border-radius:.375rem;padding:.5rem;text-align:center;margin-bottom:.75rem}
+:where(#pane-4-imgedit) .tool-image-border-effect-box img {max-width:100%;max-height:320px}
+:where(#pane-4-imgedit) .tool-image-border-effect-box .text-muted {font-size:.78rem;padding:.4rem 0}
+:where(#pane-4-imgedit) .tool-image-border-effect-side {background:#f8f9fa;border:1px solid #e9ecef;border-radius:.375rem;padding:.75rem}
+:where(#pane-4-imgedit) .tool-image-border-effect-range-row {display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}
+:where(#pane-4-imgedit) .tool-image-border-effect-range-row label {width:80px;font-weight:600;color:#495057;font-size:.82rem;margin:0}
+:where(#pane-4-imgedit) .tool-image-border-effect-range-row .custom-range {flex:1}
+:where(#pane-4-imgedit) .tool-image-border-effect-range-row .tool-image-border-effect-range-val {width:50px;text-align:right;font-weight:700;color:#007bff;font-size:.82rem}
+:where(#pane-4-imgedit) .tool-image-border-effect-color {width:34px;height:34px;padding:0;border:none;border-radius:.25rem}
+:where(#pane-4-imgedit) .tool-image-border-effect-toast {position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:rgba(40,44,52,.95);color:#fff;padding:.5rem 1.1rem;border-radius:20px;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:99999}
+:where(#pane-4-imgedit) .tool-image-border-effect-toast.tool-image-border-effect-toast-show {opacity:1;transform:translateX(-50%) translateY(0)}
+/* 水印 */
+:where(#pane-5-imgedit) .watermark-card-container { border: 1px solid #e9ecef; border-radius: 12px; overflow: hidden; background: #fff; }
+:where(#pane-5-imgedit) .left-settings { background-color: #f8f9fa; border-right: 1px solid #e9ecef; padding: 1.5rem; }
+:where(#pane-5-imgedit) .right-results { background-color: #ffffff; padding: 1.5rem; min-height: 550px; display: flex; flex-direction: column; }
+:where(#pane-5-imgedit) .setting-group { margin-bottom: 1.2rem; }
+:where(#pane-5-imgedit) .setting-label { font-weight: bold; font-size: 0.85rem; color: #555; display: block; margin-bottom: 0.5rem; }
+:where(#pane-5-imgedit) .upload-box {
+        border: 2px dashed #cbd5e0; border-radius: 10px; padding: 20px; text-align: center;
+        background: #fff; cursor: pointer; transition: 0.3s;
+    }
+:where(#pane-5-imgedit) .upload-box:hover { border-color: #007bff; background: #f0f7ff; }
+:where(#pane-5-imgedit) .upload-box i { font-size: 1.8rem; color: #007bff; margin-bottom: 8px; display: block; }
+:where(#pane-5-imgedit) .preview-window {
+        flex: 1; border: 1px solid #edf2f7; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center; background: #f7fafc; overflow: hidden;
+    }
+:where(#pane-5-imgedit) #previewImg { max-width: 100%; max-height: 600px; display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+:where(#pane-5-imgedit) .custom-range { cursor: pointer; }
+/* 涂鸦 */
+:where(#pane-6-imgedit) .fs-container {
+        width: 98%;
+        
+        margin: auto;
+      }
+:where(#pane-6-imgedit) .literally {
+        width: 100%;
+        height: 100%;
+        position: relative;
+      }
+:where(#pane-6-imgedit) label {
+        margin-bottom: 0;
+      }
+/* 深色补丁 · 尺寸 */
+html[data-theme="dark"] #pane-1-imgedit .box {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-imgedit .box-header {color:var(--dim)!important}
+html[data-theme="dark"] #pane-1-imgedit .dropzone-wrapper:hover,
+html[data-theme="dark"] #pane-1-imgedit .dropzone-wrapper.dragover {background-color:var(--panel-2)!important;color:var(--text)!important}
+/* 深色补丁 · 裁剪 */
+html[data-theme="dark"] #pane-2-imgedit .tool-image-cropper-hint {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-imgedit .tool-image-cropper-side {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-imgedit .tool-image-cropper-sec-title {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-imgedit .tool-image-cropper-info {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-imgedit .tool-image-cropper-stat {color:var(--dim)!important}
+/* 深色补丁 · 调色 */
+html[data-theme="dark"] #pane-3-imgedit .tool-image-color-adjust-hint {color:var(--dim)!important}
+html[data-theme="dark"] #pane-3-imgedit .tool-image-color-adjust-box {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-imgedit .tool-image-color-adjust-side {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-imgedit .tool-image-color-adjust-range-row label {color:var(--dim)!important}
+html[data-theme="dark"] #pane-3-imgedit .tool-image-color-adjust-info {color:var(--dim)!important}
+/* 深色补丁 · 边框/圆角 */
+html[data-theme="dark"] #pane-4-imgedit .tool-image-border-effect-hint {color:var(--dim)!important}
+html[data-theme="dark"] #pane-4-imgedit .tool-image-border-effect-area {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-4-imgedit .tool-image-border-effect-area:hover,
+html[data-theme="dark"] #pane-4-imgedit .tool-image-border-effect-area.tool-image-border-effect-dragover {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-4-imgedit .tool-image-border-effect-area i {color:var(--dim)!important}
+html[data-theme="dark"] #pane-4-imgedit .tool-image-border-effect-box {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-4-imgedit .tool-image-border-effect-side {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-4-imgedit .tool-image-border-effect-range-row label {color:var(--dim)!important}
+/* 深色补丁 · 水印 */
+html[data-theme="dark"] #pane-5-imgedit .watermark-card-container {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-5-imgedit .left-settings {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-5-imgedit .right-results {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-5-imgedit .setting-label {color:var(--dim)!important}
+html[data-theme="dark"] #pane-5-imgedit .upload-box {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-5-imgedit .upload-box:hover {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-5-imgedit .preview-window {background-color:var(--panel)!important;color:var(--text)!important}
+/* 深色补丁 · 涂鸦 */
+
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>图片编辑器</h1>
+    <p class="tb-lead">图片尺寸调整、裁剪、调色、边框圆角阴影、加水印与涂鸦画板。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-imgedit">尺寸</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-imgedit">裁剪</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-3-imgedit">调色</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-4-imgedit">边框/圆角</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-5-imgedit">水印</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-6-imgedit">涂鸦</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-imgedit" data-slug="imgedit-s1" role="tabpanel">
+
+	
+
+
+
+<div class="row">
+  <div class="col-md-12">
+        <div class="card">
+      <div class="card-header">
+        <h4><i class="fas fa-image"></i> 图片尺寸修改  </h4>
+      </div>
+      <div class="card-body">
+        <section>
+          <div class="form-row">
+            <div class="form-group col-md-4 shadow p-4 form-card">
+              <div class="alert alert-warning" role="alert" id="alert-warning" style="display:none">
+                生成完成后，点击右侧图片即可下载。
+              </div>
+              <label for="imageInput"><i class="fas fa-upload mr-1"></i>上传图片：</label>
+              <input type="file" id="imageInput" class="form-control-file">
+              <label for="widthInput" class="mt-2"><i class="fas fa-arrows-alt-h mr-1"></i>宽度：</label>
+              <input type="number" class="form-control" id="widthInput" placeholder="宽度">
+              <label for="heightInput" class="mt-2"><i class="fas fa-arrows-alt-v mr-1"></i>高度：</label>
+              <input type="number" id="heightInput" class="form-control" placeholder="高度">
+              <div class="form-check mt-2">
+                <input type="checkbox" class="form-check-input" id="keepAspectRatio" checked>
+                <label class="form-check-label" for="keepAspectRatio"><i class="fas fa-link mr-1"></i>保持比例</label>
+              </div>
+              <button id="resizeButton" class="btn btn-primary mt-3 w-100"><i class="fas fa-compress-arrows-alt mr-1"></i>重置图片大小</button>
+              <a id="downloadLink" style="display: none;" class="btn btn-dark mt-2 w-100" download="resized_image.png"><i class="fas fa-download mr-1"></i>下载图片</a>
+            </div>
+            <div class="form-group col-md-8">
+              <div class="dropzone-wrapper pt-2" id="graph">
+                <canvas id="outputCanvas" style="max-width:100%;border:1px solid #eee;"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-imgedit" data-slug="imgedit-s2" role="tabpanel">
+
+
+<div class="row">
+    <div class="col-md-12">
+                <div class="card">
+            <div class="card-header">
+                <h4><i class="fa fa-crop mr-1" aria-hidden="true"></i>在线图片裁剪工具</h4>
+            </div>
+            <div class="card-body">
+                <!-- 实现的工具 -->
+                
+                
+
+                <div class="tool-image-cropper-wrap">
+                    <div class="tool-image-cropper-hint">
+                        <i class="fa fa-info-circle mr-1" aria-hidden="true"></i>
+                        支持<strong>拖拽</strong>、<strong>点击</strong>或 <kbd>Ctrl+V</kbd> 粘贴上传图片，所有处理在浏览器本地完成，不上传服务器。
+                    </div>
+
+                    <div class="row">
+                        <!-- 裁剪区 -->
+                        <div class="col-lg-8">
+                            <div class="tool-image-cropper-area" id="tool-image-cropper-area">
+                                <div class="tool-image-cropper-empty" id="tool-image-cropper-empty">
+                                    <i class="fa fa-cloud-upload-alt" aria-hidden="true"></i>
+                                    拖拽图片到此处 / 点击选择 / Ctrl+V 粘贴
+                                    <input type="file" id="tool-image-cropper-file" accept="image/*" hidden>
+                                </div>
+                                <img id="tool-image-cropper-image" alt="" style="display:none">
+                            </div>
+                            <div class="mt-2 d-flex flex-wrap">
+                                <button type="button" class="btn btn-primary btn-sm mr-2" id="tool-image-cropper-choose"><i class="fa fa-folder-open mr-1" aria-hidden="true"></i>选择图片</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm mr-2" id="tool-image-cropper-replace"><i class="fa fa-exchange-alt mr-1" aria-hidden="true"></i>更换图片</button>
+                                <span class="tool-image-cropper-info align-self-center" id="tool-image-cropper-fileinfo"></span>
+                            </div>
+                        </div>
+
+                        <!-- 控制面板 -->
+                        <div class="col-lg-4">
+                            <div class="tool-image-cropper-side">
+                                <div class="tool-image-cropper-sec">
+                                    <div class="tool-image-cropper-sec-title"><i class="fa fa-vector-square mr-1" aria-hidden="true"></i>裁剪比例</div>
+                                    <div class="tool-image-cropper-btngroup" id="tool-image-cropper-ratios">
+                                        <button type="button" class="btn btn-outline-secondary tool-image-cropper-ratio-btn active" data-ratio="NaN">自由</button>
+                                        <button type="button" class="btn btn-outline-secondary tool-image-cropper-ratio-btn" data-ratio="1">1:1</button>
+                                        <button type="button" class="btn btn-outline-secondary tool-image-cropper-ratio-btn" data-ratio="1.7778">16:9</button>
+                                        <button type="button" class="btn btn-outline-secondary tool-image-cropper-ratio-btn" data-ratio="1.3333">4:3</button>
+                                        <button type="button" class="btn btn-outline-secondary tool-image-cropper-ratio-btn" data-ratio="1.5">3:2</button>
+                                        <button type="button" class="btn btn-outline-secondary tool-image-cropper-ratio-btn" data-ratio="0.6667">2:3</button>
+                                        <button type="button" class="btn btn-outline-secondary tool-image-cropper-ratio-btn" data-ratio="0.5625">9:16</button>
+                                    </div>
+                                </div>
+
+                                <div class="tool-image-cropper-sec">
+                                    <div class="tool-image-cropper-sec-title"><i class="fa fa-sync-alt mr-1" aria-hidden="true"></i>旋转与翻转</div>
+                                    <div class="tool-image-cropper-btngroup mb-2">
+                                        <button type="button" class="btn btn-outline-secondary" id="tool-image-cropper-rotl"><i class="fa fa-undo mr-1" aria-hidden="true"></i>左转90°</button>
+                                        <button type="button" class="btn btn-outline-secondary" id="tool-image-cropper-rotr"><i class="fa fa-redo mr-1" aria-hidden="true"></i>右转90°</button>
+                                        <button type="button" class="btn btn-outline-secondary" id="tool-image-cropper-fliph"><i class="fa fa-arrows-alt-h mr-1" aria-hidden="true"></i>水平翻转</button>
+                                        <button type="button" class="btn btn-outline-secondary" id="tool-image-cropper-flipv"><i class="fa fa-arrows-alt-v mr-1" aria-hidden="true"></i>垂直翻转</button>
+                                    </div>
+                                    <div class="tool-image-cropper-range-row">
+                                        <input type="range" class="custom-range" id="tool-image-cropper-rot" min="-180" max="180" step="1" value="0">
+                                        <span class="tool-image-cropper-range-val" id="tool-image-cropper-rot-val">0°</span>
+                                    </div>
+                                </div>
+
+                                <div class="tool-image-cropper-sec">
+                                    <div class="tool-image-cropper-sec-title"><i class="fa fa-search-plus mr-1" aria-hidden="true"></i>缩放</div>
+                                    <div class="tool-image-cropper-btngroup">
+                                        <button type="button" class="btn btn-outline-secondary" id="tool-image-cropper-zin"><i class="fa fa-plus mr-1" aria-hidden="true"></i>放大</button>
+                                        <button type="button" class="btn btn-outline-secondary" id="tool-image-cropper-zout"><i class="fa fa-minus mr-1" aria-hidden="true"></i>缩小</button>
+                                        <button type="button" class="btn btn-outline-secondary" id="tool-image-cropper-reset"><i class="fa fa-eraser mr-1" aria-hidden="true"></i>重置</button>
+                                    </div>
+                                </div>
+
+                                <div class="tool-image-cropper-sec">
+                                    <div class="tool-image-cropper-sec-title"><i class="fa fa-eye mr-1" aria-hidden="true"></i>预览</div>
+                                    <div class="tool-image-cropper-preview-box" id="tool-image-cropper-preview">
+                                        <span class="text-muted">上传图片后显示裁剪预览</span>
+                                    </div>
+                                    <div class="tool-image-cropper-stat"><span>裁剪尺寸</span><span id="tool-image-cropper-stat-size">—</span></div>
+                                    <div class="tool-image-cropper-stat"><span>裁剪坐标 (x,y)</span><span id="tool-image-cropper-stat-pos">—</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 导出区 -->
+                    <div class="tool-image-cropper-side mt-3">
+                        <div class="row align-items-end">
+                            <div class="col-md-3">
+                                <div class="form-group mb-md-0">
+                                    <label class="tool-image-cropper-sec-title" for="tool-image-cropper-format">导出格式</label>
+                                    <select class="form-control form-control-sm" id="tool-image-cropper-format">
+                                        <option value="image/png">PNG（无损透明）</option>
+                                        <option value="image/jpeg">JPEG（体积小）</option>
+                                        <option value="image/webp">WebP（高质量压缩）</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group mb-md-0">
+                                    <label class="tool-image-cropper-sec-title" for="tool-image-cropper-outw">输出宽度 px（0=原尺寸）</label>
+                                    <input type="number" class="form-control form-control-sm" id="tool-image-cropper-outw" min="0" max="8192" value="0">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group mb-md-0">
+                                    <div class="d-flex justify-content-between align-items-center"><label class="tool-image-cropper-sec-title mb-0" for="tool-image-cropper-quality">质量</label><span class="tool-image-cropper-range-val" id="tool-image-cropper-quality-val">0.92</span></div>
+                                    <input type="range" class="custom-range" id="tool-image-cropper-quality" min="0.1" max="1" step="0.01" value="0.92">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="button" class="btn btn-success btn-sm btn-block mb-1" id="tool-image-cropper-download" disabled><i class="fa fa-download mr-1" aria-hidden="true"></i><span id="tool-image-cropper-download-text">下载图片</span></button>
+                                <button type="button" class="btn btn-outline-primary btn-sm btn-block" id="tool-image-cropper-copy" disabled><i class="fa fa-copy mr-1" aria-hidden="true"></i>复制到剪贴板</button>
+                            </div>
+                        </div>
+                        <div class="tool-image-cropper-info mt-2" id="tool-image-cropper-outinfo"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+  
+</div>
+
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-3-imgedit" data-slug="imgedit-s3" role="tabpanel">
+
+
+<div class="row">
+    <div class="col-md-12">
+                <div class="card">
+            <div class="card-header">
+                <h4><i class="fa fa-adjust mr-1" aria-hidden="true"></i>在线图片调色工具</h4>
+            </div>
+            <div class="card-body">
+                <!-- 实现的工具 -->
+                
+
+                <div class="tool-image-color-adjust-wrap">
+                    <div class="tool-image-color-adjust-hint">
+                        <i class="fa fa-info-circle mr-1" aria-hidden="true"></i>
+                        通过亮度、对比度、饱和度三个滑块调色，基于 Canvas 像素处理，在本地完成。
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="tool-image-color-adjust-area" id="tool-image-color-adjust-area">
+                                <div class="tool-image-color-adjust-empty" id="tool-image-color-adjust-empty">
+                                    <i class="fa fa-cloud-upload-alt" aria-hidden="true"></i>
+                                    拖拽图片到此处 / 点击选择 / Ctrl+V 粘贴
+                                    <input type="file" id="tool-image-color-adjust-file" accept="image/*" hidden>
+                                </div>
+                                <img id="tool-image-color-adjust-srcimg" alt="" style="display:none">
+                            </div>
+                            <div class="mt-2"><button type="button" class="btn btn-primary btn-sm" id="tool-image-color-adjust-choose"><i class="fa fa-folder-open mr-1" aria-hidden="true"></i>选择图片</button></div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="tool-image-color-adjust-side">
+                                <div class="tool-image-color-adjust-range-row"><label>亮度</label><input type="range" class="custom-range" id="tool-image-color-adjust-brightness" min="-100" max="100" step="1" value="0"><span class="tool-image-color-adjust-range-val" id="tool-image-color-adjust-brightness-val">0</span></div>
+                                <div class="tool-image-color-adjust-range-row"><label>对比度</label><input type="range" class="custom-range" id="tool-image-color-adjust-contrast" min="-100" max="100" step="1" value="0"><span class="tool-image-color-adjust-range-val" id="tool-image-color-adjust-contrast-val">0</span></div>
+                                <div class="tool-image-color-adjust-range-row"><label>饱和度</label><input type="range" class="custom-range" id="tool-image-color-adjust-saturation" min="-100" max="100" step="1" value="0"><span class="tool-image-color-adjust-range-val" id="tool-image-color-adjust-saturation-val">0</span></div>
+                                <button type="button" class="btn btn-outline-secondary btn-sm mb-2" id="tool-image-color-adjust-reset"><i class="fa fa-undo mr-1" aria-hidden="true"></i>恢复默认</button>
+                                <div class="tool-image-color-adjust-box">
+                                    <div id="tool-image-color-adjust-preview"><span class="text-muted">调色预览</span></div>
+                                </div>
+                                <button type="button" class="btn btn-success btn-sm btn-block" id="tool-image-color-adjust-download" disabled><i class="fa fa-download mr-1" aria-hidden="true"></i>下载结果</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12 mt-2">
+        <div id="about" class="card">
+            <div class="card-header"><h3><i class="fa fa-info-circle mr-1" aria-hidden="true"></i>概述</h3></div>
+            <div class="card-body">
+                <p>图片调色工具通过调整亮度、对比度、饱和度三项参数美化图片，基于 Canvas 像素级处理在浏览器本地完成，不上传服务器。</p>
+<p>
+三项参数的数学含义：亮度 = 给每个 RGB 通道加一个偏移量（提升整体明暗）；对比度 = 以 128 为基准拉伸或压缩颜色差距（提升层次感）；饱和度 = 在灰度与原始彩度之间插值（增强或减弱色彩鲜艳度）。</p><p>
+
+三个滑块可独立调节（范围 −100 到 +100），实时预览，也可一键恢复默认。结果可下载为 PNG。</p>            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-4-imgedit" data-slug="imgedit-s4" role="tabpanel">
+
+
+<div class="row">
+    <div class="col-md-12">
+                <div class="card">
+            <div class="card-header">
+                <h4><i class="fa fa-image mr-1" aria-hidden="true"></i>在线图片边框/圆角/阴影工具</h4>
+            </div>
+            <div class="card-body">
+                <!-- 实现的工具 -->
+                
+
+                <div class="tool-image-border-effect-wrap">
+                    <div class="tool-image-border-effect-hint">
+                        <i class="fa fa-info-circle mr-1" aria-hidden="true"></i>
+                        为图片添加<strong>边框、圆角、阴影</strong>效果，处理在浏览器本地完成。
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-5">
+                            <div class="tool-image-border-effect-area" id="tool-image-border-effect-area">
+                                <div><i class="fa fa-cloud-upload-alt" aria-hidden="true"></i><div class="text-muted">点击/拖拽上传图片</div><input type="file" id="tool-image-border-effect-file" accept="image/*" hidden></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-7">
+                            <div class="tool-image-border-effect-side">
+                                <div class="tool-image-border-effect-range-row"><label>边框宽度</label><input type="range" class="custom-range" id="tool-image-border-effect-border" min="0" max="60" step="1" value="12"><span class="tool-image-border-effect-range-val" id="tool-image-border-effect-border-val">12</span></div>
+                                <div class="tool-image-border-effect-range-row"><label>圆角半径</label><input type="range" class="custom-range" id="tool-image-border-effect-radius" min="0" max="120" step="1" value="20"><span class="tool-image-border-effect-range-val" id="tool-image-border-effect-radius-val">20</span></div>
+                                <div class="tool-image-border-effect-range-row"><label>阴影模糊</label><input type="range" class="custom-range" id="tool-image-border-effect-shadow" min="0" max="40" step="1" value="12"><span class="tool-image-border-effect-range-val" id="tool-image-border-effect-shadow-val">12</span></div>
+                                <div class="d-flex gap-3 align-items-center mb-2" style="gap:1rem">
+                                    <span><label class="mr-1">边框色</label><input type="color" class="tool-image-border-effect-color" id="tool-image-border-effect-bcolor" value="#ffffff"></span>
+                                    <span><label class="mr-1">阴影色</label><input type="color" class="tool-image-border-effect-color" id="tool-image-border-effect-scolor" value="#000000"></span>
+                                    <label class="mb-0"><input type="checkbox" id="tool-image-border-effect-bg" checked> 白/透明底</label>
+                                </div>
+                                <div class="tool-image-border-effect-box"><div id="tool-image-border-effect-preview"><span class="text-muted">效果预览</span></div></div>
+                                <button type="button" class="btn btn-success btn-sm btn-block" id="tool-image-border-effect-download" disabled><i class="fa fa-download mr-1" aria-hidden="true"></i>下载结果</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-5-imgedit" data-slug="imgedit-s5" role="tabpanel">
+
+
+
+
+
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 font-weight-bold text-dark"><i class="fas fa-stamp mr-2 text-primary"></i>全能本地水印工具</h5>
+            </div>
+    <div class="card-body p-0">
+        <div class="container-fluid watermark-card-container">
+            <div class="row">
+                <div class="col-md-5 left-settings">
+                    <div class="setting-group">
+                        <div class="upload-box" onclick="document.getElementById('imageUpload').click()">
+                            <i class="fas fa-file-image"></i>
+                            <span class="small font-weight-bold">点击选择图片 (本地处理)</span>
+                            <input type="file" id="imageUpload" accept="image/*" hidden>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <label class="setting-label"><i class="fas fa-edit mr-1"></i> 水印内容 (支持换行)</label>
+                        <textarea class="form-control mb-2" id="watermarkText" rows="2" placeholder="输入水印文字...">仅供测试使用&#10;COPYRIGHT 2025</textarea>
+                        
+                        <label class="setting-label"><i class="fas fa-font mr-1"></i> 字体风格</label>
+                        <select class="form-control" id="fontFamily">
+                            <option value='-apple-system, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif'>默认: 现代无衬线</option>
+                            <option value='Georgia, "Nimbus Roman No9 L", "Songti SC", "SimSun", serif'>优雅: 经典衬线体</option>
+                            <option value='"Courier New", Courier, monospace'>硬核: 等宽字体</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-group">
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="setting-label"><i class="fas fa-palette mr-1"></i> 颜色</label>
+                                <input type="color" class="form-control" id="colorSelect" value="#6e0e0eff">
+                            </div>
+                            <div class="col-6">
+                                <label class="setting-label"><i class="fas fa-moon mr-1"></i> 阴影模糊</label>
+                                <input type="number" class="form-control" id="shadowBlur" value="4" min="0" max="20">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="setting-label">字体大小: <span id="sizeVal">14</span></label>
+                                <input type="range" class="custom-range" id="fontSizeRange" min="10" max="200" value="14">
+                            </div>
+                            <div class="col-6">
+                                <label class="setting-label">透明度: <span id="opVal">0.6</span></label>
+                                <input type="range" class="custom-range" id="opacitySelect" min="0.1" max="1" step="0.1" value="0.6">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <label class="setting-label"><i class="fas fa-th mr-1"></i> 摆放位置</label>
+                        <select class="form-control" id="positionSelect">
+                            <option value="rotate">满屏平铺 (防盗图)</option>
+                            <option value="lowerRight" selected>右下角</option>
+                            <option value="lowerLeft">左下角</option>
+                            <option value="upperRight">右上角</option>
+                            <option value="upperLeft">左上角</option>
+                            <option value="center">画面正中</option>
+                        </select>
+                    </div>
+
+                    <button id="downloadBtn" class="btn btn-success btn-lg btn-block shadow-sm font-weight-bold" disabled>
+                        <i class="fas fa-download mr-2"></i> 保存高清图片
+                    </button>
+                </div>
+
+                <div class="col-md-7 right-results">
+                    <h6 class="text-uppercase text-muted font-weight-bold mb-3"><i class="fas fa-eye mr-1"></i> 实时渲染预览</h6>
+                    <div class="preview-window">
+                        <div id="emptyTip" class="text-center text-muted">
+                            <i class="fas fa-images fa-3x mb-3 opacity-25"></i>
+                            <p>请上传图片预览效果</p>
+                        </div>
+                        <img id="previewImg">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-6-imgedit" data-slug="imgedit-s6" role="tabpanel">
+
+    
+
+<div class="row">
+
+    <div class="col-md-12">
+        <div class="card">
+                        <div  class="card-header">
+            <form class="form-inline" role="form">
+                <h4><i class="fa fa-cogs"></i> 在线涂鸦画板</h4>
+               
+            </form> 
+            </div>
+            <div class="card-body">
+                <div class="fs-container">
+                <div id="lc"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+
+
+
+
+
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="imgedit-s1">[{"code": "\nconst imageInput = document.getElementById('imageInput');\nconst widthInput = document.getElementById('widthInput');\nconst heightInput = document.getElementById('heightInput');\nconst keepAspectRatioCheckbox = document.getElementById('keepAspectRatio');\nconst outputCanvas = document.getElementById('outputCanvas');\nconst resizeButton = document.getElementById('resizeButton');\nconst downloadLink = document.getElementById('downloadLink');\nconst alertWarning = document.getElementById('alert-warning');\nconst dropzone = document.getElementById('graph');\n\nconst MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB\nconst SUPPORTED_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];\n\nlet originalWidth = 0;\nlet originalHeight = 0;\nlet originalImageType = '';\nlet originalImage = null;\n\nfunction resetUI() {\n  outputCanvas.width = 1;\n  outputCanvas.height = 1;\n  outputCanvas.getContext('2d').clearRect(0, 0, 1, 1);\n  downloadLink.style.display = 'none';\n  alertWarning.style.display = 'none';\n  resizeButton.disabled = true;\n}\n\nfunction showAlert(msg, type = 'warning') {\n  let icon = '';\n  switch (type) {\n    case 'danger':\n      icon = '<i class=\"fas fa-exclamation-triangle mr-1\"><\/i>';\n      break;\n    case 'info':\n      icon = '<i class=\"fas fa-info-circle mr-1\"><\/i>';\n      break;\n    case 'warning':\n      icon = '<i class=\"fas fa-exclamation-circle mr-1\"><\/i>';\n      break;\n    case 'success':\n      icon = '<i class=\"fas fa-check-circle mr-1\"><\/i>';\n      break;\n    default:\n      icon = '';\n  }\n  alertWarning.innerHTML = icon + msg;\n  alertWarning.className = 'alert alert-' + type;\n  alertWarning.style.display = 'block';\n}\n\nfunction hideAlert() {\n  alertWarning.style.display = 'none';\n}\n\nfunction validateFile(file) {\n  if (!SUPPORTED_TYPES.includes(file.type)) {\n    showAlert('仅支持 PNG、JPG、WEBP、GIF 格式图片。', 'danger');\n    return false;\n  }\n  if (file.size > MAX_FILE_SIZE) {\n    showAlert('图片大小不能超过 20MB。', 'danger');\n    return false;\n  }\n  return true;\n}\ndropzone.querySelectorAll('.dropzone-desc').forEach(el => el.remove());\nconst dropzoneDesc = document.createElement('div');\ndropzoneDesc.className = 'dropzone-desc';\ndropzoneDesc.innerHTML = '<i class=\"fas fa-cloud-upload-alt mr-2\"><\/i>拖拽图片到此处上传，或点击左侧按钮选择图片';\ndropzone.appendChild(dropzoneDesc);\n\n// 拖拽上传支持\n['dragover', 'dragenter'].forEach(evt => {\n  dropzone.addEventListener(evt, function(e) {\n    e.preventDefault();\n    dropzone.classList.add('dragover');\n  });\n});\n['dragleave', 'drop'].forEach(evt => {\n  dropzone.addEventListener(evt, function(e) {\n    e.preventDefault();\n    dropzone.classList.remove('dragover');\n  });\n});\ndropzone.addEventListener('drop', function(e) {\n  if (e.dataTransfer.files && e.dataTransfer.files[0]) {\n    imageInput.files = e.dataTransfer.files;\n    imageInput.dispatchEvent(new Event('change'));\n  }\n});\n\nimageInput.addEventListener('change', function () {\n  resetUI();\n  const file = this.files[0];\n  if (!file) return;\n  if (!validateFile(file)) {\n    this.value = '';\n    return;\n  }\n  // 隐藏右侧提示信息\n  hideAlert();\n  // 隐藏 dropzone-desc\n  const dzDesc = dropzone.querySelector('.dropzone-desc');\n  if (dzDesc) dzDesc.style.display = 'none';\n  const reader = new FileReader();\n  reader.onload = function (e) {\n    originalImage = new window.Image();\n    originalImage.src = e.target.result;\n    originalImage.onload = function () {\n      originalWidth = originalImage.width;\n      originalHeight = originalImage.height;\n      originalImageType = file.type || 'image/png';\n      widthInput.value = originalWidth;\n      heightInput.value = originalHeight;\n      outputCanvas.width = originalWidth;\n      outputCanvas.height = originalHeight;\n      outputCanvas.getContext('2d').drawImage(originalImage, 0, 0, originalWidth, originalHeight);\n      resizeButton.disabled = false;\n      hideAlert();\n      // 自动滚动到预览区\n      setTimeout(() => {\n        outputCanvas.scrollIntoView({behavior: 'smooth', block: 'center'});\n      }, 200);\n    };\n    originalImage.onerror = function () {\n      showAlert('图片加载失败，请重试。', 'danger');\n      imageInput.value = '';\n    };\n  };\n  reader.readAsDataURL(file);\n});\n\nfunction updateHeightFromWidth() {\n  if (keepAspectRatioCheckbox.checked && originalWidth && originalHeight) {\n    const newWidth = parseInt(widthInput.value, 10) || 1;\n    const aspectRatio = originalWidth / originalHeight;\n    heightInput.value = Math.round(newWidth / aspectRatio);\n  }\n}\nfunction updateWidthFromHeight() {\n  if (keepAspectRatioCheckbox.checked && originalWidth && originalHeight) {\n    const newHeight = parseInt(heightInput.value, 10) || 1;\n    const aspectRatio = originalWidth / originalHeight;\n    widthInput.value = Math.round(newHeight * aspectRatio);\n  }\n}\nwidthInput.addEventListener('input', updateHeightFromWidth);\nheightInput.addEventListener('input', updateWidthFromHeight);\n\nresizeButton.addEventListener('click', async function (e) {\n  e.preventDefault();\n  if (!originalImage) {\n    showAlert('请先上传图片。', 'danger');\n    return;\n  }\n  const targetWidth = parseInt(widthInput.value, 10) || originalWidth;\n  const targetHeight = parseInt(heightInput.value, 10) || originalHeight;\n  if (targetWidth < 1 || targetHeight < 1) {\n    showAlert('宽度和高度必须大于0。', 'danger');\n    return;\n  }\n  resizeButton.disabled = true;\n  showAlert('图片处理中，请稍候...', 'info');\n  try {\n    const pica = window.pica();\n    const resultCanvas = document.createElement('canvas');\n    resultCanvas.width = targetWidth;\n    resultCanvas.height = targetHeight;\n    await pica.resize(originalImage, resultCanvas);\n    // 显示调整后的图片\n    outputCanvas.width = targetWidth;\n    outputCanvas.height = targetHeight;\n    outputCanvas.getContext('2d').drawImage(resultCanvas, 0, 0, targetWidth, targetHeight);\n\n    // 只显示canvas，不再额外插入img预览，避免重复\n    // 设置下载链接\n    resultCanvas.toBlob(function(blob) {\n      const url = URL.createObjectURL(blob);\n      downloadLink.href = url;\n      downloadLink.download = `resized_image.${originalImageType.split('/')[1] || 'png'}`;\n      downloadLink.style.display = 'block';\n      showAlert('图片已生成，点击下方“下载图片”按钮保存。', 'success');\n      resizeButton.disabled = false;\n    }, originalImageType || 'image/png', 1);\n  } catch (err) {\n    showAlert('图片处理失败，请重试。', 'danger');\n    resizeButton.disabled = false;\n  }\n});\n\n// 下载按钮键盘无障碍支持\nresizeButton.addEventListener('keyup', function(e) {\n  if (e.key === 'Enter' || e.key === ' ') resizeButton.click();\n});\ndownloadLink.addEventListener('keyup', function(e) {\n  if (e.key === 'Enter' || e.key === ' ') downloadLink.click();\n});\n\n// 初始化\nresetUI();\n"}]</script>
+<script type="application/json" data-tb-scripts="imgedit-s2">[{"code": "\n    (function () {\n        var WRAP = 'tool-image-cropper-';\n        function $(id) { return document.getElementById(WRAP + id); }\n\n        var cropper = null;\n        var scaleFlipX = 1, scaleFlipY = 1;\n        var toastTimer = null;\n        var MAX_SIZE = 30 * 1024 * 1024; // 30MB\n\n        function showToast(msg) {\n            var t = $('toast');\n            if (!t) { t = document.createElement('div'); t.id = WRAP + 'toast'; t.className = WRAP + 'toast'; document.body.appendChild(t); }\n            t.textContent = msg;\n            requestAnimationFrame(function () { t.classList.add(WRAP + 'toast-show'); });\n            clearTimeout(toastTimer);\n            toastTimer = setTimeout(function () { t.classList.remove(WRAP + 'toast-show'); }, 2200);\n        }\n\n        function loadFile(file) {\n            if (!file) return;\n            if (!file.type.startsWith('image/')) { showToast('请选择图片文件'); return; }\n            if (file.size > MAX_SIZE) { showToast('图片过大（限 30MB）'); return; }\n            var reader = new FileReader();\n            reader.onload = function (e) {\n                var img = $('image');\n                img.onload = function () {\n                    initCropper();\n                    $('fileinfo').textContent = (file.name || '图片') + ' · ' + (file.size / 1024).toFixed(1) + ' KB · ' + img.naturalWidth + '×' + img.naturalHeight;\n                };\n                img.src = e.target.result;\n                img.style.display = 'block';\n                $('empty').style.display = 'none';\n            };\n            reader.onerror = function () { showToast('读取文件失败'); };\n            reader.readAsDataURL(file);\n        }\n\n        function initCropper() {\n            if (cropper) { cropper.destroy(); cropper = null; }\n            scaleFlipX = 1; scaleFlipY = 1;\n            $('rot').value = 0; $('rot-val').textContent = '0°';\n            cropper = new Cropper($('image'), {\n                viewMode: 1,\n                dragMode: 'move',\n                aspectRatio: NaN,\n                autoCropArea: 0.8,\n                responsive: true,\n                restore: false,\n                guides: true,\n                center: true,\n                highlight: true,\n                background: true,\n                movable: true,\n                zoomable: true,\n                rotatable: true,\n                scalable: true,\n                minContainerHeight: 480,\n                crop: function () {\n                    if (!cropper) return;\n                    var d = cropper.getData(true);\n                    $('stat-size').textContent = Math.round(d.width) + ' × ' + Math.round(d.height) + ' px';\n                    $('stat-pos').textContent = '(' + Math.round(d.x) + ', ' + Math.round(d.y) + ')';\n                }\n            });\n            cropper.options.preview = '#' + WRAP + 'preview';\n            $('download').disabled = false;\n            $('copy').disabled = false;\n        }\n\n        // ---- 上传交互 ----\n        $('choose').addEventListener('click', function () { $('file').click(); });\n        $('empty').addEventListener('click', function () { $('file').click(); });\n        $('replace').addEventListener('click', function () { $('file').click(); });\n        $('file').addEventListener('change', function (e) {\n            if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]);\n            e.target.value = '';\n        });\n        // 拖拽\n        var area = $('area');\n        ['dragenter', 'dragover'].forEach(function (evt) {\n            area.addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); area.classList.add(WRAP + 'dragover'); });\n        });\n        ['dragleave', 'drop'].forEach(function (evt) {\n            area.addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); area.classList.remove(WRAP + 'dragover'); });\n        });\n        area.addEventListener('drop', function (e) {\n            var f = e.dataTransfer.files && e.dataTransfer.files[0];\n            if (f) loadFile(f);\n        });\n        // 粘贴\n        window.addEventListener('paste', function (e) {\n            var items = e.clipboardData && e.clipboardData.items;\n            if (!items) return;\n            for (var i = 0; i < items.length; i++) {\n                if (items[i].type.startsWith('image/')) { loadFile(items[i].getAsFile()); break; }\n            }\n        });\n\n        // ---- 比例 ----\n        $('ratios').addEventListener('click', function (e) {\n            var btn = e.target.closest('.tool-image-cropper-ratio-btn');\n            if (!btn || !cropper) return;\n            $('ratios').querySelectorAll('.tool-image-cropper-ratio-btn').forEach(function (b) { b.classList.remove('active'); });\n            btn.classList.add('active');\n            cropper.setAspectRatio(parseFloat(btn.getAttribute('data-ratio')));\n        });\n\n        // ---- 旋转 / 翻转 ----\n        $('rotl').addEventListener('click', function () { if (cropper) cropper.rotate(-90); });\n        $('rotr').addEventListener('click', function () { if (cropper) cropper.rotate(90); });\n        $('rot').addEventListener('input', function () {\n            var v = parseInt(this.value, 10);\n            $('rot-val').textContent = v + '°';\n            if (cropper) cropper.rotateTo(v);\n        });\n        $('fliph').addEventListener('click', function () { if (!cropper) return; scaleFlipX = -scaleFlipX; cropper.scaleX(scaleFlipX); });\n        $('flipv').addEventListener('click', function () { if (!cropper) return; scaleFlipY = -scaleFlipY; cropper.scaleY(scaleFlipY); });\n\n        // ---- 缩放 / 重置 ----\n        $('zin').addEventListener('click', function () { if (cropper) cropper.zoom(0.1); });\n        $('zout').addEventListener('click', function () { if (cropper) cropper.zoom(-0.1); });\n        $('reset').addEventListener('click', function () {\n            if (!cropper) return;\n            cropper.reset();\n            scaleFlipX = 1; scaleFlipY = 1;\n            $('rot').value = 0; $('rot-val').textContent = '0°';\n        });\n\n        // ---- 质量滑块 ----\n        $('quality').addEventListener('input', function () { $('quality-val').textContent = parseFloat(this.value).toFixed(2); });\n        $('format').addEventListener('change', function () {\n            var isLossy = this.value !== 'image/png';\n            $('quality').disabled = !isLossy;\n        });\n\n        // ---- 导出 ----\n        function getOutCanvas(cb) {\n            if (!cropper) { showToast('请先上传图片'); cb(null); return; }\n            var w = parseInt($('outw').value, 10) || 0;\n            var opts = { imageSmoothingQuality: 'high', maxWidth: 8192, maxHeight: 8192 };\n            if (w > 0) { opts.width = w; opts.height = undefined; }\n            var canvas = cropper.getCroppedCanvas(opts);\n            if (!canvas) { showToast('裁剪失败，请调整裁剪框'); cb(null); return; }\n            cb(canvas);\n        }\n\n        function flash(btn, ms) {\n            var origin = btn.getAttribute('data-origin');\n            btn.disabled = true;\n            btn.innerHTML = '<i class=\"fa fa-spinner fa-spin mr-1\" aria-hidden=\"true\"><\/i>处理中…';\n            setTimeout(function () { btn.disabled = false; btn.innerHTML = origin; }, ms || 400);\n        }\n\n        function extOf(mime) { return mime === 'image/png' ? 'png' : (mime === 'image/webp' ? 'webp' : 'jpg'); }\n\n        $('download').addEventListener('click', function () {\n            var btn = this; btn.setAttribute('data-origin', btn.innerHTML);\n            flash(btn, 350);\n            getOutCanvas(function (canvas) {\n                if (!canvas) return;\n                var mime = $('format').value, q = parseFloat($('quality').value);\n                canvas.toBlob(function (blob) {\n                    if (!blob) { showToast('生成失败'); return; }\n                    var url = URL.createObjectURL(blob);\n                    var a = document.createElement('a');\n                    a.href = url; a.download = 'cropped-' + Date.now() + '.' + extOf(mime);\n                    document.body.appendChild(a); a.click(); document.body.removeChild(a);\n                    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);\n                    $('outinfo').textContent = '已导出 ' + extOf(mime).toUpperCase() + ' · ' + canvas.width + '×' + canvas.height + ' · ' + (blob.size / 1024).toFixed(1) + ' KB';\n                    showToast('下载已开始');\n                }, mime, q);\n            });\n        });\n\n        $('copy').addEventListener('click', function () {\n            var btn = this; btn.setAttribute('data-origin', btn.innerHTML);\n            flash(btn, 350);\n            getOutCanvas(function (canvas) {\n                if (!canvas) return;\n                // 剪贴板优先用 PNG（兼容性最好）\n                canvas.toBlob(function (blob) {\n                    if (navigator.clipboard && window.ClipboardItem) {\n                        var item = new ClipboardItem({ 'image/png': blob });\n                        navigator.clipboard.write([item]).then(function () {\n                            showToast('已复制到剪贴板');\n                        }).catch(function () { showToast('复制失败，请改用下载'); });\n                    } else {\n                        showToast('当前浏览器不支持复制图片，请用下载');\n                    }\n                }, 'image/png');\n            });\n        });\n    })();\n"}]</script>
+<script type="application/json" data-tb-scripts="imgedit-s3">[{"code": "\n    (function () {\n        var WRAP = 'tool-image-color-adjust-';\n        function $(id) { return document.getElementById(WRAP + id); }\n        var srcImg = null, resultUrl = null, toastTimer = null;\n        function showToast(m) { var t = $('toast'); if (!t) { t = document.createElement('div'); t.id = WRAP + 'toast'; t.className = WRAP + 'toast'; document.body.appendChild(t); } t.textContent = m; requestAnimationFrame(function () { t.classList.add(WRAP + 'toast-show'); }); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove(WRAP + 'toast-show'); }, 2200); }\n        function loadFile(f) {\n            if (!f || !f.type.startsWith('image/')) { showToast('请选择图片文件'); return; }\n            var r = new FileReader();\n            r.onload = function (e) { var img = new Image(); img.onload = function () { srcImg = img; draw(); }; img.src = e.target.result; };\n            r.readAsDataURL(f);\n        }\n        function draw() {\n            if (!srcImg) return;\n            var w = srcImg.width, h = srcImg.height;\n            var canvas = document.createElement('canvas');\n            canvas.width = w; canvas.height = h;\n            var ctx = canvas.getContext('2d');\n            ctx.drawImage(srcImg, 0, 0);\n            var brightness = parseInt($('brightness').value, 10);\n            var contrast = parseInt($('contrast').value, 10);\n            var saturation = parseInt($('saturation').value, 10);\n            if (brightness || contrast || saturation) {\n                var imgData = ctx.getImageData(0, 0, w, h);\n                var d = imgData.data;\n                var cf = (259 * (contrast + 255)) / (255 * (259 - contrast));   // 对比度因子\n                var sat = 1 + saturation / 100;                                  // 饱和度因子\n                for (var i = 0; i < d.length; i += 4) {\n                    var r = d[i], g = d[i + 1], b = d[i + 2];\n                    // 对比度 + 亮度\n                    r = cf * (r - 128) + 128 + brightness;\n                    g = cf * (g - 128) + 128 + brightness;\n                    b = cf * (b - 128) + 128 + brightness;\n                    // 饱和度（基于灰度插值）\n                    var gray = 0.299 * r + 0.587 * g + 0.114 * b;\n                    r = gray + (r - gray) * sat;\n                    g = gray + (g - gray) * sat;\n                    b = gray + (b - gray) * sat;\n                    d[i] = Math.max(0, Math.min(255, r));\n                    d[i + 1] = Math.max(0, Math.min(255, g));\n                    d[i + 2] = Math.max(0, Math.min(255, b));\n                }\n                ctx.putImageData(imgData, 0, 0);\n            }\n            if (resultUrl) { URL.revokeObjectURL(resultUrl); resultUrl = null; }\n            resultUrl = canvas.toDataURL('image/png');\n            $('preview').innerHTML = '<img src=\"' + resultUrl + '\" alt=\"调色结果\">';\n            $('download').disabled = false;\n        }\n        $('choose').addEventListener('click', function () { $('file').click(); });\n        $('empty').addEventListener('click', function () { $('file').click(); });\n        $('file').addEventListener('change', function (e) { if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]); e.target.value = ''; });\n        var area = $('area');\n        ['dragenter', 'dragover'].forEach(function (evt) { area.addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); area.classList.add(WRAP + 'dragover'); }); });\n        ['dragleave', 'drop'].forEach(function (evt) { area.addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); area.classList.remove(WRAP + 'dragover'); }); });\n        area.addEventListener('drop', function (e) { var f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadFile(f); });\n        window.addEventListener('paste', function (e) { var it = e.clipboardData && e.clipboardData.items; if (!it) return; for (var i = 0; i < it.length; i++) { if (it[i].type.startsWith('image/')) { loadFile(it[i].getAsFile()); break; } } });\n        ['brightness', 'contrast', 'saturation'].forEach(function (k) { $('' + k).addEventListener('input', function () { $('' + k + '-val').textContent = this.value; draw(); }); });\n        $('reset').addEventListener('click', function () {\n            ['brightness', 'contrast', 'saturation'].forEach(function (k) { $('' + k).value = 0; $('' + k + '-val').textContent = '0'; });\n            draw();\n        });\n        $('download').addEventListener('click', function () { if (!resultUrl) return; var a = document.createElement('a'); a.href = resultUrl; a.download = 'adjusted-' + Date.now() + '.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a); showToast('下载已开始'); });\n    })();\n"}]</script>
+<script type="application/json" data-tb-scripts="imgedit-s4">[{"code": "\n    (function () {\n        var WRAP = 'tool-image-border-effect-';\n        function $(id) { return document.getElementById(WRAP + id); }\n        var srcImg = null, resultUrl = null, toastTimer = null;\n        function showToast(m) { var t = $('toast'); if (!t) { t = document.createElement('div'); t.id = WRAP + 'toast'; t.className = WRAP + 'toast'; document.body.appendChild(t); } t.textContent = m; requestAnimationFrame(function () { t.classList.add(WRAP + 'toast-show'); }); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove(WRAP + 'toast-show'); }, 2200); }\n        function loadFile(f) {\n            if (!f || !f.type.startsWith('image/')) { showToast('请选择图片文件'); return; }\n            var r = new FileReader();\n            r.onload = function (e) { var img = new Image(); img.onload = function () { srcImg = img; draw(); }; img.src = e.target.result; };\n            r.readAsDataURL(f);\n        }\n        function draw() {\n            if (!srcImg) return;\n            var border = parseInt($('border').value, 10), radius = parseInt($('radius').value, 10), shadow = parseInt($('shadow').value, 10);\n            var pad = border + shadow;\n            var w = srcImg.width, h = srcImg.height;\n            var canvas = document.createElement('canvas');\n            canvas.width = w + pad * 2; canvas.height = h + pad * 2;\n            var ctx = canvas.getContext('2d');\n            // 背景（白底或透明）\n            if ($('bg').checked) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }\n            // 阴影（绘制边框矩形时带 shadow）\n            ctx.shadowColor = $('scolor').value;\n            ctx.shadowBlur = shadow;\n            ctx.fillStyle = $('bcolor').value;\n            var rr = radius;\n            if (typeof ctx.roundRect === 'function') {\n                ctx.beginPath(); ctx.roundRect(shadow, shadow, w + border * 2, h + border * 2, rr); ctx.fill();\n            } else {\n                ctx.fillRect(shadow, shadow, w + border * 2, h + border * 2);\n            }\n            ctx.shadowBlur = 0;\n            // 图片（圆角裁剪）\n            ctx.save();\n            if (typeof ctx.roundRect === 'function') { ctx.beginPath(); ctx.roundRect(shadow + border, shadow + border, w, h, Math.max(0, rr - border)); ctx.clip(); }\n            ctx.drawImage(srcImg, shadow + border, shadow + border, w, h);\n            ctx.restore();\n            if (resultUrl) { URL.revokeObjectURL(resultUrl); resultUrl = null; }\n            resultUrl = canvas.toDataURL('image/png');\n            $('preview').innerHTML = '<img src=\"' + resultUrl + '\" alt=\"效果\">';\n            $('download').disabled = false;\n        }\n        $('area').addEventListener('click', function () { $('file').click(); });\n        $('file').addEventListener('change', function (e) { if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]); e.target.value = ''; });\n        ['dragenter', 'dragover'].forEach(function (evt) { $('area').addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); $('area').classList.add(WRAP + 'dragover'); }); });\n        ['dragleave', 'drop'].forEach(function (evt) { $('area').addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); $('area').classList.remove(WRAP + 'dragover'); }); });\n        $('area').addEventListener('drop', function (e) { var f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadFile(f); });\n        ['border', 'radius', 'shadow', 'bcolor', 'scolor', 'bg'].forEach(function (k) { $('' + k).addEventListener('input', function () { var v = k === 'bcolor' || k === 'scolor' || k === 'bg' ? '' : this.value; if (k !== 'bg' && k !== 'bcolor' && k !== 'scolor') $('' + k + '-val').textContent = v; draw(); }); });\n        $('download').addEventListener('click', function () { if (!resultUrl) return; var a = document.createElement('a'); a.href = resultUrl; a.download = 'bordered-' + Date.now() + '.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a); showToast('下载已开始'); });\n    })();\n"}]</script>
+<script type="application/json" data-tb-scripts="imgedit-s5">[{"code": "\ndocument.addEventListener('DOMContentLoaded', () => {\n    const el = {\n        imageUpload: document.getElementById('imageUpload'),\n        uploadBox: document.querySelector('.upload-box'), // 新增：选中上传框\n        watermarkText: document.getElementById('watermarkText'),\n        fontSize: document.getElementById('fontSizeRange'),\n        color: document.getElementById('colorSelect'),\n        shadowBlur: document.getElementById('shadowBlur'),\n        position: document.getElementById('positionSelect'),\n        opacity: document.getElementById('opacitySelect'),\n        fontFamily: document.getElementById('fontFamily'),\n        previewImg: document.getElementById('previewImg'),\n        downloadBtn: document.getElementById('downloadBtn'),\n        emptyTip: document.getElementById('emptyTip')\n    };\n\n    let originalImgUrl = null;\n\n    // --- 核心修复：添加拖拽支持 ---\n    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {\n        el.uploadBox.addEventListener(eventName, (e) => {\n            e.preventDefault();\n            e.stopPropagation();\n        }, false);\n    });\n\n    ['dragenter', 'dragover'].forEach(eventName => {\n        el.uploadBox.addEventListener(eventName, () => {\n            el.uploadBox.classList.add('hover'); // 增加高亮样式\n        }, false);\n    });\n\n    ['dragleave', 'drop'].forEach(eventName => {\n        el.uploadBox.addEventListener(eventName, () => {\n            el.uploadBox.classList.remove('hover');\n        }, false);\n    });\n\n    el.uploadBox.addEventListener('drop', (e) => {\n        const file = e.dataTransfer.files[0];\n        if (file && file.type.startsWith('image/')) {\n            handleFile(file);\n        }\n    }, false);\n\n    // 统一处理文件加载\n    const handleFile = (file) => {\n        if (originalImgUrl) URL.revokeObjectURL(originalImgUrl); // 释放旧内存\n        originalImgUrl = URL.createObjectURL(file);\n        updatePreview();\n    };\n\n    // --- 原有逻辑保持并优化 ---\n    const drawWatermark = (target) => {\n        const ctx = target.getContext('2d');\n        const textLines = el.watermarkText.value.split('\\n');\n        const size = parseInt(el.fontSize.value) || 20;\n        const color = el.color.value;\n        const opacity = parseFloat(el.opacity.value);\n        const pos = el.position.value;\n        const sBlur = parseInt(el.shadowBlur.value);\n\n        ctx.save();\n        ctx.font = `${size}px ${el.fontFamily.value}`;\n        ctx.fillStyle = color;\n        ctx.globalAlpha = opacity;\n        ctx.textBaseline = 'top';\n\n        if (sBlur > 0) {\n            ctx.shadowColor = \"rgba(0,0,0,0.5)\";\n            ctx.shadowBlur = sBlur;\n            ctx.shadowOffsetX = 2;\n            ctx.shadowOffsetY = 2;\n        }\n\n        const padding = 30;\n        const lineHeight = size * 1.2;\n\n        if (pos === 'rotate') {\n            const textWidth = ctx.measureText(textLines[0]).width;\n            const gapX = textWidth + size * 4;\n            const gapY = size * 6;\n            ctx.translate(target.width / 2, target.height / 2);\n            ctx.rotate(-45 * Math.PI / 180);\n            ctx.translate(-target.width, -target.height);\n            for (let y = 0; y < target.height * 2.5; y += gapY) {\n                for (let x = 0; x < target.width * 2.5; x += gapX) {\n                    textLines.forEach((line, i) => ctx.fillText(line, x, y + (i * lineHeight)));\n                }\n            }\n        } else {\n            const maxW = Math.max(...textLines.map(l => ctx.measureText(l).width));\n            const totalH = textLines.length * lineHeight;\n            let startX, startY;\n            if (pos === 'upperLeft') { startX = padding; startY = padding; }\n            else if (pos === 'upperRight') { startX = target.width - maxW - padding; startY = padding; }\n            else if (pos === 'lowerLeft') { startX = padding; startY = target.height - totalH - padding; }\n            else if (pos === 'lowerRight') { startX = target.width - maxW - padding; startY = target.height - totalH - padding; }\n            else { startX = (target.width - maxW) / 2; startY = (target.height - totalH) / 2; }\n            textLines.forEach((line, i) => ctx.fillText(line, startX, startY + (i * lineHeight)));\n        }\n        ctx.restore();\n        return target;\n    };\n\n    const updatePreview = async () => {\n        if (!originalImgUrl) return;\n        try {\n            const watermarked = await watermark([originalImgUrl]).image(drawWatermark);\n            el.previewImg.src = watermarked.src;\n            el.previewImg.style.display = 'block';\n            el.emptyTip.style.display = 'none';\n            el.downloadBtn.disabled = false;\n        } catch (e) { console.error(e); }\n    };\n\n    [el.watermarkText, el.fontSize, el.color, el.shadowBlur, el.position, el.opacity, el.fontFamily].forEach(input => {\n        input.oninput = () => {\n            document.getElementById('opVal').innerText = el.opacity.value;\n            document.getElementById('sizeVal').innerText = el.fontSize.value;\n            updatePreview();\n        };\n    });\n\n    el.imageUpload.onchange = (e) => {\n        const file = e.target.files[0];\n        if (file) handleFile(file);\n    };\n\n    el.downloadBtn.onclick = () => {\n        const link = document.createElement('a');\n        link.href = el.previewImg.src;\n        link.download = \"wm_\" + Date.now() + \".png\";\n        link.click();\n    };\n});\n"}]</script>
+<script type="application/json" data-tb-scripts="imgedit-s6">[{"code": "\n    $(document).ready(function() {\n    var lc = LC.init(document.getElementById(\"lc\"), {\n        imageURLPrefix: 'https://www.jyshare.com/wp-content/themes/toolrunoob2/assets/literallycanvas/_assets/lc-images',\n        toolbarPosition: 'top',\n        defaultStrokeWidth: 2,\n        strokeWidths: [1, 2, 3, 5, 30]\n    });\n  \n   \n  \n  });\n"}]</script>
+<script src="assets/vendor/pica.min-8e08e03a.js"></script>
+<script src="assets/vendor/cropper.min-0b0ffe7a.js"></script>
+<script src="assets/vendor/watermark.min-dc7f6d66.js"></script>
+<script src="assets/vendor/react-0.14.3-34acf56a.js"></script>
+<script src="assets/vendor/literallycanvas-476c54cf.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

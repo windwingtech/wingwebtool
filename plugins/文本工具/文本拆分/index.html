@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文本拆分 · 听风网页工具箱</title>
+  <script src="/static/plugin-theme.js"></script>
+  <style>
+    :root {
+      --bg: #0a0d14; --panel: #131824; --panel-2: #0e131d; --border: #242c3c;
+      --text: #e9edf6; --dim: #9aa5bd; --faint: #69738a;
+      --accent: #7c8cff; --accent-2: #5eead4; --on-accent: #0b1020;
+      --danger: #fb7185; --ok: #34d399;
+      color-scheme: dark;
+    }
+    html[data-theme="light"] {
+      --bg: #f4f6fb; --panel: #ffffff; --panel-2: #f7f9fd; --border: #e2e8f2;
+      --text: #161b26; --dim: #5b6579; --faint: #8a94a8;
+      --accent: #5563ef; --accent-2: #0d9488; --on-accent: #ffffff;
+      --danger: #dc2626; --ok: #059669;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 32px 20px 48px;
+      background: var(--bg); color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .wrap { max-width: none; margin: 0 auto; }
+    .back { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; text-decoration: none; }
+    .back:hover { color: var(--text); }
+    header { margin: 18px 0 22px; }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    .lead { margin: 0; color: var(--dim); font-size: 14px; }
+    .panel { padding: 18px; margin-top: 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; }
+    .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .panel-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+    .file-meta { display: inline-flex; align-items: center; gap: 12px; color: var(--faint); font-size: 12px; }
+    textarea {
+      width: 100%; padding: 13px 14px; resize: vertical; outline: none;
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 13px; line-height: 1.7;
+    }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+    #source { min-height: 170px; }
+    #output { min-height: 210px; }
+    .file-btn {
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px;
+      border: 1px solid var(--border); border-radius: 9px; background: var(--panel-2);
+      color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.18s;
+    }
+    .file-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .file-btn svg { width: 15px; height: 15px; }
+    #file-input { display: none; }
+    .sep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .sep-item label { display: block; margin-bottom: 7px; color: var(--faint); font-size: 12px; }
+    .combo { position: relative; }
+    .combo input {
+      width: 100%; padding: 9px 38px 9px 11px; color: var(--text);
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+      font: inherit; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 13px; outline: none;
+    }
+    .combo input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+    .combo-toggle {
+      position: absolute; top: 1px; right: 1px; bottom: 1px; width: 31px;
+      display: grid; place-items: center; padding: 0;
+      border: 0; border-left: 1px solid var(--border); border-radius: 0 8px 8px 0;
+      background: transparent; color: var(--faint); cursor: pointer;
+      transition: color 0.18s ease;
+    }
+    .combo-toggle:hover { color: var(--accent); }
+    .combo-toggle svg { width: 15px; height: 15px; }
+    .combo-list {
+      position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: 0;
+      margin: 0; padding: 5px; list-style: none;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.35);
+      max-height: 240px; overflow: auto;
+    }
+    html[data-theme="light"] .combo-list { box-shadow: 0 16px 30px rgba(31, 45, 80, 0.14); }
+    .combo-list li {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-radius: 7px; color: var(--dim);
+      font-size: 13px; cursor: pointer; user-select: none;
+    }
+    .combo-list li:hover, .combo-list li.is-active { background: var(--panel-2); color: var(--text); }
+    .combo-list li.is-current { color: var(--accent); }
+    .combo-tag {
+      color: var(--faint); font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+    }
+    .plain-input {
+      width: 100%; padding: 9px 11px; color: var(--text);
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+      font: inherit; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 13px; outline: none;
+    }
+    .plain-input::placeholder { color: var(--faint); }
+    .plain-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+    .check {
+      display: inline-flex; align-items: center; gap: 7px;
+      color: var(--dim); font-size: 13px; cursor: pointer; user-select: none;
+    }
+    .check:hover { color: var(--text); }
+    .check input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+    .hint { margin: 14px 0 0; color: var(--faint); font-size: 12px; line-height: 1.7; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+    .actions .spacer { flex: 1; }
+    .btn {
+      padding: 9px 16px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--panel-2); color: var(--text); font: inherit; font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: 0.18s;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+    .btn.primary:hover { color: var(--on-accent); filter: brightness(1.08); }
+    .status { min-height: 20px; margin-top: 12px; color: var(--dim); font-size: 13px; }
+    .status.error { color: var(--danger); }
+    .status.ok { color: var(--ok); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/" target="_self">← 返回工具箱</a>
+    <header>
+      <h1>文本拆分</h1>
+      <p class="lead">按自定义行列分隔符拆分文本，支持文件导入、转义符号与重新组合输出。</p>
+    </header>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>输入文本</h2>
+        <div class="file-meta">
+          <span id="file-name">未选择文件</span>
+          <label class="file-btn" for="file-input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 16V4"></path>
+              <path d="m7 9 5-5 5 5"></path>
+              <path d="M4.5 15.5v3a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3"></path>
+            </svg>
+            打开文本文件
+          </label>
+          <input id="file-input" type="file" accept=".txt,.csv,.tsv,.log,text/plain,text/csv">
+        </div>
+      </div>
+      <textarea id="source" spellcheck="false" placeholder="粘贴文本，或点击右上角打开一个文本文件…"></textarea>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>分隔符设置</h2>
+      </div>
+
+      <div class="sep-grid">
+        <div class="sep-item">
+          <label for="in-row">输入行分隔符</label>
+          <div class="combo" data-combo>
+            <input id="in-row" type="text" value="\n" spellcheck="false" autocomplete="off">
+            <button class="combo-toggle" type="button" aria-label="选择内置分隔符" aria-haspopup="listbox" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sep-item">
+          <label for="in-col">输入列分隔符</label>
+          <div class="combo" data-combo>
+            <input id="in-col" type="text" value="\t" spellcheck="false" autocomplete="off">
+            <button class="combo-toggle" type="button" aria-label="选择内置分隔符" aria-haspopup="listbox" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sep-item">
+          <label for="out-row">输出行分隔符</label>
+          <div class="combo" data-combo>
+            <input id="out-row" type="text" value="\n" spellcheck="false" autocomplete="off">
+            <button class="combo-toggle" type="button" aria-label="选择内置分隔符" aria-haspopup="listbox" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sep-item">
+          <label for="out-col">输出列分隔符</label>
+          <div class="combo" data-combo>
+            <input id="out-col" type="text" value="," spellcheck="false" autocomplete="off">
+            <button class="combo-toggle" type="button" aria-label="选择内置分隔符" aria-haspopup="listbox" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sep-item">
+          <label for="col-range">输出列范围</label>
+          <input class="plain-input" id="col-range" type="text" placeholder="留空输出全部，如 1,3-5" spellcheck="false" autocomplete="off">
+        </div>
+      </div>
+
+      <p class="hint">分隔符支持转义写法：\n 换行、\t 制表符、\r\n 回车换行、\\ 反斜杠；也可点击输入框右侧箭头，从内置分隔符中选择。修改后会自动重新转换。</p>
+      <p class="hint">分隔符留空时：输入行留空把全部内容视为一行，输入列留空把整行视为一列，输出行留空把所有单元格拼接成一行，输出列留空把每行拼成一列。</p>
+
+      <div class="actions">
+        <button class="btn primary" type="button" id="convert">转换</button>
+        <button class="btn" type="button" id="copy">复制结果</button>
+        <button class="btn" type="button" id="download">下载 .txt</button>
+        <span class="spacer"></span>
+        <label class="check"><input type="checkbox" id="trim-cells"> 删除每列的前后空格</label>
+        <label class="check"><input type="checkbox" id="skip-empty"> 不输出空行</label>
+        <button class="btn" type="button" id="clear">清空</button>
+      </div>
+      <div id="status" class="status" role="status"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>输出文本</h2>
+        <span class="file-meta" id="output-count">0 个字符</span>
+      </div>
+      <textarea id="output" readonly spellcheck="false" placeholder="转换结果会显示在这里"></textarea>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const els = {
+        source: document.getElementById('source'),
+        output: document.getElementById('output'),
+        inRow: document.getElementById('in-row'),
+        inCol: document.getElementById('in-col'),
+        outRow: document.getElementById('out-row'),
+        outCol: document.getElementById('out-col'),
+        colRange: document.getElementById('col-range'),
+        trimCells: document.getElementById('trim-cells'),
+        skipEmptyRows: document.getElementById('skip-empty'),
+        fileName: document.getElementById('file-name'),
+        outputCount: document.getElementById('output-count'),
+        fileInput: document.getElementById('file-input'),
+        status: document.getElementById('status'),
+      };
+
+      const setStatus = (message, type = '') => {
+        els.status.textContent = message;
+        els.status.className = `status ${type}`.trim();
+      };
+
+      function decodeSeparator(raw) {
+        const escapes = { n: '\n', r: '\r', t: '\t', '0': '\0', '\\': '\\' };
+        let result = '';
+        for (let index = 0; index < raw.length; index += 1) {
+          const char = raw[index];
+          if (char === '\\' && index + 1 < raw.length) {
+            const next = raw[index + 1];
+            if (next in escapes) {
+              result += escapes[next];
+              index += 1;
+              continue;
+            }
+          }
+          result += char;
+        }
+        return result;
+      }
+
+      // 解析“输出列范围”：留空表示全部列，支持 1,3-5（列序号从 1 开始）
+      function parseColumnRange(raw) {
+        const text = raw.trim();
+        if (!text) return { indexes: null };
+
+        const picked = new Set();
+        let matched = false;
+
+        text.split(',').forEach((segment) => {
+          const part = segment.trim();
+          if (!part) return;
+          const match = /^(\d+)\s*(?:-\s*(\d+))?$/.exec(part);
+          if (!match) return;
+
+          const start = Number(match[1]);
+          const end = match[2] ? Number(match[2]) : start;
+          if (start < 1 || end < 1) return;
+
+          matched = true;
+          for (let index = Math.min(start, end); index <= Math.max(start, end); index += 1) {
+            picked.add(index - 1);
+          }
+        });
+
+        if (!matched) return { error: true };
+        return { indexes: Array.from(picked).sort((a, b) => a - b) };
+      }
+
+      function convert() {
+        const text = els.source.value;
+        const inputRow = decodeSeparator(els.inRow.value);
+        const inputCol = decodeSeparator(els.inCol.value);
+        const outputRow = decodeSeparator(els.outRow.value);
+        const outputCol = decodeSeparator(els.outCol.value);
+        const trimCells = els.trimCells.checked;
+        const skipEmptyRows = els.skipEmptyRows.checked;
+
+        if (!text) {
+          els.output.value = '';
+          els.outputCount.textContent = '0 个字符';
+          setStatus('等待输入文本。');
+          return;
+        }
+
+        const range = parseColumnRange(els.colRange.value);
+        if (range.error) {
+          els.output.value = '';
+          els.outputCount.textContent = '0 个字符';
+          setStatus('输出列范围格式不正确，请参考 1,3-5 的写法（列序号从 1 开始）。', 'error');
+          return;
+        }
+
+        // 输入行分隔符为空 → 整体视为一行；输入列分隔符为空 → 该行视为一列
+        const rows = inputRow ? text.split(inputRow) : [text];
+
+        let parsed = rows.map((row) => {
+          const cells = inputCol ? row.split(inputCol) : [row];
+          const selected = range.indexes === null
+            ? cells
+            : range.indexes.map((index) => (index < cells.length ? cells[index] : ''));
+          return trimCells ? selected.map((cell) => cell.trim()) : selected;
+        });
+
+        // 「不输出空行」：列范围取不到值时单元格为空字符串或纯空白，整行舍弃
+        if (skipEmptyRows) {
+          parsed = parsed.filter((cells) => cells.some((cell) => cell.trim() !== ''));
+        }
+
+        // 输出行分隔符为空 → 所有单元格拼接成一行；输出列分隔符为空 → 每行拼成一列
+        const result = outputRow
+          ? parsed.map((cells) => cells.join(outputCol)).join(outputRow)
+          : parsed.flat().join(outputCol);
+
+        els.output.value = result;
+        els.outputCount.textContent = `${result.length} 个字符`;
+        const outputLines = outputRow ? parsed.length : (result ? 1 : 0);
+        setStatus(`已转换：输入 ${rows.length} 行，输出 ${outputLines} 行，${result.length} 个字符。`, 'ok');
+      }
+
+      ['source', 'inRow', 'inCol', 'outRow', 'outCol', 'colRange'].forEach((key) => {
+        els[key].addEventListener('input', convert);
+      });
+
+      [els.trimCells, els.skipEmptyRows].forEach((checkbox) => {
+        checkbox.addEventListener('change', convert);
+      });
+
+      /* ===== 分隔符输入框 + 内置预设下拉 ===== */
+      const SEPARATOR_PRESETS = [
+        { value: '\\n', label: '换行', tag: '\\n' },
+        { value: '\\r\\n', label: 'CRLF', tag: '\\r\\n' },
+        { value: '\\t', label: 'Tab', tag: '\\t' },
+        { value: ',', label: '逗号', tag: ',' },
+        { value: ';', label: '分号', tag: ';' },
+        { value: '|', label: '竖线', tag: '|' },
+        { value: ' ', label: '空格', tag: '' },
+      ];
+
+      let openComboState = null;
+
+      function closeCombo(state) {
+        if (!state) return;
+        state.list.hidden = true;
+        state.toggle.setAttribute('aria-expanded', 'false');
+        state.items.forEach((item) => item.classList.remove('is-active'));
+        state.index = -1;
+        if (openComboState === state) openComboState = null;
+      }
+
+      function highlightOption(state, index) {
+        state.items.forEach((item, itemIndex) => {
+          item.classList.toggle('is-active', itemIndex === index);
+        });
+        state.index = index;
+        if (state.items[index]) state.items[index].scrollIntoView({ block: 'nearest' });
+      }
+
+      function chooseOption(state, value) {
+        state.input.value = value;
+        state.input.dispatchEvent(new Event('input', { bubbles: true }));
+        closeCombo(state);
+        state.input.focus();
+      }
+
+      function openCombo(state) {
+        if (openComboState && openComboState !== state) closeCombo(openComboState);
+
+        state.list.innerHTML = '';
+        state.items = SEPARATOR_PRESETS.map((preset) => {
+          const item = document.createElement('li');
+          item.setAttribute('role', 'option');
+
+          const name = document.createElement('span');
+          name.textContent = preset.label;
+          item.appendChild(name);
+
+          if (preset.tag) {
+            const tag = document.createElement('span');
+            tag.className = 'combo-tag';
+            tag.textContent = preset.tag;
+            item.appendChild(tag);
+          }
+
+          if (preset.value === state.input.value) item.classList.add('is-current');
+
+          item.addEventListener('mousedown', (event) => {
+            // 阻止默认行为，避免输入框先失焦导致下拉被关闭
+            event.preventDefault();
+            chooseOption(state, preset.value);
+          });
+
+          state.list.appendChild(item);
+          return item;
+        });
+
+        state.list.hidden = false;
+        state.toggle.setAttribute('aria-expanded', 'true');
+        openComboState = state;
+
+        const currentIndex = state.items.findIndex((item) => item.classList.contains('is-current'));
+        highlightOption(state, currentIndex);
+      }
+
+      function moveOption(state, delta) {
+        const total = state.items.length;
+        if (!total) return;
+        let next;
+        if (state.index < 0) {
+          next = delta > 0 ? 0 : total - 1;
+        } else {
+          next = (state.index + delta + total) % total;
+        }
+        highlightOption(state, next);
+      }
+
+      function setupComboBox(root) {
+        const input = root.querySelector('input');
+        const toggle = root.querySelector('.combo-toggle');
+        const list = document.createElement('ul');
+        list.className = 'combo-list';
+        list.setAttribute('role', 'listbox');
+        list.hidden = true;
+        root.appendChild(list);
+
+        const state = { root, input, toggle, list, items: [], index: -1 };
+
+        input.addEventListener('click', () => {
+          if (list.hidden) openCombo(state);
+        });
+
+        // 开始手动输入时收起预设列表，避免遮挡下方内容
+        input.addEventListener('input', () => {
+          if (!list.hidden) closeCombo(state);
+        });
+
+        toggle.addEventListener('click', () => {
+          input.focus();
+          // 焦点从按钮回到输入框时把光标放到末尾，避免后续输入插到最前面
+          const end = input.value.length;
+          input.setSelectionRange(end, end);
+          if (list.hidden) openCombo(state);
+          else closeCombo(state);
+        });
+
+        input.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            if (list.hidden) openCombo(state);
+            moveOption(state, 1);
+          } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (list.hidden) openCombo(state);
+            moveOption(state, -1);
+          } else if (event.key === 'Enter') {
+            if (!list.hidden && state.index >= 0) {
+              event.preventDefault();
+              chooseOption(state, SEPARATOR_PRESETS[state.index].value);
+            }
+          } else if (event.key === 'Escape' || event.key === 'Tab') {
+            closeCombo(state);
+          }
+        });
+      }
+
+      document.querySelectorAll('[data-combo]').forEach(setupComboBox);
+
+      document.addEventListener('click', (event) => {
+        if (openComboState && !openComboState.root.contains(event.target)) {
+          closeCombo(openComboState);
+        }
+      });
+
+      document.getElementById('convert').addEventListener('click', convert);
+
+      document.getElementById('copy').addEventListener('click', async () => {
+        if (!els.output.value) {
+          setStatus('还没有可复制的结果。', 'error');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(els.output.value);
+          setStatus('已复制结果到剪贴板。', 'ok');
+        } catch {
+          setStatus('复制失败，请手动选择结果文本。', 'error');
+        }
+      });
+
+      document.getElementById('download').addEventListener('click', () => {
+        if (!els.output.value) {
+          setStatus('还没有可下载的结果。', 'error');
+          return;
+        }
+        const blob = new Blob([els.output.value], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = '文本拆分结果.txt';
+        link.click();
+        URL.revokeObjectURL(url);
+        setStatus('结果已下载。', 'ok');
+      });
+
+      document.getElementById('clear').addEventListener('click', () => {
+        els.source.value = '';
+        els.output.value = '';
+        els.outputCount.textContent = '0 个字符';
+        els.fileName.textContent = '未选择文件';
+        setStatus('');
+        els.source.focus();
+      });
+
+      els.fileInput.addEventListener('change', () => {
+        const file = els.fileInput.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          els.source.value = typeof reader.result === 'string' ? reader.result : '';
+          els.fileName.textContent = file.name;
+          convert();
+          setStatus(`已载入 ${file.name}（${file.size} 字节）。`, 'ok');
+        };
+        reader.onerror = () => setStatus('文件读取失败，请重试。', 'error');
+        reader.readAsText(file, 'UTF-8');
+        els.fileInput.value = '';
+      });
+
+      convert();
+    })();
+  </script>
+</body>
+</html>

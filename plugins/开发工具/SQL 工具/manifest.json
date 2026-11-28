@@ -1,0 +1,5 @@
+{
+  "name": "SQL 工具",
+  "description": "SQL 在线执行测试与语句格式化压缩，支持常用数据库语法。",
+  "icon": "icon.png"
+}

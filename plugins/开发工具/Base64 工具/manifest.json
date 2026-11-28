@@ -1,0 +1,5 @@
+{
+  "name": "Base64 工具",
+  "description": "文本与图片的 Base64 编解码，支持 URL 安全字符集、文件转码与一键复制。",
+  "icon": "icon.png"
+}

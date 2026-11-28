@@ -1,0 +1,131 @@
+/* =========================================================
+   菜鸟图片工具箱 · 工具区样式（.rit）
+   主题参考 xxqr 浅色主题：暖白背景 + 灰绿强调色 + 系统字体。
+   仅调整外观（配色 / 圆角 / 阴影 / 字体），不改动结构类名与布局。
+   ========================================================= */
+
+/* ---------- 主题变量与基础 ---------- */
+.rit{
+  --rit-bg:#faf9f6;
+  --rit-bg-1:#f3f3ef;
+  --rit-bg-2:#e9ede9;
+  --rit-surface:#fff;
+  --rit-text:#202a30;
+  --rit-text-1:#59656b;
+  --rit-text-2:#657176;
+  --rit-border:#dfe4e1;
+  --rit-border-strong:#d1d9d5;
+  --rit-accent:#526c60;
+  --rit-accent-2:#6b8275;
+  --rit-accent-deep:#43564d;
+  --rit-accent-soft:rgba(82,108,96,.09);
+  --rit-ring:rgba(82,108,96,.18);
+  --rit-shadow-soft:0 4px 12px rgba(28,39,51,.06);
+  font-size:.9rem;
+  line-height:1.65;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--rit-text);
+  color-scheme:light;
+  -webkit-font-smoothing:antialiased;
+}
+.rit-hint{font-size:.8rem;color:var(--rit-text-2);margin-bottom:.6rem}
+
+/* ---------- 上传区 ---------- */
+.rit-upload{min-height:120px;background:var(--rit-bg);border:2px dashed var(--rit-border-strong);border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-bottom:.6rem;text-align:center;padding:.75rem;transition:border-color .15s ease,background-color .15s ease}
+.rit-upload:hover,.rit-upload.dragover{border-color:var(--rit-accent);background:var(--rit-accent-soft)}
+.rit-upload i{font-size:1.6rem;display:block;margin-bottom:.3rem;color:var(--rit-text-1);transition:color .15s ease}
+.rit-upload:hover i,.rit-upload.dragover i{color:var(--rit-accent)}
+.rit-upload:focus-visible{outline:2px solid var(--rit-accent);outline-offset:2px}
+
+/* ---------- 设置面板 ---------- */
+.rit-settings{background:var(--rit-bg);border:1px solid var(--rit-border);border-radius:10px;padding:.75rem}
+.rit label{font-weight:600;color:var(--rit-text-1);font-size:.82rem;margin-bottom:.2rem}
+.rit-settings textarea{min-height:90px}
+
+/* ---------- 左右布局 ---------- */
+.rit-right{border-top:1px dashed var(--rit-border-strong);margin-top:1rem;padding-top:1rem;min-width:0}
+.rit-empty{min-height:260px}
+
+/* ---------- 预览区 ---------- */
+.rit-preview{max-width:100%;height:auto;display:block;margin:0 auto;touch-action:none}
+.rit-preview-wrap{overflow:auto;max-height:70vh;background-color:var(--rit-surface);background-image:linear-gradient(45deg,var(--rit-bg-2) 25%,transparent 25%),linear-gradient(-45deg,var(--rit-bg-2) 25%,transparent 25%),linear-gradient(45deg,transparent 75%,var(--rit-bg-2) 75%),linear-gradient(-45deg,transparent 75%,var(--rit-bg-2) 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0;border:1px solid var(--rit-border);border-radius:10px;margin-bottom:.6rem}
+
+/* ---------- 文件列表 ---------- */
+.rit-item{border:1px solid var(--rit-border);border-radius:10px;background:var(--rit-surface);padding:.4rem;margin-bottom:.4rem;display:flex;align-items:center;gap:.6rem}
+.rit-item img{width:52px;height:52px;object-fit:contain;flex-shrink:0;border-radius:6px}
+.rit-item-info{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.78rem;color:var(--rit-text-1)}
+.rit-item .btn{flex-shrink:0}
+.rit-files{max-height:220px;overflow:auto;margin:.5rem 0}
+.rit-file{display:flex;gap:.25rem;align-items:center;padding:.25rem 0;border-bottom:1px solid var(--rit-bg-2);font-size:.78rem}
+.rit-file span{flex:1;min-width:0;overflow-wrap:anywhere}
+
+/* ---------- 输出与报告 ---------- */
+.rit pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}
+.rit-message{white-space:pre-wrap}
+.rit [hidden]{display:none!important}
+.rit-report textarea{width:100%;min-height:130px}
+
+/* ---------- 取色器色板 ---------- */
+.rit-palette{display:flex;flex-wrap:wrap;gap:.5rem}
+.rit-swatch{border:1px solid var(--rit-border);border-radius:8px;padding:0;overflow:hidden;cursor:pointer;background:var(--rit-surface);color:var(--rit-text);transition:border-color .15s ease}
+.rit-swatch:hover{border-color:var(--rit-accent)}
+.rit-swatch:focus-visible{outline:2px solid var(--rit-accent);outline-offset:2px}
+.rit-swatch span{display:block;width:90px;height:55px}
+.rit-swatch small{display:block;padding:.3rem}
+
+/* ---------- 离屏导出渲染（生成的图片外观，保持不变） ---------- */
+.rit-render{position:fixed;left:-30000px;top:0;box-sizing:border-box;font-family:Arial,"Microsoft YaHei",sans-serif;line-height:1.6;color:#243247;padding:40px}
+.rit-render *{box-sizing:border-box}
+.rit-render table{border-collapse:collapse;width:100%;table-layout:fixed}
+.rit-render th,.rit-render td{padding:12px;border:1px solid #ddd;overflow-wrap:anywhere}
+.rit-render pre{white-space:pre-wrap;background:#eef1f5;padding:16px}
+.rit-render img{max-width:100%}
+.rit-render .token-string{color:#a5d6a7}
+.rit-render .token-key{color:#ce93d8}
+.rit-render .token-number{color:#ffcc80}
+.rit-render .token-comment{color:#90a4ae}
+.rit-render .rit-code{font-family:Consolas,monospace;color:#e5edf7;background:#202735;padding:24px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;border-radius:0 0 12px 12px}
+.rit-render .rit-code-line{display:flex}
+.rit-render .rit-code-line b{color:#8492a6;width:3em;flex-shrink:0;font-weight:normal;user-select:none}
+.rit-render .rit-code-line span{white-space:pre-wrap;min-width:0}
+.rit-render .rit-window{background:#202735;border-radius:12px 12px 0 0;padding:16px;color:#ff7979;letter-spacing:8px}
+.rit-render h1,.rit-render h2,.rit-render h3{margin:.5em 0}
+.rit-render p{margin:.6em 0}
+
+/* ---------- Bootstrap 控件配色对齐（仅外观覆盖，与主题强调色统一） ---------- */
+.rit a{color:var(--rit-accent)}
+.rit a:hover{color:var(--rit-accent-deep)}
+.rit .text-muted{color:var(--rit-text-2)!important}
+.rit input[type="checkbox"],.rit input[type="range"]{accent-color:var(--rit-accent)}
+
+.rit .btn{border-radius:8px;font-weight:500;transition:color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+.rit .btn:focus,.rit .btn.focus{box-shadow:0 0 0 3px var(--rit-ring)}
+
+.rit .btn-primary{background-color:var(--rit-accent);border-color:var(--rit-accent);box-shadow:0 8px 18px -12px var(--rit-accent)}
+.rit .btn-primary:hover{background-color:var(--rit-accent-2);border-color:var(--rit-accent-2)}
+.rit .btn-primary:focus,.rit .btn-primary.focus{background-color:var(--rit-accent-2);border-color:var(--rit-accent-2);box-shadow:0 0 0 3px var(--rit-ring)}
+.rit .btn-primary:not(:disabled):not(.disabled):active,.rit .btn-primary:not(:disabled):not(.disabled).active{background-color:var(--rit-accent-deep);border-color:var(--rit-accent-deep)}
+.rit .btn-primary:not(:disabled):not(.disabled):active:focus,.rit .btn-primary:not(:disabled):not(.disabled).active:focus{box-shadow:0 0 0 3px var(--rit-ring)}
+.rit .btn-primary:disabled,.rit .btn-primary.disabled{background-color:var(--rit-accent);border-color:var(--rit-accent);opacity:.55}
+
+.rit .btn-outline-primary{color:var(--rit-accent);border-color:var(--rit-accent)}
+.rit .btn-outline-primary:hover{color:var(--rit-accent);background-color:var(--rit-accent-soft);border-color:var(--rit-accent)}
+.rit .btn-outline-primary:focus{box-shadow:0 0 0 3px var(--rit-ring)}
+.rit .btn-outline-primary:not(:disabled):not(.disabled):active,.rit .btn-outline-primary:not(:disabled):not(.disabled).active{color:#fff;background-color:var(--rit-accent);border-color:var(--rit-accent)}
+.rit .btn-outline-primary:not(:disabled):not(.disabled):active:focus,.rit .btn-outline-primary:not(:disabled):not(.disabled).active:focus{box-shadow:0 0 0 3px var(--rit-ring)}
+.rit .btn-outline-primary:disabled,.rit .btn-outline-primary.disabled{color:var(--rit-accent);background-color:transparent}
+
+.rit .btn-outline-secondary{color:var(--rit-text-1);border-color:var(--rit-border-strong)}
+.rit .btn-outline-secondary:hover{color:var(--rit-text);background-color:var(--rit-bg-1);border-color:var(--rit-border-strong)}
+.rit .btn-outline-secondary:focus{box-shadow:0 0 0 3px rgba(32,42,48,.1)}
+.rit .btn-outline-secondary:not(:disabled):not(.disabled):active,.rit .btn-outline-secondary:not(:disabled):not(.disabled).active{color:var(--rit-text);background-color:var(--rit-bg-2);border-color:var(--rit-border-strong)}
+.rit .btn-outline-secondary:not(:disabled):not(.disabled):active:focus,.rit .btn-outline-secondary:not(:disabled):not(.disabled).active:focus{box-shadow:0 0 0 3px rgba(32,42,48,.1)}
+.rit .btn-outline-secondary:disabled,.rit .btn-outline-secondary.disabled{color:var(--rit-text-1);background-color:transparent}
+
+.rit .form-control{border-color:var(--rit-border);border-radius:8px;color:var(--rit-text);background-color:var(--rit-surface);transition:border-color .15s ease,box-shadow .15s ease}
+.rit .form-control::placeholder{color:var(--rit-text-2);opacity:.7}
+.rit .form-control:focus{color:var(--rit-text);background-color:var(--rit-surface);border-color:var(--rit-accent);box-shadow:0 0 0 3px var(--rit-ring)}
+.rit .form-control[readonly]{background-color:var(--rit-bg)}
+.rit .form-control:disabled{background-color:var(--rit-bg-1);opacity:.7}
+
+@media(min-width:992px){.rit-left{padding-right:1.5rem}.rit-right{border-top:0;border-left:1px dashed var(--rit-border-strong);margin-top:0;padding-top:0;padding-left:1.5rem}.rit-empty{flex:1}}

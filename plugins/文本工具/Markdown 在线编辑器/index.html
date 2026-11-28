@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markdown 在线编辑器 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+
+
+
+    <link rel="stylesheet" href="assets/vendor/editormd.min-c88f16ba.css" />
+
+    <style type="text/css">
+        /* 提高全屏按钮的 z-index */
+        .editormd-fullscreen {
+            z-index: 9999 !important;
+            display: inline-block !important;
+            visibility: visible !important;
+        }
+      
+
+      
+    </style>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                                <div class="card-header">
+                    <form class="form-inline" role="form">
+                        <h3><i class="fab fa-markdown"></i> Markdown 在线编辑器</h3>
+                        <button type="button" class="btn btn-outline-warning ml-1" id="show-html" data-toggle="modal" data-target="#myModal"><i class="fab fa-html5"></i> 显示 HTML</button>
+						<!--<button type="button" class="btn btn-outline-warning ml-1"  id="export-pdf">导出为 PDF</button>-->
+                        <div class="dropdown ml-1">
+                            <button class="btn btn-outline-dark dropdown-toggle d-flex align-items-center" type="button" id="markdownDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="min-width: 140px;">
+                                <i class="fab fa-markdown mr-2"></i> <span>Markdown 工具</span>
+                            </button>
+                            <div class="dropdown-menu shadow" aria-labelledby="markdownDropdown" style="min-width: 200px;">
+                                <a class="dropdown-item d-flex align-items-center" href="/ai-agent/markdown/" target="_blank">
+                                    <i class="fab fa-markdown mr-2 text-primary"></i> <span>AI Markdown 生成</span>
+                                </a>
+                                <a class="dropdown-item d-flex align-items-center" href="https://www.runoob.com/markdown/md-tutorial.html" target="_blank">
+                                    <i class="fas fa-book mr-2 text-success"></i> <span>Markdown 教程</span>
+                                </a>
+                                <a class="dropdown-item d-flex align-items-center" href="/front-end/9692/" target="_blank">
+                                    <i class="fas fa-project-diagram mr-2 text-info"></i> <span>Markdown 思维导图</span>
+                                </a>
+                                 <a class="dropdown-item d-flex align-items-center" href="/front-end/10178/" target="_blank">
+                                    <i class="fas fa-images mr-2 text-info"></i> <span>Markdown 转图片</span>
+                                </a>
+                            </div>
+                        </div>
+                        <label for="fileInput" class="btn btn-outline-dark ml-1 mb-0" style="cursor:pointer;">
+                            <i class="fas fa-file-upload"></i>&nbsp;<span>导入 Markdown</span>
+                            <input type="file" id="fileInput" accept=".md" style="display:none;">
+                        </label>
+                    
+                    </form>
+                </div>
+                <div class="card-body">
+                    <div  id="editor">
+                      
+                    </div>
+                </div>
+            </div>
+        </div>
+		<div class="col-md-12 mt-2">
+			<div id="about" class="card">
+				<div class="card-header"><h3>概述</h3></div> 
+				<div class="card-body">
+				<script>
+document.addEventListener('DOMContentLoaded', (event) => {
+  document.querySelectorAll('pre').forEach((el) => {
+    hljs.highlightElement(el);
+    addCopyButton(el);
+  });
+});
+</script>
+
+<script src="assets/vendor/highlight.min-b8e2ce0e.js" type="application/javascript"></script>
+<link href="assets/vendor/github-dark.min-432ed6a9.css" type="text/css" rel="stylesheet" />
+<p>Markdown 是一种轻量级的标记语言，常用于格式化文本。</p>
+<p>支持 TeX 科学公式（基于 KaTeX）、流程图 Flowchart 和时序图 Sequence Diagram。</p>
+<h3>什么是 Markdown？</h3><p>
+Markdown 是一种用来编写结构化文档的语法。</p><p>
+Markdown 使用简单的符号（如 <span class="marked">#</span>、<span class="marked">*</span>、<span class="marked">-</span> 等）来标记文本的格式，比如标题、列表、加粗等。</p>
+<p>Markdown 文件的后缀通常是 <span class="marked">.md</span>。</p>
+<p><strong>
+Markdown 的优点：</strong></p>
+<ul><li>
+语法简单，易于阅读和编写。</li><li>
+
+
+兼容性强，可以转换为 HTML、PDF 等格式。</li><li>
+
+广泛应用于博客、文档、笔记等场景。</li></ul>
+
+<h3>
+Markdown 基本语法</h3>
+<h4>
+1. 标题</h4>
+<p>
+使用 <span class="marked">#</span> 符号来表示标题，<span class="marked"># </span>的数量代表标题的级别：</p>
+
+
+<pre># 一级标题
+## 二级标题
+### 三级标题</pre>
+<h4>2. 段落</h4>
+
+<p>段落之间需要空一行：</p>
+<pre>
+这是第一段。
+
+这是第二段。</pre>
+<h4>3. 强调</h4>
+<p>
+使用 <span class="marked">*</span> 或 <span class="marked">_</span> 来表示斜体，使用 <span class="marked">**</span> 或 <span class="marked">__</span> 来表示粗体：</p>
+<pre>
+*斜体*
+_斜体_
+**粗体**
+__粗体__</pre>
+<h4>4. 列表</h4>
+<p>
+<strong>无序列表： </strong>使用 <span class="marked">-</span>、<span class="marked">+</span> 或 <span class="marked">*</span> 加上空格：</p>
+<pre>
+- 项目一
+- 项目二
+- 项目三</pre><p>
+<strong>有序列表： </strong>使用数字加点：</p>
+
+<pre>1. 项目一
+2. 项目二
+3. 项目三</pre>
+<h4>5. 链接和图片</h4>
+<p>
+<strong>链接：</strong> [链接文字](网址)</p>
+
+<pre>[RUNOOB](https://www.runoob.com)</pre><p>
+<strong>图片：</strong> ![图片描述](图片地址)</p>
+<pre>
+![Markdown logo](https://markdownlogo.com/logo.svg)</pre>
+<h4>6. 代码</h4>
+<p>
+<strong>行内代码：</strong> 使用 <span class="marked">`</span> 包裹代码：</p>
+<pre>
+`print("Hello, world!")`</pre><p>
+<strong>代码块：</strong> 使用 <span class="marked">```</span> 包裹代码，并指定语言：</p>
+MarkDown
+<pre>```python
+def hello():
+    print("Hello, world!")
+</pre>
+<h4>7. 引用**</h4>
+<p>
+使用  <span class="marked">&gt;</span> 来表示引用：</p>
+<pre>
+&gt; 这是引用的内容。</pre>
+<h4>8. 分割线</h4>
+
+<p>使用 <span class="marked">---</span> 或 <span class="marked">***</span> 来表示分割线：</p>
+<pre>
+---
+Markdown 编辑器</pre>
+
+<h3>绘制表格 Tables</h3>
+
+<pre>| 项目        | 价格   |  数量  |
+| --------   | -----:  | :----:  |
+| 计算机      | $1600   |   5     |
+| 手机        |   $12   |   12   |
+| 管线        |    $1    |  234  |
+                    
+First Header  | Second Header
+------------- | -------------
+Content Cell  | Content Cell
+Content Cell  | Content Cell 
+
+| First Header  | Second Header |
+| ------------- | ------------- |
+| Content Cell  | Content Cell  |
+| Content Cell  | Content Cell  |
+
+| Function name | Description                    |
+| ------------- | ------------------------------ |
+| `help()`      | Display the help window.       |
+| `destroy()`   | **Destroy your computer!**     |
+
+| Left-Aligned  | Center Aligned  | Right Aligned |
+| :------------ |:---------------:| -----:|
+| col 3 is      | some wordy text | $1600 |
+| col 2 is      | centered        |   $12 |
+| zebra stripes | are neat        |    $1 |
+
+| Item      | Value |
+| --------- | -----:|
+| Computer  | $1600 |
+| Phone     |   $12 |
+| Pipe      |    $1 |</pre>
+
+<h3>列表 Lists</h3>
+
+<p>无序列表（减号</p>
+                
+<pre>- 列表一
+- 列表二
+- 列表三</pre>
+     
+<p>无序列表（星号）</p>
+
+<pre>* 列表一
+* 列表二
+* 列表三</pre>
+
+<p>无序列表（加号和嵌套）</p>
+                
+<pre>+ 列表一
++ 列表二
+    + 列表二-1
+    + 列表二-2
+    + 列表二-3
++ 列表三
+    * 列表一
+    * 列表二
+    * 列表三</pre>
+<p>
+有序列表</p>
+                
+<pre>1. 第一行
+2. 第二行
+3. 第三行</pre>
+
+<p>GFM task list</p>
+
+<pre>- [x] GFM task list 1
+- [x] GFM task list 2
+- [ ] GFM task list 3
+    - [ ] GFM task list 3-1
+    - [ ] GFM task list 3-2
+    - [ ] GFM task list 3-3
+- [ ] GFM task list 4
+    - [ ] GFM task list 4-1
+    - [ ] GFM task list 4-2</pre>
+<h3> 科学公式 TeX(KaTeX)</h3>
+                    
+<pre>$$E=mc^2$$</pre>
+<p>
+行内的公式 $$E=mc^2$$ 行内的公式，行内的 $$E=mc^2$$公式。</p>
+
+<pre>$$\(\sqrt{3x-1}+(1+x)^2\)$$
+                    
+$$\sin(\alpha)^{\theta}=\sum_{i=0}^{n}(x^i + \cos(f))$$</pre>
+<p>
+<strong>多行公式：</strong></p>
+
+<pre>```math
+\displaystyle
+\left( \sum\_{k=1}^n a\_k b\_k \right)^2
+\leq
+\left( \sum\_{k=1}^n a\_k^2 \right)
+\left( \sum\_{k=1}^n b\_k^2 \right)
+```</pre>
+
+<pre>```katex
+\displaystyle 
+    \frac{1}{
+        \Bigl(\sqrt{\phi \sqrt{5}}-\phi\Bigr) e^{
+        \frac25 \pi}} = 1+\frac{e^{-2\pi}} {1+\frac{e^{-4\pi}} {
+        1+\frac{e^{-6\pi}}
+        {1+\frac{e^{-8\pi}}
+         {1+\cdots} }
+        } 
+    }
+```</pre>
+
+<pre>```latex
+f(x) = \int_{-\infty}^\infty
+    \hat f(\xi)\,e^{2 \pi i \xi x}
+    \,d\xi
+```</pre>
+                
+<h3>绘制流程图 Flowchart</h3>
+<pre>
+```flow
+st=&gt;start: 用户登陆
+op=&gt;operation: 登陆操作
+cond=&gt;condition: 登陆成功 Yes or No?
+e=&gt;end: 进入后台
+
+st-&gt;op-&gt;cond
+cond(yes)-&gt;e
+cond(no)-&gt;op
+```</pre>
+                    
+<h3>绘制序列图 Sequence Diagram</h3>
+                    
+<pre>```seq
+Andrew-&gt;China: Says Hello 
+Note right of China: China thinks\nabout it 
+China--&gt;Andrew: How are you? 
+Andrew-&gt;&gt;China: I am good thanks!
+```
+</pre>
+				</div>
+			</div>
+		</div>
+    </div>
+
+    <!-- 模态框（Modal） -->
+    <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">HTML 代码：</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <pre id="html-code"></pre>
+                </div>
+                <div class="modal-footer">
+					<button type="button" class="btn btn-warning" id="copycode">复制 html</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/vendor/editormd.min-d9e5c393.js"></script>
+    <script src="assets/vendor/beautify-html.min-89bb0052.js"></script>
+	<script type="text/javascript">
+        $(function() {
+            editor = editormd("editor", {
+                width: "100%",
+                height: "600",
+                syncScrolling : "single",
+                saveHTMLToTextarea: true,
+				tex                  : true,          // TeX(LaTeX), based on KaTeX
+				flowChart            : true,          // flowChart.js only support IE9+
+				sequenceDiagram      : true,          // sequenceDiagram.js only support IE9+
+                emoji: true,
+                markdown: "### Hello Runoob!", // dynamic set Markdown text
+                path: "assets/editormd/lib/" // Autoload modules mode, codemirror, marked... dependents libs path
+            });
+            // 获取元素
+            var $fileInput = $('#fileInput');
+
+            // 文件选择后自动读取并显示
+            $fileInput.on('change', function(event) {console.log(111);
+                var file = event.target.files[0];
+                if (file && file.size <= 10 * 1024 * 1024) { // 限制大小 10MB
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    editor.setMarkdown(e.target.result); // 读取内容并显示到编辑器
+                };
+                reader.readAsText(file);
+                } else {
+                alert('文件超过 10MB 或格式不正确！');
+                }
+            });
+
+            $("#show-html").on("click", function() {
+                // 获取Markdown转换后的HTML内容
+                var html = editor.getPreviewedHTML();
+                // 显示HTML源码
+                $("#html-code").text(formatHTML(html));
+            });
+			
+			$("#copycode").on("click", function() {
+				var preContent = $("#html-code").text();
+				
+
+				// 使用现代的剪贴板API
+				navigator.clipboard.writeText(preContent).then(function() {
+					// 复制成功后的操作
+					$("#copycode").text('已复制');
+					setTimeout(function() {
+						$("#copycode").html('<i class="fa fa-copy"></i> 复制代码');
+					}, 2000);
+				}).catch(function(err) {
+					// 复制失败的处理
+					
+					alert("复制失败，请手动复制内容。");
+				});
+			});
+        });
+		function formatHTML(html) {
+            _indent_size = 4;
+            _indent_char  = parseInt(_indent_size, 10) === 1 ? '\t' : ' ';
+            var result = html_beautify(html,  { indent_size: _indent_size, indent_char: _indent_char, space_in_empty_paren: true });    
+            result = result.replace(/\s+(id|class)="[^"]*"/g, '');
+            return result;
+        }
+		function exportToPDF() {
+            let htmlContent = editor.getPreviewedHTML();
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFont("helvetica");
+
+            doc.html(htmlContent, {
+                callback: function (doc) {
+                    doc.save("document.pdf");
+                },
+                x: 10,
+                y: 10
+            });
+        }
+
+    </script>
+
+
+</main>
+</body>
+</html>

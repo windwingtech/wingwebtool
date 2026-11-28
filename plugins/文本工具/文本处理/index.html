@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文本处理 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="assets/vendor/codemirror.min-4fd348d2.css">
+<link rel="stylesheet" href="assets/vendor/dracula-13ed3d2a.css">
+<link rel="stylesheet" href="assets/vendor/eclipse-6335338b.css">
+<link rel="stylesheet" media="all" href="assets/vendor/mergely-a1cace02.css" />
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 查找替换 */
+:where(#pane-1-texttools) #sr-tool {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+:where(#pane-1-texttools) #sr-control-panel {
+    background: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 18px 20px 14px;
+    margin-bottom: 16px;
+}
+:where(#pane-1-texttools) .sr-panel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 28px;
+    align-items: start;
+}
+:where(#pane-1-texttools) .sr-panel-full {
+    grid-column: 1 / -1;
+}
+:where(#pane-1-texttools) .sr-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+:where(#pane-1-texttools) .sr-input-row label {
+    width: 54px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #495057;
+    text-align: right;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+:where(#pane-1-texttools) .sr-input-row .input-group {
+    flex: 1;
+    min-width: 0;
+}
+:where(#pane-1-texttools) .sr-input-row input.form-control {
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 14px;
+    height: 44px;
+    padding: 8px 14px;
+    border-radius: 6px;
+}
+:where(#pane-1-texttools) #sr-find-count {
+    font-size: 12px;
+    color: #6c757d;
+    border-left: 0;
+    min-width: 64px;
+    background: white;
+}
+:where(#pane-1-texttools) .sr-options {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 0 0 10px;
+    padding: 10px 0 0;
+    border-top: 1px solid #dee2e6;
+}
+:where(#pane-1-texttools) .sr-options label.opt-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #adb5bd;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    width: auto;
+}
+:where(#pane-1-texttools) .sr-options .form-check {
+    margin: 0;
+    padding-left: 1.5rem;
+}
+:where(#pane-1-texttools) .sr-options .form-check-label {
+    font-size: 13px;
+    cursor: pointer;
+    color: #495057;
+    user-select: none;
+}
+:where(#pane-1-texttools) .sr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid #dee2e6;
+}
+:where(#pane-1-texttools) #sr-stats {
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: #e8f4fd;
+    color: #1a6fa0;
+    border: 1px solid #b8daff;
+    display: none;
+    align-items: center;
+    gap: 8px;
+}
+:where(#pane-1-texttools) #sr-stats.has-result {
+    display: flex;
+}
+:where(#pane-1-texttools) #sr-stats.no-result {
+    display: flex;
+    background: #fff3cd;
+    color: #856404;
+    border-color: #ffc107;
+}
+:where(#pane-1-texttools) #sr-stats.replaced {
+    display: flex;
+    background: #d4edda;
+    color: #155724;
+    border-color: #28a745;
+}
+:where(#pane-1-texttools) .sr-editors-row {
+    display: flex;
+    gap: 16px;
+}
+:where(#pane-1-texttools) .sr-editor-col {
+    flex: 1;
+    min-width: 0;
+}
+:where(#pane-1-texttools) .sr-editor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+:where(#pane-1-texttools) .sr-editor-header .sr-editor-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #495057;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+:where(#pane-1-texttools) .sr-editor-header .sr-editor-actions {
+    display: flex;
+    gap: 4px;
+}
+:where(#pane-1-texttools) .CodeMirror {
+    height: 420px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    transition: border-color 0.15s ease;
+}
+:where(#pane-1-texttools) .CodeMirror:hover {
+    border-color: #adb5bd;
+}
+:where(#pane-1-texttools) .CodeMirror-focused {
+    border-color: #80bdff !important;
+    box-shadow: 0 0 0 3px rgba(0,123,255,.15);
+}
+:where(#pane-1-texttools) .cm-searching {
+    background: #fff176 !important;
+    color: #333 !important;
+    border-radius: 2px;
+}
+:where(#pane-1-texttools) .sr-mode-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+:where(#pane-1-texttools) .sr-mode-bar .mode-label {
+    font-size: 12px;
+    color: #6c757d;
+    font-weight: 600;
+}
+:where(#pane-1-texttools) .sr-mode-bar .btn-mode {
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 20px;
+    border: 1px solid #ced4da;
+    background: white;
+    color: #495057;
+    cursor: pointer;
+    transition: all 0.15s;
+    line-height: 1.8;
+}
+:where(#pane-1-texttools) .sr-mode-bar .btn-mode:hover {
+    background: #e9ecef;
+}
+:where(#pane-1-texttools) .sr-mode-bar .btn-mode.active {
+    background: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+:where(#pane-1-texttools) .cm-replaced-line {
+    background: rgba(40, 167, 69, 0.08) !important;
+}
+:where(#pane-1-texttools) .CodeMirror-linenumbers {
+    min-width: 32px;
+}
+@media (max-width: 768px) {
+:where(#pane-1-texttools) .sr-editors-row {
+        flex-direction: column;
+    }
+:where(#pane-1-texttools) .sr-panel-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+:where(#pane-1-texttools) .sr-panel-full {
+        grid-column: 1 / -1;
+    }
+:where(#pane-1-texttools) .sr-input-row label {
+        width: 46px;
+        font-size: 12px;
+    }
+:where(#pane-1-texttools) .sr-input-row input.form-control {
+        font-size: 13px;
+        height: 40px;
+    }
+}
+:where(#pane-1-texttools) #sr-match-nav {
+    display: none;
+    align-items: center;
+    gap: 4px;
+}
+:where(#pane-1-texttools) #sr-match-nav.visible {
+    display: flex;
+}
+:where(#pane-1-texttools) #sr-match-count {
+    font-size: 12px;
+    color: #6c757d;
+    min-width: 60px;
+    text-align: center;
+}
+:where(#pane-1-texttools) .diff-added {
+    background: rgba(40, 167, 69, 0.15);
+}
+:where(#pane-1-texttools) .diff-removed {
+    background: rgba(220, 53, 69, 0.12);
+    text-decoration: line-through;
+    color: #dc3545;
+}
+/* 深色补丁 · 查找替换 */
+html[data-theme="dark"] #pane-1-texttools #sr-control-panel {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-texttools .sr-input-row label {color:var(--dim)!important}
+html[data-theme="dark"] #pane-1-texttools #sr-find-count {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-texttools .sr-options .form-check-label {color:var(--dim)!important}
+html[data-theme="dark"] #pane-1-texttools #sr-stats {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-texttools #sr-stats.no-result {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-texttools #sr-stats.replaced {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-texttools .sr-editor-header .sr-editor-label {color:var(--dim)!important}
+html[data-theme="dark"] #pane-1-texttools .cm-searching {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-texttools .sr-mode-bar .mode-label {color:var(--dim)!important}
+html[data-theme="dark"] #pane-1-texttools .sr-mode-bar .btn-mode {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-texttools .sr-mode-bar .btn-mode:hover {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-texttools #sr-match-count {color:var(--dim)!important}
+
+/* 邮箱提取 · 重复行删除（共享样式） */
+.tp-wrap {
+  padding: 18px 20px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--panel);
+}
+.tp-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.tp-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border: 1px solid var(--border); border-radius: 9px;
+  background-color: var(--panel-2); color: var(--text); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.15s;
+}
+.tp-btn:hover { border-color: var(--accent); color: var(--accent); }
+.tp-btn-primary { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tp-btn-primary:hover { background-color: var(--accent); color: var(--on-accent); opacity: 0.88; }
+.tp-btn-ghost { color: var(--dim); }
+.tp-opts {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
+  padding: 10px 14px; margin: 0 0 14px;
+  border: 1px dashed var(--border); border-radius: 10px;
+  background-color: var(--panel-2);
+}
+.tp-check, .tp-inline {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0;
+  font-size: 13px; color: var(--dim); cursor: pointer; user-select: none;
+}
+.tp-check input { width: 14px; height: 14px; margin: 0; cursor: pointer; accent-color: var(--accent); }
+.tp-select {
+  padding: 5px 9px; border: 1px solid var(--border); border-radius: 7px;
+  background-color: var(--panel); color: var(--text); font: inherit; font-size: 13px;
+}
+.tp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 767.98px) { .tp-cols { grid-template-columns: 1fr; } }
+.tp-col { display: flex; flex-direction: column; min-width: 0; }
+.tp-col-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 0 0 6px; font-size: 12px; font-weight: 700; color: var(--dim);
+}
+.tp-tip { font-weight: 400; font-size: 12px; color: var(--dim); opacity: 0.85; }
+.tp-ta {
+  width: 100%; min-height: 330px; resize: vertical;
+  padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px;
+  background-color: var(--panel-2); color: var(--text);
+  font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace;
+  font-size: 13px; line-height: 1.65; tab-size: 4;
+}
+.tp-ta:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(85, 99, 239, 0.16); }
+.tp-ta.is-out { background-color: var(--panel); }
+.tp-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 0; }
+.tp-stat { font-size: 13px; color: var(--dim); }
+.tp-stat b { color: var(--text); font-weight: 700; }
+.tp-msg { font-size: 13px; color: var(--dim); min-height: 20px; }
+.tp-msg.is-ok { color: #2e9e6b; }
+.tp-msg.is-err { color: #e5534b; }
+
+/* 深色补丁 · 文本比对 */
+
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>文本处理</h1>
+    <p class="tb-lead">文本查找替换、两段文本差异比对、邮箱地址提取与重复行删除。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-texttools">查找替换</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-texttools">文本比对</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-3-texttools">邮箱提取</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-4-texttools">重复行删除</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-texttools" data-slug="texttools-s1" role="tabpanel">
+
+
+<!-- CodeMirror 6 via CDN -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="row" id="sr-tool">
+    <div class="col-md-12">
+                <div class="card shadow-sm">
+            <div class="card-header py-3">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h4 class="mb-0">
+                        <i class="fas fa-search-plus mr-2 text-primary"></i>
+                        在线搜索与替换工具                    </h4>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge badge-secondary mr-1" id="sr-char-count-in">0 字符</span>
+                        <span class="badge badge-secondary" id="sr-char-count-out">0 字符</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body">
+
+                <!-- ══════════ 控制面板 ══════════ -->
+                <div id="sr-control-panel">
+                    <div class="sr-panel-grid">
+
+                        <!-- 左列：搜索输入 -->
+                        <div class="sr-panel-col">
+                            <div class="sr-input-row">
+                                <label for="sr-find"><i class="fas fa-search fa-fw"></i> 搜索</label>
+                                <div class="input-group">
+                                    <input type="text" id="sr-find" class="form-control"
+                                           placeholder="搜索内容（支持正则表达式）...">
+                                    <div class="input-group-append">
+                                        <span class="input-group-text" id="sr-find-count">...</span>
+                                    </div>
+                                </div>
+                                <!-- 匹配导航 -->
+                                <div id="sr-match-nav">
+                                    <button class="btn btn-sm btn-outline-secondary" id="btn-prev-match" title="上一个匹配 (Shift+Enter)">
+                                        <i class="fas fa-chevron-up"></i>
+                                    </button>
+                                    <span id="sr-match-count">0 / 0</span>
+                                    <button class="btn btn-sm btn-outline-secondary" id="btn-next-match" title="下一个匹配 (Enter)">
+                                        <i class="fas fa-chevron-down"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右列：替换输入 -->
+                        <div class="sr-panel-col">
+                            <div class="sr-input-row">
+                                <label for="sr-replace"><i class="fas fa-exchange-alt fa-fw"></i> 替换</label>
+                                <div class="input-group">
+                                    <input type="text" id="sr-replace" class="form-control"
+                                           placeholder="替换内容（正则模式支持 $1 $2 反向引用）...">
+                                </div>
+                            </div>
+                        </div>
+
+                    </div><!-- /sr-panel-grid -->
+
+                    <!-- 选项（横跨两列） -->
+                    <div class="sr-options">
+                        <span class="opt-label">选项：</span>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="opt-case" value="case">
+                            <label class="form-check-label" for="opt-case">
+                                <i class="fas fa-font fa-xs mr-1"></i>区分大小写
+                            </label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="opt-regex" value="regex">
+                            <label class="form-check-label" for="opt-regex">
+                                <i class="fas fa-code fa-xs mr-1"></i>正则表达式
+                            </label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="opt-whole" value="whole">
+                            <label class="form-check-label" for="opt-whole">
+                                <i class="fas fa-square fa-xs mr-1"></i>全词匹配
+                            </label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="opt-multiline" value="multiline">
+                            <label class="form-check-label" for="opt-multiline">
+                                <i class="fas fa-align-left fa-xs mr-1"></i>多行模式
+                            </label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="opt-highlight" value="highlight" checked>
+                            <label class="form-check-label" for="opt-highlight">
+                                <i class="fas fa-highlighter fa-xs mr-1"></i>实时高亮
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="sr-actions">
+                        <button class="btn btn-primary btn-sm" id="btn-find-all">
+                            <i class="fas fa-search mr-1"></i>查找全部
+                        </button>
+                        <button class="btn btn-warning btn-sm" id="btn-replace-next">
+                            <i class="fas fa-arrow-right mr-1"></i>替换下一个
+                        </button>
+                        <button class="btn btn-success btn-sm" id="btn-replace-all">
+                            <i class="fas fa-check-double mr-1"></i>全部替换
+                        </button>
+                        <button class="btn btn-info btn-sm" id="btn-copy-result">
+                            <i class="fas fa-copy mr-1"></i>复制结果
+                        </button>
+                        <button class="btn btn-secondary btn-sm" id="btn-swap">
+                            <i class="fas fa-exchange-alt mr-1"></i>互换内容
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" id="btn-undo">
+                            <i class="fas fa-undo mr-1"></i>撤销替换
+                        </button>
+                        <button class="btn btn-danger btn-sm" id="btn-clear-all">
+                            <i class="fas fa-trash-alt mr-1"></i>清空
+                        </button>
+
+                        <!-- 状态信息 -->
+                        <div id="sr-stats" class="ml-auto">
+                            <i class="fas fa-info-circle"></i>
+                            <span id="sr-stats-text"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════ 编辑器区域（左右布局）══════════ -->
+                <div class="sr-editors-row">
+
+                    <!-- 左：输入区 -->
+                    <div class="sr-editor-col">
+                        <div class="sr-editor-header">
+                            <div class="sr-editor-label">
+                                <i class="fas fa-edit text-primary"></i>
+                                原始内容
+                            </div>
+                            <div class="sr-editor-actions">
+                                <!-- 语言模式选择 -->
+                                <select id="sr-mode-select" class="form-control form-control-sm"
+                                        style="width:auto; font-size:12px;" title="语言模式">
+                                    <option value="text/plain">纯文本</option>
+                                    <option value="javascript">JavaScript</option>
+                                    <option value="text/html">HTML</option>
+                                    <option value="css">CSS</option>
+                                    <option value="application/x-httpd-php">PHP</option>
+                                    <option value="python">Python</option>
+                                    <option value="text/x-sql">SQL</option>
+                                    <option value="text/x-sh">Shell</option>
+                                    <option value="text/x-markdown">Markdown</option>
+                                    <option value="xml">XML</option>
+                                </select>
+                                <!-- 主题切换 -->
+                                <select id="sr-theme-select" class="form-control form-control-sm ml-1"
+                                        style="width:auto; font-size:12px;" title="编辑器主题">
+                                    <option value="eclipse">亮色</option>
+                                    <option value="dracula">暗色</option>
+                                </select>
+                                <button class="btn btn-sm btn-outline-secondary ml-1" id="btn-paste" title="粘贴">
+                                    <i class="fas fa-paste"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger ml-1" id="btn-clear-input" title="清空输入">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <textarea id="sr-editor-input"></textarea>
+                    </div>
+
+                    <!-- 右：输出区 -->
+                    <div class="sr-editor-col">
+                        <div class="sr-editor-header">
+                            <div class="sr-editor-label">
+                                <i class="fas fa-check-circle text-success"></i>
+                                替换结果
+                                <span class="badge badge-success ml-1" id="badge-replaced" style="display:none;"></span>
+                            </div>
+                            <div class="sr-editor-actions">
+                                <button class="btn btn-sm btn-outline-secondary" id="btn-copy-out" title="复制结果">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary" id="btn-push-to-input" title="推送到输入区（继续操作）">
+                                    <i class="fas fa-arrow-left"></i> 推回输入
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary" id="btn-download" title="下载结果文件">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <textarea id="sr-editor-output"></textarea>
+                    </div>
+
+                </div>
+
+                <!-- 底部状态栏 -->
+                <div class="d-flex align-items-center justify-content-between mt-2"
+                     style="font-size:12px; color:#6c757d;">
+                    <div>
+                        <i class="fas fa-keyboard fa-fw"></i>
+                        快捷键：<kbd>Ctrl+H</kbd> 查找替换 &nbsp;|&nbsp;
+                        <kbd>Ctrl+Z</kbd> 撤销 &nbsp;|&nbsp;
+                        <kbd>Enter</kbd> 下一个 &nbsp;|&nbsp;
+                        <kbd>Shift+Enter</kbd> 上一个
+                    </div>
+                    <div id="sr-cursor-info">行 1, 列 1</div>
+                </div>
+
+            </div><!-- /card-body -->
+        </div><!-- /card -->
+    </div>
+</div>
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-texttools" data-slug="texttools-s2" role="tabpanel">
+
+    
+
+<div class="row">
+
+    <div class="col-md-12">
+        <div class="card card-default">
+                    <div class="card-header">
+            <div class="form-inline">
+               <h4 class="font-weight-bold my-1 mx-1"><i class="fas fa-file-signature"></i> 在线文本比对工具</strong></h4>
+                <button id="uploadFile" class="btn btn-warning my-1 mx-1"><i class="fas fa-cloud-upload-alt"></i> 上传文件</button> 
+            </div>
+            </div>
+            <div class="card-body">
+                <div class="row" id="fileArea" style="display:none;">
+                <div class="col-md-6"><input type="file" class="btn" id="lhsFile"></div>
+                <div class="col-md-6"><input type="file" class="btn" id="rhsFile"></div>
+                </div>
+            
+                <div id="compare1" class="fullscreen" style="height: 500px;"></div>
+             
+            </div>
+        </div>
+    </div>
+    
+    
+</div>
+
+
+
+
+
+
+
+
+    </section>
+
+    <section class="tb-pane tool-body" id="pane-3-texttools" data-slug="texttools-s3" role="tabpanel">
+      <div class="tp-wrap">
+        <div class="tp-bar">
+          <button type="button" class="tp-btn tp-btn-primary" id="emu-run"><i class="fas fa-envelope-open-text"></i> 提取邮箱</button>
+          <button type="button" class="tp-btn" id="emu-copy"><i class="far fa-copy"></i> 复制结果</button>
+          <button type="button" class="tp-btn" id="emu-download"><i class="fas fa-download"></i> 导出 TXT</button>
+          <button type="button" class="tp-btn" id="emu-sample"><i class="fas fa-lightbulb"></i> 示例</button>
+          <button type="button" class="tp-btn tp-btn-ghost" id="emu-clear"><i class="fas fa-eraser"></i> 清空</button>
+        </div>
+        <div class="tp-opts">
+          <label class="tp-check"><input type="checkbox" id="emu-dedupe" checked> 去重</label>
+          <label class="tp-check"><input type="checkbox" id="emu-case" checked> 忽略大小写</label>
+          <label class="tp-check"><input type="checkbox" id="emu-alias"> 忽略 + 别名</label>
+          <label class="tp-check"><input type="checkbox" id="emu-group"> 按域名分组</label>
+          <label class="tp-inline">排序
+            <select class="tp-select" id="emu-sort">
+              <option value="origin">原始顺序</option>
+              <option value="alpha">按字母</option>
+              <option value="domain">按域名</option>
+            </select>
+          </label>
+        </div>
+        <div class="tp-cols">
+          <div class="tp-col">
+            <div class="tp-col-head"><span>原始文本</span><span class="tp-tip">Ctrl / ⌘ + Enter 提取</span></div>
+            <textarea class="tp-ta" id="emu-input" spellcheck="false" placeholder="粘贴包含邮箱地址的文本，支持逗号、换行、括号等混合分隔……"></textarea>
+          </div>
+          <div class="tp-col">
+            <div class="tp-col-head"><span>提取结果</span><span class="tp-tip">每行一个邮箱</span></div>
+            <textarea class="tp-ta is-out" id="emu-output" spellcheck="false" readonly placeholder="提取到的邮箱地址会显示在这里……"></textarea>
+          </div>
+        </div>
+        <div class="tp-foot">
+          <div class="tp-stat" id="emu-stat"></div>
+          <div class="tp-msg" id="emu-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tb-pane tool-body" id="pane-4-texttools" data-slug="texttools-s4" role="tabpanel">
+      <div class="tp-wrap">
+        <div class="tp-bar">
+          <button type="button" class="tp-btn tp-btn-primary" id="dup-run"><i class="fas fa-clone"></i> 删除重复行</button>
+          <button type="button" class="tp-btn" id="dup-copy"><i class="far fa-copy"></i> 复制结果</button>
+          <button type="button" class="tp-btn" id="dup-sample"><i class="fas fa-lightbulb"></i> 示例</button>
+          <button type="button" class="tp-btn tp-btn-ghost" id="dup-clear"><i class="fas fa-eraser"></i> 清空</button>
+        </div>
+        <div class="tp-opts">
+          <label class="tp-check"><input type="checkbox" id="dup-case"> 区分大小写</label>
+          <label class="tp-check"><input type="checkbox" id="dup-trim" checked> 忽略首尾空白</label>
+          <label class="tp-check"><input type="checkbox" id="dup-empty"> 删除空行</label>
+          <label class="tp-inline">保留方式
+            <select class="tp-select" id="dup-keep">
+              <option value="first">保留首次出现</option>
+              <option value="last">保留最后一次出现</option>
+            </select>
+          </label>
+        </div>
+        <div class="tp-cols">
+          <div class="tp-col">
+            <div class="tp-col-head"><span>原始文本</span><span class="tp-tip">Ctrl / ⌘ + Enter 去重</span></div>
+            <textarea class="tp-ta" id="dup-input" spellcheck="false" placeholder="粘贴需要删除重复行的文本，一行一条记录……"></textarea>
+          </div>
+          <div class="tp-col">
+            <div class="tp-col-head"><span>去重结果</span><span class="tp-tip">点击结果区可全选</span></div>
+            <textarea class="tp-ta is-out" id="dup-output" spellcheck="false" readonly placeholder="去重后的文本会显示在这里……"></textarea>
+          </div>
+        </div>
+        <div class="tp-foot">
+          <div class="tp-stat" id="dup-stat"></div>
+          <div class="tp-msg" id="dup-msg"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="texttools-s1">[{"code": "\n(function () {\n    /* ══════════════════════════════════════\n       初始化两个 CodeMirror 实例\n    ══════════════════════════════════════ */\n    const commonOpts = {\n        lineNumbers: true,\n        matchBrackets: true,\n        autoCloseBrackets: true,\n        autoRefresh: true,\n        lineWrapping: true,\n        extraKeys: { \"Ctrl-Z\": \"undo\" },\n    };\n\n    const cmInput = CodeMirror.fromTextArea(\n        document.getElementById(\"sr-editor-input\"),\n        { ...commonOpts, theme: \"eclipse\", mode: \"text/plain\",\n          placeholder: \"在此粘贴或输入原始内容...\" }\n    );\n\n    const cmOutput = CodeMirror.fromTextArea(\n        document.getElementById(\"sr-editor-output\"),\n        { ...commonOpts, theme: \"eclipse\", mode: \"text/plain\",\n          readOnly: false, placeholder: \"替换结果将显示在这里...\" }\n    );\n\n    /* ══════════════════════════════════════\n       状态变量\n    ══════════════════════════════════════ */\n    let marks = [];            // 高亮 marks\n    let matchList = [];        // 所有匹配 {from, to}\n    let currentMatchIdx = -1;  // 当前聚焦匹配索引\n    let replaceHistory = [];   // 撤销历史\n\n    /* ══════════════════════════════════════\n       工具函数\n    ══════════════════════════════════════ */\n    function getOptions() {\n        return {\n            caseSensitive: document.getElementById(\"opt-case\").checked,\n            useRegex:      document.getElementById(\"opt-regex\").checked,\n            wholeWord:     document.getElementById(\"opt-whole\").checked,\n            multiLine:     document.getElementById(\"opt-multiline\").checked,\n            highlight:     document.getElementById(\"opt-highlight\").checked,\n        };\n    }\n\n    function buildRegex(pattern, opts, global) {\n        if (!pattern) return null;\n        try {\n            let src = opts.useRegex ? pattern : escapeRegex(pattern);\n            if (opts.wholeWord) src = \"\\\\b\" + src + \"\\\\b\";\n            let flags = global ? \"g\" : \"\";\n            if (!opts.caseSensitive) flags += \"i\";\n            if (opts.multiLine) flags += \"m\";\n            return new RegExp(src, flags);\n        } catch (e) {\n            showStats(\"正则表达式错误：\" + e.message, \"error\");\n            return null;\n        }\n    }\n\n    function escapeRegex(str) {\n        return str.replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\");\n    }\n\n    function showStats(msg, type) {\n        const el = document.getElementById(\"sr-stats\");\n        const txt = document.getElementById(\"sr-stats-text\");\n        txt.textContent = msg;\n        el.className = \"\";\n        if (type === \"found\")    el.classList.add(\"has-result\");\n        else if (type === \"none\") el.classList.add(\"no-result\");\n        else if (type === \"replaced\") el.classList.add(\"replaced\");\n        else if (type === \"error\") { el.classList.add(\"no-result\"); }\n        else el.classList.add(\"has-result\");\n    }\n\n    function updateCharCount() {\n        const inLen  = cmInput.getValue().length;\n        const outLen = cmOutput.getValue().length;\n        document.getElementById(\"sr-char-count-in\").textContent  = inLen  + \" 字符\";\n        document.getElementById(\"sr-char-count-out\").textContent = outLen + \" 字符\";\n    }\n\n    /* ══════════════════════════════════════\n       清除所有高亮 marks\n    ══════════════════════════════════════ */\n    function clearMarks() {\n        marks.forEach(m => m.clear());\n        marks = [];\n        matchList = [];\n        currentMatchIdx = -1;\n        document.getElementById(\"sr-find-count\").textContent = \"\";\n        document.getElementById(\"sr-match-nav\").classList.remove(\"visible\");\n        document.getElementById(\"sr-match-count\").textContent = \"0 / 0\";\n    }\n\n    /* ══════════════════════════════════════\n       高亮所有匹配\n    ══════════════════════════════════════ */\n    function highlightAll() {\n        clearMarks();\n        const pattern = document.getElementById(\"sr-find\").value;\n        const opts = getOptions();\n        if (!pattern || !opts.highlight) return;\n\n        const re = buildRegex(pattern, opts, true);\n        if (!re) return;\n\n        const cursor = cmInput.getSearchCursor(re, null, { caseFold: !opts.caseSensitive });\n        while (cursor.findNext()) {\n            const mark = cmInput.markText(cursor.from(), cursor.to(), {\n                className: \"cm-searching\"\n            });\n            marks.push(mark);\n            matchList.push({ from: cursor.from(), to: cursor.to() });\n        }\n\n        const count = matchList.length;\n        document.getElementById(\"sr-find-count\").textContent =\n            count > 0 ? `${count} 处` : \"无匹配\";\n\n        if (count > 0) {\n            document.getElementById(\"sr-match-nav\").classList.add(\"visible\");\n            currentMatchIdx = 0;\n            updateMatchNavLabel();\n            showStats(`找到 ${count} 处匹配`, \"found\");\n        } else {\n            showStats(\"未找到匹配内容\", \"none\");\n        }\n    }\n\n    function updateMatchNavLabel() {\n        const total = matchList.length;\n        if (total === 0) {\n            document.getElementById(\"sr-match-count\").textContent = \"0 / 0\";\n            return;\n        }\n        document.getElementById(\"sr-match-count\").textContent =\n            `${currentMatchIdx + 1} / ${total}`;\n    }\n\n    function navigateMatch(dir) {\n        if (matchList.length === 0) return;\n        currentMatchIdx = (currentMatchIdx + dir + matchList.length) % matchList.length;\n        const m = matchList[currentMatchIdx];\n        cmInput.setSelection(m.from, m.to);\n        cmInput.scrollIntoView({ from: m.from, to: m.to }, 100);\n        updateMatchNavLabel();\n    }\n\n    /* ══════════════════════════════════════\n       查找全部\n    ══════════════════════════════════════ */\n    document.getElementById(\"btn-find-all\").addEventListener(\"click\", function () {\n        highlightAll();\n        if (matchList.length > 0) {\n            cmInput.focus();\n            navigateMatch(0);\n            // 修正：只前进到第0个\n            currentMatchIdx = 0;\n            updateMatchNavLabel();\n        }\n    });\n\n    /* ══════════════════════════════════════\n       替换下一个\n    ══════════════════════════════════════ */\n    document.getElementById(\"btn-replace-next\").addEventListener(\"click\", function () {\n        const pattern = document.getElementById(\"sr-find\").value;\n        const replaceVal = document.getElementById(\"sr-replace\").value;\n        if (!pattern) { showStats(\"请输入搜索内容\", \"none\"); return; }\n\n        const opts = getOptions();\n        const re = buildRegex(pattern, opts, false);\n        if (!re) return;\n\n        // 先高亮，确保 matchList 最新\n        if (matchList.length === 0) highlightAll();\n\n        const sel = cmInput.getSelection();\n        const selStart = cmInput.getCursor(\"start\");\n        const cursor = cmInput.getSearchCursor(re, selStart, { caseFold: !opts.caseSensitive });\n\n        if (cursor.findNext()) {\n            const newText = sel && re.test(sel)\n                ? sel.replace(re, replaceVal)\n                : cursor.from() !== null\n                    ? cmInput.getRange(cursor.from(), cursor.to()).replace(re, replaceVal)\n                    : replaceVal;\n\n            cmInput.replaceRange(\n                newText,\n                cursor.from(),\n                cursor.to()\n            );\n            showStats(\"已替换 1 处\", \"replaced\");\n            highlightAll(); // 刷新高亮\n        } else {\n            // 环绕搜索\n            const cursor2 = cmInput.getSearchCursor(re, { line: 0, ch: 0 });\n            if (cursor2.findNext()) {\n                const rangeText = cmInput.getRange(cursor2.from(), cursor2.to());\n                cmInput.replaceRange(rangeText.replace(re, replaceVal), cursor2.from(), cursor2.to());\n                showStats(\"已从头替换 1 处\", \"replaced\");\n                highlightAll();\n            } else {\n                showStats(\"未找到更多匹配\", \"none\");\n            }\n        }\n    });\n\n    /* ══════════════════════════════════════\n       全部替换（结果输出到右侧）\n    ══════════════════════════════════════ */\n    document.getElementById(\"btn-replace-all\").addEventListener(\"click\", function () {\n        const pattern = document.getElementById(\"sr-find\").value;\n        const replaceVal = document.getElementById(\"sr-replace\").value;\n        if (!pattern) { showStats(\"请输入搜索内容\", \"none\"); return; }\n\n        const opts = getOptions();\n        const re = buildRegex(pattern, opts, true);\n        if (!re) return;\n\n        const original = cmInput.getValue();\n        let count = 0;\n        const result = original.replace(re, function (match, ...args) {\n            count++;\n            if (opts.useRegex) {\n                return replaceVal.replace(/\\$(\\d+)/g, (m, n) => args[parseInt(n) - 1] || \"\");\n            }\n            return replaceVal;\n        });\n\n        // 保存历史\n        replaceHistory.push({ input: original, output: cmOutput.getValue() });\n\n        // 写入右侧输出\n        cmOutput.setValue(result);\n        cmOutput.setOption(\"mode\", cmInput.getOption(\"mode\"));\n\n        // 更新状态\n        if (count > 0) {\n            showStats(`共替换了 ${count} 处`, \"replaced\");\n            document.getElementById(\"badge-replaced\").textContent = count + \" 处\";\n            document.getElementById(\"badge-replaced\").style.display = \"inline\";\n        } else {\n            showStats(\"未找到匹配内容，无替换\", \"none\");\n            document.getElementById(\"badge-replaced\").style.display = \"none\";\n        }\n\n        // 刷新高亮\n        highlightAll();\n        updateCharCount();\n    });\n\n    /* ══════════════════════════════════════\n       撤销替换\n    ══════════════════════════════════════ */\n    document.getElementById(\"btn-undo\").addEventListener(\"click\", function () {\n        if (replaceHistory.length === 0) {\n            showStats(\"没有可撤销的操作\", \"none\");\n            return;\n        }\n        const prev = replaceHistory.pop();\n        cmInput.setValue(prev.input);\n        cmOutput.setValue(prev.output);\n        showStats(\"已撤销上次替换\", \"found\");\n        clearMarks();\n        updateCharCount();\n        document.getElementById(\"badge-replaced\").style.display = \"none\";\n    });\n\n    /* ══════════════════════════════════════\n       互换左右内容\n    ══════════════════════════════════════ */\n    document.getElementById(\"btn-swap\").addEventListener(\"click\", function () {\n        const inVal  = cmInput.getValue();\n        const outVal = cmOutput.getValue();\n        cmInput.setValue(outVal);\n        cmOutput.setValue(inVal);\n        clearMarks();\n        updateCharCount();\n        showStats(\"已互换内容\", \"found\");\n    });\n\n    /* ══════════════════════════════════════\n       推回输入\n    ══════════════════════════════════════ */\n    document.getElementById(\"btn-push-to-input\").addEventListener(\"click\", function () {\n        const outVal = cmOutput.getValue();\n        if (!outVal) { showStats(\"结果区为空\", \"none\"); return; }\n        replaceHistory.push({ input: cmInput.getValue(), output: outVal });\n        cmInput.setValue(outVal);\n        clearMarks();\n        showStats(\"已将结果推送到输入区\", \"found\");\n        updateCharCount();\n    });\n\n    /* ══════════════════════════════════════\n       复制结果\n    ══════════════════════════════════════ */\n    function copyText(text, btn) {\n        navigator.clipboard.writeText(text).then(function () {\n            const orig = btn.innerHTML;\n            btn.innerHTML = '<i class=\"fas fa-check\"><\/i>';\n            setTimeout(() => btn.innerHTML = orig, 1500);\n        }).catch(function () {\n            // 降级\n            const ta = document.createElement(\"textarea\");\n            ta.value = text;\n            document.body.appendChild(ta);\n            ta.select();\n            document.execCommand(\"copy\");\n            document.body.removeChild(ta);\n        });\n    }\n\n    document.getElementById(\"btn-copy-result\").addEventListener(\"click\", function () {\n        copyText(cmOutput.getValue() || cmInput.getValue(), this);\n    });\n    document.getElementById(\"btn-copy-out\").addEventListener(\"click\", function () {\n        copyText(cmOutput.getValue(), this);\n        showStats(\"已复制到剪贴板\", \"replaced\");\n    });\n\n    /* ══════════════════════════════════════\n       下载结果\n    ══════════════════════════════════════ */\n    document.getElementById(\"btn-download\").addEventListener(\"click\", function () {\n        const content = cmOutput.getValue();\n        if (!content) { showStats(\"结果区为空\", \"none\"); return; }\n        const mode = cmInput.getOption(\"mode\");\n        const extMap = {\n            \"javascript\": \"js\", \"text/html\": \"html\", \"css\": \"css\",\n            \"application/x-httpd-php\": \"php\", \"python\": \"py\",\n            \"text/x-sql\": \"sql\", \"text/x-sh\": \"sh\",\n            \"text/x-markdown\": \"md\", \"xml\": \"xml\"\n        };\n        const ext = extMap[mode] || \"txt\";\n        const blob = new Blob([content], { type: \"text/plain;charset=utf-8\" });\n        const a = document.createElement(\"a\");\n        a.href = URL.createObjectURL(blob);\n        a.download = \"result.\" + ext;\n        a.click();\n        URL.revokeObjectURL(a.href);\n    });\n\n    /* ══════════════════════════════════════\n       粘贴\n    ══════════════════════════════════════ */\n    document.getElementById(\"btn-paste\").addEventListener(\"click\", function () {\n        navigator.clipboard.readText().then(function (text) {\n            cmInput.setValue(text);\n            updateCharCount();\n        }).catch(function () {\n            showStats(\"无法访问剪贴板，请手动粘贴（Ctrl+V）\", \"none\");\n        });\n    });\n\n    /* ══════════════════════════════════════\n       清空\n    ══════════════════════════════════════ */\n    document.getElementById(\"btn-clear-all\").addEventListener(\"click\", function () {\n        if (!confirm(\"确定清空所有内容？\")) return;\n        cmInput.setValue(\"\");\n        cmOutput.setValue(\"\");\n        clearMarks();\n        updateCharCount();\n        document.getElementById(\"badge-replaced\").style.display = \"none\";\n        document.getElementById(\"sr-stats\").className = \"\";\n        document.getElementById(\"sr-stats\").style.display = \"none\";\n    });\n\n    document.getElementById(\"btn-clear-input\").addEventListener(\"click\", function () {\n        cmInput.setValue(\"\");\n        clearMarks();\n        updateCharCount();\n    });\n\n    /* ══════════════════════════════════════\n       语言模式切换\n    ══════════════════════════════════════ */\n    document.getElementById(\"sr-mode-select\").addEventListener(\"change\", function () {\n        cmInput.setOption(\"mode\", this.value);\n        cmOutput.setOption(\"mode\", this.value);\n    });\n\n    /* ══════════════════════════════════════\n       主题切换\n    ══════════════════════════════════════ */\n    document.getElementById(\"sr-theme-select\").addEventListener(\"change\", function () {\n        cmInput.setOption(\"theme\", this.value);\n        cmOutput.setOption(\"theme\", this.value);\n    });\n\n    /* ══════════════════════════════════════\n       匹配导航按钮\n    ══════════════════════════════════════ */\n    document.getElementById(\"btn-next-match\").addEventListener(\"click\", function () {\n        if (matchList.length === 0) highlightAll();\n        navigateMatch(1);\n    });\n    document.getElementById(\"btn-prev-match\").addEventListener(\"click\", function () {\n        if (matchList.length === 0) highlightAll();\n        navigateMatch(-1);\n    });\n\n    /* ══════════════════════════════════════\n       实时高亮（输入框变化时）\n    ══════════════════════════════════════ */\n    let highlightTimer = null;\n    function scheduleHighlight() {\n        clearTimeout(highlightTimer);\n        highlightTimer = setTimeout(highlightAll, 200);\n    }\n\n    document.getElementById(\"sr-find\").addEventListener(\"input\", scheduleHighlight);\n    document.getElementById(\"opt-case\").addEventListener(\"change\", scheduleHighlight);\n    document.getElementById(\"opt-regex\").addEventListener(\"change\", scheduleHighlight);\n    document.getElementById(\"opt-whole\").addEventListener(\"change\", scheduleHighlight);\n    document.getElementById(\"opt-multiline\").addEventListener(\"change\", scheduleHighlight);\n    document.getElementById(\"opt-highlight\").addEventListener(\"change\", function () {\n        if (!this.checked) clearMarks();\n        else highlightAll();\n    });\n\n    cmInput.on(\"change\", function () {\n        updateCharCount();\n        scheduleHighlight();\n    });\n\n    cmOutput.on(\"change\", updateCharCount);\n\n    /* ══════════════════════════════════════\n       搜索框快捷键：Enter / Shift+Enter\n    ══════════════════════════════════════ */\n    document.getElementById(\"sr-find\").addEventListener(\"keydown\", function (e) {\n        if (e.key === \"Enter\") {\n            e.preventDefault();\n            if (matchList.length === 0) highlightAll();\n            navigateMatch(e.shiftKey ? -1 : 1);\n        }\n    });\n\n    /* ══════════════════════════════════════\n       Ctrl+H 快捷键：聚焦搜索框\n    ══════════════════════════════════════ */\n    document.addEventListener(\"keydown\", function (e) {\n        if (e.ctrlKey && e.key === \"h\") {\n            e.preventDefault();\n            document.getElementById(\"sr-find\").focus();\n        }\n    });\n\n    /* ══════════════════════════════════════\n       光标位置显示\n    ══════════════════════════════════════ */\n    function updateCursorInfo(cm) {\n        const cur = cm.getCursor();\n        document.getElementById(\"sr-cursor-info\").textContent =\n            `行 ${cur.line + 1}, 列 ${cur.ch + 1}`;\n    }\n    cmInput.on(\"cursorActivity\", function () { updateCursorInfo(cmInput); });\n    cmOutput.on(\"cursorActivity\", function () { updateCursorInfo(cmOutput); });\n\n    /* ══════════════════════════════════════\n       初始化字符计数\n    ══════════════════════════════════════ */\n    updateCharCount();\n\n})();\n"}]</script>
+<script type="application/json" data-tb-scripts="texttools-s2">[{"code": "\n$(function () {\n    const doc = new Mergely('#compare1', {\n        width: 'auto',\n        license: 'lgpl-separate-notice',\n        cmsettings: {\n            readOnly: false,\n            lineWrapping: true,\n        },\n        lhs: setValue => setValue('I like runoob\\ngo to runoob'),\n        rhs: setValue => setValue('I like google\\ngo to google'),\n    });\n\n    $(\"#uploadFile\").on(\"click\", function () {\n        $(\"#fileArea\").show();\n    });\n\n    $(\"#lhsFile\").on(\"change\", function () {\n        handleFileInput(this, doc.lhs);\n    });\n\n    $(\"#rhsFile\").on(\"change\", function () {\n        handleFileInput(this, doc.rhs);\n    });\n});\n\nfunction handleFileInput(input, setEditorContent) {\n    const file = input.files[0];\n    if (!file) return;\n    if (file.size > 30 * 1024 * 1024) {\n        alert(\"上传内容不能大于 30 M！\");\n        return;\n    }\n    const reader = new FileReader();\n    reader.onload = e => setEditorContent(e.target.result);\n    reader.readAsText(file, \"UTF-8\");\n}\n"}]</script>
+<script type="application/json" data-tb-scripts="texttools-s3">[{"code": "(function () {\n  var $ = function (id) { return document.getElementById(id); };\n  var EMAIL_RE = /[A-Za-z0-9._%+\\-]+@[A-Za-z0-9](?:[A-Za-z0-9\\-]*[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9\\-]*[A-Za-z0-9])?)*\\.[A-Za-z]{2,}/g;\n  var lastList = [];\n  var lastGroups = null;\n\n  function setMsg(text, type) {\n    var el = $('emu-msg');\n    el.textContent = text || '';\n    el.className = 'tp-msg' + (type ? ' is-' + type : '');\n  }\n\n  function normalize(raw, opts) {\n    var v = String(raw).replace(/[.,;:!?)\\]}>'\"]+$/, '');\n    if (opts.alias) {\n      var at = v.indexOf('@');\n      if (at > 0) {\n        var local = v.slice(0, at);\n        var plus = local.indexOf('+');\n        if (plus > 0) local = local.slice(0, plus);\n        v = local + v.slice(at);\n      }\n    }\n    return v;\n  }\n\n  function run() {\n    var text = $('emu-input').value || '';\n    var opts = {\n      dedupe: $('emu-dedupe').checked,\n      ignoreCase: $('emu-case').checked,\n      alias: $('emu-alias').checked,\n      group: $('emu-group').checked,\n      sort: $('emu-sort').value\n    };\n    var found = text.match(EMAIL_RE) || [];\n    var list = [], seen = {}, dupCount = 0;\n\n    found.forEach(function (raw) {\n      var v = normalize(raw, opts);\n      var key = opts.ignoreCase ? v.toLowerCase() : v;\n      var isDup = Object.prototype.hasOwnProperty.call(seen, key);\n      if (isDup) dupCount++; else seen[key] = true;\n      if (opts.dedupe && isDup) return;\n      list.push({ email: v, domain: v.slice(v.indexOf('@') + 1) });\n    });\n\n    if (opts.sort === 'alpha') {\n      list.sort(function (a, b) { return a.email.localeCompare(b.email); });\n    } else if (opts.sort === 'domain') {\n      list.sort(function (a, b) {\n        return a.domain.localeCompare(b.domain) || a.email.localeCompare(b.email);\n      });\n    }\n\n    var out = '';\n    lastGroups = null;\n    if (opts.group && list.length) {\n      var groups = {}, order = [];\n      list.forEach(function (it) {\n        if (!groups[it.domain]) { groups[it.domain] = []; order.push(it.domain); }\n        groups[it.domain].push(it.email);\n      });\n      if (opts.sort === 'alpha' || opts.sort === 'domain') order.sort();\n      lastGroups = { groups: groups, order: order };\n      out = order.map(function (d) {\n        return '## ' + d + ' (' + groups[d].length + ')\\n' + groups[d].join('\\n');\n      }).join('\\n\\n');\n    } else {\n      out = list.map(function (it) { return it.email; }).join('\\n');\n    }\n\n    $('emu-output').value = out;\n    lastList = list;\n\n    var domainSet = {};\n    list.forEach(function (it) { domainSet[it.domain.toLowerCase()] = true; });\n    var domainCount = Object.keys(domainSet).length;\n\n    $('emu-stat').innerHTML =\n      '匹配 <b>' + found.length + '</b> 个 · 输出 <b>' + list.length + '</b> 个 · 域名 <b>' +\n      domainCount + '</b> 个' + (dupCount ? ' · 忽略重复 <b>' + dupCount + '</b> 个' : '');\n\n    if (!found.length) {\n      setMsg(text.trim() ? '未提取到邮箱地址，请检查输入内容。' : '请先在左侧粘贴或输入文本。', text.trim() ? 'err' : '');\n    } else {\n      setMsg('提取完成，共 ' + list.length + ' 个邮箱地址。', 'ok');\n    }\n  }\n\n  function copyOut() {\n    var text = $('emu-output').value;\n    if (!text) { setMsg('结果为空，无可复制内容。', 'err'); return; }\n    var done = function () { setMsg('已复制到剪贴板。', 'ok'); };\n    if (navigator.clipboard && navigator.clipboard.writeText) {\n      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });\n    } else {\n      fallbackCopy(text, done);\n    }\n  }\n\n  function fallbackCopy(text, done) {\n    var ta = document.createElement('textarea');\n    ta.value = text;\n    ta.style.position = 'fixed';\n    ta.style.opacity = '0';\n    document.body.appendChild(ta);\n    ta.select();\n    try { document.execCommand('copy'); done(); } catch (e) { setMsg('复制失败，请手动选择复制。', 'err'); }\n    document.body.removeChild(ta);\n  }\n\n  function download() {\n    var text = $('emu-output').value;\n    if (!text) { setMsg('结果为空，无可导出内容。', 'err'); return; }\n    var blob = new Blob([text + '\\n'], { type: 'text/plain;charset=utf-8' });\n    var a = document.createElement('a');\n    a.href = URL.createObjectURL(blob);\n    a.download = 'emails-' + new Date().toISOString().slice(0, 10) + '.txt';\n    document.body.appendChild(a);\n    a.click();\n    document.body.removeChild(a);\n    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);\n    setMsg('已导出 ' + lastList.length + ' 个邮箱地址。', 'ok');\n  }\n\n  $('emu-run').addEventListener('click', run);\n  $('emu-copy').addEventListener('click', copyOut);\n  $('emu-download').addEventListener('click', download);\n  $('emu-sample').addEventListener('click', function () {\n    $('emu-input').value =\n      '联系我们：support@example.com, sales@example.com\\n' +\n      '客服邮箱 Support@Example.com ；备用 sales+cn@example.com\\n' +\n      '个人邮箱：zhangsan@163.com、lisi@qq.com\\n' +\n      '无效内容：abc@、@163.com、test@localhost\\n' +\n      '技术负责人：dev.team@my-company.com.cn';\n    run();\n  });\n  $('emu-clear').addEventListener('click', function () {\n    $('emu-input').value = '';\n    $('emu-output').value = '';\n    $('emu-stat').textContent = '';\n    lastList = [];\n    setMsg('');\n  });\n  $('emu-input').addEventListener('input', function () {\n    if (this.value.length > 2000) return;\n    run();\n  });\n  ['emu-dedupe', 'emu-case', 'emu-alias', 'emu-group', 'emu-sort'].forEach(function (id) {\n    $(id).addEventListener('change', run);\n  });\n  $('emu-input').addEventListener('keydown', function (e) {\n    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }\n  });\n\n  setMsg('');\n})();\n"}]</script>
+<script type="application/json" data-tb-scripts="texttools-s4">[{"code": "(function () {\n  var $ = function (id) { return document.getElementById(id); };\n\n  function setMsg(text, type) {\n    var el = $('dup-msg');\n    el.textContent = text || '';\n    el.className = 'tp-msg' + (type ? ' is-' + type : '');\n  }\n\n  function run() {\n    var text = $('dup-input').value || '';\n    var opts = {\n      caseSensitive: $('dup-case').checked,\n      trim: $('dup-trim').checked,\n      dropEmpty: $('dup-empty').checked,\n      keepLast: $('dup-keep').value === 'last'\n    };\n\n    if (!text.length) {\n      $('dup-output').value = '';\n      $('dup-stat').textContent = '';\n      setMsg('请先在左侧粘贴或输入文本。');\n      return;\n    }\n\n    var raw = text.replace(/\\r\\n?/g, '\\n');\n    var endsNL = raw.charAt(raw.length - 1) === '\\n';\n    var arr = raw.split('\\n');\n    if (endsNL) arr.pop();\n\n    var out = [], indexByKey = {}, removed = 0, emptyRemoved = 0;\n\n    arr.forEach(function (line) {\n      var val = opts.trim ? line.trim() : line;\n      if (opts.dropEmpty && val === '') { emptyRemoved++; return; }\n      var key = opts.caseSensitive ? val : val.toLowerCase();\n      if (Object.prototype.hasOwnProperty.call(indexByKey, key)) {\n        removed++;\n        if (opts.keepLast) out[indexByKey[key]] = val;\n        return;\n      }\n      indexByKey[key] = out.length;\n      out.push(val);\n    });\n\n    var result = out.join('\\n');\n    if (endsNL && out.length) result += '\\n';\n    $('dup-output').value = result;\n\n    $('dup-stat').innerHTML =\n      '原始 <b>' + arr.length + '</b> 行 · 输出 <b>' + out.length + '</b> 行 · 删除重复 <b>' +\n      removed + '</b> 行' + (emptyRemoved ? ' · 删除空行 <b>' + emptyRemoved + '</b> 行' : '');\n\n    if (removed === 0 && emptyRemoved === 0) setMsg('未发现重复行。', 'ok');\n    else setMsg('去重完成，共删除 ' + (removed + emptyRemoved) + ' 行。', 'ok');\n  }\n\n  function copyOut() {\n    var text = $('dup-output').value;\n    if (!text) { setMsg('结果为空，无可复制内容。', 'err'); return; }\n    var done = function () { setMsg('已复制到剪贴板。', 'ok'); };\n    if (navigator.clipboard && navigator.clipboard.writeText) {\n      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });\n    } else {\n      fallbackCopy(text, done);\n    }\n  }\n\n  function fallbackCopy(text, done) {\n    var ta = document.createElement('textarea');\n    ta.value = text;\n    ta.style.position = 'fixed';\n    ta.style.opacity = '0';\n    document.body.appendChild(ta);\n    ta.select();\n    try { document.execCommand('copy'); done(); } catch (e) { setMsg('复制失败，请手动选择复制。', 'err'); }\n    document.body.removeChild(ta);\n  }\n\n  $('dup-run').addEventListener('click', run);\n  $('dup-copy').addEventListener('click', copyOut);\n  $('dup-sample').addEventListener('click', function () {\n    $('dup-input').value = 'apple\\nbanana\\nApple\\nbanana  \\ncherry\\n\\napple\\nbanana\\n';\n    run();\n  });\n  $('dup-clear').addEventListener('click', function () {\n    $('dup-input').value = '';\n    $('dup-output').value = '';\n    $('dup-stat').textContent = '';\n    setMsg('');\n  });\n  $('dup-output').addEventListener('click', function () { this.select(); });\n  $('dup-input').addEventListener('keydown', function (e) {\n    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }\n  });\n\n  setMsg('');\n})();\n"}]</script>
+<script src="assets/vendor/codemirror.min-3dd85080.js"></script>
+<script src="assets/vendor/searchcursor-9c54534d.js"></script>
+<script src="assets/vendor/mark-selection-56d15935.js"></script>
+<script src="assets/vendor/javascript-7a910294.js"></script>
+<script src="assets/vendor/xml-49cb6d5a.js"></script>
+<script src="assets/vendor/css-f5f897a3.js"></script>
+<script src="assets/vendor/php-1bd976e1.js"></script>
+<script src="assets/vendor/python-b3951def.js"></script>
+<script src="assets/vendor/markdown-8d489e45.js"></script>
+<script src="assets/vendor/sql-630a5092.js"></script>
+<script src="assets/vendor/shell-5e43a953.js"></script>
+<script src="assets/vendor/matchbrackets-6249de63.js"></script>
+<script src="assets/vendor/closebrackets-bd5f3f89.js"></script>
+<script src="assets/vendor/foldcode-a613952d.js"></script>
+<script src="assets/vendor/autorefresh-b57dd06a.js"></script>
+<script src="assets/vendor/mergely.min-7e74228d.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

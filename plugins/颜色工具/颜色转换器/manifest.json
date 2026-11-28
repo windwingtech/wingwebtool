@@ -1,0 +1,5 @@
+{
+  "name": "颜色转换器",
+  "description": "RGB / HEX / HSV / CMYK 全组合互转，附 HTML 取色与 16 进制换算。",
+  "icon": "icon.jpg"
+}

@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代码压缩与混淆 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* CSS 压缩 */
+:where(#pane-1-minify) .CodeMirror {
+        height: 500px;
+    }
+/* HTML 压缩 */
+:where(#pane-2-minify) .CodeMirror {
+        height: 500px;
+    }
+/* JS 压缩 */
+:where(#pane-3-minify) .CodeMirror {
+        height: 500px;
+    }
+/* JS 混淆 */
+:where(#pane-4-minify) .CodeMirror {
+  height: 500px;
+}
+/* 深色补丁 · CSS 压缩 */
+
+/* 深色补丁 · HTML 压缩 */
+
+/* 深色补丁 · JS 压缩 */
+
+/* 深色补丁 · JS 混淆 */
+
+/* 深色补丁 · HTML 转 JS */
+
+</style>
+<!-- CodeMirror 5.65.16 本地资源 -->
+<link rel="stylesheet" href="assets/vendor/codemirror/lib/codemirror.css">
+<script src="assets/vendor/codemirror/lib/codemirror.js"></script>
+<script src="assets/vendor/codemirror/mode/xml/xml.js"></script>
+<script src="assets/vendor/codemirror/mode/javascript/javascript.js"></script>
+<script src="assets/vendor/codemirror/mode/css/css.js"></script>
+<script src="assets/vendor/codemirror/mode/htmlmixed/htmlmixed.js"></script>
+<script src="assets/vendor/codemirror/mode/sql/sql.js"></script>
+<script src="assets/vendor/codemirror/mode/stex/stex.js"></script>
+<script src="assets/vendor/codemirror/addon/edit/matchbrackets.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>代码压缩与混淆</h1>
+    <p class="tb-lead">CSS / HTML / JS 压缩与解压、JavaScript 混淆加密、HTML 转 JavaScript。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-minify">CSS 压缩</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-minify">HTML 压缩</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-3-minify">JS 压缩</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-4-minify">JS 混淆</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-5-minify">HTML 转 JS</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-minify" data-slug="minify-s1" role="tabpanel">
+
+    
+
+<div class="row">
+
+    <div class="col-md-12">
+        <div class="card">
+                    <div id="compiler" class="card-header">
+            
+            <form class="form-inline" role="form" onSubmit="return false;">
+            <div class="col-md-8">
+                          <button type="button" class="btn btn-outline-primary mr-sm-1" id="submitBTN"><i class="fa fa-compress"></i> 压缩</button>
+              <button type="button" class="btn btn-outline-info mr-sm-1" id="submitBTN2"><i class="fa fa-expand"></i> 解压/格式化</button>
+              <button type="button" class="btn btn-warning  mr-sm-1" id="copycode"><i class="fa fa-copy"></i> 复制代码</button>
+              <button class="btn  btn-danger  mr-sm-1" type="button " onclick="minify_s1_clearAll()"><strong><i class="fas fa-eraser"></i> 清空</strong></button>
+              <select class="custom-select" id="tabsize">
+                <option value="1">一个 tab 缩进</option>
+                <option value="2">2 个空格缩进</option>
+                <option value="3">3 个空格缩进</option>
+                <option value="4" selected="selected">4 个空格缩进</option>
+                <option value="8">8 个空格缩进</option>
+              </select>
+              <input type="file" class="btn" onchange="minify_s1_changeToFileContent(this)">
+              
+                            </div>
+              <div class="col-md-4">
+               <label class="form-inline float-right"><strong style="font-size: 16px"><i class="fa fa-cogs"></i> CSS 压缩/解压工具</strong></label>
+              </div>
+              </form>
+              
+            </div>
+            <div class="card-body">
+            <div class="col-md-12" id="warning" style="display: none;">
+                <div class="alert alert-warning">
+                   <a href="#" class="close" data-dismiss="alert">
+                      &times;
+                   </a>
+                   <p><strong>警告！</strong>JSON 格式错误。</p>
+                   <p id="warning-info"></p>
+                </div>
+            </div>
+            <form role="form" id="compiler-form">
+              <div class="form-group">
+                <div class="row">
+                  <div class="col-md-6">
+                    <textarea class="form-control"  id="code" name="code" rows="10">a {
+    color:red;
+}</textarea>
+                  </div>
+                  <div class="col-md-6">
+                    <textarea placeholder="运行结果……" class="form-control" id="compiler-textarea-result" rows="10"></textarea>
+                  </div>
+                </div>
+              </div>
+              
+            </form>
+            </div>
+        </div>
+    </div>
+    
+    
+</div>
+
+
+
+
+
+
+
+    
+
+      
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-minify" data-slug="minify-s2" role="tabpanel">
+
+    
+
+<div class="row">
+
+    <div class="col-md-12">
+        <div class="card">
+                    <div id="minify2__compiler" class="card-header">
+            
+            <form class="form-inline" role="form" onSubmit="return false;">
+            <div class="col-md-8">
+                          <button type="button" class="btn btn-outline-primary mr-sm-1" id="minify2__submitBTN"><i class="fa fa-compress"></i> 压缩</button>
+              <button type="button" class="btn btn-outline-info mr-sm-1" id="minify2__submitBTN2"><i class="fa fa-expand"></i> 解压/格式化</button>
+              <button type="button" class="btn btn-warning  mr-sm-1" id="minify2__copycode"><i class="fa fa-copy"></i> 复制代码</button>
+              <button class="btn  btn-danger  mr-sm-1" type="button " onclick="minify_s2_clearAll()"><strong><i class="fas fa-eraser"></i> 清空</strong></button>
+              <select class="custom-select" id="minify2__tabsize">
+                <option value="1">一个 tab 缩进</option>
+                <option value="2">2 个空格缩进</option>
+                <option value="3">3 个空格缩进</option>
+                <option value="4" selected="selected">4 个空格缩进</option>
+                <option value="8">8 个空格缩进</option>
+              </select>
+              <input type="file" class="btn" onchange="minify_s2_changeToFileContent(this)">
+              
+                            </div>
+              <div class="col-md-4">
+               <label class="form-inline float-right"><strong style="font-size: 16px"><i class="fa fa-cogs"></i> HTML 压缩/解压工具</strong></label>
+              </div>
+              </form>
+              
+            </div>
+            <div class="card-body">
+            <div class="col-md-12" id="minify2__warning" style="display: none;">
+                <div class="alert alert-warning">
+                   <a href="#" class="close" data-dismiss="alert">
+                      &times;
+                   </a>
+                   <p><strong>警告！</strong>JSON 格式错误。</p>
+                   <p id="minify2__warning-info"></p>
+                </div>
+            </div>
+            <form role="form" id="minify2__compiler-form">
+              <div class="form-group">
+                <div class="row">
+                  <div class="col-md-6">
+                    <textarea class="form-control"  id="minify2__code" name="code" rows="10"><!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>菜鸟教程(runoob.com)</title>
+</head>
+<body>
+
+<h1>我的第一个标题</h1>
+
+<p>我的第一个段落。</p>
+
+</body>
+</html></textarea>
+                  </div>
+                  <div class="col-md-6">
+                    <textarea placeholder="运行结果……" class="form-control" id="minify2__compiler-textarea-result" rows="10"></textarea>
+                  </div>
+                </div>
+              </div>
+              
+            </form>
+            </div>
+        </div>
+    </div>
+    
+    
+</div>
+
+
+
+
+
+
+
+    
+
+      
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-3-minify" data-slug="minify-s3" role="tabpanel">
+
+    
+
+<div class="row">
+
+    <div class="col-md-12">
+        <div class="card">
+                    <div id="minify3__compiler" class="card-header">
+            
+            <form class="form-inline" role="form" onSubmit="return false;">
+            <div class="col-md-8">
+                          <button type="button" class="btn btn-outline-primary mr-sm-1" id="minify3__submitBTN"><i class="fa fa-compress"></i> 压缩</button>
+              <button type="button" class="btn btn-outline-info mr-sm-1" id="minify3__submitBTN2"><i class="fa fa-expand"></i> 解压/格式化</button>
+              <button type="button" class="btn btn-warning  mr-sm-1" id="minify3__copycode"><i class="fa fa-copy"></i> 复制代码</button>
+              <button class="btn  btn-danger  mr-sm-1" type="button " onclick="minify_s3_clearAll()"><strong><i class="fas fa-eraser"></i> 清空</strong></button>
+              <select class="custom-select" id="minify3__tabsize">
+                <option value="1">一个 tab 缩进</option>
+                <option value="2">2 个空格缩进</option>
+                <option value="3">3 个空格缩进</option>
+                <option value="4" selected="selected">4 个空格缩进</option>
+                <option value="8">8 个空格缩进</option>
+              </select>
+              <input type="file" class="btn" onchange="minify_s3_changeToFileContent(this)">
+              
+                            </div>
+              <div class="col-md-4">
+               <label class="form-inline float-right"><strong style="font-size: 16px"><i class="fa fa-cogs"></i> JS 压缩/解压工具</strong></label>
+              </div>
+              </form>
+              
+            </div>
+            <div class="card-body">
+            <div class="col-md-12" id="minify3__warning" style="display: none;">
+                <div class="alert alert-warning">
+                   <a href="#" class="close" data-dismiss="alert">
+                      &times;
+                   </a>
+                   <p><strong>警告！</strong>JSON 格式错误。</p>
+                   <p id="minify3__warning-info"></p>
+                </div>
+            </div>
+            <form role="form" id="minify3__compiler-form">
+              <div class="form-group">
+                <div class="row">
+                  <div class="col-md-6">
+                    <textarea class="form-control"  id="minify3__code" name="code" rows="10">function runoob() {
+    console.log('Hello World!');
+}</textarea>
+                  </div>
+                  <div class="col-md-6">
+                    <textarea placeholder="运行结果……" class="form-control" id="minify3__compiler-textarea-result" rows="10"></textarea>
+                  </div>
+                </div>
+              </div>
+              
+            </form>
+            </div>
+        </div>
+    </div>
+    
+    
+</div>
+
+
+
+
+
+
+
+    
+
+      
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-4-minify" data-slug="minify-s4" role="tabpanel">
+
+    
+
+<div class="row">
+
+    <div class="col-md-12">
+        <div class="card">
+                    <div id="minify4__compiler" class="card-header">
+            <form onSubmit="return false;">
+            <div class="form-row">
+              <div class="col-md-8">
+                <button type="button" class="btn btn-outline-primary mb-2 mr-sm-2" id="minify4__submitBTN"><i class="fa fa-expand"></i> 混淆/加密</button>
+      
+                <button type="button" class="btn btn-warning mb-2" id="minify4__copycode"><i class="fa fa-copy"></i> 复制代码</button>
+                <label><input type="checkbox" id="compact" checked> 压缩</label>
+                <input type="file" class="btn mb-2" onchange="minify_s4_changeToFileContent(this)">
+                
+                
+              </div>
+                <div class="col-md-4">
+                  <label class="form-inline float-right"><strong style="font-size: 16px"><i class="fa fa-cogs"></i> JavaScript 混淆/加密</strong></label>
+               </div>
+               </div>
+               </form>
+               </div>
+            <div class="card-body">
+            <div class="col-md-12" id="minify4__warning" style="display: none;">
+                <div class="alert alert-warning">
+                 
+                </div>
+            </div>
+            <form role="form" id="minify4__compiler-form">
+              <div class="form-group">
+                <div class="row">
+                  <div class="col-md-6">
+                    <textarea class="form-control"  id="minify4__code" name="code" rows="10">function runoob() {
+    console.log('Hello World!');
+}
+runoob();</textarea>
+                  </div>
+                  <div class="col-md-6">
+                    <textarea placeholder="运行结果……" class="form-control" id="minify4__compiler-textarea-result" rows="10"></textarea>
+                  </div>
+                </div>
+              </div>
+              
+            </form>
+            </div>
+        </div>
+    </div>
+    
+    
+</div>
+
+
+
+    
+
+      
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-5-minify" data-slug="minify-s5" role="tabpanel">
+
+	
+
+
+<div class="row">
+
+	<div class="col-md-12">
+		<div class="card">
+					<div id="minify5__compiler" class="card-header">
+			<form class="form-inline" role="form">
+             
+               <label><strong style="font-size: 16px"><i class="fa fa-cogs"></i> HTML 转 JavaScript 在线工具</strong></label>
+			</form>
+			</div>
+			<div class="card-body">
+			<form role="form" id="minify5__compiler-form">
+              <div class="form-group">
+                <div class="row">
+                  <div class="col-md-12">
+                  <textarea id="txtRaw" name="txtRaw" cols="60" rows="10" class="form-control" ></textarea>
+                    
+                  </div>
+                  
+			  	  <div class="col-md-12">
+					<div class="radio">
+					  <label>
+					    <input type="radio" name="outputOptions" id="outputOpt4" value="option1" checked> 纯 JavaScript 代码
+					  </label>
+					</div>
+					<div class="radio">
+					  <label>
+					    <input type="radio" name="outputOptions" id="outputOpt1" value="option1"> 使用 document.write 语句输出
+					  </label>
+					</div>
+					
+					<div class="radio">
+					  <label>
+					    <input type="radio" name="outputOptions" id="outputOpt2" value="option2"> 在函数中使用 document.write 语句输出
+					  </label>
+					</div>
+					<div class="radio">
+					  <label>
+					    <input type="radio" name="outputOptions" id="outputOpt3" value="option3">作为一个变量</label> <span id="vn" style="display: none;"><label><strong>输入变量名:</strong></label> <input type="text" id="varname" value="strVar"></span>
+					  </label>
+					</div>
+				   </div>
+
+				   <div class="col-md-12" style="padding-bottom: 14px;">
+					<button type="button" class="btn btn-primary" id="cmdGenerate"><i class="fa fa-refresh" aria-hidden="true"></i> HTML 转 JS</button>
+					<button type="button" class="btn btn-warning copycode" id="minify5__copycode"><i class="fa fa-files-o" aria-hidden="true"></i> 复制</button>
+			  	  </div>
+			  	  <div class="col-md-12">
+	                  <textarea id="txtGenerated" name="txtGenerated" cols="60" rows="10" class="form-control"></textarea>
+	              </div>
+                </div>
+              </div>
+            </form>
+			</div>
+		</div>
+	</div>
+	
+	
+</div>
+
+
+
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="minify-s1">[{"code": "\nvar minify_s1_editor1 = CodeMirror.fromTextArea(document.getElementById(\"code\"), {\n    lineNumbers: true,\n    matchBrackets: true,\n    mode: \"text/css\",\n    indentUnit: 4,\n    indentWithTabs: true,\n});\nvar minify_s1_editor2 = CodeMirror.fromTextArea(document.getElementById(\"compiler-textarea-result\"), {\n    lineNumbers: true,\n    lineWrapping: true,\n    matchBrackets: true,\n    mode: \"text/css\",\n    indentUnit: 4,\n    indentWithTabs: true,\n});\n\n$(\"#submitBTN\").click(function() {\n    \n        \n    loadingdata = '程序正在运行中……';\n    $(\"#compiler-textarea-result\").val(loadingdata);\n \n    code = minify_s1_editor1.getValue();\n        s = 'pack';\n    output = CSSPacker[s](code);\n    CSSPacker[s](document.getElementById('code').value)\n        minify_s1_editor2.getDoc().setValue(output);\n});\n\n$(\"#submitBTN2\").click(function() {\n    loadingdata = '程序正在运行中……'; \n    $(\"#compiler-textarea-result\").val(loadingdata);\n  \n    code = minify_s1_editor1.getValue();\n    _indent_size = $('#tabsize').val();\n    _indent_char  = parseInt(_indent_size, 10) === 1 ? '\\t' : ' ';\n    if(code) {\n        \n                s = 'format';\n        result = css_beautify(code, { indent_size: _indent_size, indent_char: _indent_char, space_in_empty_paren: true });\n                minify_s1_editor2.getDoc().setValue(result);\n    }\n});\n\n$('#tabsize').on('change', function() {\n  $(\"#submitBTN2\").click();\n});\n$(\"#submitBTN3\").click(function() {\n    var content = minify_s1_editor1.getValue();\n\n    if (content.trim().length == 0) {\n        return false;\n    }\n    \n    try {\n        var jsonStr = minify_s1_editor1.getValue();\n        var json = JSON.parse(jsonStr);\n        $(\"#warning\").html(\"<div class=\\\"alert alert-success\\\">JSON 数据合法<\/div>\").show().delay(5000).fadeOut();\n    } catch (e) {\n        $(\"#warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n    }\n\n});\n\n\nfunction minify_s1_jsonToxml() {\n\n    var content = minify_s1_editor1.getValue();\n\n    if (content.trim().length == 0) {\n        return false;\n    }\n\n\n    try {\n        var jsonStr = minify_s1_editor1.getValue();\n        var json = JSON.parse(jsonStr);\n        var xotree = new XML.ObjTree();\n        var xml = xotree.writeXML(json);\n        xml = minify_s1_decodeSpecialCharacter(xml);\n\n        minify_s1_editor2.setOption(\"mode\", 'application/xml');\n        formatXML =  $.format(xml, {method: 'xml'});\n        minify_s1_editor2.getDoc().setValue(formatXML);\n    } catch (e) {\n        $(\"#warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n    }\n}\nfunction minify_s1_decodeSpecialCharacter(str) {\n    return str.replace(/\\&amp;/g, '&').replace(/\\&gt;/g, '>').replace(/\\&lt;/g,\n            '<').replace(/\\&quot;/g, '\"');\n}\n\nfunction minify_s1_jsonTocsv() {\n\n    var content = minify_s1_editor1.getValue();\n\n    if (content.trim().length == 0) {\n        return false;\n    }\n\n    try {\n        var jsonStr = minify_s1_editor1.getValue();\n        var json = JSON.parse(jsonStr);\n        var csv = minify_s1_jsonTocsvbyjson(json);\n\n        minify_s1_editor2.setOption(\"mode\", 'text/x-q');\n        minify_s1_editor2.getDoc().setValue(csv);\n\n        \n    } catch (e) {\n        $(\"#warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n    }\n}\nfunction minify_s1_jsonTocsvbyjson(data) {\n\n    arr = [];\n    flag = true;\n\n    var header = \"\";\n    var content = \"\";\n    var headFlag = true;\n\n    try {\n\n        var type1 = typeof data;\n\n        if (type1 != \"object\") {\n            data = minify_s1_processJSON($.parseJSON(data));\n        } else {\n            data = minify_s1_processJSON(data);\n        }\n\n    } catch (e) {\n        setMessage(\"error\", \"Error in Convert : add proper input format\");\n        return false;\n    }\n\n    $.each(data, function(k, value) {\n        if (k % 2 == 0) {\n            if (headFlag) {\n                if (value != \"end\") {\n                    header += value + \",\";\n                } else {\n                    // remove last colon from string\n                    header = header.substring(0, header.length - 1);\n                    headFlag = false;\n                }\n            }\n        } else {\n            if (value != \"end\") {\n                var temp = data[k - 1];\n                if (header.search(temp) != -1) {\n                    content += value + \",\";\n                }\n            } else {\n                // remove last colon from string\n                content = content.substring(0, content.length - 1);\n                content += \"\\n\";\n            }\n        }\n\n    });\n\n    return (header + \"\\n\" + content);\n}\nfunction minify_s1_processJSON(data) {\n\n    $.each(data, function(k, data1) {\n\n        var type1 = typeof data1;\n\n        if (type1 == \"object\") {\n\n            flag = false;\n            minify_s1_processJSON(data1);\n            arr.push(\"end\");\n            arr.push(\"end\");\n\n        } else {\n            arr.push(k, data1);\n        }\n\n    });\n\n    return arr;\n}\n\nfunction minify_s1_jsonToyaml() {\n\n    var content = minify_s1_editor1.getValue();\n\n    if (content.trim().length == 0) {\n        return false;\n    }\n\n    try {\n        var jsonStr = minify_s1_editor1.getValue();\n        var yaml = minify_s1_json2yaml(jsonStr);\n        minify_s1_editor2.setOption(\"mode\", 'text/x-q');\n        minify_s1_editor2.getDoc().setValue(yaml);\n    } catch (e) {\n        $(\"#warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n    }\n    last_action = \"jsonToyaml\";\n}\n\nvar minify_s1_spacing = \" \";\nfunction minify_s1_json2yaml(obj) {\n\n  if (typeof obj == 'string') {\n    obj = JSON.parse(obj);\n  }\n\n \n  var ret = [];\n  console.log(typeof obj);\n  minify_s1_convert(obj, ret);\n  return ret.join(\"\\n\");\n};\n\n\nfunction minify_s1_getType(obj) {\n  var type = typeof obj;\n  \n  if (obj instanceof Array) {\n    return 'array';\n  } else if (type == 'string') {\n    return 'string';\n  } else if (type == 'boolean') {\n    return 'boolean';\n  } else if (type == 'number') {\n    return 'number';\n  } else if (type == 'undefined' || obj === null) {\n    return 'null';\n  } else {\n    return 'hash';\n  }\n}\n\nfunction minify_s1_convert(obj, ret) {\n  var type = minify_s1_getType(obj);\n\n  switch(type) {\n    case 'array':\n      minify_s1_convertArray(obj, ret);\n      break;\n    case 'hash':\n      minify_s1_convertHash(obj, ret);\n      break;\n    case 'string':\n      minify_s1_convertString(obj, ret);\n      break;\n    case 'null':\n      ret.push('null');\n      break;\n    case 'number':\n      ret.push(obj.toString());\n      break;\n    case 'boolean':\n      ret.push(obj ? 'true' : 'false');\n      break;\n  }\n}\nfunction minify_s1_convertArray(obj, ret) {\n  for (var i=0; i<obj.length; i++) {\n    var ele = obj[i];\n    var recurse = [];\n    minify_s1_convert(ele, recurse);\n\n    for (var j=0; j<recurse.length; j++) {\n      ret.push((j == 0 ? \"- \\n   \" : minify_s1_spacing) + recurse[j]);\n    }\n  }\n}\n\nfunction minify_s1_convertHash(obj, ret) {\n  for (var k in obj) {\n    var recurse = [];\n    if (obj.hasOwnProperty(k)) {\n      var ele = obj[k];\n      minify_s1_convert(ele, recurse);\n      var type = minify_s1_getType(ele);\n      if (type == 'string' || type == 'null' || type == 'number' || type == 'boolean') {\n        ret.push(minify_s1_normalizeString(k) + ': ' + recurse[0]);\n      } else {\n        ret.push(minify_s1_normalizeString(k) + ': ');\n        for (var i=0; i<recurse.length; i++) {\n          ret.push(minify_s1_spacing + recurse[i]);\n        }\n      }\n    }\n  }\n}\n\nfunction minify_s1_normalizeString(str) {\n  if (str.match(/^[\\w]+$/)) {\n    return str;\n  } else {\n    return JSON.stringify(str);\n  }\n}\n\nfunction minify_s1_convertString(obj, ret) {\n  ret.push(minify_s1_normalizeString(obj));\n}\nnew ClipboardJS('#copycode', {\n    text: function(trigger) {\n        return minify_s1_editor2.getDoc().getValue();\n    }\n}).on('success', function(e) {\n   $(\"#copycode\").text('已复制');\n   minify_s1_selectAll();\n   setTimeout(function() { \n      $(\"#copycode\").html('<i class=\"fa fa-copy\"><\/i> 复制代码')\n   }, 2000);\n   e.clearSelection();\n}).on('error', function(e) {\n    alert('Error!');\n});\n\nfunction minify_s1_selectAll() {\n  if (minify_s1_editor2) {\n    minify_s1_editor2.execCommand('selectAll'); \n  }\n}\n\nfunction minify_s1_clearAll() {\n  if (minify_s1_editor1 && minify_s1_editor2) {\n    minify_s1_editor1.setValue('');\n    minify_s1_editor2.setValue('');\n  }\n}\n\nfunction minify_s1_changeToFileContent(input) {\n  var file = input.files[0];\n  if (file) {\n    var reader = new FileReader();\n    reader.readAsText(file, \"UTF-8\");\n    reader.onload = function(event) {\n      if (minify_s1_editor1) {\n        minify_s1_editor1.setValue(event.target.result);\n      }\n    };\n  }\n}\n"}]</script>
+<script type="application/json" data-tb-scripts="minify-s2">[{"code": "\nvar minify_s2_editor1 = CodeMirror.fromTextArea(document.getElementById(\"minify2__code\"), {\n    lineNumbers: true,\n    matchBrackets: true,\n    mode: \"text/html\",\n    indentUnit: 4,\n    indentWithTabs: true,\n});\nvar minify_s2_editor2 = CodeMirror.fromTextArea(document.getElementById(\"minify2__compiler-textarea-result\"), {\n    lineNumbers: true,\n    lineWrapping: true,\n    matchBrackets: true,\n    mode: \"text/html\",\n    indentUnit: 4,\n    indentWithTabs: true,\n});\n\n$(\"#minify2__submitBTN\").click(function() {\n    \n        \n    loadingdata = '程序正在运行中……';\n    $(\"#minify2__compiler-textarea-result\").val(loadingdata);\n \n    code = minify_s2_editor1.getValue();\n        var packer = new Packer;\n    var output = packer.pack(code, 0, 0);\n        minify_s2_editor2.getDoc().setValue(output);\n});\n\n$(\"#minify2__submitBTN2\").click(function() {\n    loadingdata = '程序正在运行中……'; \n    $(\"#minify2__compiler-textarea-result\").val(loadingdata);\n  \n    code = minify_s2_editor1.getValue();\n    _indent_size = $('#minify2__tabsize').val();\n    _indent_char  = parseInt(_indent_size, 10) === 1 ? '\\t' : ' ';\n    if(code) {\n        \n                var result = html_beautify(code,  { indent_size: _indent_size, indent_char: _indent_char, space_in_empty_paren: true });    \n        // var result = style_html(code);\n                minify_s2_editor2.getDoc().setValue(result);\n    }\n});\n\n$('#minify2__tabsize').on('change', function() {\n  $(\"#minify2__submitBTN2\").click();\n});\n$(\"#submitBTN3\").click(function() {\n    var content = minify_s2_editor1.getValue();\n\n    if (content.trim().length == 0) {\n        return false;\n    }\n    \n    try {\n        var jsonStr = minify_s2_editor1.getValue();\n        var json = JSON.parse(jsonStr);\n        $(\"#minify2__warning\").html(\"<div class=\\\"alert alert-success\\\">JSON 数据合法<\/div>\").show().delay(5000).fadeOut();\n    } catch (e) {\n        $(\"#minify2__warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n    }\n\n});\n\n\nfunction minify_s2_jsonToxml() {\n\n    var content = minify_s2_editor1.getValue();\n\n    if (content.trim().length == 0) {\n        return false;\n    }\n\n\n    try {\n        var jsonStr = minify_s2_editor1.getValue();\n        var json = JSON.parse(jsonStr);\n        var xotree = new XML.ObjTree();\n        var xml = xotree.writeXML(json);\n        xml = minify_s2_decodeSpecialCharacter(xml);\n\n        minify_s2_editor2.setOption(\"mode\", 'application/xml');\n        formatXML =  $.format(xml, {method: 'xml'});\n        minify_s2_editor2.getDoc().setValue(formatXML);\n    } catch (e) {\n        $(\"#minify2__warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n    }\n}\nfunction minify_s2_decodeSpecialCharacter(str) {\n    return str.replace(/\\&amp;/g, '&').replace(/\\&gt;/g, '>').replace(/\\&lt;/g,\n            '<').replace(/\\&quot;/g, '\"');\n}\n\nfunction minify_s2_jsonTocsv() {\n\n    var content = minify_s2_editor1.getValue();\n\n    if (content.trim().length == 0) {\n        return false;\n    }\n\n    try {\n        var jsonStr = minify_s2_editor1.getValue();\n        var json = JSON.parse(jsonStr);\n        var csv = minify_s2_jsonTocsvbyjson(json);\n\n        minify_s2_editor2.setOption(\"mode\", 'text/x-q');\n        minify_s2_editor2.getDoc().setValue(csv);\n\n        \n    } catch (e) {\n        $(\"#minify2__warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n    }\n}\nfunction minify_s2_jsonTocsvbyjson(data) {\n\n    arr = [];\n    flag = true;\n\n    var header = \"\";\n    var content = \"\";\n    var headFlag = true;\n\n    try {\n\n        var type1 = typeof data;\n\n        if (type1 != \"object\") {\n            data = minify_s2_processJSON($.parseJSON(data));\n        } else {\n            data = minify_s2_processJSON(data);\n        }\n\n    } catch (e) {\n        setMessage(\"error\", \"Error in Convert : add proper input format\");\n        return false;\n    }\n\n    $.each(data, function(k, value) {\n        if (k % 2 == 0) {\n            if (headFlag) {\n                if (value != \"end\") {\n                    header += value + \",\";\n                } else {\n                    // remove last colon from string\n                    header = header.substring(0, header.length - 1);\n                    headFlag = false;\n                }\n            }\n        } else {\n            if (value != \"end\") {\n                var temp = data[k - 1];\n                if (header.search(temp) != -1) {\n                    content += value + \",\";\n                }\n            } else {\n                // remove last colon from string\n                content = content.substring(0, content.length - 1);\n                content += \"\\n\";\n            }\n        }\n\n    });\n\n    return (header + \"\\n\" + content);\n}\nfunction minify_s2_processJSON(data) {\n\n    $.each(data, function(k, data1) {\n\n        var type1 = typeof data1;\n\n        if (type1 == \"object\") {\n\n            flag = false;\n            minify_s2_processJSON(data1);\n            arr.push(\"end\");\n            arr.push(\"end\");\n\n        } else {\n            arr.push(k, data1);\n        }\n\n    });\n\n    return arr;\n}\n\nfunction minify_s2_jsonToyaml() {\n\n    var content = minify_s2_editor1.getValue();\n\n    if (content.trim().length == 0) {\n        return false;\n    }\n\n    try {\n        var jsonStr = minify_s2_editor1.getValue();\n        var yaml = minify_s2_json2yaml(jsonStr);\n        minify_s2_editor2.setOption(\"mode\", 'text/x-q');\n        minify_s2_editor2.getDoc().setValue(yaml);\n    } catch (e) {\n        $(\"#minify2__warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n    }\n    last_action = \"jsonToyaml\";\n}\n\nvar minify_s2_spacing = \" \";\nfunction minify_s2_json2yaml(obj) {\n\n  if (typeof obj == 'string') {\n    obj = JSON.parse(obj);\n  }\n\n \n  var ret = [];\n  console.log(typeof obj);\n  minify_s2_convert(obj, ret);\n  return ret.join(\"\\n\");\n};\n\n\nfunction minify_s2_getType(obj) {\n  var type = typeof obj;\n  \n  if (obj instanceof Array) {\n    return 'array';\n  } else if (type == 'string') {\n    return 'string';\n  } else if (type == 'boolean') {\n    return 'boolean';\n  } else if (type == 'number') {\n    return 'number';\n  } else if (type == 'undefined' || obj === null) {\n    return 'null';\n  } else {\n    return 'hash';\n  }\n}\n\nfunction minify_s2_convert(obj, ret) {\n  var type = minify_s2_getType(obj);\n\n  switch(type) {\n    case 'array':\n      minify_s2_convertArray(obj, ret);\n      break;\n    case 'hash':\n      minify_s2_convertHash(obj, ret);\n      break;\n    case 'string':\n      minify_s2_convertString(obj, ret);\n      break;\n    case 'null':\n      ret.push('null');\n      break;\n    case 'number':\n      ret.push(obj.toString());\n      break;\n    case 'boolean':\n      ret.push(obj ? 'true' : 'false');\n      break;\n  }\n}\nfunction minify_s2_convertArray(obj, ret) {\n  for (var i=0; i<obj.length; i++) {\n    var ele = obj[i];\n    var recurse = [];\n    minify_s2_convert(ele, recurse);\n\n    for (var j=0; j<recurse.length; j++) {\n      ret.push((j == 0 ? \"- \\n   \" : minify_s2_spacing) + recurse[j]);\n    }\n  }\n}\n\nfunction minify_s2_convertHash(obj, ret) {\n  for (var k in obj) {\n    var recurse = [];\n    if (obj.hasOwnProperty(k)) {\n      var ele = obj[k];\n      minify_s2_convert(ele, recurse);\n      var type = minify_s2_getType(ele);\n      if (type == 'string' || type == 'null' || type == 'number' || type == 'boolean') {\n        ret.push(minify_s2_normalizeString(k) + ': ' + recurse[0]);\n      } else {\n        ret.push(minify_s2_normalizeString(k) + ': ');\n        for (var i=0; i<recurse.length; i++) {\n          ret.push(minify_s2_spacing + recurse[i]);\n        }\n      }\n    }\n  }\n}\n\nfunction minify_s2_normalizeString(str) {\n  if (str.match(/^[\\w]+$/)) {\n    return str;\n  } else {\n    return JSON.stringify(str);\n  }\n}\n\nfunction minify_s2_convertString(obj, ret) {\n  ret.push(minify_s2_normalizeString(obj));\n}\nnew ClipboardJS('#minify2__copycode', {\n    text: function(trigger) {\n        return minify_s2_editor2.getDoc().getValue();\n    }\n}).on('success', function(e) {\n   $(\"#minify2__copycode\").text('已复制');\n   minify_s2_selectAll();\n   setTimeout(function() { \n      $(\"#minify2__copycode\").html('<i class=\"fa fa-copy\"><\/i> 复制代码')\n   }, 2000);\n   e.clearSelection();\n}).on('error', function(e) {\n    alert('Error!');\n});\n\nfunction minify_s2_selectAll() {\n  if (minify_s2_editor2) {\n    minify_s2_editor2.execCommand('selectAll'); \n  }\n}\n\nfunction minify_s2_clearAll() {\n  if (minify_s2_editor1 && minify_s2_editor2) {\n    minify_s2_editor1.setValue('');\n    minify_s2_editor2.setValue('');\n  }\n}\n\nfunction minify_s2_changeToFileContent(input) {\n  var file = input.files[0];\n  if (file) {\n    var reader = new FileReader();\n    reader.readAsText(file, \"UTF-8\");\n    reader.onload = function(event) {\n      if (minify_s2_editor1) {\n        minify_s2_editor1.setValue(event.target.result);\n      }\n    };\n  }\n}\n"}]</script>
+<script type="application/json" data-tb-scripts="minify-s3">[{"code": "\nvar minify_s3_editor1 = CodeMirror.fromTextArea(document.getElementById(\"minify3__code\"), {\n    lineNumbers: true,\n    matchBrackets: true,\n    mode: \"text/javascript\",\n    indentUnit: 4,\n    indentWithTabs: true,\n});\nvar minify_s3_editor2 = CodeMirror.fromTextArea(document.getElementById(\"minify3__compiler-textarea-result\"), {\n    lineNumbers: true,\n    lineWrapping: true,\n    matchBrackets: true,\n    mode: \"text/javascript\",\n    indentUnit: 4,\n    indentWithTabs: true,\n});\n\n$(\"#minify3__submitBTN\").click(function() {\n    \n        \n    loadingdata = '程序正在运行中……';\n    $(\"#minify3__compiler-textarea-result\").val(loadingdata);\n \n    code = minify_s3_editor1.getValue();\n        var packer = new Packer;\n    var output = packer.pack(code, 0, 0);\n        minify_s3_editor2.getDoc().setValue(output);\n});\n\n$(\"#minify3__submitBTN2\").click(function() {\n    loadingdata = '程序正在运行中……'; \n    $(\"#minify3__compiler-textarea-result\").val(loadingdata);\n  \n    code = minify_s3_editor1.getValue();\n    _indent_size = $('#minify3__tabsize').val();\n    _indent_char  = parseInt(_indent_size, 10) === 1 ? '\\t' : ' ';\n    if(code) {\n        \n         \n        var result = js_beautify(code,{ indent_size: _indent_size, indent_char: _indent_char, space_in_empty_paren: true });\n                minify_s3_editor2.getDoc().setValue(result);\n    }\n});\n\n$('#minify3__tabsize').on('change', function() {\n  $(\"#minify3__submitBTN2\").click();\n});\n$(\"#submitBTN3\").click(function() {\n    var content = minify_s3_editor1.getValue();\n\n    if (content.trim().length == 0) {\n        return false;\n    }\n    \n    try {\n        var jsonStr = minify_s3_editor1.getValue();\n        var json = JSON.parse(jsonStr);\n        $(\"#minify3__warning\").html(\"<div class=\\\"alert alert-success\\\">JSON 数据合法<\/div>\").show().delay(5000).fadeOut();\n    } catch (e) {\n        $(\"#minify3__warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n    }\n\n});\n\n\nfunction minify_s3_jsonToxml() {\n\n    var content = minify_s3_editor1.getValue();\n\n    if (content.trim().length == 0) {\n        return false;\n    }\n\n\n    try {\n        var jsonStr = minify_s3_editor1.getValue();\n        var json = JSON.parse(jsonStr);\n        var xotree = new XML.ObjTree();\n        var xml = xotree.writeXML(json);\n        xml = minify_s3_decodeSpecialCharacter(xml);\n\n        minify_s3_editor2.setOption(\"mode\", 'application/xml');\n        formatXML =  $.format(xml, {method: 'xml'});\n        minify_s3_editor2.getDoc().setValue(formatXML);\n    } catch (e) {\n        $(\"#minify3__warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n    }\n}\nfunction minify_s3_decodeSpecialCharacter(str) {\n    return str.replace(/\\&amp;/g, '&').replace(/\\&gt;/g, '>').replace(/\\&lt;/g,\n            '<').replace(/\\&quot;/g, '\"');\n}\n\nfunction minify_s3_jsonTocsv() {\n\n    var content = minify_s3_editor1.getValue();\n\n    if (content.trim().length == 0) {\n        return false;\n    }\n\n    try {\n        var jsonStr = minify_s3_editor1.getValue();\n        var json = JSON.parse(jsonStr);\n        var csv = minify_s3_jsonTocsvbyjson(json);\n\n        minify_s3_editor2.setOption(\"mode\", 'text/x-q');\n        minify_s3_editor2.getDoc().setValue(csv);\n\n        \n    } catch (e) {\n        $(\"#minify3__warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n    }\n}\nfunction minify_s3_jsonTocsvbyjson(data) {\n\n    arr = [];\n    flag = true;\n\n    var header = \"\";\n    var content = \"\";\n    var headFlag = true;\n\n    try {\n\n        var type1 = typeof data;\n\n        if (type1 != \"object\") {\n            data = minify_s3_processJSON($.parseJSON(data));\n        } else {\n            data = minify_s3_processJSON(data);\n        }\n\n    } catch (e) {\n        setMessage(\"error\", \"Error in Convert : add proper input format\");\n        return false;\n    }\n\n    $.each(data, function(k, value) {\n        if (k % 2 == 0) {\n            if (headFlag) {\n                if (value != \"end\") {\n                    header += value + \",\";\n                } else {\n                    // remove last colon from string\n                    header = header.substring(0, header.length - 1);\n                    headFlag = false;\n                }\n            }\n        } else {\n            if (value != \"end\") {\n                var temp = data[k - 1];\n                if (header.search(temp) != -1) {\n                    content += value + \",\";\n                }\n            } else {\n                // remove last colon from string\n                content = content.substring(0, content.length - 1);\n                content += \"\\n\";\n            }\n        }\n\n    });\n\n    return (header + \"\\n\" + content);\n}\nfunction minify_s3_processJSON(data) {\n\n    $.each(data, function(k, data1) {\n\n        var type1 = typeof data1;\n\n        if (type1 == \"object\") {\n\n            flag = false;\n            minify_s3_processJSON(data1);\n            arr.push(\"end\");\n            arr.push(\"end\");\n\n        } else {\n            arr.push(k, data1);\n        }\n\n    });\n\n    return arr;\n}\n\nfunction minify_s3_jsonToyaml() {\n\n    var content = minify_s3_editor1.getValue();\n\n    if (content.trim().length == 0) {\n        return false;\n    }\n\n    try {\n        var jsonStr = minify_s3_editor1.getValue();\n        var yaml = minify_s3_json2yaml(jsonStr);\n        minify_s3_editor2.setOption(\"mode\", 'text/x-q');\n        minify_s3_editor2.getDoc().setValue(yaml);\n    } catch (e) {\n        $(\"#minify3__warning\").html(\"<div class=\\\"alert alert-danger\\\">JSON 数据错误：\"+e+\"<\/div>\").show().delay(5000).fadeOut();\n    }\n    last_action = \"jsonToyaml\";\n}\n\nvar minify_s3_spacing = \" \";\nfunction minify_s3_json2yaml(obj) {\n\n  if (typeof obj == 'string') {\n    obj = JSON.parse(obj);\n  }\n\n \n  var ret = [];\n  console.log(typeof obj);\n  minify_s3_convert(obj, ret);\n  return ret.join(\"\\n\");\n};\n\n\nfunction minify_s3_getType(obj) {\n  var type = typeof obj;\n  \n  if (obj instanceof Array) {\n    return 'array';\n  } else if (type == 'string') {\n    return 'string';\n  } else if (type == 'boolean') {\n    return 'boolean';\n  } else if (type == 'number') {\n    return 'number';\n  } else if (type == 'undefined' || obj === null) {\n    return 'null';\n  } else {\n    return 'hash';\n  }\n}\n\nfunction minify_s3_convert(obj, ret) {\n  var type = minify_s3_getType(obj);\n\n  switch(type) {\n    case 'array':\n      minify_s3_convertArray(obj, ret);\n      break;\n    case 'hash':\n      minify_s3_convertHash(obj, ret);\n      break;\n    case 'string':\n      minify_s3_convertString(obj, ret);\n      break;\n    case 'null':\n      ret.push('null');\n      break;\n    case 'number':\n      ret.push(obj.toString());\n      break;\n    case 'boolean':\n      ret.push(obj ? 'true' : 'false');\n      break;\n  }\n}\nfunction minify_s3_convertArray(obj, ret) {\n  for (var i=0; i<obj.length; i++) {\n    var ele = obj[i];\n    var recurse = [];\n    minify_s3_convert(ele, recurse);\n\n    for (var j=0; j<recurse.length; j++) {\n      ret.push((j == 0 ? \"- \\n   \" : minify_s3_spacing) + recurse[j]);\n    }\n  }\n}\n\nfunction minify_s3_convertHash(obj, ret) {\n  for (var k in obj) {\n    var recurse = [];\n    if (obj.hasOwnProperty(k)) {\n      var ele = obj[k];\n      minify_s3_convert(ele, recurse);\n      var type = minify_s3_getType(ele);\n      if (type == 'string' || type == 'null' || type == 'number' || type == 'boolean') {\n        ret.push(minify_s3_normalizeString(k) + ': ' + recurse[0]);\n      } else {\n        ret.push(minify_s3_normalizeString(k) + ': ');\n        for (var i=0; i<recurse.length; i++) {\n          ret.push(minify_s3_spacing + recurse[i]);\n        }\n      }\n    }\n  }\n}\n\nfunction minify_s3_normalizeString(str) {\n  if (str.match(/^[\\w]+$/)) {\n    return str;\n  } else {\n    return JSON.stringify(str);\n  }\n}\n\nfunction minify_s3_convertString(obj, ret) {\n  ret.push(minify_s3_normalizeString(obj));\n}\nnew ClipboardJS('#minify3__copycode', {\n    text: function(trigger) {\n        return minify_s3_editor2.getDoc().getValue();\n    }\n}).on('success', function(e) {\n   $(\"#minify3__copycode\").text('已复制');\n   minify_s3_selectAll();\n   setTimeout(function() { \n      $(\"#minify3__copycode\").html('<i class=\"fa fa-copy\"><\/i> 复制代码')\n   }, 2000);\n   e.clearSelection();\n}).on('error', function(e) {\n    alert('Error!');\n});\n\nfunction minify_s3_selectAll() {\n  if (minify_s3_editor2) {\n    minify_s3_editor2.execCommand('selectAll'); \n  }\n}\n\nfunction minify_s3_clearAll() {\n  if (minify_s3_editor1 && minify_s3_editor2) {\n    minify_s3_editor1.setValue('');\n    minify_s3_editor2.setValue('');\n  }\n}\n\nfunction minify_s3_changeToFileContent(input) {\n  var file = input.files[0];\n  if (file) {\n    var reader = new FileReader();\n    reader.readAsText(file, \"UTF-8\");\n    reader.onload = function(event) {\n      if (minify_s3_editor1) {\n        minify_s3_editor1.setValue(event.target.result);\n      }\n    };\n  }\n}\n"}]</script>
+<script type="application/json" data-tb-scripts="minify-s4">[{"code": "\nvar minify_s4_editor1 = CodeMirror.fromTextArea(document.getElementById(\"minify4__code\"), {\n    lineNumbers: true,\n    matchBrackets: true,\n    mode: \"text/javascript\",\n    indentUnit: 4,\n    indentWithTabs: true,\n});\nvar minify_s4_editor2 = CodeMirror.fromTextArea(document.getElementById(\"minify4__compiler-textarea-result\"), {\n    lineNumbers: true,\n    lineWrapping: true,\n    matchBrackets: true,\n    mode: \"text/javascript\",\n    indentUnit: 4,\n    indentWithTabs: true,\n});\n \nvar _0x11022b=_0x1fbf;function _0x1fbf(_0x270540,_0x574ce6){var _0x35ae30=_0x3320();return _0x1fbf=function(_0x18665a,_0x5ce61a){_0x18665a=_0x18665a-(-0x1f08+-0x225e+0x2*0x2137);var _0x1c74a1=_0x35ae30[_0x18665a];return _0x1c74a1;},_0x1fbf(_0x270540,_0x574ce6);}(function(_0x4be2f3,_0x4fff3f){var _0x52373f=_0x1fbf,_0xf86527=_0x4be2f3();while(!![]){try{var _0x279ca1=-parseInt(_0x52373f(0x124))/(-0x1*0x1bd3+-0xef*0x1+0x1cc3)+-parseInt(_0x52373f(0x137))/(-0x1*-0x19ee+-0x1341+0x239*-0x3)+parseInt(_0x52373f(0x14d))/(-0x42b*-0x2+0x3*0x77+0x4dc*-0x2)*(parseInt(_0x52373f(0x10a))/(0x1*0x1ddf+0xf82*0x2+-0x3cdf))+-parseInt(_0x52373f(0x14f))/(0x243*-0x7+-0x36d+0x1347)+parseInt(_0x52373f(0x150))/(0xd5*0x25+-0x4f+-0x1e74*0x1)*(-parseInt(_0x52373f(0x119))/(-0x504+-0x11*0xd6+0x9f*0x1f))+parseInt(_0x52373f(0x131))/(-0x376*0x7+0x1b31+-0x2ef)*(-parseInt(_0x52373f(0x11a))/(0x13*-0x11b+0x1141+-0x11*-0x39))+-parseInt(_0x52373f(0x110))/(0x2162+-0x22ed*0x1+0x195)*(-parseInt(_0x52373f(0x13e))/(0x91+-0x218*0x10+0x43*0x7e));if(_0x279ca1===_0x4fff3f)break;else _0xf86527['push'](_0xf86527['shift']());}catch(_0x317b41){_0xf86527['push'](_0xf86527['shift']());}}}(_0x3320,-0x45a3b+0x1066dc+0x690b),$(_0x11022b(0x126))[_0x11022b(0x132)](function(){var _0x33ed26=_0x11022b,_0x3c9b1e={'ADGPx':_0x33ed26(0x144)+_0x33ed26(0x113),'DTGsc':function(_0x2d52f1,_0x472d25){return _0x2d52f1(_0x472d25);},'pqDaP':_0x33ed26(0x126),'kDmuF':_0x33ed26(0x13c),'OPjRh':_0x33ed26(0x130),'UzSfF':_0x33ed26(0x11d),'WLlZx':function(_0x1283fd,_0x18e487){return _0x1283fd(_0x18e487);},'HjEPU':_0x33ed26(0x14b)+_0x33ed26(0x143)+_0x33ed26(0x125)},_0x1b7c5f=_0x3c9b1e[_0x33ed26(0x12c)][_0x33ed26(0x12f)]('|'),_0x309521=-0x13d2+0x1562+0x4*-0x64;while(!![]){switch(_0x1b7c5f[_0x309521++]){case'0':var _0x348b49={'aLEXg':function(_0x35669e,_0x189f34){var _0x3424b5=_0x33ed26;return _0x3c9b1e[_0x3424b5(0x140)](_0x35669e,_0x189f34);},'CxKbP':_0x3c9b1e[_0x33ed26(0x10b)]};continue;case'1':_0x3c9b1e[_0x33ed26(0x140)]($,_0x3c9b1e[_0x33ed26(0x136)])[_0x33ed26(0x132)](function(){var _0x101853=_0x33ed26;_0x348b49[_0x101853(0x138)]($,_0x348b49[_0x101853(0x116)])[_0x101853(0x132)]();});continue;case'2':compact=_0x3c9b1e[_0x33ed26(0x140)]($,_0x3c9b1e[_0x33ed26(0x136)])['is'](_0x3c9b1e[_0x33ed26(0x10d)]);continue;case'3':loadingdata=_0x3c9b1e[_0x33ed26(0x127)];continue;case'4':code=minify_s4_editor1[_0x33ed26(0x14e)]();continue;case'5':_0x3c9b1e[_0x33ed26(0x146)]($,_0x3c9b1e[_0x33ed26(0x139)])[_0x33ed26(0x145)](loadingdata);continue;case'6':if(code){var _0xa70145=JavaScriptObfuscator[_0x33ed26(0x114)](code,{'compact':compact,'controlFlowFlattening':!![],'controlFlowFlatteningThreshold':0x1,'numbersToExpressions':!![],'simplify':!![],'stringArrayShuffle':!![],'splitStrings':!![],'stringArrayThreshold':0x1});minify_s4_editor2[_0x33ed26(0x120)]()[_0x33ed26(0x12b)](_0xa70145[_0x33ed26(0x13d)+_0x33ed26(0x152)]());}continue;}break;}}),new ClipboardJS(_0x11022b(0x12a),{'text':function(_0x9feb32){var _0x4259e3=_0x11022b;return minify_s4_editor2[_0x4259e3(0x120)]()[_0x4259e3(0x14e)]();}})['on'](_0x11022b(0x149),function(_0x583f9d){var _0x1316b2=_0x11022b,_0x40cde4={'FMKhn':_0x1316b2(0x10e),'pWJkT':function(_0x14a82a){return _0x14a82a();},'cMAzP':function(_0x134f87,_0x525c24){return _0x134f87(_0x525c24);},'khTJs':_0x1316b2(0x12a),'gEIFn':_0x1316b2(0x13b)+_0x1316b2(0x13a)+_0x1316b2(0x115)+'码','svQMK':_0x1316b2(0x121),'bAKUb':function(_0x136591,_0x5f5996,_0x2e376b){return _0x136591(_0x5f5996,_0x2e376b);}},_0x26f038=_0x40cde4[_0x1316b2(0x12d)][_0x1316b2(0x12f)]('|'),_0x393e17=0xf*0x26f+0x15*0x7a+-0x2e83;while(!![]){switch(_0x26f038[_0x393e17++]){case'0':_0x583f9d[_0x1316b2(0x128)+_0x1316b2(0x134)]();continue;case'1':_0x40cde4[_0x1316b2(0x11b)](minify_s4_selectAll);continue;case'2':var _0x5d4dc2={'PKLWt':function(_0x1b9c86,_0x3f4c77){var _0x1c17d9=_0x1316b2;return _0x40cde4[_0x1c17d9(0x147)](_0x1b9c86,_0x3f4c77);},'bAQJD':_0x40cde4[_0x1316b2(0x10f)],'BxJZl':_0x40cde4[_0x1316b2(0x118)]};continue;case'3':_0x40cde4[_0x1316b2(0x147)]($,_0x40cde4[_0x1316b2(0x10f)])[_0x1316b2(0x142)](_0x40cde4[_0x1316b2(0x151)]);continue;case'4':_0x40cde4[_0x1316b2(0x109)](setTimeout,function(){var _0x311fd7=_0x1316b2;_0x5d4dc2[_0x311fd7(0x112)]($,_0x5d4dc2[_0x311fd7(0x111)])[_0x311fd7(0x108)](_0x5d4dc2[_0x311fd7(0x129)]);},-0xb6a+-0x2fe+0x1638);continue;}break;}})['on'](_0x11022b(0x133),function(_0x2493f4){var _0x499203=_0x11022b,_0x49466b={'ezOxD':function(_0x4fc039,_0x2f1e5d){return _0x4fc039(_0x2f1e5d);},'suEhI':_0x499203(0x14c)};_0x49466b[_0x499203(0x11c)](alert,_0x49466b[_0x499203(0x141)]);}));function minify_s4_selectAll(){var _0x5c66c8=_0x11022b,_0x4d2408={'mFgmx':_0x5c66c8(0x11f)};minify_s4_editor2&&minify_s4_editor2[_0x5c66c8(0x14a)+'d'](_0x4d2408[_0x5c66c8(0x11e)]);}function _0x3320(){var _0x27f07=['target','oOcbc','781021ayPkTX','esult','#minify4__submitBTN','UzSfF','clearSelec','BxJZl','#minify4__copycode','setValue','ADGPx','FMKhn','result','split',':checked','3848440soXujN','click','error','tion','readAsText','kDmuF','2559866eshiBA','aLEXg','HjEPU','fa\\x20fa-copy','<i\\x20class=\\x22','#compact','getObfusca','37586681xgbxDM','onload','DTGsc','suEhI','text','textarea-r','0|3|2|5|4|','val','WLlZx','cMAzP','files','success','execComman','#compiler-','Error!','1143QYjRrL','getValue','911145GNiEOq','211416xwbEat','svQMK','tedCode','html','bAKUb','12028zDXEiP','pqDaP','ycYdg','OPjRh','2|3|1|4|0','khTJs','10lOAotb','bAQJD','PKLWt','6|1','obfuscate','\\x22><\/i>\\x20复制代','CxKbP','UTF-8','gEIFn','203pQdIig','9DasIKI','pWJkT','ezOxD','程序正在运行中……','mFgmx','selectAll','getDoc','已复制'];_0x3320=function(){return _0x27f07;};return _0x3320();}function minify_s4_clearAll(){var _0x14ca81=_0x11022b,_0x25302a={'ycYdg':function(_0x3f54f8,_0x3f7b63){return _0x3f54f8&&_0x3f7b63;}};_0x25302a[_0x14ca81(0x10c)](minify_s4_editor1,minify_s4_editor2)&&(minify_s4_editor1[_0x14ca81(0x12b)](''),minify_s4_editor2[_0x14ca81(0x12b)](''));}function minify_s4_changeToFileContent(_0x42a176){var _0xdbc7e9=_0x11022b,_0x11bd5e={'oOcbc':_0xdbc7e9(0x117)},_0x3e2581=_0x42a176[_0xdbc7e9(0x148)][-0xdf0*0x2+0xcac+0xf34];if(_0x3e2581){var _0x466bde=new FileReader();_0x466bde[_0xdbc7e9(0x135)](_0x3e2581,_0x11bd5e[_0xdbc7e9(0x123)]),_0x466bde[_0xdbc7e9(0x13f)]=function(_0x286369){var _0x5beb88=_0xdbc7e9;minify_s4_editor1&&minify_s4_editor1[_0x5beb88(0x12b)](_0x286369[_0x5beb88(0x122)][_0x5beb88(0x12e)]);};}}\n\n"}]</script>
+<script type="application/json" data-tb-scripts="minify-s5">[{"code": "\n\nvar minify_s5_editor1 = CodeMirror.fromTextArea(document.getElementById(\"txtRaw\"), {\n\tlineNumbers: true,\n\tmatchBrackets: true,\n\tmode: \"text/html\",\n\tindentUnit: 4,\n\tindentWithTabs: true,\n});\nminify_s5_editor1.getDoc().setValue(\"<h1>\\u83dc\\u9e1f\\u6559\\u7a0b<\\/h1>\");\nvar minify_s5_editor2 = CodeMirror.fromTextArea(document.getElementById(\"txtGenerated\"), {\n\tlineNumbers: true,\n\tmatchBrackets: true,\n\tmode: \"text/javascript\",\n\tindentUnit: 4,\n\tindentWithTabs: true,\n});\n\nnew ClipboardJS('#minify5__copycode', {\n\ttext: function(trigger) {\n\t\treturn minify_s5_editor2.getDoc().getValue();\n\t}\n}).on('success', function(e) {\n   $(\"#minify5__copycode\").html('已复制');\n   setTimeout(function(){ $(\"#minify5__copycode\").html(\"<i class=\\\"fa fa-files-o\\\" aria-hidden=\\\"true\\\"><\/i> 复制\"); }, 2000);\n   e.clearSelection();\n}).on('error', function(e) {\n    alert('Error!');\n});\n$(document).ready(function(){$(\"#vn\").hide();$(\"#outputOpt4\").click();$(\"#varname\").keyup(function(){$(\"#cmdGenerate\").click()});$(\"input[name=outputOptions]\").change(function(){if($(this).attr(\"id\")==\"outputOpt3\"){$(\"#vn\").show()}else{$(\"#vn\").hide()}$(\"#cmdGenerate\").click()});$(\"#cmdGenerate\").click(function(){var r=minify_s5_editor1.getValue();var strVar=$(\"#varname\").val();if(strVar==\"\"){strVar=\"strVar\"}var g=\"\";var arr=r.split(\"\\n\");var opt=$(\"input[name='outputOptions']:checked\").attr(\"id\");if(opt==\"outputOpt2\"){g+=\"function writeHTMLasJS(){\\n\"}if(opt==\"outputOpt3\"){g+=\"var \"+strVar+'=\"\";\\n'}for(i=0;i<arr.length;i++){var l=\"\";if(opt==\"outputOpt1\"){l+='document.write(\"'}if(opt==\"outputOpt2\"){l+='    document.write(\"'}if(opt==\"outputOpt3\"){l+=strVar+' += \"'}l+=arr[i].replace(/\\\"/g,'\\\\\"').replace(/\\//g,\"\\\\/\");if((opt==\"outputOpt1\")||(opt==\"outputOpt2\")){l+='\");'}if(opt==\"outputOpt3\"){l+='\";'}l+=\"\\n\";g+=l}if(opt==\"outputOpt2\"){g+=\"}\\n\"}if(opt==\"outputOpt4\"){g=window.html2js.parse(r);g=js_beautify(g,1,'\\t')}minify_s5_editor2.getDoc().setValue(g)})});\n!function(e){var t={};function n(r){if(t[r])return t[r].exports;var o=t[r]={i:r,l:!1,exports:{}};return e[r].call(o.exports,o,o.exports,n),o.l=!0,o.exports}n.m=e,n.c=t,n.d=function(e,t,r){n.o(e,t)||Object.defineProperty(e,t,{configurable:!1,enumerable:!0,get:r})},n.r=function(e){Object.defineProperty(e,\"__esModule\",{value:!0})},n.n=function(e){var t=e&&e.__esModule?function(){return e.default}:function(){return e};return n.d(t,\"a\",t),t},n.o=function(e,t){return Object.prototype.hasOwnProperty.call(e,t)},n.p=\"\",n(n.s=1)}([function(e,t,n){\"use strict\";e.exports={document:{createElement:function(e){return'document.createElement(\"'+e+'\")'},createTextNode:function(e){return'document.createTextNode(\"'+e+'\")'},createDocumentFragment:function(){return\"document.createDocumentFragment()\"},createComment:function(e){return'document.createComment(\"'+e+'\")'}},elem:{appendChild:function(e,t){return e+\".appendChild(\"+t+\")\"},setAttribute:function(e,t,n){return e+'.setAttribute(\"'+t+'\", \"'+n+'\")'}}}},function(e,t,n){\"use strict\";var r=n(0),o=function(e){return e.replace(/\\r?\\n\\s*/gm,\"\\\\n\").replace(/\"/g,'\\\\\"')};window.html2js={},window.html2js.parse=function(e){var t=(arguments.length>1&&void 0!==arguments[1]?arguments[1]:{}).functionName,n=void 0===t?\"createNode\":t,c=document.createElement(\"div\");c.innerHTML=e,c.normalize();var u=\"function \"+n+\"() {\\n\",a=0;return c.childNodes.length>1?(u+=\"var container = \"+r.document.createDocumentFragment()+\";\\n\",u+=i(c,\"container\"),u+=\"return container;\\n\"):c.childNodes.length>0&&(u+=i(c.childNodes[0],null)),u+=\"}\";function i(e,t){var n=\"\";switch(e.nodeType){case Node.ELEMENT_NODE:break;case Node.TEXT_NODE:if(\"\"===e.textContent.trim())return\"\";var c=r.document.createTextNode(o(e.textContent));return n+=t?r.elem.appendChild(t,c)+\";\\n\":\"return \"+c+\";\\n\";case Node.COMMENT_NODE:var u=r.document.createComment(e.textContent);return n+=t?r.elem.appendChild(t,u)+\";\\n\":\"return \"+u+\";\\n\";default:throw\"element with node type \"+e.nodeType+\" should not be in loaded with this loader\"}var d=\"e_\"+a++;n+=\"var \",n+=d,n+=\" = \"+r.document.createElement(e.tagName.toLowerCase())+\";\\n\";for(var l=Array.prototype.slice.apply(e.attributes),m=0;m<l.length;m++)n+=r.elem.setAttribute(d,l[m].name,l[m].value)+\";\\n\";for(var p=Array.prototype.slice.apply(e.childNodes),s=0;s<p.length;s++)n+=i(p[s],d);return n+=t?r.elem.appendChild(t,d)+\";\\n\":\"return \"+d+\";\\n\"}}}]);\n"}]</script>
+<script src="assets/vendor/jquery.format-9962874d.js"></script>
+<script src="assets/vendor/ObjTree.min-eb5d4b1c.js"></script>
+<script src="assets/vendor/beautify-css.min-7bc8f19a.js"></script>
+<script src="assets/vendor/beautify-html.min-89bb0052.js"></script>
+<script src="assets/vendor/beautify.min-f7566a8b.js"></script>
+<script src="assets/vendor/index.browser-275c8091.js"></script>
+<script src="assets/vendor/beautify.min-a8ffb668.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

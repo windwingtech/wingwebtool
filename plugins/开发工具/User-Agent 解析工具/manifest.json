@@ -1,0 +1,5 @@
+{
+  "name": "User-Agent 解析工具",
+  "description": "User-Agent 是一个包含在 HTTP 请求头中的字符串，通常由浏览器或其他客户端（如爬虫、应用等）发送到服务器，用于标识请求的来源设备、…",
+  "icon": "icon.png"
+}

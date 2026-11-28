@@ -1,0 +1,71 @@
+{
+  "name": "English",
+  "strings": {
+    "page": {
+      "title": "Wing Web Toolbox"
+    },
+    "brand": {
+      "title": "Wing Web Toolbox",
+      "subtitle": "Local plugin collection · ready to use"
+    },
+    "search": {
+      "placeholder": "Search tools by name, description or group…",
+      "label": "Search plugins"
+    },
+    "filters": {
+      "label": "Filter by group",
+      "all": "All"
+    },
+    "status": {
+      "loading": "Loading…",
+      "failed": "Failed to load",
+      "none": "No plugins",
+      "total": "{total} tools",
+      "filtered": "{visible} of {total} tools"
+    },
+    "hint": {
+      "meta": "Multi-select groups · filter as you type"
+    },
+    "card": {
+      "launch": "Launch",
+      "noDescription": "No description"
+    },
+    "empty": {
+      "noPluginsTitle": "No plugins yet",
+      "noPluginsMessage": "Create plugins/<group>/<plugin>/ with index.html and manifest.json, then refresh the page.",
+      "noMatchTitle": "No matching tools",
+      "noMatchMessage": "Try another keyword, or clear the current group filters.",
+      "errorTitle": "Failed to load plugins",
+      "errorMessage": "The plugin list could not be read. Make sure the service is still running, then try again.",
+      "retry": "Reload"
+    },
+    "list": {
+      "label": "Plugin list"
+    },
+    "actions": {
+      "window": "New tab",
+      "windowOn": "New tab: on, plugins open in a new tab",
+      "windowOff": "New tab: off, plugins open in the current page"
+    },
+    "theme": {
+      "label": "Switch theme",
+      "toLight": "Switch to light theme",
+      "toDark": "Switch to dark theme"
+    },
+    "language": {
+      "label": "Switch language"
+    },
+    "footer": {
+      "hint": "Drop plugins into <code>plugins/&lt;group&gt;/&lt;plugin&gt;/</code> and refresh the page to load them"
+    }
+  },
+  "groups": {
+    "图片工具": "Image Tools",
+    "开发工具": "Dev Tools",
+    "文本工具": "Text Tools",
+    "生成器": "Generators",
+    "计算换算": "Calculators",
+    "实用工具": "Utilities",
+    "颜色工具": "Color Tools"
+  }
+}

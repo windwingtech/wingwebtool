@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线 GIF 图片拆帧工具 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+<div class="row gif-tools">
+    <div class="col-md-12">
+                <div class="card">
+            <div class="card-header">
+                <h4><span class="gs-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg></span> <span>在线 GIF 图片拆帧工具</span></h4>
+            </div>
+            <div class="card-body">
+                <style>
+                .gif-tools{--gs-bg:#faf9f6;--gs-soft:#f3f3ef;--gs-border:#dfe4e1;--gs-text:#202a30;--gs-muted:#657176;--gs-accent:#526c60;--gs-accent-dark:#435b50;--gs-accent-soft:#e9ede9;--gs-amber:#9c6410;--gs-amber-bg:#fdf6e7;--gs-amber-bd:#d3a04c;color:var(--gs-text);font-size:14px}
+                .gif-tools .card{background:var(--gs-bg);border:1px solid var(--gs-border);border-radius:14px;box-shadow:0 1px 3px rgba(32,42,48,.05);overflow:hidden}
+                .gif-tools .card-header{background:#fff;border-bottom:1px solid var(--gs-border);padding:16px 22px}
+                .gif-tools .card-header h4{margin:0;font-size:17px;font-weight:600;line-height:1.5;display:flex;align-items:center;gap:10px}
+                .gif-tools .gs-icon{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--gs-accent);color:#fff;flex:none}
+                .gif-tools .gs-icon svg{width:20px;height:20px;display:block}
+                .gif-tools .card-body{padding:22px;background:var(--gs-bg)}
+                .gs-intro{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:20px}
+                .gs-intro p{margin:0;flex:1 1 320px;min-width:0;color:#59656b;font-size:14px;line-height:1.7}
+                .gs-badge{flex:none;font-size:12px;color:var(--gs-accent);background:var(--gs-accent-soft);border-radius:6px;padding:4px 10px;white-space:nowrap}
+                .gif-tools .btn{border-radius:8px;font-weight:500;box-shadow:none;font-size:13px}
+                .gif-tools .btn:focus{outline:2px solid var(--gs-accent);outline-offset:2px;box-shadow:none}
+                .gif-tools .btn-gs-primary{background:var(--gs-accent);border-color:var(--gs-accent);color:#fff}
+                .gif-tools .btn-gs-primary:hover,.gif-tools .btn-gs-primary:not(:disabled):active{background:var(--gs-accent-dark);border-color:var(--gs-accent-dark);color:#fff}
+                .gif-tools .btn-gs-primary:disabled{background:var(--gs-accent);border-color:var(--gs-accent);opacity:.45}
+                .gif-tools .btn-gs-amber{color:var(--gs-amber);border:1px solid var(--gs-amber-bd);background:var(--gs-amber-bg)}
+                .gif-tools .btn-gs-amber:hover,.gif-tools .btn-gs-amber:focus{background:var(--gs-amber);border-color:var(--gs-amber);color:#fff}
+                .tool-gif-splitter-area{position:relative;height:210px;background:#fff;border:2px dashed var(--gs-border);border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-bottom:12px;transition:border-color .15s,background .15s}
+                .tool-gif-splitter-area:hover,.tool-gif-splitter-area.tool-gif-splitter-dragover{border-color:var(--gs-accent);background:var(--gs-accent-soft)}
+                .tool-gif-splitter-area i{font-size:2.1rem;display:block;margin-bottom:.4rem;color:var(--gs-accent)}
+                .tool-gif-splitter-area .gs-drop-text{color:var(--gs-muted);font-size:13px}
+                .tool-gif-splitter-side{background:#fff;border:1px solid var(--gs-border);border-radius:10px;padding:12px}
+                .tool-gif-splitter-info{font-size:12px;color:var(--gs-muted);margin:10px 0 0;line-height:1.7;min-height:18px}
+                .gif-tools .col-lg-9,.gif-tools .col-lg-3{min-width:0}
+                .tool-gif-splitter-frames{background:#fff;border:1px solid var(--gs-border);border-radius:10px;padding:14px;min-height:300px}
+                .tool-gif-splitter-frames .tool-gif-splitter-frames-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+                .tool-gif-splitter-frame{background:#fff;border:1px solid var(--gs-border);border-radius:8px;overflow:hidden;text-align:center}
+                .tool-gif-splitter-frame img{width:100%;display:block;background:repeating-conic-gradient(#f2f3f0 0 25%,#fff 0 50%) 0 0/16px 16px}
+                .tool-gif-splitter-frame .tool-gif-splitter-frame-label{font-size:12px;color:var(--gs-muted);padding:4px}
+                .gs-empty{min-height:270px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 20px;border:1px dashed var(--gs-border);border-radius:10px;background:var(--gs-bg)}
+                .gs-empty i{font-size:2.6rem;color:#b9c4bd;margin-bottom:12px}
+                .gs-empty p{margin:0;color:var(--gs-muted);font-size:13px;line-height:1.9}
+                .gs-empty p b{color:var(--gs-accent-dark);font-weight:600}
+                .tool-gif-splitter-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:rgba(40,44,52,.95);color:#fff;padding:.5rem 1.1rem;border-radius:20px;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:99999}
+                .tool-gif-splitter-toast.tool-gif-splitter-toast-show{opacity:1;transform:translateX(-50%) translateY(0)}
+                .gif-tools .edit-link{display:block;margin-bottom:8px}
+                @media (max-width:991.98px){.gif-tools .col-lg-3{margin-bottom:16px}.tool-gif-splitter-frames{min-height:200px}}
+                @media (max-width:575.98px){.gif-tools .card-body{padding:14px}.gif-tools .card-header{padding:12px 14px}.tool-gif-splitter-area{height:170px}}
+                </style>
+
+                <div class="tool-gif-splitter-wrap">
+                    <div class="gs-intro"><span class="gs-badge"><i class="fas fa-bolt" aria-hidden="true"></i> 在线工具 · 本地解码</span><p>把 <strong>GIF 动图</strong>拆分为每一帧图片，支持逐帧查看并打包为 ZIP 下载，基于 omggif 在浏览器本地解码，文件不上传。</p></div>
+                    <div class="row">
+                        <div class="col-lg-3">
+                            <div class="tool-gif-splitter-area" id="tool-gif-splitter-area" role="button" tabindex="0" aria-label="点击或拖拽上传 GIF 文件">
+                                <div><i class="fa fa-cloud-upload-alt" aria-hidden="true"></i><div class="gs-drop-text">点击 / 拖拽上传 GIF</div><input type="file" id="tool-gif-splitter-file" accept=".gif,image/gif" hidden></div>
+                            </div>
+                            <div class="tool-gif-splitter-side">
+                                <button type="button" class="btn btn-gs-primary btn-sm btn-block mb-1" id="tool-gif-splitter-zip" disabled><i class="fa fa-file-archive mr-1" aria-hidden="true"></i>打包下载 ZIP</button>
+                                <button type="button" class="btn btn-gs-amber btn-sm btn-block mb-1" id="tool-gif-splitter-test"><i class="fa fa-flask mr-1" aria-hidden="true"></i>加载示例 GIF</button>
+                                <div class="tool-gif-splitter-info" id="tool-gif-splitter-info" role="status" aria-live="polite">支持 GIF 格式，在浏览器本地解码，不消耗流量上传。</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-9">
+                            <div class="tool-gif-splitter-frames" id="tool-gif-splitter-frames" aria-live="polite">
+                                <div class="gs-empty">
+                                    <i class="far fa-images" aria-hidden="true"></i>
+                                    <p><b>还没有载入 GIF</b><br>载入后，拆分出的每一帧图片会显示在这里<br>可点击左侧“加载示例 GIF”先体验</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="assets/vendor/omggif-56418826.js"></script>
+<script src="assets/vendor/jszip.min-a9e5fb6f.js"></script>
+<script>
+    (function () {
+        var WRAP = 'tool-gif-splitter-';
+        function $(id) { return document.getElementById(WRAP + id); }
+        var frames = [], toastTimer = null;
+        function showToast(m) { var t = $('toast'); if (!t) { t = document.createElement('div'); t.id = WRAP + 'toast'; t.className = WRAP + 'toast'; document.body.appendChild(t); } t.textContent = m; requestAnimationFrame(function () { t.classList.add(WRAP + 'toast-show'); }); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove(WRAP + 'toast-show'); }, 2200); }
+        function loadFile(f) {
+            if (!f) return;
+            $('info').textContent = '正在解码 ' + f.name + ' …';
+            var r = new FileReader();
+            r.onload = function (e) {
+                var buffer = e.target.result;
+                try {
+                    var reader = new GifReader(new Uint8Array(buffer));
+                    var W = reader.width, H = reader.height, n = reader.numFrames();
+                    frames = [];
+                    renderEmpty('解码完成，正在生成图片…');
+                    for (var i = 0; i < n; i++) {
+                        var rgba = new Uint8ClampedArray(W * H * 4);
+                        reader.decodeAndBlitFrameRGBA(i, rgba);
+                        var canvas = document.createElement('canvas');
+                        canvas.width = W; canvas.height = H;
+                        var ctx = canvas.getContext('2d');
+                        var idata = ctx.createImageData(W, H);
+                        idata.data.set(rgba);
+                        ctx.putImageData(idata, 0, 0);
+                        (function (idx, cv) { canvas.toBlob(function (blob) { frames[idx] = { blob: blob, url: URL.createObjectURL(blob) }; if (frames.filter(function (x) { return x; }).length === n) render(); }, 'image/png'); })(i, canvas);
+                    }
+                    $('info').textContent = '共 ' + n + ' 帧 · ' + W + '×' + H + ' 像素';
+                } catch (err) { showToast('GIF 解码失败：' + err.message); $('info').textContent = '解码失败，请换一个 GIF 文件重试。'; renderEmpty(''); }
+            };
+            r.readAsArrayBuffer(f);
+        }
+        function renderEmpty(msg) {
+            $('frames').innerHTML = '<div class="gs-empty"><i class="far fa-images" aria-hidden="true"></i><p><b>' + (msg ? msg : '还没有载入 GIF') + '</b><br>载入后，拆分出的每一帧图片会显示在这里<br>可点击左侧“加载示例 GIF”先体验</p></div>';
+        }
+        function render() {
+            var html = '<div class="tool-gif-splitter-frames-grid">';
+            frames.forEach(function (fr, i) { html += '<div class="tool-gif-splitter-frame"><img src="' + fr.url + '" alt="帧' + (i + 1) + '"><div class="tool-gif-splitter-frame-label">帧 ' + (i + 1) + '</div></div>'; });
+            html += '</div>';
+            $('frames').innerHTML = html;
+            $('zip').disabled = false;
+        }
+        $('area').addEventListener('click', function () { $('file').click(); });
+        $('area').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+        $('file').addEventListener('change', function (e) { if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]); e.target.value = ''; });
+        ['dragenter', 'dragover'].forEach(function (evt) { $('area').addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); $('area').classList.add(WRAP + 'dragover'); }); });
+        ['dragleave', 'drop'].forEach(function (evt) { $('area').addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); $('area').classList.remove(WRAP + 'dragover'); }); });
+        $('area').addEventListener('drop', function (e) { var f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadFile(f); });
+        $('zip').addEventListener('click', function () {
+            if (!frames.length || typeof JSZip === 'undefined') { showToast('没有可打包的帧'); return; }
+            $('zip').disabled = true; $('zip').innerHTML = '<i class="fa fa-spinner fa-spin mr-1" aria-hidden="true"></i>打包中…';
+            var zip = new JSZip();
+            frames.forEach(function (fr, i) { zip.file('frame-' + (i + 1) + '.png', fr.blob); });
+            zip.generateAsync({ type: 'blob' }).then(function (blob) {
+                var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'gif-frames-' + Date.now() + '.zip';
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                $('zip').disabled = false; $('zip').innerHTML = '<i class="fa fa-file-archive mr-1" aria-hidden="true"></i>打包下载 ZIP';
+                showToast('ZIP 下载已开始');
+            });
+        });
+        $('test').addEventListener('click', function () {
+            var btn = this, url = 'assets/runtime/test.gif';
+            btn.disabled = true; btn.innerHTML = '<i class="fa fa-spinner fa-spin mr-1" aria-hidden="true"></i>加载中…';
+            fetch(url)
+                .then(function (r) { return r.blob(); })
+                .then(function (blob) {
+                    var f = new File([blob], 'jyshare-gif-test.gif', { type: 'image/gif' });
+                    loadFile(f);
+                    showToast('示例 GIF 已加载');
+                })
+                .catch(function () {
+                    showToast('跨域受限，已打开下载页，请保存后拖入');
+                    window.open(url, '_blank');
+                })
+                .finally(function () { btn.disabled = false; btn.innerHTML = '<i class="fa fa-flask mr-1" aria-hidden="true"></i>加载示例 GIF'; });
+        });
+    })();
+</script>
+
+
+</main>
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>时间戳转换 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="assets/vendor/flatpickr.min-fc1f63f0.css">
+<link rel="stylesheet" href="assets/vendor/dark-f477f126.css">
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 快速转换 */
+#pane-1-timestamp .wrap { width: 100%; max-width: none; margin: 0 auto; }
+#pane-1-timestamp .panel { padding: 20px; margin-top: 18px; background-color: var(--panel); border: 1px solid var(--border); border-radius: 16px; }
+#pane-1-timestamp .panel h2 { margin: 0 0 14px; font-size: 15px; font-weight: 600; }
+#pane-1-timestamp .clock { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 18px; }
+#pane-1-timestamp .clock-time { font-size: 34px; font-weight: 700; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+#pane-1-timestamp .clock-date { color: var(--dim); font-size: 14px; }
+#pane-1-timestamp .stamps { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+#pane-1-timestamp .stamp { flex: 1 1 220px; padding: 12px 14px; background-color: var(--panel-2); border: 1px solid var(--border); border-radius: 11px; }
+#pane-1-timestamp .stamp-label { color: var(--dim); font-size: 12px; }
+#pane-1-timestamp .stamp-value { margin-top: 5px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 15px; font-variant-numeric: tabular-nums; }
+#pane-1-timestamp .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; }
+#pane-1-timestamp input,
+#pane-1-timestamp select {
+  padding: 10px 12px; color: var(--text); background-color: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 9px;
+  font-family: inherit; font-size: 14px; line-height: 1.5; outline: none;
+}
+#pane-1-timestamp input:focus,
+#pane-1-timestamp select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+#pane-1-timestamp input[type="number"],
+#pane-1-timestamp input[type="datetime-local"] { flex: 1 1 220px; min-width: 0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+#pane-1-timestamp select { cursor: pointer; }
+#pane-1-timestamp .btn {
+  padding: 10px 16px; border: 1px solid var(--border); border-radius: 9px;
+  background-color: var(--panel-2); color: var(--text);
+  font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.5;
+  cursor: pointer; transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+#pane-1-timestamp .btn:hover { border-color: var(--accent); color: var(--accent); }
+#pane-1-timestamp .result { margin-top: 14px; display: grid; gap: 8px; }
+#pane-1-timestamp .result-line { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+#pane-1-timestamp .result-label { min-width: 76px; color: var(--dim); }
+#pane-1-timestamp .result-value { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; word-break: break-all; }
+#pane-1-timestamp .error { color: #dc2626; }
+html[data-theme="dark"] #pane-1-timestamp .error { color: #fb7185; }
+#pane-1-timestamp .hint { margin-top: 12px; color: var(--dim); font-size: 12px; }
+@media (max-width: 575.98px) {
+  #pane-1-timestamp .panel { padding: 16px; }
+  #pane-1-timestamp .clock-time { font-size: 26px; }
+  #pane-1-timestamp input,
+  #pane-1-timestamp select,
+  #pane-1-timestamp .btn { flex: 1 1 100%; width: 100%; }
+}
+/* 详细转换 */
+:where(#pane-2-timestamp) .ut-tools {--ut-bg:#faf9f6;--ut-soft:#f3f3ef;--ut-border:#dfe4e1;--ut-text:#202a30;--ut-muted:#657176;--ut-accent:#526c60;--ut-accent-dark:#435b50;--ut-accent-soft:#e9ede9;--ut-red:#b02a37;color:var(--ut-text);font-size:14px;margin-left:0;margin-right:0}
+:where(#pane-2-timestamp) .ut-tools .card {background:var(--ut-bg);border:1px solid var(--ut-border);border-radius:14px;box-shadow:0 1px 3px rgba(32,42,48,.05);overflow:hidden}
+:where(#pane-2-timestamp) .ut-tools>.col-md-12>.card {background:#fff}
+:where(#pane-2-timestamp) .ut-tools .card-header {background:#fff;border-bottom:1px solid var(--ut-border);padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+:where(#pane-2-timestamp) .ut-tools .card-header h4 {margin:0;font-size:17px;font-weight:600;line-height:1.5;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+:where(#pane-2-timestamp) .ut-tools .ut-icon {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--ut-accent);color:#fff;flex:none}
+:where(#pane-2-timestamp) .ut-tools .ut-icon svg {width:20px;height:20px;display:block}
+:where(#pane-2-timestamp) .ut-tools .ut-ext {display:inline-flex;gap:8px;margin-left:8px}
+:where(#pane-2-timestamp) .ut-tools .btn {border-radius:8px;font-weight:500;box-shadow:none}
+:where(#pane-2-timestamp) .ut-tools .btn:focus {outline:2px solid var(--ut-accent);outline-offset:2px;box-shadow:none}
+:where(#pane-2-timestamp) .ut-tools .btn-primary {background:var(--ut-accent);border-color:var(--ut-accent);color:#fff}
+:where(#pane-2-timestamp) .ut-tools .btn-primary:hover,
+:where(#pane-2-timestamp) .ut-tools .btn-primary:not(:disabled):active {background:var(--ut-accent-dark);border-color:var(--ut-accent-dark);color:#fff}
+:where(#pane-2-timestamp) .ut-tools .btn-primary:disabled {opacity:.45}
+:where(#pane-2-timestamp) .ut-tools .btn-ext {color:#5a6a72;border:1px solid #c9d2cd;background:#fff;font-size:13px;padding:5px 11px}
+:where(#pane-2-timestamp) .ut-tools .btn-ext:hover {background:var(--ut-soft);border-color:#aebbb4;color:#43504f;text-decoration:none}
+:where(#pane-2-timestamp) .ut-tools .btn-copy {color:#3d6a94;border:1px solid #94b6d4;background:#eef4fa;font-size:13px}
+:where(#pane-2-timestamp) .ut-tools .btn-copy:hover,
+:where(#pane-2-timestamp) .ut-tools .btn-copy:focus {background:#3d6a94;border-color:#3d6a94;color:#fff}
+:where(#pane-2-timestamp) .ut-tools .btn-copy.is-ok {color:#2e7d32;border-color:#7cb981;background:#eaf5ea}
+:where(#pane-2-timestamp) .ut-tools .btn-stopc {color:var(--ut-red);border:1px solid #d99aa0;background:#fdf1f0;font-size:13px}
+:where(#pane-2-timestamp) .ut-tools .btn-stopc:hover,
+:where(#pane-2-timestamp) .ut-tools .btn-stopc:focus {background:var(--ut-red);border-color:var(--ut-red);color:#fff}
+:where(#pane-2-timestamp) .ut-tools .card-body {padding:22px;background:var(--ut-bg)}
+:where(#pane-2-timestamp) .ut-tools .ut-grid {margin:0}
+:where(#pane-2-timestamp) .ut-sec-title {display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--ut-text);margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--ut-border);line-height:1.5}
+:where(#pane-2-timestamp) .ut-sec-title i {color:var(--ut-accent)}
+:where(#pane-2-timestamp) .ut-block {border:1px solid var(--ut-border);border-radius:10px;padding:12px;background:#fff;margin-left:0;margin-right:0}
+:where(#pane-2-timestamp) .ut-input-col .btn {font-size:13px;padding:6px 10px;width:100%}
+:where(#pane-2-timestamp) .ut-tools .input-group-text {background:var(--ut-soft);border-color:var(--ut-border);color:#4c585e;font-weight:600;font-size:13px;min-width:64px;justify-content:center}
+:where(#pane-2-timestamp) .ut-tools .input-group {height:42px}
+:where(#pane-2-timestamp) .ut-tools .input-group .form-control {height:42px;border-color:var(--ut-border);border-radius:0 8px 8px 0;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+:where(#pane-2-timestamp) .ut-tools .input-group .form-control:focus {border-color:var(--ut-accent);box-shadow:0 0 0 .2rem rgba(82,108,96,.15)}
+:where(#pane-2-timestamp) .ut-result {list-style:none;margin:0;padding:0;border:1px solid var(--ut-border);border-radius:8px;overflow:hidden;min-height:100%;height:100%;background:#fff}
+:where(#pane-2-timestamp) .ut-row {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;font-size:13px;border-top:1px solid #eeeef0;overflow-wrap:anywhere}
+:where(#pane-2-timestamp) .ut-row:first-child {border-top:0}
+:where(#pane-2-timestamp) .ut-row .ut-lab {flex:none;color:var(--ut-muted)}
+:where(#pane-2-timestamp) .ut-row b,
+:where(#pane-2-timestamp) .ut-row .ut-val {font-weight:600;font-variant-numeric:tabular-nums;text-align:right;min-width:0}
+:where(#pane-2-timestamp) .ut-row-main {background:var(--ut-accent-soft)}
+:where(#pane-2-timestamp) .ut-row-main .ut-lab,
+:where(#pane-2-timestamp) .ut-row-main b {color:var(--ut-accent-dark)}
+:where(#pane-2-timestamp) .ut-err {list-style:none;padding:12px;color:#a94438;background:#fdf1f0;border-radius:8px;font-size:13px}
+:where(#pane-2-timestamp) .ut-copy-mini {border:1px solid #94b6d4;background:#eef4fa;color:#3d6a94;border-radius:6px;font-size:12px;padding:2px 8px;cursor:pointer}
+:where(#pane-2-timestamp) .ut-copy-mini.is-ok {color:#2e7d32;border-color:#7cb981;background:#eaf5ea}
+:where(#pane-2-timestamp) .ut-side .ut-now {font-size:38px;font-weight:700;line-height:1.3;color:var(--ut-red);font-variant-numeric:tabular-nums;text-align:center;padding:16px 8px;background:#fff;border:1px solid #e7cdd0;border-radius:10px;margin-bottom:14px}
+:where(#pane-2-timestamp) .ut-timer-btns {display:flex;gap:8px;flex-wrap:wrap}
+:where(#pane-2-timestamp) .ut-hr {border-top:1px solid var(--ut-border);margin:14px 0}
+:where(#pane-2-timestamp) .ut-note {font-size:12px;color:var(--ut-muted);line-height:1.8;margin:0}
+:where(#pane-2-timestamp) .ut-about {margin-top:8px}
+:where(#pane-2-timestamp) .ut-about .card-header {padding:12px 22px;justify-content:flex-start}
+:where(#pane-2-timestamp) .ut-about .card-header h3 {margin:0;font-size:16px;font-weight:600}
+:where(#pane-2-timestamp) .ut-about-body {font-size:14px;line-height:1.8;background:#fff}
+:where(#pane-2-timestamp) .ut-tools .edit-link {display:block;margin-bottom:8px}
+@media (max-width:767.98px) {
+:where(#pane-2-timestamp) .ut-input-col {margin-bottom:12px}
+}
+@media (max-width:575.98px) {
+:where(#pane-2-timestamp) .ut-tools .card-body {padding:14px}
+:where(#pane-2-timestamp) .ut-tools .card-header {padding:12px 14px}
+:where(#pane-2-timestamp) .ut-block {padding:10px}
+:where(#pane-2-timestamp) .ut-side .ut-now {font-size:30px}
+}
+/* 深色补丁 · 详细转换 */
+html[data-theme="dark"] #pane-2-timestamp .ut-tools {--ut-bg:var(--panel);--ut-soft:var(--panel-2);--ut-border:var(--border);--ut-text:var(--text);--ut-muted:var(--dim)}
+html[data-theme="dark"] #pane-2-timestamp .ut-tools>.col-md-12>.card {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timestamp .ut-tools .card-header {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timestamp .ut-tools .btn-ext {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timestamp .ut-tools .btn-ext:hover {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-timestamp .ut-tools .btn-copy {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timestamp .ut-tools .btn-copy.is-ok {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timestamp .ut-tools .btn-stopc {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timestamp .ut-block {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timestamp .ut-tools .input-group-text {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-timestamp .ut-result {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timestamp .ut-err {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timestamp .ut-copy-mini {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timestamp .ut-copy-mini.is-ok {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timestamp .ut-side .ut-now {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-timestamp .ut-about-body {background-color:var(--panel)!important;color:var(--text)!important}
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>时间戳转换</h1>
+    <p class="tb-lead">时间戳与日期双向转换：实时时间戳、秒/毫秒互转、日期取时间戳、常用时区与格式对照。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-timestamp">快速转换</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-timestamp">详细转换</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-timestamp" data-slug="timestamp-s1" role="tabpanel">
+<div class="wrap">
+    
+    
+
+    <section class="panel">
+      <h2>当前时间</h2>
+      <div class="clock">
+        <span class="clock-time" id="timestamp1__clock-time">--:--:--</span>
+        <span class="clock-date" id="timestamp1__clock-date">加载中…</span>
+      </div>
+      <div class="stamps">
+        <div class="stamp">
+          <div class="stamp-label">秒级时间戳</div>
+          <div class="stamp-value" id="timestamp1__now-seconds">—</div>
+        </div>
+        <div class="stamp">
+          <div class="stamp-label">毫秒级时间戳</div>
+          <div class="stamp-value" id="timestamp1__now-millis">—</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>时间戳 → 本地时间</h2>
+      <div class="row">
+        <input id="timestamp1__timestamp1__timestamp" type="number" inputmode="numeric" placeholder="输入时间戳" aria-label="时间戳">
+        <select id="timestamp1__timestamp1__unit" aria-label="时间戳单位">
+          <option value="s">秒</option>
+          <option value="ms">毫秒</option>
+        </select>
+        <button class="btn" type="button" id="timestamp1__timestamp1__use-now">使用当前时间</button>
+      </div>
+      <div class="result">
+        <div class="result-line"><span class="result-label">本地时间</span><span class="result-value" id="timestamp1__timestamp1__ts-local">—</span></div>
+        <div class="result-line"><span class="result-label">ISO 8601</span><span class="result-value" id="timestamp1__timestamp1__ts-iso">—</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>本地时间 → 时间戳</h2>
+      <div class="row">
+        <input id="timestamp1__timestamp1__datetime" type="datetime-local" step="1" aria-label="本地时间">
+        <button class="btn" type="button" id="timestamp1__timestamp1__datetime-now">使用当前时间</button>
+      </div>
+      <div class="result">
+        <div class="result-line"><span class="result-label">秒级</span><span class="result-value" id="timestamp1__timestamp1__date-seconds">—</span></div>
+        <div class="result-line"><span class="result-label">毫秒级</span><span class="result-value" id="timestamp1__timestamp1__date-millis">—</span></div>
+      </div>
+      <p class="hint">时间按浏览器所在时区解析。</p>
+    </section>
+  </div>
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-timestamp" data-slug="timestamp-s2" role="tabpanel">
+
+<div class="row ut-tools">
+
+	<div class="col-md-12">
+		<div class="card">
+					<div class="card-header">
+			<h4><span class="ut-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm1 3v5.2l3.8 2.3-.9 1.6L11 13V7h2z"/></svg></span> <span>时间戳转换器</span>
+			   <span class="ut-ext">
+        		<a href="/time/" target="_blank" class="btn btn-ext"><i class="fas fa-external-link-alt" aria-hidden="true"></i> 世界时间</a>
+				<a href="/front-end/9549/" target="_blank" class="btn btn-ext"><i class="fas fa-calendar-alt" aria-hidden="true"></i> 日期计算器</a>
+			   </span>
+			</h4>
+			</div>
+			<div class="card-body">
+			<div class="form-row ut-grid">
+
+				<div class="col-md-8 ut-main">
+					<div class="ut-sec-title"><i class="fas fa-exchange-alt" aria-hidden="true"></i> 时间戳与日期转换</div>
+
+					<div class="row ut-block mb-2">
+						<div class="col-md-4 ut-input-col">
+							<button type="button" class="btn btn-primary mb-2" id="btn-u2h"><i class="far fa-clock" aria-hidden="true"></i> 时间戳转换为日期 <i class="fas fa-play" aria-hidden="true"></i></button>
+							<div class="input-group">
+								<div class="input-group-prepend"><span class="input-group-text">时间戳</span></div>
+								<input type="number" class="form-control" id="unix2beijing" placeholder="输入时间戳（秒）">
+							</div>
+						</div>
+						<div class="col-md-8 ut-result-col">
+							<ul class="ut-result" id="unix2beijing_ok"></ul>
+						</div>
+					</div>
+
+					<div class="row ut-block">
+						<div class="col-md-4 ut-input-col">
+							<button type="button" class="btn btn-primary mb-2" id="btn-h2u"><i class="fas fa-calendar-alt" aria-hidden="true"></i> 日期转换为时间戳 <i class="fas fa-play" aria-hidden="true"></i></button>
+							<div class="input-group mb-2">
+								<div class="input-group-prepend"><span class="input-group-text">日 期</span></div>
+								<input type="text" class="form-control" id="event-time2">
+							</div>
+							<div class="input-group">
+								<div class="input-group-prepend"><span class="input-group-text">时 间</span></div>
+								<input type="text" class="form-control" id="event-time">
+							</div>
+						</div>
+						<div class="col-md-8 ut-result-col">
+							<ul class="ut-result" id="beijing2unix_ok"></ul>
+						</div>
+					</div>
+
+				</div>
+
+				<div class="col-md-4 ut-side">
+					<div class="ut-sec-title"><i class="far fa-clock" aria-hidden="true"></i> 当前 Unix 时间戳</div>
+					<div class="ut-now" id="currentunixtime">—</div>
+					<div class="ut-timer-btns">
+						<button type="button" class="btn btn-copy" id="ut-copy"><i class="fa fa-copy" aria-hidden="true"></i> 复制</button>
+						<button type="button" class="btn btn-stopc" id="ut-stop"><i class="fas fa-stop" aria-hidden="true"></i> 停止</button>
+						<button type="button" class="btn btn-primary" id="ut-start"><i class="fas fa-play" aria-hidden="true"></i> 开始</button>
+					</div>
+					<hr class="ut-hr">
+					<p class="ut-note">时间戳表示一个特定时间点相对于起始时间的秒数：从 1970 年 1 月 1 日 00:00:00 UTC（UNIX 纪元）到该时间点经过的秒数。本页转换全部在浏览器本地完成。</p>
+				</div>
+
+			</div>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-12 mt-2">
+
+		<div id="about" class="card ut-about">
+			<div class="card-header"><h3>概述</h3></div>
+			<div class="card-body ut-about-body">
+			<p>UNIX 时间戳转换工具，可以将 UNIX 时间戳转换成标准格式的北京时间，也可以将标准格式的北京时间转换为 UNIX 时间戳。</p>
+<h2>关于Unix时间戳(Unix timestamp)</h2>
+<p>时间戳是指格林威治时间 1970 年 01 月 01 日 00 时 00 分 00 秒(北京时间 1970 年 01 月 01 日 08 时 00 分 00 秒)起至现在的总秒数。</p>
+<hr>
+<h2>编程语言中时间戳转换</h2>
+<p>在许多编程语言中，时间戳转换通常涉及到从一种时间表示形式（如日期对象）到另一种形式（如时间戳）的转换。</p><p>以下是一些常见编程语言中进行时间戳转换的示例：</p>
+
+<h3>1. JavaScript</h3>
+
+<pre>// 获取当前时间戳（毫秒级）
+var timestamp = Date.now();
+
+// 将时间戳转换为日期对象
+var dateObject = new Date(timestamp);
+
+// 将日期对象转换为时间戳
+var newTimestamp = dateObject.getTime();</pre>
+<h3>2. Python</h3>
+<pre>
+from datetime import datetime
+
+# 获取当前时间戳（秒级）
+timestamp = datetime.timestamp(datetime.now())
+
+# 将时间戳转换为日期对象
+date_object = datetime.fromtimestamp(timestamp)
+
+# 将日期对象转换为时间戳
+new_timestamp = datetime.timestamp(date_object)</pre>
+<h3>3. Java</h3>
+<pre>
+import java.util.Date;
+
+// 获取当前时间戳（毫秒级）
+long timestamp = System.currentTimeMillis();
+
+// 将时间戳转换为日期对象
+Date dateObject = new Date(timestamp);
+
+// 将日期对象转换为时间戳
+long newTimestamp = dateObject.getTime();</pre>
+<h3>4. C# (C Sharp)</h3>
+<pre>
+// 获取当前时间戳（秒级）
+long timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+// 将时间戳转换为日期对象
+DateTimeOffset dateObject = DateTimeOffset.FromUnixTimeSeconds(timestamp);
+
+// 将日期对象转换为时间戳
+long newTimestamp = dateObject.ToUnixTimeSeconds();</pre>
+<h3>5. PHP</h3>
+<pre>
+// 获取当前时间戳（秒级）
+$timestamp = time();
+
+// 将时间戳转换为日期对象
+$dateObject = date("Y-m-d H:i:s", $timestamp);
+
+// 将日期对象转换为时间戳
+$newTimestamp = strtotime($dateObject);</pre>
+<p>这些实例例涵盖了一些主流编程语言中常用的时间戳转换方法。</p>			</div>
+        </div>
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="timestamp-s1">[{"code": "\n    (() => {\n      const pad = (value) => String(value).padStart(2, '0');\n      const timestampInput = document.getElementById('timestamp1__timestamp1__timestamp');\n      const unitSelect = document.getElementById('timestamp1__timestamp1__unit');\n      const datetimeInput = document.getElementById('timestamp1__timestamp1__datetime');\n      const tsLocal = document.getElementById('timestamp1__timestamp1__ts-local');\n      const tsIso = document.getElementById('timestamp1__timestamp1__ts-iso');\n      const dateSeconds = document.getElementById('timestamp1__timestamp1__date-seconds');\n      const dateMillis = document.getElementById('timestamp1__timestamp1__date-millis');\n\n      const formatLocal = (date) =>\n        `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} `\n        + `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;\n\n      const toDatetimeLocal = (date) =>\n        `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`\n        + `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;\n\n      function updateClock() {\n        const now = new Date();\n        document.getElementById('timestamp1__clock-time').textContent =\n          `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;\n        document.getElementById('timestamp1__clock-date').textContent =\n          `${now.getFullYear()} 年 ${pad(now.getMonth() + 1)} 月 ${pad(now.getDate())} 日`;\n        document.getElementById('timestamp1__now-seconds').textContent = Math.floor(now.getTime() / 1000);\n        document.getElementById('timestamp1__now-millis').textContent = now.getTime();\n      }\n\n      function convertTimestamp() {\n        const raw = timestampInput.value.trim();\n        if (!raw) {\n          tsLocal.textContent = '—';\n          tsLocal.classList.remove('error');\n          tsIso.textContent = '—';\n          return;\n        }\n\n        const value = Number(raw);\n        const millis = unitSelect.value === 's' ? value * 1000 : value;\n        const date = new Date(millis);\n\n        if (!Number.isFinite(value) || Number.isNaN(date.getTime())) {\n          tsLocal.textContent = '无效的时间戳';\n          tsLocal.classList.add('error');\n          tsIso.textContent = '—';\n          return;\n        }\n\n        tsLocal.textContent = formatLocal(date);\n        tsLocal.classList.remove('error');\n        tsIso.textContent = date.toISOString();\n      }\n\n      function convertDatetime() {\n        if (!datetimeInput.value) {\n          dateSeconds.textContent = '—';\n          dateMillis.textContent = '—';\n          return;\n        }\n\n        const date = new Date(datetimeInput.value);\n        if (Number.isNaN(date.getTime())) {\n          dateSeconds.textContent = '无效的时间';\n          dateMillis.textContent = '—';\n          return;\n        }\n\n        dateSeconds.textContent = Math.floor(date.getTime() / 1000);\n        dateMillis.textContent = date.getTime();\n      }\n\n      function setNow() {\n        const now = new Date();\n        timestampInput.value = Math.floor(now.getTime() / 1000);\n        unitSelect.value = 's';\n        datetimeInput.value = toDatetimeLocal(now);\n        convertTimestamp();\n        convertDatetime();\n      }\n\n      timestampInput.addEventListener('input', convertTimestamp);\n      unitSelect.addEventListener('change', convertTimestamp);\n      datetimeInput.addEventListener('input', convertDatetime);\n      document.getElementById('timestamp1__timestamp1__use-now').addEventListener('click', setNow);\n      document.getElementById('timestamp1__timestamp1__datetime-now').addEventListener('click', setNow);\n\n      updateClock();\n      setInterval(updateClock, 1000);\n      setNow();\n    })();\n  "}]</script>
+<script type="application/json" data-tb-scripts="timestamp-s2">[{"code": "\n(function(){\n'use strict';\nvar $=function(s){return document.querySelector(s);};\nvar input1=$('#unix2beijing'),out1=$('#unix2beijing_ok'),out2=$('#beijing2unix_ok');\nvar nowN=$('#currentunixtime');\nvar running=true,tsTimer=0,currentTs=0,lastTs=0;\n\nfunction row(main,label,val){\n\treturn '<li class=\"ut-row'+(main?' ut-row-main':'')+'\"><span class=\"ut-lab\">'+label+'<\/span><span class=\"ut-val\"><b>'+val+'<\/b><\/span><\/li>';\n}\nfunction renderError(box,msg){\n\tbox.innerHTML='<li class=\"ut-err\">'+msg+'<\/li>';\n}\nfunction esc(s){return String(s).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}\n\n/* 复制：clipboard API + 回退 */\nfunction copyText(text,btn,okHtml,oldHtml){\n\tvar done=function(){if(btn){btn.classList.add('is-ok');if(okHtml)btn.innerHTML=okHtml;setTimeout(function(){btn.classList.remove('is-ok');if(oldHtml)btn.innerHTML=oldHtml;},1800);}};\n\tif(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,function(){});}\n\telse{\n\t\tvar ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();\n\t\ttry{document.execCommand('copy');done();}catch(e){}\n\t\tta.remove();\n\t}\n}\n\n/* 时间戳 -> 日期 */\nfunction unix2human(){\n\tvar raw=input1.value.trim(),n=Number(raw);\n\tif(!raw||!isFinite(n)||Math.floor(n)!==n||raw===''){renderError(out1,'请输入整数时间戳（秒），例如 1700000000。');return;}\n\tvar m=moment.unix(n);\n\tif(!m.isValid()){renderError(out1,'时间戳超出可表示范围。');return;}\n\tout1.innerHTML=\n\t\trow(true,'日期时间',esc(m.format('YYYY 年 MM 月 DD 日 ')+' '+m.format('LTS')+' '+m.format('dddd a')))+\n\t\trow(false,'日期',esc(m.format('L')))+\n\t\trow(false,'时间',esc(m.format('LTS')))+\n\t\trow(false,'时区',esc(moment.tz.guess()))+\n\t\trow(false,'UTC',esc(m.utc().format('YYYY-MM-DD HH:mm:ss')));\n}\n\n/* 日期 -> 时间戳 */\nfunction human2unix(){\n\tvar s=($('#event-time2').value||'')+' '+($('#event-time').value||'');\n\tvar m=moment(s,'YYYY-MM-DD HH:mm:ss',true);\n\tif(!m.isValid()){renderError(out2,'请选择有效的日期和时间。');return;}\n\tvar ts=m.unix();\n\tlastTs=ts;\n\tout2.innerHTML=\n\t\trow(true,'Unix 时间戳',ts+' <button type=\"button\" class=\"ut-copy-mini\" id=\"ut-copy-ts\"><i class=\"fa fa-copy\" aria-hidden=\"true\"><\/i> 复制<\/button>')+\n\t\trow(false,'毫秒',ts*1000)+\n\t\trow(false,'时区',esc(moment.tz.guess()))+\n\t\trow(false,'UTC',esc(m.utc().format('YYYY-MM-DD HH:mm:ss')));\n\tvar b=document.getElementById('ut-copy-ts');\n\tif(b)b.addEventListener('click',function(){copyText(String(lastTs),b,'<i class=\"fa fa-check\" aria-hidden=\"true\"><\/i> 已复制','<i class=\"fa fa-copy\" aria-hidden=\"true\"><\/i> 复制');});\n}\n\n/* 当前时间戳计时 */\nfunction currentTime(){\n\tcurrentTs=Math.round(Date.now()/1000);\n\tnowN.textContent=currentTs;\n\tif(running)tsTimer=setTimeout(currentTime,1000);\n}\nfunction startTimer(){\n\tclearTimeout(tsTimer);\n\trunning=true;\n\tcurrentTime();\n\t$('#ut-start').disabled=true;\n\t$('#ut-stop').disabled=false;\n\tinput1.value=currentTs;\n\tunix2human();\n\thuman2unix();\n}\nfunction stopTimer(){\n\trunning=false;\n\tclearTimeout(tsTimer);\n\t$('#ut-start').disabled=false;\n\t$('#ut-stop').disabled=true;\n}\n\n$('#btn-u2h').addEventListener('click',unix2human);\n$('#btn-h2u').addEventListener('click',human2unix);\ninput1.addEventListener('keydown',function(e){if(e.key==='Enter')unix2human();});\n$('#ut-copy').addEventListener('click',function(){copyText(nowN.textContent,this,'<i class=\"fa fa-check\" aria-hidden=\"true\"><\/i> 已复制','<i class=\"fa fa-copy\" aria-hidden=\"true\"><\/i> 复制');});\n$('#ut-stop').addEventListener('click',stopTimer);\n$('#ut-start').addEventListener('click',startTimer);\n\ndocument.addEventListener('DOMContentLoaded',function(){\n\tflatpickr('#event-time2',{\n\t\tenableTime:false,\n\t\tnoCalendar:false,\n\t\tdateFormat:'Y-m-d',\n\t\tlocale:'zh',\n\t\tdefaultDate:new Date()\n\t});\n\tflatpickr('#event-time',{\n\t\tenableTime:true,\n\t\tnoCalendar:true,\n\t\tdateFormat:'H:i:S',\n\t\tenableSeconds:true,\n\t\tenableTime:true,\n\t\tlocale:'zh',\n\t\tdefaultDate:new Date(),\n\t\ttime_24hr:true\n\t});\n\tstartTimer();\n});\n})();\n"}]</script>
+<script src="assets/vendor/moment.min-568ab81a.js"></script>
+<script src="assets/vendor/zh-cn.min-72b9f1cb.js"></script>
+<script src="assets/vendor/moment-timezone-with-data-1970-2030.min-10a3c7cf.js"></script>
+<script src="assets/vendor/flatpickr.min-1ae95924.js"></script>
+<script src="assets/vendor/zh-d66c1122.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

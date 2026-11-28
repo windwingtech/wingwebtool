@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网络请求日志监控</title>
+<script src="/static/plugin-theme.js"></script>
+<style>
+  :root{
+    --bg:#0f141a; --panel:#161d26; --panel2:#1c2530; --border:#26303d;
+    --text:#d6dee8; --muted:#8a97a5; --accent:#2fb8a6; --accent2:#3fb3ff;
+    --green:#3fca7b; --red:#ff5f56; --amber:#e8b339; --purple:#c792ea;
+    --on-accent:#06231e; --on-warn:#2a2006; --input-readonly:#10151b;
+    --row-border:#1b242e; --row-hover:#1b2530; --row-selected:#173a3a;
+    --code-bg:#0a0e13; --code-json:#9fc6e8; --code-raw:#c9d2dc;
+    --mono:'JetBrains Mono','Cascadia Code',Consolas,'Courier New',monospace;
+    color-scheme:dark;
+  }
+  html[data-theme="light"]{
+    --bg:#f4f6fb; --panel:#ffffff; --panel2:#f7f9fd; --border:#e2e8f2;
+    --text:#161b26; --muted:#5b6579; --accent:#0d9488; --accent2:#2563eb;
+    --green:#059669; --red:#dc2626; --amber:#b45309; --purple:#7e22ce;
+    --on-accent:#ffffff; --on-warn:#ffffff; --input-readonly:#eef2f8;
+    --row-border:#e9eef6; --row-hover:#eef3fa; --row-selected:#e2f4f1;
+    --code-bg:#f6f8fc; --code-json:#1d4ed8; --code-raw:#334155;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Microsoft YaHei',sans-serif;
+    font-size:13px;
+    overflow:hidden
+  }
+  /* ===== 顶栏 ===== */
+  #topbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap}
+  #topbar label{color:var(--muted);white-space:nowrap}
+  #fileName{width:520px !important;}
+  #topbar input[type=text]{background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:5px 8px;font-family:var(--mono);font-size:13px}
+  #topbar input[type=text]:readonly{background:var(--input-readonly);color:var(--muted)}
+  #topbar input[type=number]{background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:5px 8px;width:72px;text-align:center;font-size:13px}
+  .btn{background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:6px 12px;cursor:pointer;font-size:13px;transition:all .15s}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+  .btn.primary:hover{filter:brightness(1.1)}
+  .btn.warn{background:var(--amber);border-color:var(--amber);color:var(--on-warn);font-weight:600}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.copy-icon-btn{
+    padding: 2px 6px;
+    font-size:13px;
+    margin-left: auto;
+  }
+  .sep{width:1px;height:22px;background:var(--border);margin:0 4px}
+  /* 状态徽标 */
+  #statusBadge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;font-size:13px;background:var(--panel2);border:1px solid var(--border)}
+  #statusDot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+  #statusDot.run{background:var(--green);box-shadow:0 0 6px var(--green)}
+  #statusDot.err{background:var(--red);box-shadow:0 0 6px var(--red)}
+  #statusDot.pause{background:var(--amber)}
+  #statusText{color:var(--muted);white-space:nowrap}
+  #fileErr{flex-basis:100%;color:var(--red);font-family:var(--mono);font-size:13px;display:none}
+  /* ===== 主体两列 ===== */
+  #main{display:flex;height:calc(100vh - 46px)}
+  #leftCol{width:550px;overflow:hidden;display:flex;flex-direction:column;background:var(--panel);border-right:none;min-width:260px}
+  #divider{width:6px;cursor:col-resize;background:var(--border);flex:none;position:relative}
+  #divider::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:2px;height:42px;background:var(--muted);border-radius:2px;opacity:.6}
+  #divider:hover,#divider.active{background:var(--accent)}
+  #divider:hover::after,#divider.active::after{background:var(--accent)}
+  #rightCol{flex:1;overflow:auto;background:var(--bg)}
+  /* 左列：搜索 + 表格 */
+  #leftToolbar{padding:8px 10px;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center}
+  #searchInput{flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:6px 9px;font-family:var(--mono);font-size:13px}
+  #searchInput:focus{outline:none;border-color:var(--accent)}
+  #countLabel{color:var(--muted);font-size:13px;white-space:nowrap}
+  #tableWrap{flex:1;overflow:auto}
+  table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px;table-layout:fixed}
+  col.resizer-col{border-right:2px solid var(--border);cursor:col-resize}
+  col.col-time { width:33%; }
+  col.col-status { width:13%; }
+  col.col-method { width:13%; }
+  col.col-path  { width:41%; }
+
+  thead th{position:sticky;top:0;background:var(--panel2);z-index:2;text-align:left;padding:7px 8px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);user-select:none}
+  thead th:hover{color:var(--accent)}
+  tbody td{padding:6px 8px;border-bottom:1px solid var(--row-border);white-space:nowrap;vertical-align:middle;overflow:hidden;text-overflow:ellipsis}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:var(--row-hover)}
+  tbody tr.selected{background:var(--row-selected)}
+  td.method{font-weight:700}
+  .m-get{color:var(--accent2)} .m-post{color:var(--green)} .m-put{color:var(--amber)}
+  .m-delete{color:var(--red)} .m-patch{color:var(--purple)}
+  td.status{text-align:center;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted)}
+  td.status.ok{color:var(--green)} td.status.warn{color:var(--amber)} td.status.err{color:var(--red)}
+  td.time{color:var(--muted)}
+  .empty{color:var(--muted);text-align:center;padding:24px;font-size:13px}
+  /* 右列：详情 */
+  #detail{display:flex;flex-direction:column;min-height:100%}
+  #detailHead{padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2;font-size:13px}
+  #detailHead .k{color:var(--muted)}
+  #detailHead .v{font-family:var(--mono);font-size:13px}
+  #rid{color:var(--accent2);word-break:break-all;margin-right:16px}
+  #metaLine{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px;color:var(--muted);font-family:var(--mono);font-size:13px}
+  #metaLine b{color:var(--text);font-weight:600}
+  #detailBody{padding:12px 14px;flex:1}
+  #detailEmpty{color:var(--muted);text-align:center;padding:60px 20px;line-height:2;font-size:13px}
+  .sec{background:var(--panel);border:1px solid var(--border);border-radius:6px;margin-bottom:12px;overflow:hidden}
+  .sec>summary{list-style:none;cursor:pointer;padding:10px 12px;font-weight:600;display:flex;align-items:center;gap:8px;user-select:none;background:var(--panel2);font-size:13px}
+  .sec>summary::-webkit-details-marker{display:none}
+  .sec>summary .arrow{display:inline-block;transition:transform .15s;color:var(--accent);font-size:13px}
+  .sec[open]>summary .arrow{transform:rotate(90deg)}
+  .sec>summary .t{color:var(--accent)}
+  .sec>summary .sub{color:var(--muted);font-weight:400;font-size:13px;margin-left:auto;font-family:var(--mono)}
+  .sec .block{padding:10px 12px}
+  .block-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:6px;
+    font-size:13px;
+    color:var(--muted)
+  }
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:10px;overflow:auto;font-family:var(--mono);font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-all}
+  pre.json{color:var(--code-json)}
+  pre.raw{color:var(--code-raw)}
+  .missing{color:var(--muted);font-style:italic;padding:4px 2px;font-size:13px}
+  /* Query 参数：一行一个参数，左键右值 */
+  .kv-list{display:grid;gap:1px;background:var(--row-border);border:1px solid var(--border);border-radius:4px;overflow:hidden}
+  .kv-row{display:grid;grid-template-columns:minmax(90px,34%) 1fr;background:var(--code-bg);font-family:var(--mono);font-size:13px}
+  .kv-k{padding:5px 9px;color:var(--accent2);border-right:1px solid var(--border);word-break:break-all}
+  .kv-v{padding:5px 9px;color:var(--code-raw);word-break:break-all}
+  .kv-row.kv-head{background:var(--panel2)}
+  .kv-row.kv-head .kv-k,.kv-row.kv-head .kv-v{color:var(--muted);font-weight:600}
+</style>
+</head>
+<body>
+  <div id="topbar">
+    <label for="fileName">文件名</label>
+    <input type="text" id="fileName" readonly placeholder="点击「选择文件」打开本地日志文件" title="浏览器安全限制，无法获取磁盘完整绝对路径">
+    <button class="btn primary" id="openBtn">选择文件</button>
+    <button class="btn" id="toggleBtn" disabled>⏸ 暂停监控</button>
+    <button class="btn" id="clearBtn" disabled>清空表格</button>
+    <button class="btn" id="reloadBtn" style="display:none" disabled>🔄重新加载</button>
+    <div class="sep"></div>
+    <label for="maxCount">最大记录数</label>
+    <input type="number" id="maxCount" value="100" min="1" max="5000" step="1" title="内存最多保留多少条请求，超出自动丢弃最旧记录">
+    <span id="maxCountUnit" style="color:var(--muted)">条</span>
+    <div class="sep"></div>
+    <div id="statusBadge"><span id="statusDot"></span><span id="statusText">未打开文件</span></div>
+    <span id="countLabel" style="flex-basis:auto">记录 0 条</span>
+    <div id="fileErr"></div>
+  </div>
+  <div id="main">
+    <div id="leftCol">
+      <div id="leftToolbar">
+        <input type="text" id="searchInput" placeholder="🔍 搜索 request / response 全部内容…" autocomplete="off">
+      </div>
+      <div id="tableWrap">
+        <table id="reqTable">
+          <colgroup>
+            <col class="resizer-col col-time">
+            <col class="resizer-col col-status">
+            <col class="resizer-col col-method">
+            <col class="resizer-col col-path">
+          </colgroup>
+          <thead>
+            <tr>
+              <th data-key="time">时间</th>
+              <th data-key="status">Status</th>
+              <th data-key="method">Method</th>
+              <th data-key="path">Path</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div id="emptyHint" class="empty">尚未打开文件，或没有匹配的日志</div>
+      </div>
+    </div>
+    <div id="divider" title="拖拽调整左右列宽度"></div>
+    <div id="rightCol">
+      <div id="detail">
+        <div id="detailHead">
+          <div style="display:flex;align-items:center;">
+            <span class="k">Request Id:&nbsp;</span><span id="rid" class="v">—</span>
+          </div>
+          <div id="metaLine">
+            <span>Method: <b id="m_method">—</b></span>
+            <span>Path: <b id="m_path">—</b></span>
+            <span>Status: <b id="m_status">—</b></span>
+            <span>Latency: <b id="m_latency">—</b></span>
+            <span>Account: <b id="m_account">—</b></span>
+            <span>Client: <b id="m_client">—</b></span>
+          </div>
+        </div>
+        <div id="detailBody">
+          <div id="detailEmpty">
+            点击左侧表格中的一行，<br>在此查看该请求的 Request / Response 明细
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const el = {
+    fileName: $('fileName'), openBtn: $('openBtn'), toggleBtn: $('toggleBtn'), clearBtn: $('clearBtn'),
+    reloadBtn:$('reloadBtn'),
+    maxCount: $('maxCount'), statusDot: $('statusDot'), statusText: $('statusText'),
+    fileErr: $('fileErr'), searchInput: $('searchInput'), tbody: $('tbody'), emptyHint: $('emptyHint'),
+    rid: $('rid'), detailBody: $('detailBody'), countLabel: $('countLabel'), reqTable:$('reqTable')
+  };
+  const metaEl = { method:$('m_method'), path:$('m_path'), status:$('m_status'), latency:$('m_latency'), account:$('m_account'), client:$('m_client') };
+
+  let fileHandle = null;
+  let running = false;
+  let lastOffset = 0;
+  let pending = '';
+  let pollTimer = null;
+  let pruneTimer = null;
+  let selectedId = null;
+  const entries = new Map();
+  const order = [];
+  let nextSeq = 1;
+
+  const LINE_RE = /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\s*\|\s*(\w+)\s*\|\s*\[PID:(\d+)\]\s*\|\s*([^:]+):(\d+)\s*\|\s*(\w+)\s*([\s\S]*)$/;
+
+  function parseLogTimeToMs(timeStr){
+    if(!timeStr) return null;
+    const s = timeStr.replace(' ','T');
+    const d = new Date(s);
+    if(isNaN(d.getTime())) return null;
+    return d.getTime();
+  }
+
+  function tokenize(s){
+    const tokens=[]; let cur=''; let inQuote=false, brace=0, i=0;
+    while(i<s.length){
+      const c=s[i];
+      if(inQuote){
+        if(c==='\\' && i+1<s.length){ cur+=c+s[i+1]; i+=2; continue; }
+        cur+=c;
+        if(c==='"') inQuote=false;
+        i++; continue;
+      }
+      if(c==='"'){ inQuote=true; cur+=c; i++; continue; }
+      if(c==='{') brace++;
+      else if(c==='}') brace=Math.max(0,brace-1);
+      if(brace===0 && /\s/.test(c)){ if(cur){tokens.push(cur); cur='';} i++; continue; }
+      cur+=c; i++;
+    }
+    if(cur) tokens.push(cur);
+    return tokens;
+  }
+  function tryJson(v){
+    if(v==null) return null;
+    const s=String(v).trim();
+    if(s==='' || (s[0]!=='{' && s[0]!=='[')) return null;
+    try{ return JSON.parse(s); }catch(e){ return null; }
+  }
+  function fieldsFrom(tokens){
+    const f={};
+    for(const t of tokens){
+      const idx=t.indexOf('=');
+      if(idx<=0) continue;
+      const k=t.slice(0,idx).trim(), v=t.slice(idx+1);
+      if(k) f[k]=v;
+    }
+    return f;
+  }
+  function parseLogLine(line){
+    const m=line.match(LINE_RE);
+    if(!m){
+      console.debug("❌ 该行不匹配正则：", line);
+      return null;
+    }
+    const ts=m[1], level=m[2], pid=m[3], src=m[4]+':'+m[5], type=m[6], rest=m[7];
+    const f=fieldsFrom(tokenize(rest));
+    const base={ timeStr:ts, tsMs: parseLogTimeToMs(ts), level, pid, src, type, request_id:f.request_id||null };
+    if(type==='http_request'){
+      return Object.assign(base,{
+        method:(f.method||'').toUpperCase(),
+        path:f.path||'', query:f.query||'', client:f.client||'', account_id:f.account_id||null,
+        headers: tryJson(f.headers) ?? (f.headers||''),
+        body:    tryJson(f.body)    ?? (f.body||''),
+        body_size: toInt(f.body_size), hasBody: (f.body!==undefined && f.body!=='')
+      });
+    }
+    if(type==='http_response'){
+      return Object.assign(base,{
+        method:(f.method||'').toUpperCase(), path:f.path||'', account_id:f.account_id||null,
+        status:toInt(f.status), latency_ms:toFloat(f.latency_ms),
+        headers: tryJson(f.headers) ?? (f.headers||''),
+        body:    tryJson(f.body)    ?? (f.body||''),
+        body_size: toInt(f.body_size), hasBody: (f.body!==undefined && f.body!=='')
+      });
+    }
+    if(type==='request_done'){
+      return Object.assign(base,{
+        route:f.route||'', status:toInt(f.status), latency_ms:toFloat(f.latency_ms), account_id:f.account_id||null
+      });
+    }
+    console.debug("✅正则匹配成功，但事件类型不识别：", type, line);
+    return null;
+  }
+  function toInt(v){ const n=parseInt(v,10); return isNaN(n)?null:n; }
+  function toFloat(v){ const n=parseFloat(v); return isNaN(n)?null:n; }
+
+  function ensure(id, timeStr, tsMs){
+    if(!entries.has(id)){
+      entries.set(id, {
+        request_id:id, reqTimeStr:null, resTimeStr:null, doneTimeStr:null,
+        tsMs: tsMs || null,
+        seq: nextSeq++,
+        method:'', path:'', query:'', client:'', account_id:null,
+        reqHeaders:null, reqBody:null, reqBodySize:null, hasReqBody:false,
+        resHeaders:null, resBody:null, resBodySize:null, hasResBody:false,
+        status:null, latency_ms:null, level:'', pid:'', src:'',
+        searchText:''
+      });
+      order.push(id);
+    }
+    const e=entries.get(id);
+    if(tsMs && (!e.tsMs || tsMs>e.tsMs)){
+        e.tsMs = tsMs;
+    }
+    return e;
+  }
+
+  function handleLine(line){
+    const p=parseLogLine(line);
+    if(!p) return;
+    const id=p.request_id;
+    if(!id) return;
+    if(p.type==='http_request'){
+      const e=ensure(id, p.timeStr, p.tsMs);
+      e.method=p.method; e.path=p.path; e.query=p.query; e.client=p.client;
+      if(e.account_id == null && p.account_id != null){
+        e.account_id=p.account_id;
+      }
+      e.reqTimeStr=p.timeStr; e.level=p.level; e.pid=p.pid; e.src=p.src;
+      e.reqHeaders=p.headers; e.reqBody=p.body; e.reqBodySize=p.body_size; e.hasReqBody=p.hasBody;
+      refreshSearchText(e);
+    }
+    else if(p.type==='http_response'){
+      const e=ensure(id, p.timeStr, p.tsMs);
+      if(!e.method && p.method) e.method=p.method;
+      if(!e.path && p.path) e.path=p.path;
+      if(e.account_id == null && p.account_id != null){
+        e.account_id=p.account_id;
+      }
+      e.resTimeStr=p.timeStr; e.status=p.status; e.latency_ms=p.latency_ms;
+      e.resHeaders=p.headers; e.resBody=p.body; e.resBodySize=p.body_size; e.hasResBody=p.hasBody;
+      e.level=p.level; e.pid=p.pid; e.src=p.src;
+      refreshSearchText(e);
+    }
+    else if(p.type==='request_done'){
+      const e=ensure(id, p.timeStr, p.tsMs);
+      if(!e.method && p.route) e.method='';
+      if(!e.path && p.route) e.path=p.route;
+      if(e.status==null && p.status!=null) e.status=p.status;
+      if(e.latency_ms==null && p.latency_ms!=null) e.latency_ms=p.latency_ms;
+      if(p.account_id != null){
+        e.account_id=p.account_id;
+      }
+      e.doneTimeStr=p.timeStr;
+      refreshSearchText(e);
+    }
+  }
+
+  function jsonText(v){
+    if(v==null) return '';
+    if(typeof v==='string') return v;
+    try{ return JSON.stringify(v); }catch(e){ return String(v); }
+  }
+  function refreshSearchText(e){
+    const parts=[e.request_id||'', e.method, e.path, e.query||'', e.client||'', e.account_id||'',
+      jsonText(e.reqHeaders), jsonText(e.reqBody), jsonText(e.resHeaders), jsonText(e.resBody),
+      e.status!=null?String(e.status):'', e.latency_ms!=null?String(e.latency_ms):''];
+    e.searchText=parts.join(' ').toLowerCase();
+  }
+  function entryTimeStr(e){
+    return e.reqTimeStr||e.resTimeStr||e.doneTimeStr||'';
+  }
+
+  function render(){
+    const q=el.searchInput.value.trim().toLowerCase();
+    const list=[];
+    for(const id of order){
+      const e=entries.get(id);
+      if(q && !e.searchText.includes(q)) continue;
+      list.push(e);
+    }
+    list.sort((a,b)=>{
+        const ta = a.tsMs || 0;
+        const tb = b.tsMs || 0;
+        if(tb !== ta){
+            return tb - ta;
+        }
+        return b.seq - a.seq;
+    });
+    el.tbody.innerHTML='';
+    for(const e of list){
+      const tr=document.createElement('tr');
+      tr.dataset.id=e.request_id;
+      if(e.request_id===selectedId) tr.className='selected';
+      const tdT=document.createElement('td'); tdT.className='time'; tdT.textContent=entryTimeStr(e);
+      const tdS=document.createElement('td'); tdS.className='status';
+      tdS.textContent = e.status!=null ? String(e.status) : '—';
+      if(e.status!=null) tdS.classList.add(e.status<400?'ok':(e.status<500?'warn':'err'));
+      const tdM=document.createElement('td'); tdM.className='method m-'+methodClass(e.method); tdM.textContent=e.method||'?';
+      const tdP=document.createElement('td'); tdP.textContent=e.path||'—';
+      tdP.title=e.path||'';
+      tr.append(tdT,tdS,tdM,tdP);
+      tr.addEventListener('click',()=>select(e.request_id));
+      el.tbody.appendChild(tr);
+    }
+    el.countLabel.textContent='记录 '+list.length+' 条'+(q?(' / 共 '+order.length+' 条'):'');
+    el.emptyHint.style.display = list.length? 'none':'block';
+  }
+  function methodClass(m){
+    const s=(m||'').toLowerCase();
+    if(s==='get') return 'get'; if(s==='post') return 'post'; if(s==='put') return 'put';
+    if(s==='delete') return 'delete'; if(s==='patch') return 'patch'; return 'get';
+  }
+  function pretty(v){
+    if(v==null) return null;
+    if(typeof v==='string') return v;
+    try{ return JSON.stringify(v,null,2); }catch(e){ return String(v); }
+  }
+  async function copyText(text, btnEl){
+    try{
+      await navigator.clipboard.writeText(text||'');
+      const old=btnEl.textContent;
+      btnEl.textContent='✅';
+      setTimeout(()=>btnEl.textContent='📋',1200);
+    }catch(err){
+      btnEl.textContent='❌';
+      setTimeout(()=>btnEl.textContent='📋',1200);
+    }
+  }
+  function select(id){
+    selectedId=id;
+    const e=entries.get(id);
+    if(!e){ render(); return; }
+    render();
+    el.rid.textContent=e.request_id;
+    metaEl.method.textContent=e.method||'—';
+    metaEl.path.textContent=e.path||'—';
+    metaEl.status.textContent=e.status!=null?e.status:'—';
+    metaEl.latency.textContent=e.latency_ms!=null?(e.latency_ms+'ms'):'—';
+    metaEl.account.textContent=e.account_id||'—';
+    metaEl.client.textContent=e.client||'—';
+    el.detailBody.innerHTML='';
+    el.detailBody.appendChild(sectionHTML('Request', buildReqBlocks(e)));
+    el.detailBody.appendChild(sectionHTML('Response', buildResBlocks(e)));
+  }
+  // 解析 query 字符串：a=1&b=2 → [{key:'a',value:'1'}, ...]，每行一个参数
+  function safeDecode(text){
+    try{ return decodeURIComponent(String(text).replace(/\+/g,' ')); }catch(e){ return String(text); }
+  }
+  function parseQuery(query){
+    if(!query) return [];
+    return String(query).split('&').filter(Boolean).map(part=>{
+      const idx=part.indexOf('=');
+      const rawKey = idx<0 ? part : part.slice(0,idx);
+      const rawVal = idx<0 ? ''   : part.slice(idx+1);
+      return { key: safeDecode(rawKey), value: safeDecode(rawVal) };
+    });
+  }
+  function queryBlockHTML(query){
+    const pairs=parseQuery(query);
+    const div=document.createElement('div'); div.className='block';
+    const header=document.createElement('div'); header.className='block-header';
+    const label=document.createElement('span');
+    label.textContent = pairs.length ? 'Query ('+pairs.length+' 个参数)' : 'Query';
+    const copyBtn=document.createElement('button');
+    copyBtn.className='btn copy-icon-btn';
+    copyBtn.textContent='📋';
+    copyBtn.title='复制原始 query 字符串';
+    copyBtn.onclick=()=>copyText(query||'', copyBtn);
+    header.append(label, copyBtn);
+    div.appendChild(header);
+
+    if(!pairs.length){
+      const m=document.createElement('div'); m.className='missing';
+      m.textContent='(无 Query 参数)';
+      div.appendChild(m);
+      return div;
+    }
+
+    const list=document.createElement('div'); list.className='kv-list';
+    const head=document.createElement('div'); head.className='kv-row kv-head';
+    const headKey=document.createElement('span'); headKey.className='kv-k'; headKey.textContent='参数';
+    const headVal=document.createElement('span'); headVal.className='kv-v'; headVal.textContent='值';
+    head.append(headKey, headVal);
+    list.appendChild(head);
+
+    for(const {key, value} of pairs){
+      const row=document.createElement('div'); row.className='kv-row';
+      const k=document.createElement('span'); k.className='kv-k'; k.textContent=key;
+      const v=document.createElement('span'); v.className='kv-v'; v.textContent=value===''?'(空)':value;
+      row.append(k, v);
+      list.appendChild(row);
+    }
+    div.appendChild(list);
+    return div;
+  }
+
+  function buildReqBlocks(e){
+    const blocks=[];
+    blocks.push(blockHTML('Header', pretty(e.reqHeaders), 'json'));
+    blocks.push(queryBlockHTML(e.query));
+    if(e.hasReqBody || e.reqBodySize!=null){
+      const sizeTxt = 'size '+(e.reqBodySize!=null?e.reqBodySize+' B':'—');
+      blocks.push(blockHTML('Body ('+sizeTxt+')', pretty(e.reqBody), 'json'));
+    } else {
+      blocks.push(blockHTML('Body', '(无请求体)', 'raw'));
+    }
+    return blocks;
+  }
+  function buildResBlocks(e){
+    const blocks=[];
+    blocks.push(blockHTML('Header', pretty(e.resHeaders), 'json'));
+    if(e.hasResBody || e.resBodySize!=null){
+      const sizeTxt = 'size '+(e.resBodySize!=null?e.resBodySize+' B':'—');
+      blocks.push(blockHTML('Body ('+sizeTxt+')', pretty(e.resBody), 'json'));
+    } else {
+      blocks.push(blockHTML('Body', '(无响应体)', 'raw'));
+    }
+    return blocks;
+  }
+  function blockHTML(label, content, cls){
+    const div=document.createElement('div'); div.className='block';
+    const headerDiv = document.createElement('div');
+    headerDiv.className='block-header';
+    const labelSpan = document.createElement('span');
+    labelSpan.textContent = label;
+    const copyBtn = document.createElement('button');
+    copyBtn.className='btn copy-icon-btn';
+    copyBtn.textContent='📋';
+    copyBtn.onclick=()=>copyText((content===null?'':String(content)), copyBtn);
+    headerDiv.appendChild(labelSpan);
+    headerDiv.appendChild(copyBtn);
+    div.appendChild(headerDiv);
+    if(content==null){
+      const m=document.createElement('div'); m.className='missing'; m.textContent='—';
+      div.appendChild(m);
+    } else {
+      const pre=document.createElement('pre'); pre.className=cls||'raw';
+      if(typeof content==='string' && (content==='' )){ pre.textContent='(空)'; }
+      else if(typeof content==='string'){ pre.textContent=content; }
+      else { pre.textContent=JSON.stringify(content,null,2); }
+      div.appendChild(pre);
+    }
+    return div;
+  }
+  function sectionHTML(title, blocks){
+    const d=document.createElement('details'); d.className='sec'; d.open=true;
+    const s=document.createElement('summary');
+    const arr=document.createElement('span'); arr.className='arrow'; arr.textContent='▶';
+    const t=document.createElement('span'); t.className='t'; t.textContent=title;
+    s.append(arr,t); d.appendChild(s);
+    for(const b of blocks) d.appendChild(b);
+    return d;
+  }
+
+  function prune(){
+    let max = parseInt(el.maxCount.value,10);
+    if(isNaN(max) || max <1) {
+        max = 100;
+        el.maxCount.value = 100;
+    }
+    while(order.length > max){
+        const delId = order.shift();
+        console.debug("prune:超出最大记录数，丢弃旧记录 id=", delId);
+        entries.delete(delId);
+        if(selectedId === delId){
+            selectedId = null;
+        }
+    }
+  }
+
+  async function poll(){
+    if(!fileHandle || !running) return;
+    try{
+      const f=await fileHandle.getFile();
+      const size=f.size;
+      // ==========修复文件截断问题：文件变小，清空内存缓存，重置全部状态==========
+      if(size<lastOffset){
+        console.log("检测文件截断/重建，清空内存缓存");
+        entries.clear();
+        order.length=0;
+        nextSeq=1;
+        selectedId=null;
+        pending='';
+        lastOffset=0;
+        setStatus('run','文件已重建/截断，已重置读取位置');
+      }
+      if(size>lastOffset){
+        const blob=f.slice(lastOffset,size);
+        const text=await blob.text();
+        lastOffset=size;
+        ingest(text);
+      }
+      el.fileErr.style.display='none';
+    }catch(err){
+      stopPolling();
+      setStatus('err','读取失败：'+(err&&err.message?err.message:err));
+      showErr(err&&err.name+': '+(err&&err.message?err.message:err));
+    }
+  }
+  function ingest(text){
+    pending += text;
+    const parts=pending.split('\n');
+    pending=parts.pop();
+    let changed=false;
+    for(const p of parts){
+      if(p.trim()){ handleLine(p); changed=true; }
+    }
+    if(changed){
+        prune();
+        render();
+        if(selectedId && entries.has(selectedId)) renderDetailKeep();
+    }
+  }
+  function renderDetailKeep(){
+    const e=entries.get(selectedId);
+    if(!e) return;
+    el.rid.textContent=e.request_id;
+    metaEl.method.textContent=e.method||'—';
+    metaEl.path.textContent=e.path||'—';
+    metaEl.status.textContent=e.status!=null?e.status:'—';
+    metaEl.latency.textContent=e.latency_ms!=null?(e.latency_ms+'ms'):'—';
+    metaEl.account.textContent=e.account_id||'—';
+    metaEl.client.textContent=e.client||'—';
+    el.detailBody.innerHTML='';
+    el.detailBody.appendChild(sectionHTML('Request', buildReqBlocks(e)));
+    el.detailBody.appendChild(sectionHTML('Response', buildResBlocks(e)));
+  }
+
+  async function openFile(){
+    if(!('showOpenFilePicker' in window)){
+      setStatus('err','当前浏览器不支持 File System Access API，请使用 Chrome/Edge 桌面版');
+      showErr('此浏览器无法读取本地文件：请使用 Chrome 或 Edge 桌面版打开本页面。');
+      return;
+    }
+    try{
+      const [handle]=await window.showOpenFilePicker({
+        multiple:false,
+        types:[{description:'日志文件', accept:{'text/plain':['.log','.txt','.out']}}],
+      });
+      fileHandle=handle;
+      const displayPath = handle.kind === 'file' ? (handle.name + (handle.webkitRelativePath ? ' / '+handle.webkitRelativePath : '')) : handle.name;
+      el.fileName.value = displayPath;
+      //打开文件后，显示重新加载按钮
+      el.reloadBtn.style.display='inline-block';
+      el.reloadBtn.disabled=false;
+
+      const f=await handle.getFile();
+      const text=await f.text();
+      lastOffset=f.size; pending='';
+      entries.clear(); order.length=0; nextSeq=1; selectedId=null;
+      const parts=text.split('\n');
+      for(const p of parts){ if(p.trim()) handleLine(p); }
+      prune();
+      render();
+      el.fileErr.style.display='none';
+      setStatus('run','监控中：'+handle.name);
+      startPolling();
+    }catch(err){
+      if(err && err.name==='AbortError') return;
+      setStatus('err','打开失败：'+(err&&err.message?err.message:err));
+      showErr(err&&err.message?err.message:err);
+    }
+  }
+
+  // ==========重新加载当前已经打开的文件==========
+  async function reloadCurrentFile(){
+    if(!fileHandle) return;
+    try{
+      const f=await fileHandle.getFile();
+      const text=await f.text();
+      entries.clear();
+      order.length=0;
+      nextSeq=1;
+      selectedId=null;
+      pending='';
+      lastOffset = f.size;
+      const parts=text.split('\n');
+      for(const p of parts){ if(p.trim()) handleLine(p); }
+      prune();
+      render();
+      setStatus('run','重新加载完成：'+fileHandle.name);
+    }catch(err){
+      setStatus('err','重新加载失败：'+(err?.message||''));
+    }
+  }
+
+  function startPolling(){
+    if(pollTimer) clearInterval(pollTimer);
+    pollTimer=setInterval(poll,500);
+    if(!pruneTimer){ pruneTimer=setInterval(()=>{ prune(); render(); },2000); }
+    running=true;
+    el.toggleBtn.disabled=false; el.clearBtn.disabled=false;
+    el.toggleBtn.textContent='⏸ 暂停监控';
+    setStatus('run','监控中'+(fileHandle?('：'+fileHandle.name):''));
+  }
+  function stopPolling(){
+    if(pollTimer) clearInterval(pollTimer); pollTimer=null;
+    running=false;
+    el.toggleBtn.textContent='▶ 继续监控';
+    setStatus('pause','已暂停');
+  }
+  function setStatus(kind,text){
+    el.statusDot.className=kind;
+    el.statusText.textContent=text;
+  }
+  function showErr(msg){
+    el.fileErr.style.display='block';
+    el.fileErr.textContent='⚠ '+msg;
+  }
+
+  el.openBtn.addEventListener('click',openFile);
+  el.toggleBtn.addEventListener('click',()=>{
+    if(running) stopPolling(); else { if(fileHandle) startPolling(); }
+  });
+  el.clearBtn.addEventListener('click',()=>{
+    entries.clear(); order.length=0; selectedId=null;
+    nextSeq = 1;
+    el.rid.textContent='—';
+    el.detailBody.innerHTML='<div id="detailEmpty">点击左侧表格中的一行，<br>在此查看该请求的 Request / Response 明细</div>';
+    render();
+  });
+  el.reloadBtn.addEventListener('click',reloadCurrentFile);
+
+  el.searchInput.addEventListener('input',render);
+  el.maxCount.addEventListener('change',()=>{ prune(); render(); });
+
+  // 左右大面板拖拽
+  (function resizerOuter(){
+    const divider=$('divider'), left=$('leftCol'), main=$('main');
+    let dragging=false, startX=0, startW=0;
+    divider.addEventListener('pointerdown',e=>{
+      dragging=true; divider.classList.add('active');
+      startX=e.clientX; startW=left.getBoundingClientRect().width;
+      document.body.style.userSelect='none'; document.body.style.cursor='col-resize';
+      divider.setPointerCapture(e.pointerId);
+    });
+    document.addEventListener('pointermove',e=>{
+      if(!dragging) return;
+      let w=startW+(e.clientX-startX);
+      const rect=main.getBoundingClientRect();
+      w=Math.max(240,Math.min(rect.width-300,w));
+      left.style.width=w+'px';
+    });
+    document.addEventListener('pointerup',()=>{
+      dragging=false; divider.classList.remove('active');
+      document.body.style.userSelect=''; document.body.style.cursor='';
+    });
+  })();
+
+  // 表格列拖拽调整宽度
+  (function initTableColResize(){
+    const table = el.reqTable;
+    const cols = table.querySelectorAll('col.resizer-col');
+    let dragColIdx = null;
+    let dragStartX = 0;
+    let dragStartWidth = 0;
+    table.addEventListener('pointerdown',e=>{
+      const th = e.target.closest('th');
+      if(!th) return;
+      const rect = th.getBoundingClientRect();
+      const hitZone = rect.right - 8;
+      if(e.clientX < hitZone) return;
+      dragColIdx = th.cellIndex;
+      dragStartX = e.clientX;
+      dragStartWidth = cols[dragColIdx].offsetWidth;
+      document.body.style.cursor='col-resize';
+      document.body.style.userSelect='none';
+      table.setPointerCapture(e.pointerId);
+    });
+    document.addEventListener('pointermove',e=>{
+      if(dragColIdx===null) return;
+      const delta = e.clientX - dragStartX;
+      const newW = Math.max(60, dragStartWidth + delta);
+      cols[dragColIdx].style.width = newW+'px';
+    });
+    document.addEventListener('pointerup',()=>{
+      if(dragColIdx!==null){
+        dragColIdx=null;
+        document.body.style.cursor='';
+        document.body.style.userSelect='';
+      }
+    });
+  })();
+
+  render();
+})();
+</script>
+</body>
+</html>

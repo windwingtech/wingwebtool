@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL 工具 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 在线测试 */
+:where(#pane-1-sql) .sql-tools {--sq-bg:#faf9f6;--sq-soft:#f3f3ef;--sq-border:#dfe4e1;--sq-text:#202a30;--sq-muted:#657176;--sq-accent:#526c60;--sq-accent-dark:#435b50;--sq-accent-soft:#e9ede9;--sq-blue:#3d6a94;--sq-red:#b02a37;--sq-green:#2e7d32;--sq-amber:#9c6410;color:var(--sq-text);font-size:14px}
+:where(#pane-1-sql) .sql-tools .card {background:var(--sq-bg);border:1px solid var(--sq-border);border-radius:14px;box-shadow:0 1px 3px rgba(32,42,48,.05);overflow:hidden}
+:where(#pane-1-sql) .sql-tools .card-header {background:#fff;border-bottom:1px solid var(--sq-border);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+:where(#pane-1-sql) .sql-btns {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+:where(#pane-1-sql) .sql-tools .btn {border-radius:8px;font-weight:500;box-shadow:none;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+:where(#pane-1-sql) .sql-tools .btn:focus {outline:2px solid var(--sq-accent);outline-offset:2px;box-shadow:none}
+:where(#pane-1-sql) .sql-title {margin:0;font-size:17px;font-weight:600;line-height:1.5;display:flex;align-items:center;gap:10px}
+:where(#pane-1-sql) .sql-icon {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--sq-accent);color:#fff;flex:none}
+:where(#pane-1-sql) .sql-icon i {font-size:15px}
+:where(#pane-1-sql) .sql-tools .card-body {padding:22px;background:var(--sq-bg)}
+:where(#pane-1-sql) .sql-tools .edit-link {display:block;margin-bottom:8px}
+:where(#pane-1-sql) .sql-cols {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:991.98px) {
+:where(#pane-1-sql) .sql-cols {grid-template-columns:minmax(0,1fr)}
+}
+:where(#pane-1-sql) .sql-panel {background:#fff;border:1px solid var(--sq-border);border-radius:12px;padding:14px;min-width:0}
+:where(#pane-1-sql) .sql-sec-title {display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--sq-accent-dark);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--sq-border)}
+:where(#pane-1-sql) .sql-sec-title i {color:var(--sq-accent)}
+:where(#pane-1-sql) .sql-tools .btn-primary {background:var(--sq-accent);border:1px solid var(--sq-accent);color:#fff}
+:where(#pane-1-sql) .sql-tools .btn-primary:hover,
+:where(#pane-1-sql) .sql-tools .btn-primary:not(:disabled):active {background:var(--sq-accent-dark);border-color:var(--sq-accent-dark);color:#fff}
+:where(#pane-1-sql) .sql-tools .btn-table {color:#5a6a72;border:1px solid #c9d2cd;background:#fff}
+:where(#pane-1-sql) .sql-tools .btn-table:hover,
+:where(#pane-1-sql) .sql-tools .btn-table:focus {background:var(--sq-soft);border-color:#aebbb4;color:#43504f}
+:where(#pane-1-sql) .sql-tools .btn-linkc {color:var(--sq-blue);border:1px solid #94b6d4;background:#eef4fa}
+:where(#pane-1-sql) .sql-tools .btn-linkc:hover,
+:where(#pane-1-sql) .sql-tools .btn-linkc:focus {background:var(--sq-blue);border-color:var(--sq-blue);color:#fff;text-decoration:none}
+:where(#pane-1-sql) .sql-tools textarea.form-control {width:100%;border:1px solid var(--sq-border);border-radius:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#fff;color:var(--sq-text)}
+:where(#pane-1-sql) .CodeMirror {border:1px solid var(--sq-border);border-radius:8px;background:#fff}
+:where(#pane-1-sql) .sql-msg {border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.6;margin:0 0 10px;display:none;overflow-wrap:anywhere}
+:where(#pane-1-sql) .sql-msg.show {display:block}
+:where(#pane-1-sql) .sql-msg.ok {background:#eaf5ea;color:var(--sq-green);border:1px solid #7cb981}
+:where(#pane-1-sql) .sql-msg.warn {background:var(--sq-amber-bg, #fdf6e7);color:var(--sq-amber);border:1px solid #e0c9a0}
+:where(#pane-1-sql) .sql-msg.err {background:#fdf1f0;color:var(--sq-red);border:1px solid #d99aa0}
+:where(#pane-1-sql) .sql-msg.info {background:var(--sq-accent-soft);color:var(--sq-accent-dark);border:1px solid var(--sq-border)}
+:where(#pane-1-sql) .sql-tools .table-responsive {max-height:420px;overflow:auto;border:1px solid var(--sq-border);border-radius:8px}
+:where(#pane-1-sql) .sql-tools .table {margin:0;font-size:13px;background:#fff}
+:where(#pane-1-sql) .sql-tools .table th,
+:where(#pane-1-sql) .sql-tools .table td {border-color:#eeeef0;white-space:nowrap}
+:where(#pane-1-sql) .sql-tools .thead-light th {background:var(--sq-soft);color:#4c585e;border-color:var(--sq-border);position:sticky;top:0}
+:where(#pane-1-sql) .sql-about .card-header {background:#fff;border-bottom:1px solid var(--sq-border);padding:12px 22px}
+:where(#pane-1-sql) .sql-about .card-header h3 {margin:0;font-size:16px;font-weight:600}
+:where(#pane-1-sql) .sql-about .card-body {background:#fff;font-size:14px;line-height:1.8}
+:where(#pane-1-sql) .sql-tools .sql-empty {padding:40px 16px;text-align:center;color:var(--sq-muted);font-size:13px}
+:where(#pane-1-sql) .sql-tools .edit-link {display:block;margin-bottom:8px}
+@media (max-width:575.98px) {
+:where(#pane-1-sql) .sql-tools .card-body {padding:14px}
+:where(#pane-1-sql) .sql-tools .card-header {padding:12px 14px}
+:where(#pane-1-sql) .sql-panel {padding:10px}
+}
+/* 格式化 */
+:where(#pane-2-sql) pre {
+    display: block;
+    padding: 9.5px;
+    margin: 0 0 10px;
+    font-size: 13px;
+    line-height: 1.42857143;
+    color: #333;
+    word-break: break-all;
+    word-wrap: break-word;
+    background-color: #f5f5f5;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+/* 深色补丁 · 在线测试 */
+html[data-theme="dark"] #pane-1-sql .sql-tools {--sq-bg:var(--panel);--sq-soft:var(--panel-2);--sq-border:var(--border);--sq-text:var(--text);--sq-muted:var(--dim)}
+html[data-theme="dark"] #pane-1-sql .sql-tools .card-header {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-sql .sql-panel {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-sql .sql-tools .btn-table {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-sql .sql-tools .btn-table:hover,
+html[data-theme="dark"] #pane-1-sql .sql-tools .btn-table:focus {color:var(--dim)!important}
+html[data-theme="dark"] #pane-1-sql .sql-tools .btn-linkc {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-sql .sql-tools textarea.form-control {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-sql .CodeMirror {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-sql .sql-msg.ok {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-sql .sql-msg.warn {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-sql .sql-msg.err {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-sql .sql-tools .table {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-sql .sql-tools .thead-light th {color:var(--dim)!important}
+html[data-theme="dark"] #pane-1-sql .sql-about .card-header {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-sql .sql-about .card-body {background-color:var(--panel)!important;color:var(--text)!important}
+/* 深色补丁 · 格式化 */
+html[data-theme="dark"] #pane-2-sql pre {background-color:var(--panel-2)!important;color:var(--text)!important}
+.sql2-opts {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 12px}
+.sql2-opts label {display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--dim);font-weight:500}
+.sql2-opts select {width:auto;min-width:120px}
+html[data-theme="dark"] .sql2-opts select {background-color:var(--panel-2);color:var(--text);border-color:var(--border)}
+
+</style>
+<!-- CodeMirror 5.65.16 本地资源 -->
+<link rel="stylesheet" href="assets/vendor/codemirror/lib/codemirror.css">
+<script src="assets/vendor/codemirror/lib/codemirror.js"></script>
+<script src="assets/vendor/codemirror/mode/xml/xml.js"></script>
+<script src="assets/vendor/codemirror/mode/javascript/javascript.js"></script>
+<script src="assets/vendor/codemirror/mode/css/css.js"></script>
+<script src="assets/vendor/codemirror/mode/htmlmixed/htmlmixed.js"></script>
+<script src="assets/vendor/codemirror/mode/sql/sql.js"></script>
+<script src="assets/vendor/codemirror/mode/stex/stex.js"></script>
+<script src="assets/vendor/codemirror/addon/edit/matchbrackets.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>SQL 工具</h1>
+    <p class="tb-lead">SQL 在线执行测试与语句格式化压缩，支持常用数据库语法。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-sql">在线测试</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-sql">格式化</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-sql" data-slug="sql-s1" role="tabpanel">
+
+
+
+
+<div class="row sql-tools">
+
+    <div class="col-md-12">
+        <div class="card">
+                        <div id="compiler" class="card-header">
+                <div class="sql-btns">
+                    <button type="button" class="btn btn-primary" id="execute">
+                        <i class="fa fa-play" aria-hidden="true"></i> 执行 SQL
+                    </button>
+                    <button type="button" class="btn btn-table table-btn" data-table="websites">
+                        <i class="fas fa-table" aria-hidden="true"></i> websites 表
+                    </button>
+                    <button type="button" class="btn btn-table table-btn" data-table="access_log">
+                        <i class="fas fa-table" aria-hidden="true"></i> access_log 表
+                    </button>
+                    <button type="button" class="btn btn-table table-btn" data-table="apps">
+                        <i class="fas fa-table" aria-hidden="true"></i> apps 表
+                    </button>
+                    <a href="https://www.runoob.com/sql/sql-tutorial.html" class="btn btn-linkc" target="_blank" rel="noopener">
+                        <i class="fas fa-database" aria-hidden="true"></i> SQL 教程
+                    </a>
+                </div>
+                <h4 class="sql-title"><span class="sql-icon" aria-hidden="true"><i class="fas fa-database"></i></span> <span>SQL 在线测试工具</span></h4>
+            </div>
+            <div class="card-body">
+                <div class="sql-cols">
+                    <div class="sql-panel">
+                        <h5 class="sql-sec-title"><i class="fas fa-user-cog" aria-hidden="true"></i> 输入 SQL 语句</h5>
+                        <textarea class="form-control" id="commands" name="code" rows="10">SELECT * FROM websites</textarea>
+                    </div>
+                    <div class="sql-panel" id="result">
+                        <h5 class="sql-sec-title"><i class="fas fa-check-circle" aria-hidden="true"></i> 执行结果</h5>
+                        <div id="error" class="sql-msg" role="status" aria-live="polite"></div>
+                        <div class="sql-empty" id="sqlEmpty">执行 SQL 后，结果将以表格显示在这里。<br>可点击上方表名按钮快速查看示例表。</div>
+                        <div class="table-responsive" id="tableWrap" style="display:none">
+                            <table class="table table-striped table-bordered table-sm" id="resultTable">
+                                <thead id="tableHead"></thead>
+                                <tbody id="tableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12 mt-2">
+        <div id="about" class="card sql-about">
+            <div class="card-header"><h3>概述</h3></div>
+            <div class="card-body">
+                <p>使用我们的 SQL 在线测试工具，轻松测试和验证 SQL 查询。</p>
+<p>SQL 在线测试工具支持多种 SQL 数据库，并提供实时 SQL 语法检查。</p><p>无论你需要 SQL 测试服务还是在线 SQL 查询工具，我们的 SQL 实时测试功能都能帮助你提高查询准确性和开发效率。”</p>
+<h2>SQL 常用命令</h2>
+ <table class="table table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th>命令</th>
+                    <th>说明</th>
+                    <th>示例</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>SELECT</code></td>
+                    <td>用于从一个或多个表中查询数据。可以指定要查询的列和条件。</td>
+                    <td><code>SELECT * FROM employees WHERE department = 'Sales';</code></td>
+                </tr>
+                <tr>
+                    <td><code>INSERT INTO</code></td>
+                    <td>用于向表中插入新的记录。需要指定目标表和要插入的列及其值。</td>
+                    <td><code>INSERT INTO employees (name, department, hire_date) VALUES ('John Doe', 'Marketing', '2024-08-01');</code></td>
+                </tr>
+                <tr>
+                    <td><code>UPDATE</code></td>
+                    <td>用于更新表中现有的记录。需要指定更新的表、要更新的列和新值，以及更新的条件。</td>
+                    <td><code>UPDATE employees SET department = 'HR' WHERE name = 'John Doe';</code></td>
+                </tr>
+                <tr>
+                    <td><code>DELETE</code></td>
+                    <td>用于删除表中的记录。需要指定删除的表和删除的条件。</td>
+                    <td><code>DELETE FROM employees WHERE name = 'John Doe';</code></td>
+                </tr>
+                <tr>
+                    <td><code>CREATE TABLE</code></td>
+                    <td>用于创建新的表。需要指定表名和表中的列及其数据类型。</td>
+                    <td><code>CREATE TABLE employees (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100), department VARCHAR(50), hire_date DATE);</code></td>
+                </tr>
+                <tr>
+                    <td><code>ALTER TABLE</code></td>
+                    <td>用于修改现有表的结构，例如添加、删除列或修改列的数据类型。</td>
+                    <td><code>ALTER TABLE employees ADD salary DECIMAL(10, 2);</code></td>
+                </tr>
+                <tr>
+                    <td><code>DROP TABLE</code></td>
+                    <td>用于删除现有的表及其所有数据。操作不可逆，表一旦删除，数据也会丢失。</td>
+                    <td><code>DROP TABLE employees;</code></td>
+                </tr>
+                <tr>
+                    <td><code>CREATE DATABASE</code></td>
+                    <td>用于创建新的数据库。需要指定数据库的名称。</td>
+                    <td><code>CREATE DATABASE company;</code></td>
+                </tr>
+                <tr>
+                    <td><code>DROP DATABASE</code></td>
+                    <td>用于删除现有的数据库及其所有表和数据。操作不可逆。</td>
+                    <td><code>DROP DATABASE company;</code></td>
+                </tr>
+                <tr>
+                    <td><code>JOIN</code></td>
+                    <td>用于根据某些条件将多个表中的数据进行联合查询。包括 INNER JOIN、LEFT JOIN、RIGHT JOIN 等。</td>
+                    <td><code>SELECT employees.name, departments.department_name FROM employees INNER JOIN departments ON employees.department_id = departments.id;</code></td>
+                </tr>
+                <tr>
+                    <td><code>WHERE</code></td>
+                    <td>用于指定查询条件，从而筛选符合条件的数据行。</td>
+                    <td><code>SELECT * FROM employees WHERE department = 'Sales';</code></td>
+                </tr>
+                <tr>
+                    <td><code>GROUP BY</code></td>
+                    <td>用于将结果集中的数据分组，常与聚合函数（如 COUNT、SUM、AVG）一起使用。</td>
+                    <td><code>SELECT department, COUNT(*) FROM employees GROUP BY department;</code></td>
+                </tr>
+                <tr>
+                    <td><code>ORDER BY</code></td>
+                    <td>用于对查询结果进行排序。可以指定升序（ASC）或降序（DESC）。</td>
+                    <td><code>SELECT * FROM employees ORDER BY hire_date DESC;</code></td>
+                </tr>
+            </tbody>
+        </table>            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-sql" data-slug="sql-s2" role="tabpanel">
+
+	
+
+<div class="row">
+
+	<div class="col-md-12">
+		<div class="card">
+					<div id="sql2__compiler" class="card-header">
+			<form class="form-inline" role="form">
+             
+               <label><strong style="font-size: 16px"><i class="fa fa-cogs"></i> SQL 格式化/压缩工具</strong></label>
+			</form>
+			</div>
+			<div class="card-body">
+			<form role="form" id="compiler-form">
+              <div class="form-group">
+                <div class="row">
+                  <div class="col-md-12">
+                    <textarea class="form-control"  id="code" name="code" rows="10">SELECT count(*),`Column1`,`Testing`, `Testing Three` FROM `Table1`
+    WHERE Column1 = &#039;testing&#039; AND ( (`Column2` = `Column3` OR Column4 &gt;= NOW()) )
+    GROUP BY Column1 ORDER BY Column3 DESC LIMIT 5,10</textarea>
+                  </div>
+                  <div class="col-md-12">
+                    <div class="form-inline sql2-opts">
+                      <label for="sql-dialect">方言
+                        <select id="sql-dialect" class="form-control form-control-sm">
+                          <option value="mysql">MySQL / MariaDB</option>
+                          <option value="postgresql">PostgreSQL</option>
+                          <option value="sqlite">SQLite</option>
+                          <option value="tsql">SQL Server (T-SQL)</option>
+                          <option value="plsql">Oracle PL/SQL</option>
+                          <option value="bigquery">BigQuery</option>
+                          <option value="snowflake">Snowflake</option>
+                          <option value="db2">DB2</option>
+                        </select>
+                      </label>
+                      <label for="sql-keyword">关键字
+                        <select id="sql-keyword" class="form-control form-control-sm">
+                          <option value="upper">大写</option>
+                          <option value="lower">小写</option>
+                          <option value="preserve">保持原样</option>
+                        </select>
+                      </label>
+                      <label for="sql-indent">缩进
+                        <select id="sql-indent" class="form-control form-control-sm">
+                          <option value="2">2 空格</option>
+                          <option value="4">4 空格</option>
+                          <option value="1">Tab</option>
+                        </select>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-12">
+                  <form class="form-inline" role="form">
+                   <button type="button" class="btn btn-outline-primary" id="submitBTN"><i class="fa fa-expand"></i> 格式化</button>
+              	   <button type="button" class="btn btn-outline-dark" id="submitBTN2"><i class="fa fa-compress"></i> 压缩</button>
+					<button id="copycode" type="button" class="btn btn-outline-warning d-none"><i class="fa fa-copy"></i> 复制</button>
+              	   </form>
+              	  </div>
+                  <div class="col-md-12" id="sql2__result" style="padding-top: 12px;">
+                   
+                  </div>
+                </div>
+              </div>
+            </form>
+			</div>
+		</div>
+	</div>
+	
+	
+</div>
+
+
+
+
+
+
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="sql-s1">[{"code": "\n(function(){\n'use strict';\nvar $=function(s){return document.querySelector(s);};\n\n/* 编辑器（CodeMirror 核心由主题加载） */\nvar editor = CodeMirror.fromTextArea(document.getElementById('commands'), {\n\tmode: 'text/x-mariadb',\n\tviewportMargin: Infinity,\n\tindentWithTabs: true,\n\tsmartIndent: true,\n\tlineNumbers: true,\n\tmatchBrackets: true,\n\tautofocus: true\n});\n\n/* 消息提示 */\nvar msgEl=$('#error');\nfunction showMsg(type,text){\n\tmsgEl.className='sql-msg show '+type;\n\tmsgEl.textContent=text;\n}\nfunction hideMsg(){\n\tmsgEl.className='sql-msg';\n\tmsgEl.textContent='';\n}\n\n/* 初始化示例表 */\nfunction checkAndDropTable(tableName){\n\tvar tables=alasql('SHOW TABLES');\n\tvar exists=tables.some(function(t){return t.name===tableName;});\n\tif(exists)alasql('DROP TABLE '+tableName);\n}\ncheckAndDropTable('websites');\nalasql(\"CREATE TABLE websites (id NUMBER, name STRING, url STRING, alexa NUMBER, country STRING)\");\nalasql(\"INSERT INTO websites VALUES (1, 'Google', 'https://www.google.com/', 1, 'USA'), (2, '淘宝', 'https://www.taobao.com/', 13, 'CN'), (3, '菜鸟教程', 'http://www.runoob.com/', 4689, 'CN'), (4, '微博', 'http://weibo.com/', 20, 'CN'), (5, 'Facebook', 'https://www.facebook.com/', 3, 'USA')\");\n\ncheckAndDropTable('access_log');\nalasql('CREATE TABLE access_log (aid NUMBER, site_id NUMBER, visit_count NUMBER, date STRING)');\nalasql('INSERT INTO access_log VALUES (1, 1, 45, \\'2016-05-10\\'), (2, 3, 100, \\'2016-05-13\\'), (3, 1, 230, \\'2016-05-14\\'), (4, 2, 10, \\'2016-05-14\\'), (5, 5, 205, \\'2016-05-14\\'), (6, 4, 13, \\'2016-05-15\\'), (7, 3, 220, \\'2016-05-15\\'), (8, 5, 545, \\'2016-05-16\\'), (9, 3, 201, \\'2016-05-17\\')');\n\ncheckAndDropTable('apps');\nalasql('CREATE TABLE apps (id NUMBER, app_name STRING, url STRING, country STRING)');\nalasql('INSERT INTO apps VALUES (1, \\'QQ APP\\', \\'http://im.qq.com/\\', \\'CN\\'), (2, \\'微博 APP\\', \\'http://weibo.com/\\', \\'CN\\'), (3, \\'淘宝 APP\\', \\'https://www.taobao.com/\\', \\'CN\\')');\n\n/* alasql 表名大小写敏感：按原逻辑做小写归一 */\nfunction normalizeSql(sql){\n\tsql=sql.replace(/(\\bSELECT\\b|\\bFROM\\b|\\bWHERE\\b|\\bINSERT INTO\\b|\\bVALUES\\b|\\bUPDATE\\b|\\bSET\\b|\\bDELETE FROM\\b)/gi,function(m){return m.toLowerCase();});\n\tsql=sql.replace(/(\\w+)\\s*=\\s*'(\\w+)'/g,function(m,p1,p2){return p1.toLowerCase()+\"='\"+p2+\"'\";});\n\tsql=sql.replace(/from\\s+(\\w+)/gi,function(m,p1){return 'from '+p1.toLowerCase();});\n\tsql=sql.replace(/join\\s+(\\w+)/gi,function(m,p1){return 'join '+p1.toLowerCase();});\n\tsql=sql.replace(/into\\s+(\\w+)/gi,function(m,p1){return 'into '+p1.toLowerCase();});\n\tsql=sql.replace(/update\\s+(\\w+)/gi,function(m,p1){return 'update '+p1.toLowerCase();});\n\treturn sql;\n}\n\n/* 渲染结果表 */\nfunction renderTable(data){\n\tvar head=document.querySelector('#tableHead'),body=document.querySelector('#tableBody');\n\thead.innerHTML='';body.innerHTML='';\n\tif(!data.length){renderEmpty('查询结果为空（0 行）。');return;}\n\tvar headers=Object.keys(data[0]);\n\tvar hr=document.createElement('tr');\n\theaders.forEach(function(h){var th=document.createElement('th');th.setAttribute('scope','col');th.textContent=h;hr.appendChild(th);});\n\thead.appendChild(hr);\n\tdata.forEach(function(item){\n\t\tvar tr=document.createElement('tr');\n\t\theaders.forEach(function(h){var td=document.createElement('td');td.textContent=item[h]==null?'':item[h];tr.appendChild(td);});\n\t\tbody.appendChild(tr);\n\t});\n\tdocument.getElementById('tableWrap').style.display='';\n\tdocument.getElementById('sqlEmpty').style.display='none';\n}\nfunction renderEmpty(msg){\n\tdocument.getElementById('tableWrap').style.display='none';\n\tvar e=document.getElementById('sqlEmpty');\n\te.style.display='';\n\te.innerHTML=msg;\n}\n\n/* 写操作（INSERT / UPDATE / DELETE） */\nfunction executeWrite(kind,sql){\n\ttry{\n\t\tvar result=alasql(sql);\n\t\tvar verb={insert:'插入',update:'更新',delete:'删除'}[kind];\n\t\tif(result>0)showMsg('ok',kind.toUpperCase()+' 操作成功：'+result+' 条记录被'+verb+'。');\n\t\telse showMsg('warn',kind.toUpperCase()+' 操作成功：没有记录被'+verb+'。');\n\t}catch(error){\n\t\tshowMsg('err','执行 '+kind.toUpperCase()+' 操作时发生错误：'+error.message);\n\t}\n}\n\n/* 执行入口 */\nfunction executeSqlAndRenderTable(sql){\n\tsql=(sql||'').trim();\n\tif(!sql){showMsg('warn','请先输入要执行的 SQL 语句。');return;}\n\thideMsg();\n\tvar sqlLower=normalizeSql(sql);\n\tvar kind=null;\n\tif(sqlLower.indexOf('select')===0)kind='select';\n\telse if(sqlLower.indexOf('insert into')===0)kind='insert';\n\telse if(sqlLower.indexOf('update')===0)kind='update';\n\telse if(sqlLower.indexOf('delete from')===0)kind='delete';\n\n\tif(kind&&kind!=='select'){\n\t\t/* 写操作：先执行并反馈 */\n\t\texecuteWrite(kind,sqlLower);\n\t\t/* 随后展示受影响表的内容（与原逻辑一致） */\n\t\tvar tables=['websites','apps','access_log'];\n\t\tvar found=tables.filter(function(t){return sqlLower.indexOf(t)>-1;});\n\t\tif(found.length){\n\t\t\tsqlLower='select * from '+found[0];\n\t\t}else{\n\t\t\trenderEmpty(kind.toUpperCase()+' 已执行。当前语句未涉及示例表，无表格结果。');\n\t\t\treturn;\n\t\t}\n\t}else if(!kind){\n\t\trenderEmpty('仅支持 SELECT / INSERT INTO / UPDATE / DELETE 语句。');\n\t\treturn;\n\t}\n\n\ttry{\n\t\tvar data=alasql(sqlLower);\n\t\trenderTable(data);\n\t\t/* 写操作时保留 executeWrite 的操作结果提示，不被行数提示覆盖 */\n\t\tif(!kind&&data.length)showMsg('ok','执行成功：返回 '+data.length+' 行。');\n\t}catch(error){\n\t\tshowMsg('err','执行 SQL 时发生错误：'+error.message);\n\t\trenderEmpty('执行出错，请检查语句后重试。');\n\t}\n}\n\n/* 绑定 */\n$('#execute').addEventListener('click',function(){executeSqlAndRenderTable(editor.getValue());});\nvar tableBtns=document.querySelectorAll('.table-btn');\n[].forEach.call(tableBtns,function(b){\n\tb.addEventListener('click',function(){\n\t\teditor.getDoc().setValue('SELECT * FROM '+b.getAttribute('data-table'));\n\t\texecuteSqlAndRenderTable(editor.getValue());\n\t});\n});\n\n/* 编辑器高度随结果区联动（保留原行为） */\nfunction adjustEditorHeight(){\n\tvar t=document.getElementById('resultTable');\n\tif(t){\n\t\teditor.getWrapperElement().style.height=Math.max(t.clientHeight,300)+'px';\n\t}\n}\nadjustEditorHeight();\nwindow.addEventListener('resize',adjustEditorHeight);\n})();\n"}]</script>
+<script type="application/json" data-tb-scripts="sql-s2">[{"code": "\n(function(){\n'use strict';\nfunction byId(id){ return document.getElementById(id); }\n\nvar editor1 = CodeMirror.fromTextArea(byId('code'), {\n\tlineNumbers: true,\n\tmatchBrackets: true,\n\tmode: 'text/x-mariadb',\n\tindentUnit: 2,\n\tindentWithTabs: false,\n\tviewportMargin: Infinity\n});\n\nvar resultEl = byId('sql2__result');\nvar copyBtn = byId('copycode');\nvar current = '';\n\nfunction setResult(text){\n\tcurrent = text;\n\tresultEl.innerHTML = '';\n\tvar pre = document.createElement('pre');\n\tpre.textContent = text;\n\tresultEl.appendChild(pre);\n\tcopyBtn.classList.remove('d-none');\n}\n\nfunction showError(msg){\n\tcurrent = '';\n\tresultEl.innerHTML = '';\n\tvar box = document.createElement('div');\n\tbox.className = 'alert alert-danger';\n\tbox.setAttribute('role', 'alert');\n\tbox.textContent = msg;\n\tresultEl.appendChild(box);\n\tcopyBtn.classList.add('d-none');\n}\n\nfunction readIndent(){\n\tvar value = byId('sql-indent').value;\n\tif (value === '1') return 1;\n\tvar n = parseInt(value, 10);\n\treturn n > 0 ? n : 2;\n}\n\nfunction formatSql(){\n\tvar source = editor1.getValue();\n\tif (!source.trim()){ showError('请先输入 SQL 语句。'); return; }\n\ttry{\n\t\tvar out = sqlFormatter.format(source, {\n\t\t\tlanguage: byId('sql-dialect').value,\n\t\t\tkeywordCase: byId('sql-keyword').value,\n\t\t\ttabWidth: readIndent(),\n\t\t\tlinesBetweenQueries: 1,\n\t\t\tindentStyle: 'standard'\n\t\t});\n\t\tsetResult(out);\n\t}catch(err){\n\t\tshowError('格式化失败：' + (err && err.message ? err.message : err));\n\t}\n}\n\n/* 读取一段带引号的字符串 / 标识符，返回结束位置（不含） */\nfunction readQuoted(sql, start, quote){\n\tvar i = start + 1, n = sql.length;\n\twhile (i < n){\n\t\tvar ch = sql.charAt(i);\n\t\tif (ch === '\\\\' && quote !== '`'){ i += 2; continue; }\n\t\tif (ch === quote){\n\t\t\tif (sql.charAt(i + 1) === quote && quote !== '`'){ i += 2; continue; }\n\t\t\treturn i + 1;\n\t\t}\n\t\ti++;\n\t}\n\treturn n;\n}\n\n/* 压缩：去掉注释并把空白折叠为单个空格，保留字符串内容 */\nfunction minifySql(sql){\n\tvar out = '', i = 0, n = sql.length, space = false;\n\tvar noSpaceBefore = ',;)]';\n\tvar noSpaceAfter = '([.';\n\twhile (i < n){\n\t\tvar c = sql.charAt(i);\n\t\tif (c === \"'\" || c === '\"' || c === '`'){\n\t\t\tvar end = readQuoted(sql, i, c);\n\t\t\tvar prev = out.charAt(out.length - 1);\n\t\t\tif (space && out && noSpaceBefore.indexOf(prev) < 0 && noSpaceAfter.indexOf(prev) < 0) out += ' ';\n\t\t\tspace = false;\n\t\t\tout += sql.slice(i, end);\n\t\t\ti = end;\n\t\t\tcontinue;\n\t\t}\n\t\tif (c === '-' && sql.charAt(i + 1) === '-'){\n\t\t\twhile (i < n && sql.charAt(i) !== '\\n') i++;\n\t\t\tspace = true;\n\t\t\tcontinue;\n\t\t}\n\t\tif (c === '/' && sql.charAt(i + 1) === '*'){\n\t\t\ti += 2;\n\t\t\twhile (i < n && !(sql.charAt(i) === '*' && sql.charAt(i + 1) === '/')) i++;\n\t\t\ti += 2;\n\t\t\tspace = true;\n\t\t\tcontinue;\n\t\t}\n\t\tif (/\\s/.test(c)){ space = true; i++; continue; }\n\t\tif (space && out && noSpaceBefore.indexOf(c) < 0 && noSpaceAfter.indexOf(out.charAt(out.length - 1)) < 0) out += ' ';\n\t\tspace = false;\n\t\tout += c;\n\t\ti++;\n\t}\n\treturn out.trim();\n}\n\nfunction compressSql(){\n\tvar source = editor1.getValue();\n\tif (!source.trim()){ showError('请先输入 SQL 语句。'); return; }\n\ttry{\n\t\tvar out = minifySql(source);\n\t\tif (!out){ showError('压缩结果为空，请检查输入的 SQL。'); return; }\n\t\tsetResult(out);\n\t}catch(err){\n\t\tshowError('压缩失败：' + (err && err.message ? err.message : err));\n\t}\n}\n\nbyId('submitBTN').addEventListener('click', formatSql);\nbyId('submitBTN2').addEventListener('click', compressSql);\n\ncopyBtn.addEventListener('click', function(){\n\tvar text = current || resultEl.textContent;\n\tif (!text.trim()) return;\n\tvar done = function(){\n\t\tvar original = copyBtn.innerHTML;\n\t\tcopyBtn.textContent = '已复制';\n\t\tsetTimeout(function(){ copyBtn.innerHTML = original; }, 1500);\n\t};\n\tif (navigator.clipboard && window.isSecureContext){\n\t\tnavigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });\n\t}else{\n\t\tfallbackCopy(text);\n\t\tdone();\n\t}\n});\n\nfunction fallbackCopy(text){\n\tvar ta = document.createElement('textarea');\n\tta.value = text;\n\tta.style.cssText = 'position:fixed;opacity:0';\n\tdocument.body.appendChild(ta);\n\tta.select();\n\ttry{ document.execCommand('copy'); }catch(e){}\n\tta.remove();\n}\n\n/* 切换方言时同步高亮模式 */\nbyId('sql-dialect').addEventListener('change', function(){\n\teditor1.setOption('mode', 'text/x-mariadb');\n});\n})();\n"}]</script>
+<script src="assets/vendor/alasql.min-7c6e1245.js"></script>
+<script src="assets/vendor/sql-formatter.min.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

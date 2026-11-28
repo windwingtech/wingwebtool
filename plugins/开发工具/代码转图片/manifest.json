@@ -1,0 +1,5 @@
+{
+  "name": "代码转图片",
+  "description": "代码高亮、代码生成图片与 Markdown 转图片导出。",
+  "icon": "icon.png"
+}

@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线汇率换算器 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+<style>
+
+.warning-color {
+    color: #fff;
+    background-color: #a94442;
+    border-color: #a94442;
+}
+
+.warning-color:hover {
+    color: #fff;
+    background-color: #a94442;
+    border-color: #a94442;
+}
+  </style>
+    
+
+<div class="row">
+
+
+<div class="col-md-12">
+    <div class="card">
+            <div class="card-header">
+        <form class="form-inline" role="form">
+          <h4><i class="fas fa-dollar-sign"></i> 在线汇率换算器</h4>
+          <a href="https://www.jyshare.com/rmbquot/" target="_blank" class="btn btn-outline-dark mb-1 ml-2"><i class="far fa-calendar-alt"></i> 人民币汇率牌价</a>
+          <a href="https://www.jyshare.com/currencyconverter/" target="_blank" class="btn btn-outline-dark mb-1 ml-2"><i class="fas fa-external-link-alt"></i> 汇率换算工具</a>
+             </form>
+      </div>
+      <div class="card-body">
+          <div class="form-row">
+          
+            <div class="col-md-6 border shadow-sm p-3 mb-5 bg-light ">
+            <div class="form-group mb-3 font-weight-bold text-secondary border-bottom" style="font-size: 16px;"><i class="fas fa-user-cog"></i> 设置</div>
+              <div class="form-group">
+                <label for="userInput" class="font-weight-bold text-primary" style="font-size: 16px;">输入</label>
+                <div class="input-group input-group-lg mb-3">
+                  <input type="number" value="100" id="userInput" class="form-control" placeholder="输入数字">
+                  <div class="input-group-append">
+                    <span class="input-group-text" id="unitFrom"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="exampleFormControlSelect1" class="text-secondary" style="font-size: 16px;">从 <span class="badge badge-warning warning-color" id="unit1"></span></label>
+                <select class="form-control js-select-matcher-start" data-live-search="true"  id="selectfromtime1">
+                                    <option value="1"  >人民币 CNY</option>
+                                      <option value="0.1496" selected >美元 USD</option>
+                                      <option value="23.4686"  >日元 JPY</option>
+                                      <option value="0.1337"  >欧元 EUR</option>
+                                      <option value="0.1119"  >英镑 GBP</option>
+                                      <option value="1.1731"  >港币 HKD</option>
+                                      <option value="198.2161"  >韩国元 KRW</option>
+                                      <option value="0.2132"  >澳大利亚元 AUD</option>
+                                      <option value="0.2095"  >加拿大元 CAD</option>
+                                      <option value="0.1912"  >新加坡元 SGD</option>
+                                      <option value="0.2615"  >保加利亚列弗 BGN</option>
+                                      <option value="3.2415"  >捷克货币 CZK</option>
+                                      <option value="0.997"  >丹麦克朗 DKK</option>
+                                      <option value="48.6381"  >匈牙利福林 HUF</option>
+                                      <option value="0.5816"  >波兰兹罗提 PLN</option>
+                                      <option value="0.7137"  >罗马尼亚新列伊 RON</option>
+                                      <option value="1.4844"  >瑞典克朗 SEK</option>
+                                      <option value="0.1234"  >瑞士法郎 CHF</option>
+                                      <option value="1.3964"  >挪威克朗 NOK</option>
+                                      <option value="1.0073"  >克罗地亚库纳 HRK</option>
+                                      <option value="12.2249"  >卢布 RUB</option>
+                                      <option value="7.4239"  >土耳其里拉 TRY</option>
+                                      <option value="0.7569"  >巴西雷亚尔 BRL</option>
+                                      <option value="2702.7027"  >印度尼西亚卢比 IDR</option>
+                                      <option value="0.4655"  >以色列谢克尔 ILS</option>
+                                      <option value="14.2039"  >印度卢比 INR</option>
+                                      <option value="2.7917"  >墨西哥比索 MXN</option>
+                                      <option value="0.6089"  >林吉特 MYR</option>
+                                      <option value="0.2634"  >新西兰元 NZD</option>
+                                      <option value="9.4967"  >菲律宾比索 PHP</option>
+                                      <option value="5.0461"  >泰国铢 THB</option>
+                                      <option value="2.471"  >南非兰特 ZAR</option>
+                                      <option value="18.2096"  >冰岛克朗 ISK</option>
+                                      <option value="4.878"  >新台币 TWD</option>
+                                      <option value="1.2083"  >澳门元 MOP</option>
+                                      <option value="3.9758"  >津巴布韦币 ZWL</option>
+                                      <option value="0.5494"  >阿联酋迪拉姆流通铸币 AED</option>
+                                      <option value="9.7178"  >阿富汗尼 AFN</option>
+                                      <option value="12.0893"  >阿尔巴尼亚列克 ALL</option>
+                                      <option value="54.0435"  >亚美尼亚德拉姆 AMD</option>
+                                      <option value="144.736"  >安哥拉宽扎 AOA</option>
+                                      <option value="228.6154"  >阿根廷比索 ARS</option>
+                                      <option value="0.2678"  >阿鲁巴弗罗林 AWG</option>
+                                      <option value="0.2544"  >阿塞拜疆马纳特 AZN</option>
+                                      <option value="0.2615"  >波黑马克 BAM</option>
+                                      <option value="0.2992"  >巴巴多斯元 BBD</option>
+                                      <option value="18.5067"  >孟加拉塔卡 BDT</option>
+                                      <option value="0.05625"  >巴林 BHD</option>
+                                      <option value="449.5509"  >布隆迪法郎 BIF</option>
+                                      <option value="0.1496"  >百慕大群岛元 BMD</option>
+                                      <option value="0.1912"  >文莱元 BND</option>
+                                      <option value="1.7565"  >玻利维亚诺 BOB</option>
+                                      <option value="0.1496"  >巴哈马元 BSD</option>
+                                      <option value="14.2039"  >不丹努尔特鲁姆 BTN</option>
+                                      <option value="2.1615"  >博茨瓦纳普拉 BWP</option>
+                                      <option value="0.44"  >白俄罗斯卢布 BYN</option>
+                                      <option value="0.2992"  >伯利兹元 BZD</option>
+                                      <option value="345.3413"  >刚果法郎 CDF</option>
+                                      <option value="147.3013"  >智利比索 CLP</option>
+                                      <option value="475.6841"  >哥伦比亚比索 COP</option>
+                                      <option value="68.2317"  >哥斯达黎加科朗 CRC</option>
+                                      <option value="3.5902"  >古巴比索 CUP</option>
+                                      <option value="14.741"  >佛得角埃斯库多 CVE</option>
+                                      <option value="26.5856"  >吉布提法郎 DJF</option>
+                                      <option value="9.1874"  >多米尼加比索 DOP</option>
+                                      <option value="20.1416"  >阿尔及利亚 DZD</option>
+                                      <option value="8.2708"  >埃及镑 EGP</option>
+                                      <option value="2.2439"  >厄立特里亚纳克法 ERN</option>
+                                      <option value="24.1853"  >以太币 ETB</option>
+                                      <option value="0.3367"  >斐济元 FJD</option>
+                                      <option value="0.1119"  >福克兰镑 FKP</option>
+                                      <option value="0.3884"  >格鲁吉亚拉里 GEL</option>
+                                      <option value="0.1119"  >根西岛镑 GGP</option>
+                                      <option value="1.746"  >加纳塞地 GHS</option>
+                                      <option value="0.1119"  >直布罗陀镑 GIP</option>
+                                      <option value="11.1681"  >冈比亚达拉西 GMD</option>
+                                      <option value="1323.0056"  >几内亚法郎 GNF</option>
+                                      <option value="1.1437"  >危地马拉格查尔 GTQ</option>
+                                      <option value="31.3123"  >圭亚那元 GYD</option>
+                                      <option value="4.0178"  >洪都拉斯伦皮拉 HNL</option>
+                                      <option value="19.5975"  >海地古德 HTG</option>
+                                      <option value="0.1119"  >ERC20代币 IMP</option>
+                                      <option value="226.9962"  >伊拉克第纳尔 IQD</option>
+                                      <option value="268124.4421"  >伊朗里亚尔 IRR</option>
+                                      <option value="0.1119"  >泽西英镑 JEP</option>
+                                      <option value="23.7524"  >牙买加元 JMD</option>
+                                      <option value="0.1061"  >约旦第纳尔 JOD</option>
+                                      <option value="19.46"  >肯尼亚先令 KES</option>
+                                      <option value="13.0881"  >吉尔吉斯斯坦索姆 KGS</option>
+                                      <option value="610.8735"  >柬埔寨瑞尔 KHR</option>
+                                      <option value="0.2132"  >基里巴斯元 KID</option>
+                                      <option value="65.7696"  >科摩罗法郎 KMF</option>
+                                      <option value="0.1247"  >开曼群岛元 KYD</option>
+                                      <option value="0.04653"  >科威特第纳尔 KWD</option>
+                                      <option value="67.1141"  >坚戈 KZT</option>
+                                      <option value="3335.3067"  >老挝基普 LAK</option>
+                                      <option value="13388.4532"  >黎巴嫩镑 LBP</option>
+                                      <option value="49.755"  >斯里兰卡卢比 LKR</option>
+                                      <option value="25.5224"  >利比里亚元 LRD</option>
+                                      <option value="2.471"  >莱索托洛蒂 LSL</option>
+                                      <option value="0.96"  >利比亚第纳尔 LYD</option>
+                                      <option value="1.4682"  >摩洛哥迪拉姆 MAD</option>
+                                      <option value="2.6936"  >列伊 MDL</option>
+                                      <option value="685.5636"  >阿里亚里 MGA</option>
+                                      <option value="8.2247"  >马其顿第纳尔 MKD</option>
+                                      <option value="314.0135"  >缅甸元 MMK</option>
+                                      <option value="539.3743"  >蒙古图格里克 MNT</option>
+                                      <option value="6.0027"  >毛里塔尼亚乌吉亚 MRU</option>
+                                      <option value="7.2383"  >毛里求斯卢比 MUR</option>
+                                      <option value="2.3115"  >马尔代夫拉菲亚 MVR</option>
+                                      <option value="261.1017"  >马拉维克瓦查 MWK</option>
+                                      <option value="9.5364"  >莫桑比克梅蒂卡尔 MZN</option>
+                                      <option value="2.471"  >纳米比亚元 NAD</option>
+                                      <option value="198.9283"  >尼日利亚奈拉 NGN</option>
+                                      <option value="5.5079"  >尼加拉瓜科多巴 NIO</option>
+                                      <option value="22.7263"  >尼泊尔卢比 NPR</option>
+                                      <option value="0.05752"  >阿曼里亚尔 OMR</option>
+                                      <option value="0.1496"  >巴拿马巴波亚 PAB</option>
+                                      <option value="0.5153"  >秘鲁新索尔 PEN</option>
+                                      <option value="0.6694"  >巴布亚新几内亚基那 PGK</option>
+                                      <option value="41.4542"  >巴基斯坦卢比 PKR</option>
+                                      <option value="857.949"  >巴拉圭瓜拉尼 PYG</option>
+                                      <option value="0.5445"  >卡塔尔里亚尔 QAR</option>
+                                      <option value="15.6821"  >塞尔维亚第纳尔 RSD</option>
+                                      <option value="221.1869"  >卢旺达法郎 RWF</option>
+                                      <option value="0.561"  >沙特阿拉伯 SAR</option>
+                                      <option value="1.1896"  >所罗门群岛元 SBD</option>
+                                      <option value="2.0809"  >塞舌尔卢比 SCR</option>
+                                      <option value="76.4183"  >苏丹镑 SDG</option>
+                                      <option value="0.1119"  >圣赫勒拿镑 SHP</option>
+                                      <option value="3.4364"  >数字货币 SLE</option>
+                                      <option value="3436.3353"  >塞拉利昂 SLL</option>
+                                      <option value="85.5227"  >索马里先令 SOS</option>
+                                      <option value="5.6365"  >苏里南元 SRD</option>
+                                      <option value="860.2798"  >南苏丹镑 SSP</option>
+                                      <option value="3.2753"  >圣多美多布拉 STN</option>
+                                      <option value="18.2367"  >叙利亚镑 SYP</option>
+                                      <option value="2.471"  >斯威士兰里兰吉尼 SZL</option>
+                                      <option value="1.3785"  >塔吉克斯坦索莫尼 TJS</option>
+                                      <option value="0.5236"  >土库曼斯坦马纳特 TMT</option>
+                                      <option value="0.449"  >突尼斯第纳尔 TND</option>
+                                      <option value="0.3567"  >汤币 TOP</option>
+                                      <option value="1.0131"  >特立尼达多巴哥元 TTD</option>
+                                      <option value="0.2132"  >图瓦卢元 TVD</option>
+                                      <option value="395.3818"  >坦桑尼亚先令 TZS</option>
+                                      <option value="6.7618"  >乌克兰格里夫纳 UAH</option>
+                                      <option value="623.2281"  >乌干达先令 UGX</option>
+                                      <option value="6.0069"  >乌拉圭比索 UYU</option>
+                                      <option value="1775.6715"  >乌兹别克斯坦索姆 UZS</option>
+                                      <option value="133.0348"  >玻利瓦尔 VES</option>
+                                      <option value="3875.969"  >越南盾 VND</option>
+                                      <option value="17.7244"  >瓦努阿图瓦图 VUV</option>
+                                      <option value="0.4085"  >萨摩亚塔拉 WST</option>
+                                      <option value="3.0395"  >赞比亚克瓦查 ZMW</option>
+                                      <option value="87.6928"  >中非共同体法郎 XAF</option>
+                                      <option value="0.4039"  >东加勒比元 XCD</option>
+                                      <option value="0.1104"  >特别提款权 XDR</option>
+                                      <option value="87.6928"  >西非共同体法郎 XOF</option>
+                                      <option value="15.9531"  >太平洋法郎 XPF</option>
+                                      <option value="35.333"  >也门里亚尔 YER</option>
+                                      <option value="0.2678"  >荷属安的列斯盾 ANG</option>
+                                    </select>
+              </div>
+           
+             
+              <div class="form-group">
+                <label for="exampleFormControlSelect1" class="text-secondary" style="font-size: 16px;">转换为 <span class="badge badge-warning warning-color" id="unit2"></span>
+                <button type="button" class="btn btn-outline-dark mb-1 ml-2" onclick="exchangeTool()"><i class="fas fa-sync"></i> </button>
+              </label>
+                <select class="form-control js-select-matcher-start" data-live-search="true"  id="selectfromtime2">
+                                  <option value="1" selected >人民币 CNY</option>
+                                    <option value="0.1496"  >美元 USD</option>
+                                    <option value="23.4686"  >日元 JPY</option>
+                                    <option value="0.1337"  >欧元 EUR</option>
+                                    <option value="0.1119"  >英镑 GBP</option>
+                                    <option value="1.1731"  >港币 HKD</option>
+                                    <option value="198.2161"  >韩国元 KRW</option>
+                                    <option value="0.2132"  >澳大利亚元 AUD</option>
+                                    <option value="0.2095"  >加拿大元 CAD</option>
+                                    <option value="0.1912"  >新加坡元 SGD</option>
+                                    <option value="0.2615"  >保加利亚列弗 BGN</option>
+                                    <option value="3.2415"  >捷克货币 CZK</option>
+                                    <option value="0.997"  >丹麦克朗 DKK</option>
+                                    <option value="48.6381"  >匈牙利福林 HUF</option>
+                                    <option value="0.5816"  >波兰兹罗提 PLN</option>
+                                    <option value="0.7137"  >罗马尼亚新列伊 RON</option>
+                                    <option value="1.4844"  >瑞典克朗 SEK</option>
+                                    <option value="0.1234"  >瑞士法郎 CHF</option>
+                                    <option value="1.3964"  >挪威克朗 NOK</option>
+                                    <option value="1.0073"  >克罗地亚库纳 HRK</option>
+                                    <option value="12.2249"  >卢布 RUB</option>
+                                    <option value="7.4239"  >土耳其里拉 TRY</option>
+                                    <option value="0.7569"  >巴西雷亚尔 BRL</option>
+                                    <option value="2702.7027"  >印度尼西亚卢比 IDR</option>
+                                    <option value="0.4655"  >以色列谢克尔 ILS</option>
+                                    <option value="14.2039"  >印度卢比 INR</option>
+                                    <option value="2.7917"  >墨西哥比索 MXN</option>
+                                    <option value="0.6089"  >林吉特 MYR</option>
+                                    <option value="0.2634"  >新西兰元 NZD</option>
+                                    <option value="9.4967"  >菲律宾比索 PHP</option>
+                                    <option value="5.0461"  >泰国铢 THB</option>
+                                    <option value="2.471"  >南非兰特 ZAR</option>
+                                    <option value="18.2096"  >冰岛克朗 ISK</option>
+                                    <option value="4.878"  >新台币 TWD</option>
+                                    <option value="1.2083"  >澳门元 MOP</option>
+                                    <option value="3.9758"  >津巴布韦币 ZWL</option>
+                                    <option value="0.5494"  >阿联酋迪拉姆流通铸币 AED</option>
+                                    <option value="9.7178"  >阿富汗尼 AFN</option>
+                                    <option value="12.0893"  >阿尔巴尼亚列克 ALL</option>
+                                    <option value="54.0435"  >亚美尼亚德拉姆 AMD</option>
+                                    <option value="144.736"  >安哥拉宽扎 AOA</option>
+                                    <option value="228.6154"  >阿根廷比索 ARS</option>
+                                    <option value="0.2678"  >阿鲁巴弗罗林 AWG</option>
+                                    <option value="0.2544"  >阿塞拜疆马纳特 AZN</option>
+                                    <option value="0.2615"  >波黑马克 BAM</option>
+                                    <option value="0.2992"  >巴巴多斯元 BBD</option>
+                                    <option value="18.5067"  >孟加拉塔卡 BDT</option>
+                                    <option value="0.05625"  >巴林 BHD</option>
+                                    <option value="449.5509"  >布隆迪法郎 BIF</option>
+                                    <option value="0.1496"  >百慕大群岛元 BMD</option>
+                                    <option value="0.1912"  >文莱元 BND</option>
+                                    <option value="1.7565"  >玻利维亚诺 BOB</option>
+                                    <option value="0.1496"  >巴哈马元 BSD</option>
+                                    <option value="14.2039"  >不丹努尔特鲁姆 BTN</option>
+                                    <option value="2.1615"  >博茨瓦纳普拉 BWP</option>
+                                    <option value="0.44"  >白俄罗斯卢布 BYN</option>
+                                    <option value="0.2992"  >伯利兹元 BZD</option>
+                                    <option value="345.3413"  >刚果法郎 CDF</option>
+                                    <option value="147.3013"  >智利比索 CLP</option>
+                                    <option value="475.6841"  >哥伦比亚比索 COP</option>
+                                    <option value="68.2317"  >哥斯达黎加科朗 CRC</option>
+                                    <option value="3.5902"  >古巴比索 CUP</option>
+                                    <option value="14.741"  >佛得角埃斯库多 CVE</option>
+                                    <option value="26.5856"  >吉布提法郎 DJF</option>
+                                    <option value="9.1874"  >多米尼加比索 DOP</option>
+                                    <option value="20.1416"  >阿尔及利亚 DZD</option>
+                                    <option value="8.2708"  >埃及镑 EGP</option>
+                                    <option value="2.2439"  >厄立特里亚纳克法 ERN</option>
+                                    <option value="24.1853"  >以太币 ETB</option>
+                                    <option value="0.3367"  >斐济元 FJD</option>
+                                    <option value="0.1119"  >福克兰镑 FKP</option>
+                                    <option value="0.3884"  >格鲁吉亚拉里 GEL</option>
+                                    <option value="0.1119"  >根西岛镑 GGP</option>
+                                    <option value="1.746"  >加纳塞地 GHS</option>
+                                    <option value="0.1119"  >直布罗陀镑 GIP</option>
+                                    <option value="11.1681"  >冈比亚达拉西 GMD</option>
+                                    <option value="1323.0056"  >几内亚法郎 GNF</option>
+                                    <option value="1.1437"  >危地马拉格查尔 GTQ</option>
+                                    <option value="31.3123"  >圭亚那元 GYD</option>
+                                    <option value="4.0178"  >洪都拉斯伦皮拉 HNL</option>
+                                    <option value="19.5975"  >海地古德 HTG</option>
+                                    <option value="0.1119"  >ERC20代币 IMP</option>
+                                    <option value="226.9962"  >伊拉克第纳尔 IQD</option>
+                                    <option value="268124.4421"  >伊朗里亚尔 IRR</option>
+                                    <option value="0.1119"  >泽西英镑 JEP</option>
+                                    <option value="23.7524"  >牙买加元 JMD</option>
+                                    <option value="0.1061"  >约旦第纳尔 JOD</option>
+                                    <option value="19.46"  >肯尼亚先令 KES</option>
+                                    <option value="13.0881"  >吉尔吉斯斯坦索姆 KGS</option>
+                                    <option value="610.8735"  >柬埔寨瑞尔 KHR</option>
+                                    <option value="0.2132"  >基里巴斯元 KID</option>
+                                    <option value="65.7696"  >科摩罗法郎 KMF</option>
+                                    <option value="0.1247"  >开曼群岛元 KYD</option>
+                                    <option value="0.04653"  >科威特第纳尔 KWD</option>
+                                    <option value="67.1141"  >坚戈 KZT</option>
+                                    <option value="3335.3067"  >老挝基普 LAK</option>
+                                    <option value="13388.4532"  >黎巴嫩镑 LBP</option>
+                                    <option value="49.755"  >斯里兰卡卢比 LKR</option>
+                                    <option value="25.5224"  >利比里亚元 LRD</option>
+                                    <option value="2.471"  >莱索托洛蒂 LSL</option>
+                                    <option value="0.96"  >利比亚第纳尔 LYD</option>
+                                    <option value="1.4682"  >摩洛哥迪拉姆 MAD</option>
+                                    <option value="2.6936"  >列伊 MDL</option>
+                                    <option value="685.5636"  >阿里亚里 MGA</option>
+                                    <option value="8.2247"  >马其顿第纳尔 MKD</option>
+                                    <option value="314.0135"  >缅甸元 MMK</option>
+                                    <option value="539.3743"  >蒙古图格里克 MNT</option>
+                                    <option value="6.0027"  >毛里塔尼亚乌吉亚 MRU</option>
+                                    <option value="7.2383"  >毛里求斯卢比 MUR</option>
+                                    <option value="2.3115"  >马尔代夫拉菲亚 MVR</option>
+                                    <option value="261.1017"  >马拉维克瓦查 MWK</option>
+                                    <option value="9.5364"  >莫桑比克梅蒂卡尔 MZN</option>
+                                    <option value="2.471"  >纳米比亚元 NAD</option>
+                                    <option value="198.9283"  >尼日利亚奈拉 NGN</option>
+                                    <option value="5.5079"  >尼加拉瓜科多巴 NIO</option>
+                                    <option value="22.7263"  >尼泊尔卢比 NPR</option>
+                                    <option value="0.05752"  >阿曼里亚尔 OMR</option>
+                                    <option value="0.1496"  >巴拿马巴波亚 PAB</option>
+                                    <option value="0.5153"  >秘鲁新索尔 PEN</option>
+                                    <option value="0.6694"  >巴布亚新几内亚基那 PGK</option>
+                                    <option value="41.4542"  >巴基斯坦卢比 PKR</option>
+                                    <option value="857.949"  >巴拉圭瓜拉尼 PYG</option>
+                                    <option value="0.5445"  >卡塔尔里亚尔 QAR</option>
+                                    <option value="15.6821"  >塞尔维亚第纳尔 RSD</option>
+                                    <option value="221.1869"  >卢旺达法郎 RWF</option>
+                                    <option value="0.561"  >沙特阿拉伯 SAR</option>
+                                    <option value="1.1896"  >所罗门群岛元 SBD</option>
+                                    <option value="2.0809"  >塞舌尔卢比 SCR</option>
+                                    <option value="76.4183"  >苏丹镑 SDG</option>
+                                    <option value="0.1119"  >圣赫勒拿镑 SHP</option>
+                                    <option value="3.4364"  >数字货币 SLE</option>
+                                    <option value="3436.3353"  >塞拉利昂 SLL</option>
+                                    <option value="85.5227"  >索马里先令 SOS</option>
+                                    <option value="5.6365"  >苏里南元 SRD</option>
+                                    <option value="860.2798"  >南苏丹镑 SSP</option>
+                                    <option value="3.2753"  >圣多美多布拉 STN</option>
+                                    <option value="18.2367"  >叙利亚镑 SYP</option>
+                                    <option value="2.471"  >斯威士兰里兰吉尼 SZL</option>
+                                    <option value="1.3785"  >塔吉克斯坦索莫尼 TJS</option>
+                                    <option value="0.5236"  >土库曼斯坦马纳特 TMT</option>
+                                    <option value="0.449"  >突尼斯第纳尔 TND</option>
+                                    <option value="0.3567"  >汤币 TOP</option>
+                                    <option value="1.0131"  >特立尼达多巴哥元 TTD</option>
+                                    <option value="0.2132"  >图瓦卢元 TVD</option>
+                                    <option value="395.3818"  >坦桑尼亚先令 TZS</option>
+                                    <option value="6.7618"  >乌克兰格里夫纳 UAH</option>
+                                    <option value="623.2281"  >乌干达先令 UGX</option>
+                                    <option value="6.0069"  >乌拉圭比索 UYU</option>
+                                    <option value="1775.6715"  >乌兹别克斯坦索姆 UZS</option>
+                                    <option value="133.0348"  >玻利瓦尔 VES</option>
+                                    <option value="3875.969"  >越南盾 VND</option>
+                                    <option value="17.7244"  >瓦努阿图瓦图 VUV</option>
+                                    <option value="0.4085"  >萨摩亚塔拉 WST</option>
+                                    <option value="3.0395"  >赞比亚克瓦查 ZMW</option>
+                                    <option value="87.6928"  >中非共同体法郎 XAF</option>
+                                    <option value="0.4039"  >东加勒比元 XCD</option>
+                                    <option value="0.1104"  >特别提款权 XDR</option>
+                                    <option value="87.6928"  >西非共同体法郎 XOF</option>
+                                    <option value="15.9531"  >太平洋法郎 XPF</option>
+                                    <option value="35.333"  >也门里亚尔 YER</option>
+                                    <option value="0.2678"  >荷属安的列斯盾 ANG</option>
+                                    </select>
+              </div>
+              <div class="form-group">
+              <label for="convertResult" class="font-weight-bold text-primary" style="font-size: 16px;">转换结果：</label>
+                <div class="input-group input-group-lg mb-3">
+                  <input type="text"  id="convertResult" readonly class="form-control" placeholder="转换结果">
+                 <!-- <div class="input-group-append">
+                    <span class="input-group-text" id="unitTo"></span>
+                  </div>
+                  -->
+                </div>
+              </div>
+              
+            </div>
+
+            <div class="col-md-6 border shadow-sm p-3 mb-5 bg-light align-middle">
+              <div class="form-group mb-3 font-weight-bold text-secondary border-bottom" style="font-size: 16px;"><i class="fas fa-check-circle"></i> 结果</div>
+              <div class="card-title display-4 font-weight-bold text-primary" id="resultDesc" style="text-align:center;margin: 30px;"><span class="font-weigh">生成结果...</span></div>
+              <div class="card-title display-4 font-weight-bold" style="text-align:center;"><span class="badge badge-warning warning-color"  id="coinrate"></span></div>
+              
+            </div>
+
+
+
+          </div>
+        
+      </div>
+    </div>
+  </div>
+
+<div class="col-md-12 mt-2">
+  
+<div class="row runoob-item" data-text="汇率工具" id="runoob-goto-124">
+  <div class="col-md-12">
+    <div class="runoob-item-name">
+        <div class="d-inline">  
+            <i class="fa fa-list"></i>
+        </div>
+        <div class="d-inline">
+        汇率工具        </div>
+    </div>
+  </div>
+  <div class="col-md-12 nav-moredata">
+ 
+    <ul id="runoob_link_cate_124" style="">
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/USD/USD/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/us-ae739313.svg">  美元汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/EUR/EUR/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/eu-aeddd90c.svg">  欧元汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/HKD/HKD/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/hk-60b8503b.svg">  港币汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/JPY/JPY/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/jp-879f407a.svg">  日元汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/GBP/GBP/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/gb-1862ce13.svg">  英镑汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/AUD/AUD/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/au-0fc1adad.svg">  澳大利亚元        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/CAD/CAD/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/ca-488c6195.svg">  加拿大元汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/THB/THB/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/th-af1978ce.svg">  泰国铢汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/SGD/SGD/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/sg-556cfcef.svg">  新加坡元汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/CHF/CHF/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/ch-108a21a8.svg">  瑞士法郎汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/DKK/DKK/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/dk-439dd785.svg">  丹麦克朗汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/MOP/MOP/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/mo-97a7c7aa.svg">  澳门元汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/MYR/MYR/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/my-db2bb7ab.svg">  林吉特汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/NOK/NOK/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/no-71c67f01.svg">  挪威克朗汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/NZD/NZD/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/nz-53b36528.svg">  新西兰元汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/PHP/PHP/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/ph-7ce0c7ed.svg">  菲律宾比索        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/RUB/RUB/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/ru-3ca2a94f.svg">  卢布汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/SEK/SEK/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/se-eca00fbb.svg">  瑞典克朗汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/TWD/TWD/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/cn-a100d4b8.svg">  新台币汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/BRL/BRL/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/br-95e57cab.svg">  巴西霍亚尔        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/KRW/KRW/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/kr-6b651323.svg">  韩国元汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/ZAR/ZAR/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/za-e749f63e.svg">  南非兰特汇率换算        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/CNY/USD/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/cn-a100d4b8.svg">  人民币兑美元        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/USD/CNY/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/us-ae739313.svg">  美元兑人民币        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/CNY/JPY/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/cn-a100d4b8.svg">  人民币兑日元        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/JPY/CNY/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/jp-879f407a.svg">  日元兑人民币        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/CNY/EUR/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/cn-a100d4b8.svg">  人民币兑欧元        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/EUR/CNY/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/eu-aeddd90c.svg">  欧元兑人民币        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/CNY/GBP/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/cn-a100d4b8.svg">  人民币兑英镑        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/GBP/CNY/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/gb-1862ce13.svg">  英镑兑人民币        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/USD/JPY/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/us-ae739313.svg">  美元兑日元        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/JPY/USD/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/jp-879f407a.svg">  日元兑美元        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/USD/EUR/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/us-ae739313.svg">  美元兑欧元        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/EUR/USD/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/eu-aeddd90c.svg">  欧元兑美元        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/USD/GBP/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/us-ae739313.svg">  美元兑英镑        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/GBP/USD/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/gb-1862ce13.svg">  英镑兑美元        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/JPY/GBP/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/jp-879f407a.svg">  日元兑英镑        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/GBP/JPY/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/gb-1862ce13.svg">  英镑兑日元        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/JPY/EUR/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/jp-879f407a.svg">  日元兑欧元        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/EUR/JPY/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/eu-aeddd90c.svg">  欧元兑日元        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/EUR/GBP/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/eu-aeddd90c.svg">  欧元兑英镑        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/GBP/EUR/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/gb-1862ce13.svg">  英镑兑欧元        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/CNY/ZWL/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/cn-a100d4b8.svg">  人民币兑津巴布韦币        </a>
+        <p class="desc"> </p>
+      </li>
+            <li class="lia" >
+          <a  style="padding: 7px 0 0 0;" data-toggle="tooltip" data-placement="bottom" rel="nofollow" title="" href="https://www.jyshare.com/currencyconverter/ZWL/CNY/" target="_blank" class="runoob-custom-link"> 
+          <img width="24" height="24" src="assets/vendor/zw-a2b70dc7.svg">  津巴布韦币兑人民币        </a>
+        <p class="desc"> </p>
+      </li>
+       
+    </ul>
+  
+    </div>
+  </div>
+  </div>
+</div>
+<script src="assets/vendor/chart.umd.min-53101bf3.js"></script>
+<link rel="stylesheet" href="assets/vendor/select2.min-e31069cd.css">
+<link rel="stylesheet" href="assets/vendor/select2-bootstrap4.min-c6f353ff.css">
+<script src="assets/vendor/select2.full.min-4afa2aec.js"></script>
+<script src="assets/vendor/zh-CN-8cd10880.js"></script>
+<script>
+  
+$(function() {
+    $('#selectfromtime1').change(function() { 
+        _theVal = parseFloat($("#userInput").val()) ;
+        selectedVal1=  $("#selectfromtime1").children("option:selected").val();
+        selectedValText1=  $("#selectfromtime1").children("option:selected").text().split(" ")[0];
+       
+        selectedVal2= $("#selectfromtime2").children("option:selected").val();
+        selectedValText2=  $("#selectfromtime2").children("option:selected").text().split(" ")[0];
+    
+       //console.log(fromFuncName, toFuncName);
+    //<span class="badge badge-secondary ">自定义网址</span>
+        var resultStr = _theVal.toString() + selectedValText1.toString() + ' = ' +  ((_theVal * selectedVal2)/selectedVal1).toFixed(2) + selectedValText2.toString();
+      //  console.log(x);
+        $("#convertResult").val(resultStr);
+        $("#coinrate").html("汇率：" + (selectedVal2/selectedVal1).toFixed(4));
+        
+        $("#unit1").html(selectedValText1);
+        $("#unitFrom").html(selectedValText1);
+        $("#unit2").html(selectedValText2);
+        //$("#unitTo").html(selectedValText2);
+      $("#resultDesc span").html(resultStr);
+    });
+    $('#selectfromtime2').change(function() { 
+      $('#selectfromtime1').change();
+    });
+    $("#userInput").keyup(function() {
+        $('#selectfromtime1').change();
+    })
+    $('#selectfromtime1').change();
+   // $('.selectpicker').selectpicker();
+    // title
+        $(".js-select-matcher-start").select2({
+      language: "zh-CN",
+      theme: 'bootstrap4',
+      templateResult: formatState,
+      templateSelection: formatState,
+      placeholder: '请选择币种'
+    });
+});
+function convertTool() {
+  $('#selectfromtime1').change();
+}
+function exchangeTool() {
+ 
+  $("#selectfromtime2").val(selectedVal1);
+  $("#selectfromtime1").val(selectedVal2).change();
+  $(".js-select-matcher-start").change();
+
+}
+function resetAll() {
+    $('#userInput').each(function(index, value) { $(this).val("")})
+    $("#convertResult").val("");
+    $("#resultDesc span").html("...");
+}
+function formatState (state) {
+  if (!state.id) {
+    return state.text;
+  }
+
+  var baseUrl = "assets/flags/4x3";
+  var $state = $(
+    '<span><img width="24px" class="img-flag" /> <span></span></span>'
+  );
+
+  // Use .text() instead of HTML string concatenation to avoid script injection issues
+  _country_flag = state.text.split(" ")[1];
+  //console.log(_country_flag);
+  $state.find("span").text(state.text);
+  $state.find("img").attr("src", baseUrl + "/" + _country_flag.substr(0,2).toLowerCase() + ".svg");
+
+  return $state;
+}
+</script>
+
+</main>
+</body>
+</html>

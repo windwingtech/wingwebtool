@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线图片转文字工具 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+	
+ <style>
+    .image-preview {
+      width: 100%;
+      max-height: 800px;
+      object-fit: contain;
+      position: relative;
+    }
+    .bounding-box {
+      position: absolute;
+      border: 2px solid red;
+      pointer-events: none;
+    }
+    #image-container {
+      position: relative;
+    }
+    #drop-area {
+      border: 2px dashed #ccc;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      background-color: #f9f9f9;
+    }
+    #drop-area.dragover {
+      background-color: #e9e9e9;
+      border-color: #007bff;
+    }
+  </style>
+<div class="row">
+
+	<div class="col-md-12">
+		
+				<div class="card">
+			<div class="card-header">
+			<div class="media">
+			<div class="media-body">
+			<h4 class="media-heading d-inline"><i class="fas fa-images"></i> 在线图片转文字工具</h4>
+	
+			</div>
+			</div>
+			</div>
+			<div class="card-body">
+			<div class="form-row">
+          
+            	<div class="col-md-6 border shadow-sm p-3 mb-2 bg-white ">
+					<div class="form-group mb-2 font-weight-bold text-secondary border-bottom" style="font-size: 16px;"><i class="fas fa-file-upload"></i> 上传图片</div>
+					  <!-- 语言选择 -->
+					  <div class="form-group">
+						<label for="languageSelect">选择识别语言：</label>
+						<select id="languageSelect" class="form-control">
+						<option value="chi_sim" selected>简体中文</option>
+							<option value="eng" >英语</option>
+							
+							<option value="chi_tra">繁体中文</option>
+							<option value="jpn">日语</option>
+							<option value="kor">韩语</option>
+							<option value="deu">德语</option>
+							<option value="fra">法语</option>
+							<option value="spa">西班牙语</option>
+							<option value="eng+chi_sim" >英语 + 简体中文</option>
+							<!-- 可根据需要继续添加更多语言 -->
+						</select>
+						</div> 	
+						  <!-- 拖动上传区域 -->
+						  <div id="drop-area" class="mt-3">
+							<p>拖动图片到此区域或点击上传</p>
+							<input type="file" id="imageInput" style="display: none;" accept="image/*">
+							<button id="select-file-btn" class="btn btn-primary">选择图片文件</button>
+							</div>
+
+							<!-- 识别按钮 -->
+							<button id="recognize-btn" class="btn btn-success mt-3" style="display: none;">再次识别</button>
+
+							<!-- 进度条 -->
+							<div class="progress mt-3" id="progress-container" style="display: none;">
+							<div class="progress-bar" id="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+							</div>
+
+							<!-- 图片预览及红框显示 -->
+							<div class="mt-3" id="image-container" style="display: none;">
+							<h5>图片预览：</h5>
+							<img id="imagePreview" class="image-preview img-thumbnail" alt="预览">
+							</div>
+				</div>
+			
+				<div class="col-md-6 border shadow-sm p-3 mb-2 bg-white align-middle">
+				<pre id="resultText" class="p-3 bg-light" ></pre>
+					
+					</div>
+					
+				</div>
+				
+			</div>
+			</div>
+		
+
+	</div>
+	<div class="col-md-12 mt-2">
+	
+	<div id="about" class="card">
+		<div class="card-header"><h3>概述</h3></div>
+		<div class="card-body">
+		在线图片转文字工具可以快速准确地将您的图片转换成可编辑文本。我们的在线OCR服务支持多语言，批量处理，以及高精度识别，是研究、工作和学习的理想选择。立即体验我们的免费图片转文字工具，让文档数字化变得简单快捷。		</div>
+	</div>
+	</div>
+</div>
+<!-- Tesseract.js -->
+<script src="assets/vendor/tesseract.min-a7e4c3c5.js"></script>
+<script>
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+    const resultText = document.getElementById('resultText');
+    const imageContainer = document.getElementById('image-container');
+    const dropArea = document.getElementById('drop-area');
+    const selectFileBtn = document.getElementById('select-file-btn');
+    const recognizeBtn = document.getElementById('recognize-btn');
+    const progressBar = document.getElementById('progress-bar');
+    const progressContainer = document.getElementById('progress-container');
+    const languageSelect = document.getElementById('languageSelect');
+    let currentFile = null; // 记录当前的上传文件
+
+    // 设置默认图片
+    const defaultImage = '/wp-content/uploads/2024/10/chi_sim.png'; // 设置默认图片路径
+    window.onload = function() {
+      imagePreview.src = defaultImage;
+      imageContainer.style.display = 'block';
+      recognizeBtn.style.display = 'none';
+      recognizeText(defaultImage); // 加载页面时自动识别默认图片
+    };
+
+    // 拖动上传相关事件
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      dropArea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropArea.addEventListener(eventName, () => dropArea.classList.add('dragover'), false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropArea.addEventListener(eventName, () => dropArea.classList.remove('dragover'), false);
+    });
+
+    dropArea.addEventListener('drop', handleDrop, false);
+    selectFileBtn.addEventListener('click', () => imageInput.click());
+    imageInput.addEventListener('change', handleFiles);
+    recognizeBtn.addEventListener('click', () => recognizeText(currentFile)); // 点击识别按钮再次识别
+
+    // 阻止默认事件
+    function preventDefaults(e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    // 处理拖动文件
+    function handleDrop(e) {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+      handleFiles({ target: { files } });
+    }
+
+    // 处理文件上传或拖动后的文件
+    function handleFiles(event) {
+      const file = event.target.files[0];
+      if (file) {
+        currentFile = file; // 记录当前上传的文件
+
+        // 显示图片预览
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          imagePreview.src = e.target.result;
+          imageContainer.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+
+        // 清除之前的红框
+        clearBoundingBoxes();
+
+        // 显示识别按钮
+        recognizeBtn.style.display = 'block';
+
+        // 显示进度条并重置
+        progressContainer.style.display = 'block';
+        progressBar.style.width = '0%';
+        progressBar.innerText = '0%';
+
+        // 识别图片中的文字
+        recognizeText(file);
+      }
+    }
+
+    // 识别图片文字
+    function recognizeText(file) {
+      const selectedLanguage = languageSelect.value;
+
+      // 清除之前的结果
+      resultText.innerText = '';
+
+      // 使用 Tesseract 识别图片
+      Tesseract.recognize(
+        file,
+        selectedLanguage, // 传递用户选择的语言
+        {
+          logger: m => updateProgress(m) // 使用 logger 更新进度
+        }
+      ).then(({ data }) => {
+        // 显示识别结果文字
+        resultText.innerText = data.text;
+
+        // 隐藏进度条
+        progressContainer.style.display = 'none';
+
+        // 在图片上标注红框
+        data.words.forEach(word => {
+          const { bbox } = word;
+          drawBoundingBox(bbox);
+        });
+      });
+    }
+
+    // 更新进度条
+    function updateProgress(message) {
+      if (message.status === 'recognizing text') {
+        const progress = Math.floor(message.progress * 100);
+        progressBar.style.width = `${progress}%`;
+        progressBar.innerText = `${progress}%`;
+        progressBar.setAttribute('aria-valuenow', progress);
+      }
+    }
+
+    // 绘制红框
+    function drawBoundingBox(bbox) {
+      const imgWidth = imagePreview.naturalWidth;
+      const imgHeight = imagePreview.naturalHeight;
+      const previewWidth = imagePreview.width;
+      const previewHeight = imagePreview.height;
+
+      // 计算缩放比例
+      const scaleX = previewWidth / imgWidth;
+      const scaleY = previewHeight / imgHeight;
+
+      const box = document.createElement('div');
+      box.className = 'bounding-box';
+      box.style.left = `${bbox.x0 * scaleX}px`;
+      box.style.top = `${bbox.y0 * scaleY}px`;
+      box.style.width = `${(bbox.x1 - bbox.x0) * scaleX}px`;
+      box.style.height = `${(bbox.y1 - bbox.y0) * scaleY}px`;
+      imageContainer.appendChild(box);
+    }
+
+    // 清除之前的红框
+    function clearBoundingBoxes() {
+      const boxes = document.querySelectorAll('.bounding-box');
+      boxes.forEach(box => box.remove());
+    }
+  </script>
+
+
+
+</main>
+</body>
+</html>

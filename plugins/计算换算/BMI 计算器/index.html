@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMI 计算器 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+	
+
+<style>
+  .bmi-range {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    position: relative;
+  }
+  .bmi-segment {
+    flex: 1;
+    height: 20px;
+  }
+  .underweight { background-color: #ffc107; }
+  .normal { background-color: #28a745; }
+  .overweight { background-color: #fd7e14; }
+  .obesity { background-color: #dc3545; }
+  .arrow {
+    position: absolute;
+    top: -30px;
+    left: 0;
+    font-size: 24px;
+    transform: translateX(-50%);
+    transition: left 0.5s ease-in-out;
+  }
+  .bmi-scale {
+    background: linear-gradient(90deg, #4ade80 0%, #f59e0b 50%, #ef4444 100%);
+    height: 8px;
+    border-radius: 4px;
+    position: relative;
+  }
+  .bmi-indicator {
+    position: absolute;
+    top: -6px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid #3b82f6;
+    transform: translateX(-50%);
+    transition: left 0.5s ease;
+  }
+  .result-card {
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+  }
+  .result-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.15);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #3b82f6;
+    cursor: pointer;
+    box-shadow: 0 0 2px 0 rgba(0,0,0,0.5);
+  }
+  .btn-gradient {
+    background: linear-gradient(to right, #3b82f6, #2563eb);
+    color: white;
+    border: none;
+  }
+  .btn-gradient:hover {
+    background: linear-gradient(to right, #2563eb, #1d4ed8);
+    color: white;
+    transform: scale(1.02);
+  }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+                    <div id="compiler" class="card-header">
+                <strong style="font-size: 18px"><i class="fas fa-weight"></i> BMI 计算器</strong> 
+            </div>
+            <div class="card-body">
+                <div class="form-group"> 
+                    <div class="row">
+                        <div class="col-md-12">
+
+<!-- 开始 -->
+<div class="form-row">
+    <div class="col-md-6 bg-light border shadow-sm p-3 mb-5 ">
+        <div class="form-group mb-3 font-weight-bold text-secondary border-bottom">
+            <i class="fas fa-user-cog"></i> 设置
+        </div>
+        <div class="w-100">
+          
+            
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden p-4 mb-4">
+                <div class="mb-4">
+                    <!-- 身高 -->
+                    <div class="form-group">
+                        <label class="d-block text-dark  font-weight-bold mb-2" for="height">
+                            <i class="fas fa-ruler-vertical mr-2 text-primary"></i>身高 (cm)
+                        </label>
+                        <input type="range" id="height" min="1" max="290" value="170" class="w-100">
+                        <div class="input-group mb-3">
+                          <div class="input-group-prepend">
+                            <span class="input-group-text" >身高 (cm)</span>
+                          </div>
+                          <input type="number" id="heightInput" min="1" max="290" value="170"  class="form-control" placeholder="身高">
+                        </div>
+                      
+                    </div>
+                    
+                    <!-- 体重 -->
+                    <div class="form-group">
+                        <label class="d-block text-dark  font-weight-bold mb-2" for="weight">
+                            <i class="fas fa-weight mr-2 text-primary"></i>体重 (kg)
+                        </label>
+                        <input type="range" id="weight" min="10" max="290" value="70" class="w-100">
+
+                        <div class="input-group mb-3">
+                          <div class="input-group-prepend">
+                            <span class="input-group-text" >体重 (kg)</span>
+                          </div>
+                          <input type="number" id="weightInput"   class="form-control" placeholder="体重"  min="10" max="290" value="70"  >
+                        </div>
+                      
+                    </div>
+                </div>
+                
+                <button id="calculateBtn" class="w-100 btn btn-gradient btn-lg font-weight-bold py-2 px-4 rounded-lg shadow transition">
+                    <i class="fas fa-calculator mr-2"></i> 计算 BMI
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 bg-light col-md-6 border shadow-sm p-3 mb-5 align-middle">
+        <div class="form-group mb-3 font-weight-bold text-secondary border-bottom" style="font-size: 16px;">
+            <i class="far fa-eye"></i> 计算结果
+        </div>
+        <div id="resultContainer" class="d-none bg-white">
+            <div class="result-card  rounded-lg shadow-lg overflow-hidden p-4 mb-4">
+                <h2 class="h5 font-weight-bold text-dark mb-3 d-flex align-items-center">
+                    <i class="fas fa-chart-line text-primary mr-2"></i> 您的 BMI 结果
+                </h2>
+                
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="text-center">
+                        <div class="h3 font-weight-bold text-primary" id="bmiValue">--</div>
+                        <div class="text-muted small">BMI</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="h5 font-weight-bold" id="bmiCategory">--</div>
+                        <div class="text-muted small">分类</div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between text-muted small mb-1">
+                        <span>偏轻</span>
+                        <span>正常</span>
+                        <span>超重</span>
+                        <span>肥胖</span>
+                    </div>
+                    <div class="bmi-scale relative">
+                        <div class="bmi-indicator" id="bmiIndicator"></div>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small mt-1">
+                        <span>&lt;18.5</span>
+                        <span>18.5-24.9</span>
+                        <span>25-29.9</span>
+                        <span>30+</span>
+                    </div>
+                </div>
+                
+                <div class="bg-light rounded-lg p-3">
+                    <h3 class="font-weight-bold text-primary mb-2 d-flex align-items-center">
+                        <i class="fas fa-info-circle text-primary mr-2"></i> 健康信息
+                    </h3>
+                    <p class="text-muted small" id="healthInfo">
+                        BMI 是基于身高和体重的身体脂肪测量指标。计算您的 BMI 以了解您的健康状况。
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center text-muted small mt-4">
+            <p>注意：BMI 是一种筛查工具，但不能诊断身体脂肪或健康状况。</p>
+            <p class="mt-1">请咨询医疗保健提供者进行评估。</p>
+        </div>
+    </div>
+</div>
+<!-- 结束 -->
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12 mt-2">
+        <div id="about" class="card">
+            <div class="card-header"><h3>概述</h3></div> 
+            <div class="card-body">
+                <p>BMI（Body Mass Index，身体质量指数）是一种衡量体重与身高之间关系的指标，用于评估一个人的体重是否处于健康范围。</p>
+<p>
+根据世界卫生组织（WHO）的标准，BMI 的分类如下：</p>
+
+	<ul>
+<li><p><strong>低于 18.5：体重过轻</strong></p></li>
+	<li><p><strong>
+18.5 至 24.9：正常体重</strong></p></li>
+	<li><p><strong>
+25 至 29.9：超重</strong></p></li>
+	<li><p><strong>
+30 及以上：肥胖</strong></p></li></ul>
+<p><img decoding="async" class="img-fluid" src="assets/vendor/148300530_116603413721376_1480967099243962380_n-2.png-588dd312.webp"></p>
+<p>BMI 计算公式如下：</p>
+<p><img decoding="async" class="img-fluid" src="assets/vendor/bmi-1-73f23b48.jpg"></p>
+​
+ 
+<p>
+例如，如果一个人的体重是 70 千克，身高是 1.75 米，那么他的 BMI 计算如下：</p>
+
+<p><img decoding="async" class="img-fluid" src="assets/vendor/bmi-2-425fabfe.jpg"></p>
+
+
+<p><img decoding="async" class="img-fluid" src="assets/vendor/bmi-chart-40699e97.png"></p>
+<p>需要注意的是，BMI 并不是衡量体重健康的完美指标，因为它不考虑体脂肪比例、肌肉量、骨骼密度等因素。对于某些特定人群（如运动员、老年人等），BMI 可能并不适用。在评估健康状况时，最好结合其他健康指标和医生的建议。</p>            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const heightSlider = document.getElementById('height');
+    const weightSlider = document.getElementById('weight');
+    const heightInput = document.getElementById('heightInput');
+    const weightInput = document.getElementById('weightInput');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const resultContainer = document.getElementById('resultContainer');
+    const bmiValue = document.getElementById('bmiValue');
+    const bmiCategory = document.getElementById('bmiCategory');
+    const bmiIndicator = document.getElementById('bmiIndicator');
+    const healthInfo = document.getElementById('healthInfo');
+
+    // 滑块与输入框联动 - 身高
+    heightSlider.addEventListener('input', function() {
+        heightInput.value = this.value;
+    });
+    heightInput.addEventListener('input', function() {
+        if (this.value >= 1 && this.value <= 290) {
+            heightSlider.value = this.value;
+        }
+    });
+
+    // 滑块与输入框联动 - 体重
+    weightSlider.addEventListener('input', function() {
+        weightInput.value = this.value;
+    });
+    weightInput.addEventListener('input', function() {
+        if (this.value >= 1 && this.value <= 290) {
+            weightSlider.value = this.value;
+        }
+    });
+
+    // 计算 BMI
+    calculateBtn.addEventListener('click', calculateBMI);
+
+    function calculateBMI() {
+        const height = parseFloat(heightSlider.value) / 100; // 转换为米
+        const weight = parseFloat(weightSlider.value);
+
+        if (height <= 0 || weight <= 0) {
+            alert('请输入有效的身高和体重值');
+            return;
+        }
+
+        const bmi = (weight / (height * height)).toFixed(1);
+
+        // 显示结果
+        resultContainer.classList.remove('d-none');
+        bmiValue.textContent = bmi;
+
+        // 确定 BMI 分类
+        let category, color, info;
+        if (bmi < 18.5) {
+            category = '偏轻';
+            color = 'text-warning';
+            info = '您可能需要增重。建议咨询营养师获取饮食建议。';
+        } else if (bmi >= 18.5 && bmi < 25) {
+            category = '正常';
+            color = 'text-success';
+            info = '很好！您的体重正常。保持健康的生活方式。';
+        } else if (bmi >= 25 && bmi < 30) {
+            category = '超重';
+            color = 'text-warning';
+            info = '建议减重以改善健康。增加运动量并减少热量摄入。';
+        } else {
+            category = '肥胖';
+            color = 'text-danger';
+            info = '建议减重。请咨询医疗保健提供者制定减重计划。';
+        }
+
+        bmiCategory.textContent = category;
+        bmiCategory.className = `h5 font-weight-bold ${color}`;
+        healthInfo.textContent = info;
+
+        // 调整指示器位置
+        const position = ((Math.min(Math.max(bmi, 10), 40) - 10) / 30) * 100;
+       bmiIndicator.style.left = `${position}%`;
+
+        // 滚动到结果
+        //resultContainer.scrollIntoView({ behavior: 'smooth' });
+    }
+    calculateBMI(); // 初始计算
+});
+</script>
+
+
+</main>
+</body>
+</html>

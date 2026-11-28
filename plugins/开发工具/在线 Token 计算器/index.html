@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线 Token 计算器 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+
+<div class="row">
+    <div class="col-md-12">
+
+        
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="fas fa-coins mr-1"></i> 在线 Token 计算器</h4>
+            </div>
+            <div class="card-body">
+
+                <div class="row">
+
+                    <!-- 左侧：输入区 -->
+                    <div class="col-md-6 border-right">
+
+                        <div class="form-group">
+                            <label for="tokenInput">
+                                <i class="fas fa-keyboard text-primary mr-1"></i>输入文本
+                            </label>
+                            <textarea class="form-control" id="tokenInput" rows="8"
+                                placeholder="在此输入或粘贴文本，实时计算 Token 数量…"></textarea>
+                            <small class="form-text text-muted mt-1">
+                                <span id="charHint">0 字符</span>
+                            </small>
+                        </div>
+
+                        <div class="d-flex flex-wrap" style="gap:6px;">
+                            <button type="button" class="btn btn-primary" onclick="doCalculate()">
+                                <i class="fas fa-bolt mr-1"></i>立即计算
+                            </button>
+                            <button type="button" class="btn btn-warning" onclick="doClear()">
+                                <i class="fas fa-trash-alt mr-1"></i>清空
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <!-- 右侧：结果区 -->
+                    <div class="col-md-6 mt-3 mt-md-0">
+
+                        <!-- 统计数值 -->
+                        <div class="row text-center mb-3">
+                            <div class="col-6 mb-3">
+                                <div class="border rounded p-3 h-100">
+                                    <div class="text-muted small mb-1">
+                                        <i class="fas fa-hashtag mr-1"></i>Token 数（估算）
+                                    </div>
+                                    <div class="font-weight-bold text-primary" id="statTokens"
+                                         style="font-size:1.8rem;line-height:1.2;">0</div>
+                                    <div class="text-muted" style="font-size:.75rem;">tokens</div>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="border rounded p-3 h-100">
+                                    <div class="text-muted small mb-1">
+                                        <i class="fas fa-font mr-1"></i>字符数
+                                    </div>
+                                    <div class="font-weight-bold text-success" id="statChars"
+                                         style="font-size:1.8rem;line-height:1.2;">0</div>
+                                    <div class="text-muted" style="font-size:.75rem;">characters</div>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="border rounded p-3 h-100">
+                                    <div class="text-muted small mb-1">
+                                        <i class="fas fa-align-left mr-1"></i>单词数
+                                    </div>
+                                    <div class="font-weight-bold text-info" id="statWords"
+                                         style="font-size:1.8rem;line-height:1.2;">0</div>
+                                    <div class="text-muted" style="font-size:.75rem;">words</div>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="border rounded p-3 h-100">
+                                    <div class="text-muted small mb-1">
+                                        <i class="fas fa-list-ol mr-1"></i>行数
+                                    </div>
+                                    <div class="font-weight-bold text-warning" id="statLines"
+                                         style="font-size:1.8rem;line-height:1.2;">0</div>
+                                    <div class="text-muted" style="font-size:.75rem;">lines</div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <!-- /右侧 -->
+
+                </div>
+                <!-- /row -->
+
+                <!-- 说明区 -->
+                <hr>
+                <div class="row">
+                    <div class="col-md-12">
+                        <h6 class="text-muted mb-2">
+                            <i class="fas fa-info-circle mr-1 text-primary"></i>什么是 Token？
+                        </h6>
+                        <p class="text-muted  mb-2">
+                            Token 是大语言模型处理文本的最小单元，介于字符与单词之间。英文常见单词通常为 1 个 Token；中文每个汉字约占 1.5–2 个 Token；数字、标点均单独计算。
+                        </p>
+                        <div class="alert alert-light border small mb-2 font-monospace" style="font-family:monospace;">
+                            <strong>估算公式：</strong><br>
+                            T = C<sub>中文</sub> × 1.5 &nbsp;+&nbsp; C<sub>英文</sub> ÷ 4 &nbsp;+&nbsp; C<sub>数字</sub> ÷ 2 &nbsp;+&nbsp; C<sub>标点</sub> × 0.5
+                        </div>
+                        <p class="text-muted  mb-3">
+                            <i class="fas fa-exclamation-circle mr-1 text-warning"></i>以上为近似估算，精确值因模型词表不同而有差异，仅供参考。
+                        </p>
+
+                        <!-- 上下文进度条 -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <small class="text-muted">
+                                    <i class="fas fa-memory mr-1"></i>GPT-4o 上下文窗口占用
+                                </small>
+                                <small class="text-muted" id="ctxPct">0%</small>
+                            </div>
+                            <div class="progress" style="height:6px;">
+                                <div class="progress-bar bg-primary" id="ctxBar"
+                                     role="progressbar" style="width:0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- 模型费用估算 -->
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered mb-0" style="font-size:.82rem;">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>模型</th>
+                                        <th>Token 数</th>
+                                        <th>单价 /1M</th>
+                                        <th>预估费用</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="modelTable"></tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div><!-- /card-body -->
+        </div><!-- /card -->
+
+    </div>
+</div>
+
+<script>
+(function () {
+
+    var MODELS = [
+        { name: 'GPT-4o',             price: 2.50  },
+        { name: 'GPT-4o mini',        price: 0.15  },
+        { name: 'Claude 3.5 Sonnet',  price: 3.00  },
+        { name: 'Claude 3 Haiku',     price: 0.25  },
+    ];
+
+    function estimateTokens(text) {
+        if (!text) return 0;
+        var cjk   = (text.match(/[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/g) || []).length;
+        var en    = (text.match(/[a-zA-Z]/g) || []).length;
+        var num   = (text.match(/[0-9]/g) || []).length;
+        var punct = (text.match(/[^\w\s\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/g) || []).length;
+        return Math.max(text.length > 0 ? 1 : 0, Math.round(cjk * 1.5 + en / 4 + num / 2 + punct * 0.5));
+    }
+
+    function countWords(text) {
+        if (!text.trim()) return 0;
+        return (text.match(/\b[a-zA-Z0-9]+\b/g) || []).length
+             + (text.match(/[\u4e00-\u9fff]/g) || []).length;
+    }
+
+    function renderTable(tokens) {
+        var html = MODELS.map(function (m) {
+            var cost = ((tokens / 1000000) * m.price).toFixed(6);
+            return '<tr>'
+                + '<td>' + m.name + '</td>'
+                + '<td>' + tokens.toLocaleString() + '</td>'
+                + '<td class="text-success">$' + m.price.toFixed(2) + '</td>'
+                + '<td class="text-primary">$' + cost + '</td>'
+                + '</tr>';
+        }).join('');
+        document.getElementById('modelTable').innerHTML = html;
+    }
+
+    function update() {
+        var text   = document.getElementById('tokenInput').value;
+        var tokens = estimateTokens(text);
+        var chars  = text.length;
+        var words  = countWords(text);
+        var lines  = text === '' ? 0 : text.split('\n').length;
+
+        document.getElementById('statTokens').textContent = tokens.toLocaleString();
+        document.getElementById('statChars').textContent  = chars.toLocaleString();
+        document.getElementById('statWords').textContent  = words.toLocaleString();
+        document.getElementById('statLines').textContent  = lines.toLocaleString();
+        document.getElementById('charHint').textContent   = chars.toLocaleString() + ' 字符';
+
+        var pct = Math.min(100, (tokens / 128000) * 100);
+        document.getElementById('ctxPct').textContent  = pct.toFixed(2) + '%';
+        document.getElementById('ctxBar').style.width  = pct + '%';
+
+        renderTable(tokens);
+    }
+
+    window.doCalculate = update;
+
+    window.doClear = function () {
+        document.getElementById('tokenInput').value = '';
+        update();
+    };
+
+    document.getElementById('tokenInput').addEventListener('input', update);
+
+    // 初始化表格
+    renderTable(0);
+
+})();
+</script>
+
+
+</main>
+</body>
+</html>

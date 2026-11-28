@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crontab 在线生成器 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+    
+<style>
+.custom-input {
+    font-size: 2.25rem; /* 适当增大字体 */
+    border-radius: 10px; /* 圆角边框 */
+    padding: 15px; /* 内边距 */
+    text-align: center; /* 使内容居中显示 */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* 添加阴影效果 */
+    transition: box-shadow 0.3s ease-in-out;
+    font-weight: bold; /* 加粗 */
+}
+.custom-input:focus {
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2); /* 聚焦时增强阴影效果 */
+    outline: none; /* 移除默认的聚焦边框 */
+}
+.active-highlight {
+  
+}
+</style>
+
+<div class="row">
+
+    <div class="col-md-12">
+        <div class="card">
+                    <div id="compiler" class="card-header">
+            <form class="form-inline" role="form">
+            <div class="col-md-8"> 
+              <button type="button" class="btn btn-outline-primary mb-2" id="parseButton"><i class="fa fa-paper-plane"></i> 在线解析</button>
+              <div class="btn-group  mb-2">
+                    </ul>
+                    <button class="btn btn-outline-dark dropdown-toggle btn-lg" type="button" id="menu2" data-toggle="dropdown"> <i class="fa fa-file-alt" aria-hidden="true"></i>  常用实例
+                    <span class="caret"></span></button>
+                    <ul class="dropdown-menu cron-list" role="menu" aria-labelledby="menu2" style="z-index:1111;padding: 12px;min-width:350px;">
+              
+                    <li  class="dropdown-item"><code><strong>* * * * *</strong></code> - 每分钟执行一次</li>
+                    <li  class="dropdown-item"><code><strong>0 * * * *</strong></code> - 每小时执行一次</li>
+                    <li  class="dropdown-item"><code><strong>3,15 * * * *</strong></code> - 每小时的第3和第15分钟执行任务</li>
+                    <li  class="dropdown-item"><code><strong>0 0 * * *</strong></code> - 每天午夜执行一次</li>
+                    <li  class="dropdown-item"><code><strong>3,15 8-11 * * *</strong></code> - 每天的8点到11点的第3和第15分钟执行任务</li>
+                    <li  class="dropdown-item"><code><strong>3,15 8-11 */2 * *</strong></code> - 每两天的8点到11点的第3和第15分钟执行任务</li>
+                    <li  class="dropdown-item"><code><strong>0 0 * * 0</strong></code> - 每周日午夜执行一次</li>
+                    <li class="dropdown-item"><code><strong>0 0 1 * *</strong></code> - 每月第一天午夜执行一次</li>
+                    <li class="dropdown-item"><code><strong>0 0 1 1 *</strong></code> - 每年1月1日午夜执行一次</li>
+                    <li class="dropdown-item"><code><strong>*/5 * * * *</strong></code> - 每5分钟执行一次</li>
+                    <li class="dropdown-item"><code><strong>0 8-18 * * 1-5</strong></code> - 周一到周五的8到18点每小时执行一次</li>
+                    <li class="dropdown-item"><code><strong>0 0 1 1-6 *</strong></code> - 每月的1号午夜执行，从1月到6月</li>
+                    <li class="dropdown-item"><code><strong>0 22 * * 1-5</strong></code> - 每周一到周五的晚上10点执行</li>
+                    <li class="dropdown-divider"></li>
+                        <li class="dropdown-item"><a role="menuitem" target="_blank" tabindex="-1" href="https://www.runoob.com/linux/linux-comm-crontab.html"><i class="fa fa-external-link-alt"></i> Linux crontab 命令 </a></li>
+                    </ul>
+                </div>
+            
+              
+              </div> 
+            <div class="col-md-4">
+            <label class="float-right"><strong style="font-size: 16px"><i class="fa fa-cogs"></i> Crontab 在线生成器</strong></label>
+            </div> 
+            </form>
+            </div>
+            <div class="card-body">
+           
+              <div class="form-group">
+                <div class="row">
+                  <div class="col-md-12 ">
+                  <div class="mb-3 font-weight-bold text-secondary border-bottom" style="font-size: 16px;"><i class="fas fa-user-cog"></i> 输入 Cron 表达式</div>
+                    <h1 class="text-center text-warning font-weight-bold" id="result">每隔 5 分钟</h1>
+                    <div class="form-group ">
+                        <input type="text" class="form-control custom-input" id="cronInput" value="*/5 * * * *" placeholder="* * * * *">
+                    </div>
+                    <div class="mt-3 mx-5">
+                        <div id="error" class="alert alert-danger d-none"></div>
+                    </div>
+
+                    <div class="btn-group btn-group-toggle mt-3 d-flex justify-content-center text-center mx-5" data-toggle="buttons">
+                        <label class="btn btn-outline-info active" id="minuteBtn">
+                            <input type="radio" name="options" autocomplete="off" checked> 分钟 (0-59)
+                        </label>
+                        <label class="btn btn-outline-info" id="hourBtn">
+                            <input type="radio" name="options" autocomplete="off"> 小时 (0-23)
+                        </label>
+                        <label class="btn btn-outline-info" id="dayOfMonthBtn">
+                            <input type="radio" name="options" autocomplete="off"> 日期 (1-31)
+                        </label> 
+                        <label class="btn btn-outline-info" id="monthBtn">
+                            <input type="radio" name="options" autocomplete="off"> 月份 (1-12)
+                        </label>
+                        <label class="btn btn-outline-info" id="dayOfWeekBtn">
+                            <input type="radio" name="options" autocomplete="off"> 星期 (0-6，0 表示周日)
+                        </label>
+                    </div>
+                    <div class="mt-3 mx-5">
+                        <div id="ruleContent">
+                        <table  class="table"><thead><tr><th>取值范围</th><th>说明</th></tr></thead><tbody><tr><td>0-59</td><td>表示在当前小时的第几分钟执行任务</td></tr><tr><td>*</td><td>每分钟都执行</td></tr><tr><td>*/N</td><td>每 N 分钟执行一次（例如，*/5 表示每 5 分钟执行一次）</td></tr><tr><td>M1,M2,...</td><td>指定多个分钟执行（例如，5,10,25 表示在第 5、10 和 25 分钟执行）</td></tr><tr><td>M1-M2</td><td>指定一个范围内的分钟（例如，10-20 表示从第 10 到第 20 分钟执行）</td></tr></tbody></table>
+                        </div>
+                    </div>
+
+                  
+                  </div>
+                
+                </div>
+              </div>
+          
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12 mt-2">
+    <div id="about" class="card">
+      <div class="card-header">
+        <h3>概述</h3>
+      </div>
+      <div class="card-body">
+        <p>Cron 是 Linux 和类 Unix 系统中的一个定时任务调度程序，用于在特定的时间或周期性地执行命令或脚本。</p><p>Cron 的任务称为 "cron jobs"，这些任务由一个名为 crontab（Cron Table）的文件管理。crontab 文件中包含了任务调度的规则和要执行的命令。</p>
+<h3>
+Crontab 文件的格式</h3><p>
+一个标准的 crontab 文件由以下几部分组成：</p><ol>
+<li><strong>分钟</strong>（0 - 59）</li>
+<li><strong>小时</strong>（0 - 23）</li>
+<li><strong>日期</strong>（1 - 31）</li>
+<li><strong>月份</strong>（1 - 12）</li>
+<li><strong>星期几</strong>（0 - 7，其中0和7都代表星期日）</li>
+</ol><p>后面跟着要执行的命令或脚本路径。</p>
+
+crontab 文件中每一行都代表一个定时任务，格式如下：</p>
+
+<pre>* * * * * command_to_execute
+- - - - -
+| | | | |
+| | | | +---- 一周中的第几天 (0 - 7) (0 或 7 都代表周日)
+| | | +------ 月份 (1 - 12)
+| | +-------- 一个月中的第几天 (1 - 31)
+| +---------- 小时 (0 - 23)
++------------ 分钟 (0 - 59)</pre>
+<p>
+在这五个字段之后就是要执行的命令或脚本。每个字段的含义如下：</p>
+
+<ul><li><strong>分钟（Minute）：</strong> 0 到 59 之间的整数，表示在这小时内的第几分钟执行任务。</li><li><strong>小时（Hour）：</strong> 0 到 23 之间的整数，表示一天中的第几小时执行任务。</li><li><strong>日期（Day of the Month）：</strong> 1 到 31 之间的整数，表示一个月中的哪一天执行任务。</li><li><strong>月份（Month）：</strong> 1 到 12 之间的整数，表示哪个月执行任务。</li><li><strong>星期（Day of the Week）：</strong> 0 到 7 之间的整数，其中 0 和 7 都表示星期日。</li></ul><h3>
+特殊符号</h3>
+
+<ul>
+<li><code class="">*</code>：表示任何可能的值。</li>
+<li><code class="">-</code>：表示一个范围。</li>
+<li><code class="">,</code>：表示一个列表。</li>
+<li><code class="">/</code>：用于递增的开始时间（如 <code class="inlineCode___uUrJ9">0-5/15 * * * *</code> 表示从0分钟开始，每15分钟执行一次）。</li>
+<li><code class="">L</code>：表示列表中的最后一个数字（仅用于日期和星期几）。</li>
+<li><code class="">W</code>：表示有效工作日（仅用于日期）。</li>
+<li><code class="">#</code>：表示星期几的一个数字的第几个实例（仅用于星期几）。</li>
+</ul>
+<p>
+Cron 支持一些特殊符号来简化时间设置：</p>
+<ul><li><code>0 0 * * *</code>：每天午夜（00:00）执行任务。</li><li><code>*/15 * * * *</code>：每 15 分钟执行一次任务。</li><li><code>0 8-18 * * 1-5</code>：周一到周五，每天 8:00 到 18:00 间的整点执行任务。</li><li><code>0 0 1 * *</code>：每月的第一天的午夜执行任务。</li></ul>
+<h3>
+Crontab 文件的管理</h3><p>
+使用以下命令可以管理 crontab 文件：</p>
+<p>
+编辑用户的 crontab 文件：</p>
+<pre>
+crontab -e</pre><p>
+这会打开当前用户的 crontab 文件进行编辑。</p>
+<p>
+列出用户的 crontab 文件内容：</p>
+<pre>
+crontab -l</pre><p>
+显示当前用户的所有定时任务。</p>
+<p>
+删除用户的 crontab 文件：</p>
+<pre>
+crontab -r</pre><p>
+删除当前用户的所有定时任务。</p><p>
+
+使用特定文件加载 crontab：</p>
+<pre>
+crontab filename</pre><p>
+从指定的文件加载 crontab 配置。</p>
+<h3>
+Cron 特殊时间字符串</h3><p>
+除了标准的时间字段外，Cron 还支持一些特殊的字符串来简化任务定义：</p><ul><li><strong>@reboot</strong>：系统重启时执行。</li><li><strong>@yearly 或 @annually</strong>：每年执行一次，相当于 <code>0 0 1 1 *</code>。</li><li><strong>@monthly</strong>：每月执行一次，相当于 <code>0 0 1 * *</code>。</li><li><strong>@weekly</strong>：每周执行一次，相当于 <code>0 0 * * 0</code>。</li><li><strong>@daily 或 @midnight</strong>：每天执行一次，相当于 <code>0 0 * * *</code>。</li><li><strong>@hourly</strong>：每小时执行一次，相当于 <code>0 * * * *</code>。</li></ul>      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cron-related libraries -->
+<script src="assets/vendor/cronstrue.min-e704abda.js"></script>
+<script src="assets/vendor/cronstrue-i18n.min-757440c1.js"></script>
+
+<script>
+// Cron validation logic
+"use strict";
+var safeParseInt = function (value) {
+    if (/^\d+$/.test(value)) {
+    return Number(value);
+    } else {
+    return NaN;
+    }
+};
+var isWildcard = function (value) {
+    return value === '*';
+};
+var isQuestionMark = function (value) {
+    return value === '?';
+};
+var isInRange = function (value, start, stop) {
+    return value >= start && value <= stop;
+};
+var isValidRange = function (value, start, stop) {
+    var sides = value.split('-');
+    switch (sides.length) {
+    case 1:
+        return isWildcard(value) || isInRange(safeParseInt(value), start, stop);
+    case 2:
+        var _a = sides.map(function (side) { return safeParseInt(side); }), small = _a[0], big = _a[1];
+        return small <= big && isInRange(small, start, stop) && isInRange(big, start, stop);
+    default:
+        return false;
+    }
+};
+var isValidStep = function (value) {
+    return value === undefined || (value.search(/[^\d]/) === -1 && safeParseInt(value) > 0);
+};
+var validateForRange = function (value, start, stop) {
+    if (value.search(/[^\d-,\/*]/) !== -1) {
+    return false;
+    }
+    var list = value.split(',');
+    return list.every(function (condition) {
+    var splits = condition.split('/');
+    if (condition.trim().endsWith('/')) {
+        return false;
+    }
+    if (splits.length > 2) {
+        return false;
+    }
+    var left = splits[0], right = splits[1];
+    return isValidRange(left, start, stop) && isValidStep(right);
+    });
+};
+var hasValidSeconds = function (seconds) {
+    return validateForRange(seconds, 0, 59);
+};
+var hasValidMinutes = function (minutes) {
+    return validateForRange(minutes, 0, 59);
+};
+var hasValidHours = function (hours) {
+    return validateForRange(hours, 0, 23);
+};
+var hasValidDays = function (days, allowBlankDay) {
+    return (allowBlankDay && isQuestionMark(days)) || validateForRange(days, 1, 31);
+};
+var monthAlias = {
+    jan: '1', feb: '2', mar: '3', apr: '4', may: '5', jun: '6', 
+    jul: '7', aug: '8', sep: '9', oct: '10', nov: '11', dec: '12'
+};
+var hasValidMonths = function (months, alias) {
+    if (months.search(/\/[a-zA-Z]/) !== -1) {
+    return false;
+    }
+    if (alias) {
+    var remappedMonths = months.toLowerCase().replace(/[a-z]{3}/g, function (match) {
+        return monthAlias[match] === undefined ? match : monthAlias[match];
+    });
+    return validateForRange(remappedMonths, 1, 12);
+    }
+    return validateForRange(months, 1, 12);
+};
+var weekdaysAlias = {
+    sun: '0', mon: '1', tue: '2', wed: '3', thu: '4', fri: '5', sat: '6'
+};
+var hasValidWeekdays = function (weekdays, alias, allowBlankDay, allowSevenAsSunday) {
+    if (allowBlankDay && isQuestionMark(weekdays)) {
+    return true;
+    } else if (!allowBlankDay && isQuestionMark(weekdays)) {
+    return false;
+    }
+    if (weekdays.search(/\/[a-zA-Z]/) !== -1) {
+    return false;
+    }
+    if (alias) {
+    var remappedWeekdays = weekdays.toLowerCase().replace(/[a-z]{3}/g, function (match) {
+        return weekdaysAlias[match] === undefined ? match : weekdaysAlias[match];
+    });
+    return validateForRange(remappedWeekdays, 0, allowSevenAsSunday ? 7 : 6);
+    }
+    return validateForRange(weekdays, 0, allowSevenAsSunday ? 7 : 6);
+};
+var hasCompatibleDayFormat = function (days, weekdays, allowBlankDay) {
+    return !(allowBlankDay && isQuestionMark(days) && isQuestionMark(weekdays));
+};
+var split = function (cron) {
+    return cron.trim().split(/\s+/);
+};
+var defaultOptions = {
+    alias: false, seconds: false, allowBlankDay: false, allowSevenAsSunday: false
+};
+var isValidCron = function (cron, options) {
+    options = Object.assign({}, defaultOptions, options);
+    var splits = split(cron);
+    if (splits.length > (options.seconds ? 6 : 5) || splits.length < 5) {
+    return false;
+    }
+    var checks = [];
+    if (splits.length === 6) {
+    var seconds = splits.shift();
+    if (seconds) {
+        checks.push(hasValidSeconds(seconds));
+    }
+    }
+    var minutes = splits[0], hours = splits[1], days = splits[2], months = splits[3], weekdays = splits[4];
+    checks.push(hasValidMinutes(minutes));
+    checks.push(hasValidHours(hours));
+    checks.push(hasValidDays(days, options.allowBlankDay));
+    checks.push(hasValidMonths(months, options.alias));
+    checks.push(hasValidWeekdays(weekdays, options.alias, options.allowBlankDay, options.allowSevenAsSunday));
+    checks.push(hasCompatibleDayFormat(days, weekdays, options.allowBlankDay));
+    return checks.every(Boolean);
+};
+
+// Button click event for validation
+/*
+document.getElementById('validate-button').addEventListener('click', () => {
+    const cronExpr = document.getElementById('cron-input').value;
+    const isValid = isValidCron(cronExpr, { seconds: true });
+    document.getElementById('result').innerText = 
+    isValid ? 'Valid Cron expression!' : 'Invalid Cron expression, please check!';
+});
+*/
+</script>
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+    const cronInput = document.getElementById('cronInput');
+    const parseButton = document.getElementById('parseButton');
+    const resultDiv = document.getElementById('result');
+    const errorDiv = document.getElementById('error');
+   
+    const ruleContent = document.getElementById('ruleContent');
+
+
+    parseButton.addEventListener('click', () => {
+        const cronExpression = cronInput.value.trim();
+        let isValid = true;
+      
+
+
+        try {
+            // Validate the cron expression using cronValidator from the imported library
+            if (!isValidCron(cronExpression, { seconds: true })) {
+                throw new Error('Cron 表达式错误!!!');
+            }
+
+            // Convert cron expression to human-readable format using cronstrue
+            const description = cronstrue.toString(cronExpression, { locale: "zh_CN" });
+
+            // Display the results
+            resultDiv.textContent = `${description}`;
+            resultDiv.classList.remove('d-none');
+            errorDiv.classList.add('d-none');
+        } catch (err) {
+            // Display error message if the cron expression is invalid
+            errorDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> 错误的 Cron 表达式: ${err.message}`;
+            errorDiv.classList.remove('d-none');
+            resultDiv.classList.add('d-none');
+        }
+    });
+
+    // 定义各个规则内容
+    const rules = {
+        minute: "<table  class=\"table\"><thead><tr><th>取值范围</th><th>说明</th></tr></thead><tbody><tr><td>0-59</td><td>表示在当前小时的第几分钟执行任务</td></tr><tr><td>*</td><td>每分钟都执行</td></tr><tr><td>*/N</td><td>每 N 分钟执行一次（例如，*/5 表示每 5 分钟执行一次）</td></tr><tr><td>M1,M2,...</td><td>指定多个分钟执行（例如，5,10,25 表示在第 5、10 和 25 分钟执行）</td></tr><tr><td>M1-M2</td><td>指定一个范围内的分钟（例如，10-20 表示从第 10 到第 20 分钟执行）</td></tr></tbody></table>",
+        hour: "<table class=\"table\"><thead><tr><th>取值范围</th><th>说明</th></tr></thead><tbody><tr><td>0-23</td><td>表示在一天中的第几个小时执行任务</td></tr><tr><td>*</td><td>每小时都执行</td></tr><tr><td>*/N</td><td>每 N 小时执行一次（例如，*/2 表示每 2 小时执行一次）</td></tr><tr><td>H1,H2,...</td><td>指定多个小时执行（例如，2,6,18 表示在第 2、6 和 18 小时执行）</td></tr><tr><td>H1-H2</td><td>指定一个范围内的小时（例如，9-17 表示从第 9 到第 17 小时执行）</td></tr></tbody></table>",
+        dayOfMonth: "<table class=\"table\"><thead><tr><th>取值范围</th><th>说明</th></tr></thead><tbody><tr><td>1-31</td><td>表示在一个月中的第几天执行任务</td></tr><tr><td>*</td><td>每天都执行</td></tr><tr><td>*/N</td><td>每 N 天执行一次（例如，*/3 表示每 3 天执行一次）</td></tr><tr><td>D1,D2,...</td><td>指定多个日期执行（例如，1,15,28 表示在 1 日、15 日和 28 日执行）</td></tr><tr><td>D1-D2</td><td>指定一个范围内的日期（例如，10-20 表示从 10 日到 20 日执行）</td></tr></tbody></table>",
+        month: "<table class=\"table\"><thead><tr><th>取值范围</th><th>说明</th></tr></thead><tbody><tr><td>1-12</td><td>表示在一年中的第几个月执行任务</td></tr><tr><td>*</td><td>每个月都执行</td></tr><tr><td>*/N</td><td>每 N 个月执行一次（例如，*/2 表示每隔 2 个月执行一次）</td></tr><tr><td>M1,M2,...</td><td>指定多个月份执行（例如，1,6,12 表示在 1 月、6 月和 12 月执行）</td></tr><tr><td>M1-M2</td><td>指定一个范围内的月份（例如，3-5 表示从 3 月到 5 月执行）</td></tr></tbody></table>",
+        dayOfWeek: "<table class=\"table\"><thead><tr><th>取值范围</th><th>说明</th></tr></thead><tbody><tr><td>0-7</td><td>表示一周中的第几天（0 和 7 都表示周日）</td></tr><tr><td>*</td><td>每天都执行</td></tr><tr><td>*/N</td><td>每 N 天执行一次（例如，*/2 表示每隔 2 天执行一次）</td></tr><tr><td>W1,W2,...</td><td>指定多个星期几执行（例如，1,3,5 表示周一、周三和周五执行）</td></tr><tr><td>W1-W2</td><td>指定一个范围内的星期几（例如，1-5 表示周一到周五执行）</td></tr></tbody></table>"
+    };
+    const buttons = {
+        minute: document.getElementById('minuteBtn'),
+        hour: document.getElementById('hourBtn'),
+        dayOfMonth: document.getElementById('dayOfMonthBtn'),
+        month: document.getElementById('monthBtn'),
+        dayOfWeek: document.getElementById('dayOfWeekBtn')
+    };
+    const cronList = document.querySelectorAll('.cron-list li');
+
+    // 更新输入框的值
+    function updateCronInput(value) {
+        cronInput.value = value[0];
+        cronInput.dispatchEvent(new Event('input')); // 触发 input 事件以更新高亮和规则
+        resultDiv.textContent = `${value[1]}`;
+    }
+
+    // 处理常用 cron 表达式的点击事件，只遍历前面的项，排除最后两个
+    cronList.forEach((item, index) => {
+        if (index < cronList.length - 2) {
+            item.addEventListener('click', () => {
+                const cronExpression = item.textContent.split(' - '); // 只取表达式部分
+                updateCronInput(cronExpression);
+            });
+        }
+    });
+    // 更新按钮图标状态
+    function updateButtonIcons(selectedKey) {
+        Object.keys(buttons).forEach(key => {
+            const btn = buttons[key];
+            const icon = btn.querySelector('i');
+
+            // 如果按钮中已有图标，移除它
+            if (icon) {
+                icon.remove();
+            }
+
+            // 如果当前按钮是选中状态，添加图标
+            if (key === selectedKey) {
+               btn.innerHTML = ' <i class="fas fa-check-circle"></i>' + btn.innerHTML;
+            }
+        });
+    }
+    // 显示指定规则内容，并高亮对应的按钮
+    function updateRuleContent(index) {
+        const keys = ['minute', 'hour', 'dayOfMonth', 'month', 'dayOfWeek'];
+        const key = keys[index];
+        ruleContent.innerHTML = rules[key];
+
+        // 更新按钮的图标
+        updateButtonIcons(key);
+        
+        // 移除其他按钮的高亮
+        Object.values(buttons).forEach(btn => btn.classList.remove('active'));
+        // 高亮当前按钮
+        buttons[key].classList.add('active');
+    }
+
+   // 选中 input 中的指定部分并设置背景颜色
+   function highlightInputPart(index) {
+        const parts = cronInput.value.split(' ');
+
+        // 确保有 5 个部分
+        while (parts.length < 5) {
+            parts.push('*'); // 如果不足 5 个部分，用 "*" 填充
+        }
+
+        // 计算选中的部分在字符串中的位置
+        let start = 0;
+        for (let i = 0; i < index; i++) {
+            start += parts[i].length + 1; // 加1是为了算上空格
+        }
+        const end = start + parts[index].length;
+
+        // 选中对应的部分
+        cronInput.setSelectionRange(start, end);
+
+        // 设置背景颜色
+        cronInput.style.background = '';
+        const highlightedPart = `${parts[index]}`;
+        cronInput.value = cronInput.value.replace(parts[index], highlightedPart);
+    }
+
+    // 根据光标位置确定当前部分的索引
+    function getCurrentPartIndex() {
+        const cursorPosition = cronInput.selectionStart;
+        const parts = cronInput.value.split(' ');
+
+        let currentPos = 0;
+        for (let i = 0; i < parts.length; i++) {
+            currentPos += parts[i].length;
+            if (cursorPosition <= currentPos + i) {
+                return i;
+            }
+        }
+        return parts.length - 1; // 如果超过最后一个部分，返回最后一个部分的索引
+    }
+
+    // 联动输入框变化
+    cronInput.addEventListener('input', () => {
+        let index = getCurrentPartIndex();
+        if(index>4) index = 4;
+        updateRuleContent(index);
+       // highlightInputPart(index);
+    });
+
+    // 联动光标位置变化
+    cronInput.addEventListener('click', () => {
+        let index = getCurrentPartIndex();
+       
+        if(index>4) index = 4;
+        updateRuleContent(index);
+       // highlightInputPart(index);
+    });
+
+    // 设置按钮点击事件，选中对应的输入部分
+    buttons.minute.addEventListener('click', () => {
+        updateRuleContent(0);
+      //  highlightInputPart(0);
+    });
+    buttons.hour.addEventListener('click', () => {
+        updateRuleContent(1);
+       // highlightInputPart(1);
+    });
+    buttons.dayOfMonth.addEventListener('click', () => {
+        updateRuleContent(2);
+      //  highlightInputPart(2);
+    });
+    buttons.month.addEventListener('click', () => {
+        updateRuleContent(3);
+       // highlightInputPart(3);
+    });
+    buttons.dayOfWeek.addEventListener('click', () => {
+        updateRuleContent(4);
+       // highlightInputPart(4);
+    });
+
+    // 初始化默认高亮
+    updateRuleContent(0);
+    highlightInputPart(0);
+
+    // 监听 cronInput 的输入变化
+    cronInput.addEventListener('keyup', () => {
+        // 当输入框的值改变时，触发 parseButton 的点击事件
+        parseButton.click();
+    });
+
+    // 监听 cronInput 中按下回车键时的操作
+    cronInput.addEventListener('keypress', (event) => {
+        if (event.key === 'Enter') {
+            parseButton.click();
+        }
+    });
+});
+
+
+
+</script>
+
+
+
+</main>
+</body>
+</html>

@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>性格测试 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* MBTI 测试 */
+#pane-1-personality {
+  /* Brand Colors */
+  --mb-blue:   #4361ee;
+  --mb-purple: #7b2ff7;
+  --mb-teal:   #2ec4b6;
+  --mb-orange: #ff9f1c;
+  --mb-red:    #e63946;
+  --mb-dark:   #1d3557;
+
+  /* Semantic Colors */
+  --color-primary:   var(--mb-blue);
+  --color-secondary: var(--mb-purple);
+  --color-accent:    var(--mb-teal);
+  --color-warning:   var(--mb-orange);
+  --color-danger:    var(--mb-red);
+  --color-dark:      var(--mb-dark);
+  --color-text:      #343a40;
+  --color-text-muted:#6c757d;
+  --color-border:    #e9ecef;
+  --color-surface:   #fff;
+
+  /* Background Tints */
+  --bg-subtle:      #f8fafc;
+  --bg-elevated:    #fff;
+  --bg-track:       #eef2ff;
+  --bg-hover:       #f1f5f9;
+
+  /* Spacing (4px base) */
+  --space-xs:  4px;
+  --space-sm:  8px;
+  --space-md:  12px;
+  --space-lg:  16px;
+  --space-xl:  24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+  --space-4xl: 60px;
+
+  /* Border Radius */
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  12px;
+  --radius-xl:  14px;
+  --radius-2xl: 16px;
+  --radius-pill: 980px;
+
+  /* Shadows */
+  --shadow-sm:  0 2px 12px rgba(0,0,0,.06);
+  --shadow-md:  0 4px 20px rgba(0,0,0,.07);
+  --shadow-lg:  0 4px 20px rgba(0,0,0,.2);
+  --shadow-xl:  0 8px 28px rgba(0,0,0,.25);
+
+  /* Typography */
+  --font-size-xs:  11px;
+  --font-size-sm:  12px;
+  --font-size-base: 13px;
+  --font-size-md:  14px;
+  --font-size-lg:  1rem;
+  --font-size-xl:  1.1rem;
+  --font-size-2xl: 1.65rem;
+  --font-size-3xl: 2.4rem;
+
+  /* Animation */
+  --ease: cubic-bezier(.25,.46,.45,.94);
+  --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+:where(#pane-1-personality) .sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
+:where(#pane-1-personality) .sr-only-focusable:focus,
+:where(#pane-1-personality) .sr-only-focusable:active { position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:normal; }
+:where(#pane-1-personality) .mbti-wrap { max-width:780px; margin:0 auto; padding:var(--space-xl) var(--space-lg) var(--space-4xl); }
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes scaleIn { from{opacity:0;transform:scale(.93)}        to{opacity:1;transform:scale(1)}      }
+:where(#pane-1-personality) .fade-up { animation:fadeUp  .35s var(--ease) both; }
+:where(#pane-1-personality) .scale-in { animation:scaleIn .4s  var(--ease) both; }
+:where(#pane-1-personality) .intro-hero {
+  background: linear-gradient(135deg, var(--mb-blue) 0%, var(--mb-purple) 100%);
+  border-radius:var(--radius-2xl); padding:var(--space-3xl) var(--space-3xl) var(--space-xl); color:#fff; text-align:center;
+  position:relative; overflow:hidden;
+}
+:where(#pane-1-personality) .intro-hero::after {
+  content:''; position:absolute; width:300px; height:300px; border-radius:50%;
+  background:rgba(255,255,255,.06); right:-60px; top:-60px; pointer-events:none;
+}
+:where(#pane-1-personality) .intro-hero h1 { font-size:2.4rem; font-weight:800; letter-spacing:-1px; margin-bottom:12px; }
+:where(#pane-1-personality) .intro-hero p { font-size:1.05rem; opacity:.88; max-width:480px; margin:0 auto 28px; }
+:where(#pane-1-personality) .intro-tags { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-bottom:32px; }
+:where(#pane-1-personality) .intro-tag {
+  background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25);
+  border-radius:980px; padding:6px 14px; font-size:13px;
+  display:flex; align-items:center; gap:6px;
+}
+:where(#pane-1-personality) .btn-start {
+  background:#fff; color:var(--mb-blue); border:none; border-radius:980px;
+  padding:14px 40px; font-size:1rem; font-weight:700; cursor:pointer;
+  transition:all .2s; box-shadow:0 4px 20px rgba(0,0,0,.2);
+  display:inline-flex; align-items:center; gap:8px;
+}
+:where(#pane-1-personality) .btn-start:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(0,0,0,.25); }
+:where(#pane-1-personality) .btn-start:focus { outline:2px solid var(--mb-blue); outline-offset:2px; }
+:where(#pane-1-personality) .btn-start:active { transform:translateY(0); }
+:where(#pane-1-personality) .dim-cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:28px; }
+:where(#pane-1-personality) .dim-card {
+  background:#fff; border-radius:var(--radius-lg); padding:var(--space-lg);
+  display:flex; align-items:flex-start; gap:12px;
+  box-shadow:var(--shadow-sm); transition:transform .2s;
+  text-align:left;
+}
+:where(#pane-1-personality) .dim-card:hover { transform:translateY(-2px); }
+:where(#pane-1-personality) .dim-card:active { transform:translateY(0); }
+:where(#pane-1-personality) .dim-icon { width:40px; height:40px; border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+:where(#pane-1-personality) .dim-card h6 { font-size:13px; font-weight:700; margin-bottom:3px; color:var(--mb-dark); }
+:where(#pane-1-personality) .dim-card p { font-size:var(--font-size-sm); color:var(--color-text-muted); margin:0; line-height:1.45; }
+:where(#pane-1-personality) .q-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+:where(#pane-1-personality) .q-counter { font-size:var(--font-size-base); font-weight:600; color:var(--color-text-muted); }
+:where(#pane-1-personality) .q-progress { flex:1; height:6px; background:var(--bg-track); border-radius:3px; margin:0 var(--space-lg); }
+:where(#pane-1-personality) .q-progress-fill { height:100%; border-radius:3px; background:var(--mb-blue); transform-origin:left; transition:transform .4s var(--ease); transform:scaleX(0); }
+:where(#pane-1-personality) .q-badge { font-size:11px; font-weight:700; padding:3px 10px; border-radius:980px; letter-spacing:.3px; }
+:where(#pane-1-personality) .q-card {
+  background:#fff; border:1px solid var(--color-border); border-radius:var(--radius-xl);
+  padding:32px; box-shadow:0 4px 20px rgba(0,0,0,.07); margin:16px 0 20px;
+  transition:opacity .25s, transform .25s;
+}
+:where(#pane-1-personality) .q-text { font-size:1.1rem; font-weight:500; color:var(--mb-dark); line-height:1.65; text-align:center; margin-bottom:28px; }
+:where(#pane-1-personality) .likert { padding:0 4px; }
+:where(#pane-1-personality) .likert-row { display:flex; justify-content:space-between; gap:8px; margin-bottom:10px; }
+:where(#pane-1-personality) .lbtn {
+  flex:1; height:48px; border-radius:var(--radius-md); border:2px solid var(--color-border); background:var(--color-surface);
+  cursor:pointer; transition:all .16s; display:flex; align-items:center; justify-content:center;
+  position:relative;
+}
+:where(#pane-1-personality) .lbtn::after { content:''; width:14px; height:14px; border-radius:50%; border:2px solid #ced4da; background:#fff; transition:all .16s; }
+:where(#pane-1-personality) .lbtn:hover { border-color:#adb5bd; transform:translateY(-1px); }
+:where(#pane-1-personality) .lbtn:focus { outline:2px solid var(--mb-blue); outline-offset:2px; }
+:where(#pane-1-personality) .lbtn:focus:not(:focus-visible) { outline:none; }
+:where(#pane-1-personality) .lbtn:hover::after { border-color:var(--mb-blue); background:rgba(67,97,238,.1); }
+:where(#pane-1-personality) .lbtn.on { border-color:var(--lc, var(--mb-blue)); background:rgba(67,97,238,.05); }
+:where(#pane-1-personality) .lbtn.on::after { border-color:var(--lc, var(--mb-blue)); background:var(--lc, var(--mb-blue)); }
+:where(#pane-1-personality) .lbtn:nth-child(1) {--lc:#6c757d}
+:where(#pane-1-personality) .lbtn:nth-child(2) {--lc:#adb5bd}
+:where(#pane-1-personality) .lbtn:nth-child(3) {--lc:#ffc107; flex:1.2; height:54px;}
+:where(#pane-1-personality) .lbtn:nth-child(4) {--lc:var(--mb-teal)}
+:where(#pane-1-personality) .lbtn:nth-child(5) {--lc:var(--mb-blue)}
+:where(#pane-1-personality) .likert-lbl { display:flex; justify-content:space-between; font-size:var(--font-size-xs); color:var(--color-text-muted); padding:0 var(--space-xs); }
+:where(#pane-1-personality) .test-nav { display:flex; justify-content:space-between; gap:12px; }
+:where(#pane-1-personality) .btn-nav {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:10px 20px; border-radius:8px; font-size:14px; font-weight:600;
+  cursor:pointer; border:1px solid #dee2e6; background:#fff; color:#495057; transition:all .15s;
+}
+:where(#pane-1-personality) .btn-nav:hover { border-color:var(--mb-blue); color:var(--mb-blue); }
+:where(#pane-1-personality) .btn-nav:focus { outline:2px solid var(--mb-blue); outline-offset:2px; }
+:where(#pane-1-personality) .btn-nav:active { transform:scale(.98); }
+:where(#pane-1-personality) .btn-nav:disabled { opacity:.4; cursor:not-allowed; pointer-events:none; }
+:where(#pane-1-personality) .btn-nav-p { background:var(--mb-blue); color:#fff; border-color:var(--mb-blue); }
+:where(#pane-1-personality) .btn-nav-p:hover { background:#3451d1; color:#fff; }
+:where(#pane-1-personality) .res-hero {
+  border-radius:var(--radius-2xl); padding:var(--space-3xl) var(--space-2xl); text-align:center; color:#fff;
+  position:relative; overflow:hidden; margin-bottom:20px;
+}
+:where(#pane-1-personality) .res-hero::before {
+  content:''; position:absolute; width:280px; height:280px; border-radius:50%;
+  background:rgba(255,255,255,.08); right:-60px; top:-60px;
+}
+:where(#pane-1-personality) .res-letters { font-size:3.6rem; font-weight:900; letter-spacing:8px; line-height:1; margin-bottom:8px; }
+:where(#pane-1-personality) .res-sub { font-size:1rem; opacity:.75; margin-bottom:4px; }
+:where(#pane-1-personality) .res-name { font-size:1.65rem; font-weight:700; margin-bottom:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+:where(#pane-1-personality) .res-tagline { font-size:14px; opacity:.88; max-width:420px; margin:0 auto; line-height:1.65; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+:where(#pane-1-personality) .trait-card { background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:20px var(--space-xl); margin-bottom:var(--space-lg); }
+:where(#pane-1-personality) .trait-row { margin-bottom:14px; }
+:where(#pane-1-personality) .trait-row:last-child { margin-bottom:0; }
+:where(#pane-1-personality) .trait-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+:where(#pane-1-personality) .trait-lbl { font-size:12.5px; font-weight:700; display:flex; align-items:center; gap:5px; }
+:where(#pane-1-personality) .trait-pct { font-size:var(--font-size-xs); color:var(--color-text-muted); font-family:monospace; }
+:where(#pane-1-personality) .trait-track { height:10px; border-radius:5px; background:var(--bg-subtle); overflow:hidden; }
+:where(#pane-1-personality) .trait-fill { height:100%; border-radius:5px; transition:transform 1.1s var(--ease); width:100%; transform:scaleX(0); transform-origin:left; }
+:where(#pane-1-personality) .res-tabs .nav-link { font-size:13.5px; font-weight:600; color:var(--color-text-muted); border-radius:var(--radius-sm) var(--radius-sm) 0 0; padding:10px var(--space-lg); background:var(--bg-subtle); border-color:transparent; }
+:where(#pane-1-personality) .res-tabs .nav-link.active { color:var(--color-primary); background:var(--color-surface); border-color:var(--color-border); border-bottom-color:var(--color-surface); }
+:where(#pane-1-personality) .res-tabs .nav-link:hover:not(.active) { background:var(--bg-hover); color:var(--color-text); }
+:where(#pane-1-personality) .res-panel { background:var(--color-surface); border:1px solid var(--color-border); border-radius:0 var(--radius-lg) var(--radius-lg) var(--radius-lg); padding:20px var(--space-xl); margin-bottom:var(--space-lg); }
+:where(#pane-1-personality) .tag-list { display:flex; flex-wrap:wrap; gap:8px; }
+:where(#pane-1-personality) .tag { padding:5px 12px; border-radius:6px; font-size:13px; font-weight:500; }
+:where(#pane-1-personality) .tag-s { background:rgba(46,196,182,.12); color:#1a8a80; border:1px solid rgba(46,196,182,.25); }
+:where(#pane-1-personality) .tag-w { background:rgba(255,159,28,.1);  color:#a05e00; border:1px solid rgba(255,159,28,.25); }
+:where(#pane-1-personality) .tag-c { background:rgba(67,97,238,.1);   color:#2a3eb1; border:1px solid rgba(67,97,238,.25); }
+:where(#pane-1-personality) .famous-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:10px; }
+:where(#pane-1-personality) .famous-item { text-align:center; padding:14px 8px; background:var(--bg-subtle); border-radius:var(--radius-md); border:1px solid var(--color-border); }
+:where(#pane-1-personality) .famous-item i { font-size:22px; margin-bottom:6px; color:var(--mb-blue); display:block; }
+:where(#pane-1-personality) .famous-item div { font-size:var(--font-size-xs); font-weight:600; color:var(--color-text); }
+:where(#pane-1-personality) .compat-wrap { display:flex; flex-wrap:wrap; gap:8px; }
+:where(#pane-1-personality) .compat-type {
+  padding:5px 12px; border-radius:6px; font-size:13px; font-weight:700; font-family:monospace;
+  background:rgba(67,97,238,.08); color:var(--mb-blue); border:1px solid rgba(67,97,238,.2);
+}
+:where(#pane-1-personality) .res-actions { display:flex; gap:10px; flex-wrap:wrap; }
+:where(#pane-1-personality) .btn-res {
+  flex:1; min-width:120px; padding:12px 20px; border-radius:8px;
+  font-size:14px; font-weight:600; cursor:pointer; border:none; transition:all .15s;
+  display:flex; align-items:center; justify-content:center; gap:7px;
+}
+:where(#pane-1-personality) .btn-res-retake { background:var(--bg-subtle); color:var(--color-text); border:1px solid var(--color-border); }
+:where(#pane-1-personality) .btn-res-retake:hover { background:var(--bg-hover); }
+:where(#pane-1-personality) .btn-res-retake:focus { outline:2px solid var(--mb-blue); outline-offset:2px; }
+:where(#pane-1-personality) .btn-res-retake:active { transform:scale(.98); }
+:where(#pane-1-personality) .btn-res-share { background:var(--mb-blue); color:#fff; }
+:where(#pane-1-personality) .btn-res-share:hover { background:#3451d1; }
+:where(#pane-1-personality) .btn-res-share:focus { outline:2px solid var(--mb-blue); outline-offset:2px; }
+:where(#pane-1-personality) .btn-res-share:active { transform:scale(.98); }
+:where(#pane-1-personality) .btn-res-print { background:var(--bg-subtle); color:var(--color-text); border:1px solid var(--color-border); }
+:where(#pane-1-personality) .btn-res-print:hover { background:var(--bg-hover); }
+:where(#pane-1-personality) .btn-res-print:focus { outline:2px solid var(--mb-blue); outline-offset:2px; }
+:where(#pane-1-personality) .btn-res-print:active { transform:scale(.98); }
+:where(#pane-1-personality) .prev-result-bar {
+  background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-md);
+  padding:14px 18px; display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:var(--space-lg); margin-top:var(--space-lg);
+}
+@media (max-width:576px) {
+:where(#pane-1-personality) .intro-hero { padding:var(--space-2xl) var(--space-lg); }
+:where(#pane-1-personality) .intro-hero h1 { font-size:1.85rem; }
+:where(#pane-1-personality) .dim-cards { grid-template-columns:1fr; }
+:where(#pane-1-personality) .q-card { padding:var(--space-xl) var(--space-md); }
+:where(#pane-1-personality) .res-hero { padding:28px var(--space-lg); }
+:where(#pane-1-personality) .res-letters { font-size:2.8rem; letter-spacing:4px; }
+:where(#pane-1-personality) .res-tabs .nav-link { padding:9px var(--space-md); font-size:12.5px; }
+}
+@media print {
+:where(#pane-1-personality) #screen-intro,
+:where(#pane-1-personality) #screen-test { display:none !important; }
+:where(#pane-1-personality) .res-actions,
+:where(#pane-1-personality) .res-tabs { display:none !important; }
+:where(#pane-1-personality) .res-panel { display:block !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+:where(#pane-1-personality) *,
+:where(#pane-1-personality) *::before,
+:where(#pane-1-personality) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* SBTI 测试 */
+:where(#pane-2-personality) .sbti-container {
+  font-family: 'Google Sans', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: #1e1e1e;
+  max-width: 100%;
+}
+:where(#pane-2-personality) .sbti-card-body { padding: 1.5rem !important; background: #f8fafd; }
+:where(#pane-2-personality) .sbti-screen { display: none; opacity: 0; transition: opacity 0.25s ease; }
+:where(#pane-2-personality) .sbti-screen--active { display: block; opacity: 1; }
+:where(#pane-2-personality) .sbti-intro-content {
+  text-align: center; padding: 2.5rem 1rem;
+  background: #ffffff; border-radius: 2px;
+  box-shadow: 0 8px 20px rgba(0,0,0,.02), 0 2px 6px rgba(0,0,0,.03);
+}
+:where(#pane-2-personality) .sbti-intro-icon { font-size: 64px; margin-bottom: 16px; }
+:where(#pane-2-personality) .sbti-intro-title { font-size: 2.5rem; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 12px; color: #0b1e1a; }
+:where(#pane-2-personality) .sbti-intro-sub { font-size: 1.1rem; color: #5f6b7a; margin-bottom: 32px; }
+:where(#pane-2-personality) .sbti-intro-footer {
+  margin-top: 40px; color: #6b7a8a; font-size: 0.85rem;
+  display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+}
+:where(#pane-2-personality) .sbti-divider { opacity: .5; }
+:where(#pane-2-personality) .sbti-history-wrap {
+  background: #fff; border-radius: 16px; padding: 18px 20px;
+  border: 1px solid #e0ebe3;
+  margin-bottom: 16px;
+}
+:where(#pane-2-personality) .sbti-history-header {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 14px; font-weight: 600; color: #1e4620; margin-bottom: 14px;
+}
+:where(#pane-2-personality) .sbti-history-list { display: flex; flex-direction: column; gap: 10px; }
+:where(#pane-2-personality) .sbti-history-item {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #f6faf7; border: 1px solid #dde8e1; border-radius: 12px;
+  padding: 13px 16px; gap: 12px; flex-wrap: wrap;
+}
+:where(#pane-2-personality) .sbti-history-item-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+:where(#pane-2-personality) .sbti-history-rank {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; color: #fff;
+}
+:where(#pane-2-personality) .sbti-history-rank-1 { background: #f4a261; }
+:where(#pane-2-personality) .sbti-history-rank-2 { background: #adb5bd; }
+:where(#pane-2-personality) .sbti-history-rank-3 { background: #cd7f32; }
+:where(#pane-2-personality) .sbti-history-type {
+  font-size: 15px; font-weight: 700; color: #1e2b24;
+}
+:where(#pane-2-personality) .sbti-history-meta {
+  font-size: 12px; color: #6b7a8a; margin-top: 1px;
+}
+:where(#pane-2-personality) .sbti-history-pct {
+  font-size: 13px; font-weight: 600; color: #2c6e3c;
+  background: #e3f0e8; padding: 3px 10px; border-radius: 20px;
+  white-space: nowrap; flex-shrink: 0;
+}
+:where(#pane-2-personality) .sbti-history-actions { display: flex; gap: 6px; flex-shrink: 0; }
+:where(#pane-2-personality) .sbti-history-empty {
+  text-align: center; color: #adb5bd; font-size: 13.5px; padding: 8px 0;
+}
+:where(#pane-2-personality) .sbti-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; border: none; border-radius: 40px;
+  padding: 10px 24px; font-weight: 500; font-size: 0.95rem;
+  line-height: 1.5; background: transparent; cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.2,0,0,1); box-shadow: none;
+}
+:where(#pane-2-personality) .sbti-btn--primary { background: #1e4620; color: #fff; box-shadow: 0 4px 10px rgba(30,70,32,.15); }
+:where(#pane-2-personality) .sbti-btn--primary:hover { background: #153718; transform: translateY(-1px); box-shadow: 0 8px 16px rgba(30,70,32,.2); }
+:where(#pane-2-personality) .sbti-btn--outline { background: #fff; border: 1px solid #d0d9e2; color: #1e4620; }
+:where(#pane-2-personality) .sbti-btn--outline:hover { background: #f1f6f3; border-color: #a0b8a8; }
+:where(#pane-2-personality) .sbti-btn--accent { background: #f1f6f3; color: #1e4620; border: 1px solid #cbdcd1; }
+:where(#pane-2-personality) .sbti-btn--accent:hover { background: #e2efe6; }
+:where(#pane-2-personality) .sbti-btn--text { color: #4d6272; padding: 8px 16px; }
+:where(#pane-2-personality) .sbti-btn--text:hover { background: #e9edf2; }
+:where(#pane-2-personality) .sbti-btn--sm { padding: 5px 12px; font-size: 12px; }
+:where(#pane-2-personality) .sbti-btn--large { padding: 14px 36px; font-size: 1.1rem; }
+:where(#pane-2-personality) .sbti-btn:disabled { opacity: .5; pointer-events: none; filter: grayscale(.2); }
+:where(#pane-2-personality) .sbti-progress-section { margin-bottom: 28px; }
+:where(#pane-2-personality) .sbti-progress-info { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: .9rem; color: #3c4a57; }
+:where(#pane-2-personality) .sbti-progress-bar-container { height: 8px; background: #e1e8ed; border-radius: 20px; overflow: hidden; }
+:where(#pane-2-personality) .sbti-progress-bar {
+  height: 100%; background: linear-gradient(90deg, #2c6e3c, #479f5a);
+  width: 0%; border-radius: 20px; transition: width 0.3s ease;
+}
+:where(#pane-2-personality) .sbti-question-card {
+  background: #fff; border-radius: 28px; padding: 28px;
+  box-shadow: 0 12px 30px rgba(0,20,10,.05); margin-bottom: 24px;
+  border: 1px solid #eaf0ec;
+}
+:where(#pane-2-personality) .sbti-question-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+:where(#pane-2-personality) .sbti-badge { background: #eef4f0; padding: 6px 14px; border-radius: 40px; font-size: .8rem; font-weight: 600; color: #1e4620; }
+:where(#pane-2-personality) .sbti-dimension-tag { color: #4f6b7a; font-size: .8rem; letter-spacing: .3px; }
+:where(#pane-2-personality) .sbti-question-text { font-size: 1.5rem; font-weight: 500; line-height: 1.4; margin: 0 0 28px; color: #0b1e1a; }
+:where(#pane-2-personality) .sbti-options-grid { display: grid; gap: 14px; }
+:where(#pane-2-personality) .sbti-option-item {
+  display: flex; align-items: center; gap: 16px; padding: 18px 20px;
+  background: #fbfdfc; border: 1.5px solid #dee7e2; border-radius: 20px;
+  cursor: pointer; transition: all 0.15s;
+}
+:where(#pane-2-personality) .sbti-option-item:hover { background: #f2f9f4; border-color: #98b7a4; }
+:where(#pane-2-personality) .sbti-option-item.selected { background: #e3f0e8; border-color: #2c6e3c; }
+:where(#pane-2-personality) .sbti-option-radio { accent-color: #1e4620; width: 20px; height: 20px; margin: 0; flex-shrink: 0; }
+:where(#pane-2-personality) .sbti-option-code { font-weight: 700; color: #1e4620; min-width: 24px; }
+:where(#pane-2-personality) .sbti-option-label { display: flex; align-items: center; gap: 16px; flex: 1; cursor: pointer; }
+:where(#pane-2-personality) .sbti-option-text { font-size: 1rem; color: #1e2b24; }
+:where(#pane-2-personality) .sbti-question-hint { margin-top: 16px; color: #8a9aa5; font-size: .85rem; }
+:where(#pane-2-personality) .sbti-nav-actions { display: flex; gap: 16px; justify-content: center; margin: 16px 0 20px; }
+:where(#pane-2-personality) .sbti-test-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+:where(#pane-2-personality) .sbti-global-hint { margin-top: 18px; text-align: center; color: #6f828e; font-size: .85rem; }
+:where(#pane-2-personality) .sbti-inline-warn {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 12px; padding: 10px 16px; border-radius: 10px;
+  background: rgba(230,57,70,.08); color: #c0392b;
+  font-size: 13.5px; font-weight: 500;
+  border: 1px solid rgba(230,57,70,.2);
+  animation: sbtiWarnIn .2s ease;
+}
+@keyframes sbtiWarnIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+:where(#pane-2-personality) .sbti-result-wrapper { background: transparent; }
+:where(#pane-2-personality) .sbti-result-top {
+  display: grid; grid-template-columns: 1fr 1.1fr;
+  gap: 20px; margin-bottom: 24px;
+}
+:where(#pane-2-personality) .sbti-poster-box,
+:where(#pane-2-personality) .sbti-type-box,
+:where(#pane-2-personality) .sbti-analysis-box,
+:where(#pane-2-personality) .sbti-dim-box,
+:where(#pane-2-personality) .sbti-note-box {
+  background: #fff; border-radius: 24px; padding: 24px;
+  border: 1px solid #e5ede8; box-shadow: 0 6px 14px rgba(0,0,0,.02);
+}
+:where(#pane-2-personality) .sbti-poster-image { width: 100%; border-radius: 18px; object-fit: cover; background: #eaf0ec; }
+:where(#pane-2-personality) .sbti-poster-caption { margin-top: 14px; color: #48635a; font-style: italic; }
+:where(#pane-2-personality) .sbti-type-kicker { font-size: .8rem; text-transform: uppercase; letter-spacing: 1px; color: #2c6e3c; }
+:where(#pane-2-personality) .sbti-type-name { font-size: clamp(1.2rem,4vw,2.5rem); font-weight: 700; margin: 6px 0; }
+:where(#pane-2-personality) .sbti-match-badge { display: inline-block; background: #e4f0e8; padding: 8px 18px; border-radius: 30px; font-weight: 600; color: #1e4620; margin: 12px 0; }
+:where(#pane-2-personality) .sbti-type-sub { color: #4d6b5e; }
+:where(#pane-2-personality) .sbti-dim-list { display: flex; flex-direction: column; gap: 14px; }
+:where(#pane-2-personality) .sbti-dim-item { background: #fafdfb; border-radius: 18px; padding: 16px; border: 1px solid #dde8e1; }
+:where(#pane-2-personality) .sbti-dim-item-top { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 6px; }
+:where(#pane-2-personality) .sbti-author-box { background: #fff; border-radius: 20px; padding: 18px 20px; margin: 20px 0; }
+:where(#pane-2-personality) .sbti-author-box summary { font-weight: 600; cursor: pointer; color: #1e4620; }
+:where(#pane-2-personality) .sbti-author-content { margin-top: 16px; color: #365544; }
+:where(#pane-2-personality) .sbti-result-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+:where(#pane-2-personality) .sbti-toast {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 500;
+  color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.15); pointer-events: auto;
+  min-width: 200px; max-width: 320px;
+  animation: sbtiToastIn .22s ease both;
+}
+:where(#pane-2-personality) .sbti-toast-success { background: #2c6e3c; }
+:where(#pane-2-personality) .sbti-toast-error { background: #c0392b; }
+:where(#pane-2-personality) .sbti-toast-info { background: #2471a3; }
+@keyframes sbtiToastIn {
+  from { opacity:0; transform: translateX(12px) scale(.95); }
+  to   { opacity:1; transform: translateX(0) scale(1); }
+}
+@keyframes sbtiToastOut {
+  from { opacity:1; transform: translateX(0) scale(1); }
+  to   { opacity:0; transform: translateX(12px) scale(.95); }
+}
+@media (max-width:700px) {
+:where(#pane-2-personality) .sbti-result-top { grid-template-columns: 1fr; }
+:where(#pane-2-personality) .sbti-question-text { font-size: 1.25rem; }
+:where(#pane-2-personality) .sbti-history-item { flex-direction: column; align-items: flex-start; }
+:where(#pane-2-personality) .sbti-history-actions { width: 100%; }
+:where(#pane-2-personality) .sbti-history-actions .sbti-btn { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+:where(#pane-2-personality) .sbti-screen,
+:where(#pane-2-personality) .sbti-progress-bar,
+:where(#pane-2-personality) .sbti-btn,
+:where(#pane-2-personality) .sbti-option-item { transition: none; }
+:where(#pane-2-personality) .sbti-btn:hover { transform: none; }
+}
+/* 深色补丁 · MBTI 测试 */
+html[data-theme="dark"] #pane-1-personality .intro-hero::after {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-personality .intro-tag {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-personality .btn-start {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-personality .dim-card {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-personality .q-card {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-personality .lbtn::after {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-personality .btn-nav {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-personality .res-hero::before {background-color:var(--panel)!important;color:var(--text)!important}
+/* 深色补丁 · SBTI 测试 */
+html[data-theme="dark"] #pane-2-personality .sbti-container {color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-card-body {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-intro-content {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-intro-title {color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-intro-sub {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-intro-footer {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-history-wrap {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-history-header {color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-history-item {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-history-type {color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-history-meta {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-history-pct {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-btn--outline {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-btn--outline:hover {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-btn--accent {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-btn--accent:hover {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-btn--text {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-btn--text:hover {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-progress-info {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-progress-bar-container {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-question-card {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-badge {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-question-text {color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-option-item {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-option-item:hover {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-option-item.selected {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-option-code {color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-option-text {color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-poster-box,
+html[data-theme="dark"] #pane-2-personality .sbti-type-box,
+html[data-theme="dark"] #pane-2-personality .sbti-analysis-box,
+html[data-theme="dark"] #pane-2-personality .sbti-dim-box,
+html[data-theme="dark"] #pane-2-personality .sbti-note-box {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-poster-image {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-poster-caption {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-match-badge {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-type-sub {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-dim-item {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-author-box {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-author-box summary {color:var(--text)!important}
+html[data-theme="dark"] #pane-2-personality .sbti-author-content {color:var(--dim)!important}
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>性格测试</h1>
+    <p class="tb-lead">MBTI 十六型人格测试与 SBTI 人格倾向测试，答题后给出类型解读。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-personality">MBTI 测试</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-personality">SBTI 测试</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-personality" data-slug="personality-s1" role="tabpanel">
+
+
+
+<div class="row">
+
+    <div class="col-md-12">
+        
+                <div class="card">
+            <div class="card-header">
+            
+            <h4>MBTI 在线性格测试</h4>
+            
+            
+            </div>
+            <div class="card-body">
+<div class="mbti-wrap">
+<a href="#screen-intro" class="sr-only sr-only-focusable" style="position:absolute;left:0;top:0;padding:12px;background:var(--mb-blue);color:#fff;z-index:9999;">跳到主要内容</a>
+
+<!-- ── 介绍页 ── -->
+<div id="screen-intro" class="fade-up">
+  <div class="intro-hero">
+    <div class="intro-tags">
+      <span class="intro-tag"><i class="fas fa-list-ol"></i> 40 道题</span>
+      <span class="intro-tag"><i class="far fa-clock"></i> 约 8 分钟</span>
+      <span class="intro-tag"><i class="fas fa-lock"></i> 结果仅存本地</span>
+      <span class="intro-tag"><i class="fas fa-th"></i> 16 种人格类型</span>
+    </div>
+    <h1>MBTI 性格类型测试</h1>
+    <p>迈尔斯-布里格斯类型指标——从四个维度深入探索你的性格偏好，发现真实的自我</p>
+    <button class="btn-start" onclick="MBTI.start()">
+      <i class="fas fa-play-circle"></i> 开始测试
+    </button>
+  </div>
+
+  <div class="dim-cards">
+    <div class="dim-card">
+      <div class="dim-icon" style="background:rgba(67,97,238,.1);color:#4361ee;"><i class="fas fa-users"></i></div>
+      <div><h6>外向 E  ·  内向 I</h6><p>你从哪里获取能量？喜欢社交互动还是独处充电？</p></div>
+    </div>
+    <div class="dim-card">
+      <div class="dim-icon" style="background:rgba(46,196,182,.1);color:#2ec4b6;"><i class="fas fa-eye"></i></div>
+      <div><h6>实感 S  ·  直觉 N</h6><p>你如何感知信息？注重具体细节还是模式与可能性？</p></div>
+    </div>
+    <div class="dim-card">
+      <div class="dim-icon" style="background:rgba(255,159,28,.1);color:#ff9f1c;"><i class="fas fa-balance-scale"></i></div>
+      <div><h6>思考 T  ·  情感 F</h6><p>你如何做决定？依靠逻辑分析还是情感价值判断？</p></div>
+    </div>
+    <div class="dim-card">
+      <div class="dim-icon" style="background:rgba(230,57,70,.1);color:#e63946;"><i class="fas fa-calendar-check"></i></div>
+      <div><h6>判断 J  ·  感知 P</h6><p>你如何面对外部世界？按计划行事还是灵活随机应变？</p></div>
+    </div>
+  </div>
+
+  <div id="prev-bar" style="display:none;" class="prev-result-bar">
+    <div><i class="fas fa-history text-muted mr-2"></i><span class="text-muted" style="font-size:13px;" id="prev-info"></span></div>
+    <button class="btn btn-sm btn-outline-primary" onclick="MBTI.loadPrev()"><i class="fas fa-eye mr-1"></i>查看上次结果</button>
+  </div>
+</div>
+
+<!-- ── 测试页 ── -->
+<div id="screen-test" style="display:none;">
+  <div class="q-top">
+    <span class="q-counter">第 <strong id="q-num">1</strong> 题 / 40</span>
+    <div class="q-progress"><div class="q-progress-fill" id="q-fill"></div></div>
+    <span class="q-badge badge" id="q-badge">能量来源</span>
+  </div>
+
+  <div class="q-card fade-up" id="q-card">
+    <div class="q-text" id="q-text">题目加载中…</div>
+    <div class="likert" role="radiogroup" aria-label="评分量表">
+      <div class="likert-row" id="likert-row">
+        <button class="lbtn" data-v="1" aria-label="完全不同意" aria-pressed="false" onclick="MBTI.pick(1)"></button>
+        <button class="lbtn" data-v="2" aria-label="不同意" aria-pressed="false" onclick="MBTI.pick(2)"></button>
+        <button class="lbtn" data-v="3" aria-label="中立" aria-pressed="false" onclick="MBTI.pick(3)"></button>
+        <button class="lbtn" data-v="4" aria-label="同意" aria-pressed="false" onclick="MBTI.pick(4)"></button>
+        <button class="lbtn" data-v="5" aria-label="完全同意" aria-pressed="false" onclick="MBTI.pick(5)"></button>
+      </div>
+      <div class="likert-lbl"><span>完全不同意</span><span>中立</span><span>完全同意</span></div>
+    </div>
+  </div>
+
+  <div class="test-nav">
+    <button class="btn-nav" id="btn-prev" onclick="MBTI.prev()" disabled><i class="fas fa-arrow-left"></i> 上一题</button>
+    <button class="btn-nav btn-nav-p" id="btn-next" onclick="MBTI.next()" disabled>下一题 <i class="fas fa-arrow-right"></i></button>
+  </div>
+</div>
+
+<!-- ── 结果页 ── -->
+<div id="screen-result" style="display:none;">
+
+  <div class="res-hero scale-in" id="res-hero">
+    <div class="res-letters" id="res-letters">INTJ</div>
+    <div class="res-sub"    id="res-sub">分析家 · INTJ</div>
+    <div class="res-name"   id="res-name">建筑师</div>
+    <div class="res-tagline" id="res-tagline"></div>
+  </div>
+
+  <!-- 特质条 -->
+  <div class="trait-card fade-up">
+    <div class="trait-row">
+      <div class="trait-head">
+        <div class="trait-lbl" style="color:#4361ee;"><i class="fas fa-user-friends"></i> 外向 E</div>
+        <div class="trait-pct" id="pct-EI">—</div>
+        <div class="trait-lbl" style="color:#7b2ff7;"><i class="fas fa-user"></i> 内向 I</div>
+      </div>
+      <div class="trait-track"><div class="trait-fill" id="fill-EI" style="background:linear-gradient(90deg,#4361ee,#7b2ff7);"></div></div>
+    </div>
+    <div class="trait-row">
+      <div class="trait-head">
+        <div class="trait-lbl" style="color:#2ec4b6;"><i class="fas fa-seedling"></i> 实感 S</div>
+        <div class="trait-pct" id="pct-SN">—</div>
+        <div class="trait-lbl" style="color:#ff9f1c;"><i class="fas fa-lightbulb"></i> 直觉 N</div>
+      </div>
+      <div class="trait-track"><div class="trait-fill" id="fill-SN" style="background:linear-gradient(90deg,#2ec4b6,#ff9f1c);"></div></div>
+    </div>
+    <div class="trait-row">
+      <div class="trait-head">
+        <div class="trait-lbl" style="color:#0096c7;"><i class="fas fa-brain"></i> 思考 T</div>
+        <div class="trait-pct" id="pct-TF">—</div>
+        <div class="trait-lbl" style="color:#e63946;"><i class="fas fa-heart"></i> 情感 F</div>
+      </div>
+      <div class="trait-track"><div class="trait-fill" id="fill-TF" style="background:linear-gradient(90deg,#0096c7,#e63946);"></div></div>
+    </div>
+    <div class="trait-row">
+      <div class="trait-head">
+        <div class="trait-lbl" style="color:#2d6a4f;"><i class="fas fa-clipboard-check"></i> 判断 J</div>
+        <div class="trait-pct" id="pct-JP">—</div>
+        <div class="trait-lbl" style="color:#f4a261;"><i class="fas fa-dice"></i> 感知 P</div>
+      </div>
+      <div class="trait-track"><div class="trait-fill" id="fill-JP" style="background:linear-gradient(90deg,#2d6a4f,#f4a261);"></div></div>
+    </div>
+  </div>
+
+  <!-- 详情 Tabs -->
+  <ul class="nav nav-tabs res-tabs" id="resTabs">
+    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#t-desc"><i class="fas fa-info-circle mr-1"></i>描述</a></li>
+    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#t-traits"><i class="fas fa-star mr-1"></i>优势&盲点</a></li>
+    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#t-career"><i class="fas fa-briefcase mr-1"></i>职业</a></li>
+    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#t-compat"><i class="fas fa-users mr-1"></i>关系</a></li>
+  </ul>
+
+  <div class="tab-content res-panel">
+    <div class="tab-pane fade show active" id="t-desc">
+      <p id="res-desc" style="line-height:1.75;color:#343a40;"></p>
+      <p id="res-desc2" style="line-height:1.75;color:#495057;font-size:14px;margin:0;"></p>
+    </div>
+    <div class="tab-pane fade" id="t-traits">
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <h6 class="font-weight-bold mb-2" style="color:#1a8a80;font-size:13.5px;"><i class="fas fa-check-circle mr-1"></i>核心优势</h6>
+          <div class="tag-list" id="res-str"></div>
+        </div>
+        <div class="col-md-6">
+          <h6 class="font-weight-bold mb-2" style="color:#a05e00;font-size:13.5px;"><i class="fas fa-exclamation-circle mr-1"></i>成长盲点</h6>
+          <div class="tag-list" id="res-wea"></div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-pane fade" id="t-career">
+      <h6 class="font-weight-bold mb-2" style="color:#2a3eb1;font-size:13.5px;"><i class="fas fa-star mr-1"></i>推荐职业方向</h6>
+      <div class="tag-list mb-3" id="res-car"></div>
+      <h6 class="font-weight-bold mb-2" style="color:#343a40;font-size:13.5px;"><i class="fas fa-user-tie mr-1"></i>同类型代表人物</h6>
+      <div class="famous-grid" id="res-fam"></div>
+    </div>
+    <div class="tab-pane fade" id="t-compat">
+      <div class="row mb-3">
+        <div class="col-md-6 mb-2">
+          <h6 class="font-weight-bold mb-2" style="color:#1a8a80;font-size:13.5px;"><i class="fas fa-heart mr-1"></i>理想伴侣</h6>
+          <div class="compat-wrap" id="res-ideal"></div>
+        </div>
+        <div class="col-md-6">
+          <h6 class="font-weight-bold mb-2" style="color:#2a3eb1;font-size:13.5px;"><i class="fas fa-handshake mr-1"></i>最佳搭档</h6>
+          <div class="compat-wrap" id="res-part"></div>
+        </div>
+      </div>
+      <h6 class="font-weight-bold mb-2" style="color:#343a40;font-size:13.5px;"><i class="fas fa-quote-left mr-1"></i>人格格言</h6>
+      <blockquote class="blockquote mb-0 pl-3 border-left">
+        <p id="res-motto" class="mb-0" style="font-size:14.5px;font-style:italic;color:#495057;"></p>
+      </blockquote>
+    </div>
+  </div>
+
+  <div class="res-actions">
+    <button class="btn-res btn-res-retake" onclick="MBTI.retake()"><i class="fas fa-redo-alt"></i> 重新测试</button>
+    <button class="btn-res btn-res-share"  onclick="MBTI.share()"><i class="fas fa-share-alt"></i> 复制分享</button>
+    <button class="btn-res btn-res-print"  onclick="window.print()"><i class="fas fa-print"></i> 打印结果</button>
+  </div>
+</div>
+</div><!-- /.mbti-wrap -->
+</div>
+</div>
+</div>
+</div>
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-personality" data-slug="personality-s2" role="tabpanel">
+
+    
+<div class="row">
+    <div class="col-md-12">
+                <div class="card sbti-modern-card">
+            <div class="card-header">
+                <h4>🧩 SBTI 在线人格测试</h4>
+            </div>
+            <div class="card-body sbti-card-body">
+                <div id="sbti-app" class="sbti-container">
+
+                    <!-- ══ 介绍页 ══ -->
+                    <section id="sbti-intro" class="sbti-screen sbti-screen--active">
+                        <div class="sbti-intro-content mb-2">
+                            <div class="sbti-intro-icon">🧩</div>
+                            <h1 class="sbti-intro-title">MBTI 已经过时，SBTI 来了。</h1>
+                            <p class="sbti-intro-sub">15 个维度 · 隐藏人格 · 严肃活泼</p>
+                            <button id="sbti-startBtn" class="sbti-btn sbti-btn--primary sbti-btn--large">
+                                <span>开始测试</span>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                            </button>
+                            <div class="sbti-intro-footer">
+                                <span>原作者：B站@蛆肉儿串儿</span>
+                                <span class="sbti-divider">·</span>
+                                <span>仅供娱乐</span>
+                            </div>
+                        </div>
+
+                        <!-- ★ 新增：历史记录区域 -->
+                        <div id="sbti-history-wrap" class="sbti-history-wrap" style="display:none;">
+                            <div class="sbti-history-header">
+                                <span><i class="fas fa-history mr-1"></i>最近测试记录</span>
+                                <button id="sbti-clearHistory" class="sbti-btn sbti-btn--text sbti-btn--sm">
+                                    <i class="fas fa-trash-alt mr-1"></i>清除记录
+                                </button>
+                            </div>
+                            <div id="sbti-history-list" class="sbti-history-list"></div>
+                        </div>
+
+                        <div class="card bg-light mt-3">
+                            <div class="card-body">
+                                <h4 class="card-title">SBTI 介绍</h4>
+                                <h6 class="card-subtitle text-muted mb-3">网络娱乐人格测试</h6>
+                                <p class="card-text">
+                                    SBTI 全称 <strong>Silly Big Personality Test</strong>，是 2026 年 4 月在中文互联网爆火的<strong>纯娱乐人格测试</strong>，由 B 站 UP 主"蛆肉儿串儿"创作，<strong>无任何心理学依据</strong>，主打年轻人自嘲、解压、玩梗的社交狂欢。
+                                </p>
+                                <p><img src="assets/vendor/sbti-2323213-14220734.webp" class="img-fluid"></p>
+                                <h5 class="mt-4">一、基本信息</h5>
+                                <ul class="list-unstyled">
+                                    <li>• 全称：Silly Big Personality Test（SBTI）</li>
+                                    <li>• 性质：非专业、非科学、纯娱乐</li>
+                                    <li>• 形式：模仿 MBTI 框架，免费在线测试</li>
+                                    <li>• 结果：随机生成，多次测试结果可能不同</li>
+                                </ul>
+                                <h5 class="mt-4">二、核心特点</h5>
+                                <ol>
+                                    <li>解构严肃人格测试，反套路、反内卷</li>
+                                    <li>结果标签接地气，如死者、吗喽、送钱者、小丑等</li>
+                                    <li>以发疯文学+社交玩梗快速刷屏社交平台</li>
+                                </ol>
+                                <h5 class="mt-4">三、与 MBTI 的区别</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-sm">
+                                        <thead class="thead-light">
+                                            <tr><th>维度</th><th>MBTI</th><th>SBTI</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td>理论基础</td><td>基于荣格心理学，标准化</td><td>无科学依据，纯玩梗</td></tr>
+                                            <tr><td>风格</td><td>正向、理性</td><td>自嘲、吐槽、情绪宣泄</td></tr>
+                                            <tr><td>用途</td><td>自我认知、职业参考</td><td>社交玩梗、解压娱乐</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <h5 class="mt-4">四、定位与意义</h5>
+                                <p class="card-text">SBTI 是<strong>当代青年的情绪出口与社交符号</strong>，用幽默解构压力，以自嘲完成自我接纳，是一场无厘头但真实的网络情绪实验。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ══ 测试页 ══ -->
+                    <section id="sbti-test" class="sbti-screen">
+                        <div class="sbti-test-wrapper">
+                            <div class="sbti-progress-section">
+                                <div class="sbti-progress-info">
+                                    <span class="sbti-progress-label">答题进度</span>
+                                    <span class="sbti-progress-count" id="sbti-progressText">0 / 31</span>
+                                </div>
+                                <div class="sbti-progress-bar-container">
+                                    <div class="sbti-progress-bar" id="sbti-progressBar" style="width:0%;"></div>
+                                </div>
+                            </div>
+
+                            <div id="sbti-questionCard" class="sbti-question-card">
+                                <div class="sbti-question-meta">
+                                    <span class="sbti-badge" id="sbti-questionIndex">第1题</span>
+                                    <span class="sbti-dimension-tag" id="sbti-dimensionLabel">维度已隐藏</span>
+                                </div>
+                                <h3 class="sbti-question-text" id="sbti-questionText">加载中...</h3>
+                                <div class="sbti-options-grid" id="sbti-optionsContainer"></div>
+                                <div class="sbti-question-hint" id="sbti-questionHint"></div>
+                            </div>
+
+                            <div class="sbti-nav-actions">
+                                <button id="sbti-prevBtn" class="sbti-btn sbti-btn--outline" disabled>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                                    上一题
+                                </button>
+                                <button id="sbti-nextBtn" class="sbti-btn sbti-btn--primary">下一题</button>
+                            </div>
+                            <div class="sbti-test-footer">
+                                <button id="sbti-backIntroFromTest" class="sbti-btn sbti-btn--text">← 返回首页</button>
+                                <button id="sbti-submitBtn" class="sbti-btn sbti-btn--accent" disabled>提交并查看结果</button>
+                            </div>
+                            <!-- ★ 修复：内联提示替代 alert -->
+                            <div class="sbti-global-hint" id="sbti-testHint">全选完才会放行。世界已经够乱了，起码把题做完整。</div>
+                            <!-- ★ 新增：答题警告提示（内联，替代 alert）-->
+                            <div id="sbti-inline-warn" class="sbti-inline-warn" style="display:none;">
+                                <i class="fas fa-exclamation-circle mr-1"></i>
+                                <span id="sbti-inline-warn-msg">请先回答本题</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ══ 结果页 ══ -->
+                    <section id="sbti-result" class="sbti-screen">
+                        <div class="sbti-result-wrapper">
+                            <div class="sbti-result-top">
+                                <div class="sbti-poster-box" id="sbti-posterBox">
+                                    <img id="sbti-posterImage" class="sbti-poster-image img-fluid" alt="人格结果图" />
+                                    <div id="sbti-posterCaption" class="sbti-poster-caption">怎么样，被我拿捏了吧？</div>
+                                </div>
+                                <div class="sbti-type-box">
+                                    <div class="sbti-type-kicker" id="sbti-resultModeKicker">你的主类型</div>
+                                    <div class="sbti-type-name" id="sbti-resultTypeName">CTRL（拿捏者）</div>
+                                    <div class="sbti-match-badge" id="sbti-matchBadge">匹配度 92%</div>
+                                    <div class="sbti-type-sub" id="sbti-resultTypeSub">系统备注会显示在这里。</div>
+                                </div>
+                            </div>
+
+                            <div class="sbti-analysis-box mb-2">
+                                <h3>人格解读</h3>
+                                <p id="sbti-resultDesc"></p>
+                            </div>
+
+                            <div class="sbti-dim-box mb-2">
+                                <h3>十五维度评分</h3>
+                                <div id="sbti-dimList" class="sbti-dim-list"></div>
+                            </div>
+
+                            <div class="sbti-note-box mb-2">
+                                <h3>友情提示</h3>
+                                <p id="sbti-funNote">本测试仅供娱乐，别拿它当诊断、面试、相亲、分手、招魂、算命或人生判决书。</p>
+                            </div>
+
+                            <details class="sbti-author-box" id="sbti-authorDetails">
+                                <summary>作者的话</summary>
+                                <div class="sbti-author-content">
+                                    <p>本测试首发于b站up主蛆肉儿串儿（UID417038183），初衷是劝诫一位爱喝酒的朋友戒酒。</p>
+                                    <p>由于作者的人格是SHIT愤世者，所以平等的攻击了各位，在此抱歉！！不过我是一个绝世大美女，你们一定会原谅我，有B站的朋友们也可以关注我。</p>
+                                    <p>关于这个测试，我没法很好的平衡娱乐和专业性，因此对于一些人格的阐释较为模糊或完全不准（如屌丝可能并非真的屌丝），如有冒犯非常抱歉！！</p>
+                                    <p>再鉴于时间精力有限，就随便搞了一个先这样玩玩，后续会慢慢完善修改的，总之好玩为主，还请不要用于盈利呀。</p>
+                                </div>
+                            </details>
+
+                            <div class="sbti-result-actions">
+                                <button id="sbti-restartBtn"  class="sbti-btn sbti-btn--outline">重新测试</button>
+                                <!-- ★ 新增：复制结果按钮 -->
+                                <button id="sbti-copyBtn"     class="sbti-btn sbti-btn--accent">
+                                    <i class="fas fa-copy mr-1"></i>复制结果
+                                </button>
+                                <button id="sbti-toTopBtn"    class="sbti-btn sbti-btn--primary">回到首页</button>
+                            </div>
+                        </div>
+                    </section>
+
+                </div><!-- /#sbti-app -->
+            </div><!-- /.card-body -->
+        </div><!-- /.card -->
+    </div><!-- /.col -->
+</div><!-- /.row -->
+
+<!-- ★ 新增：Toast 容器（替代 alert）-->
+<div id="sbti-toast-wrap" style="position:fixed;top:20px;right:20px;z-index:99999;display:flex;flex-direction:column;gap:8px;pointer-events:none;"></div>
+
+
+
+
+
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="personality-s1">[{"code": "var MBTI = (function(){\n'use strict';\n\nvar QS = [\n  /* EI dimension (dim 0) \u2014 pos:true = agree \u2192 E */\n  {id:1, dim:0,pos:true, t:'\u5728\u793e\u4ea4\u573a\u5408\uff0c\u4f60\u901a\u5e38\u4f1a\u4e3b\u52a8\u53d1\u8d77\u5bf9\u8bdd\uff0c\u8ba9\u6c14\u6c1b\u6d3b\u8dc3\u8d77\u6765'},\n  {id:2, dim:0,pos:false,t:'\u957f\u65f6\u95f4\u4e0e\u4eba\u76f8\u5904\u540e\uff0c\u4f60\u9700\u8981\u72ec\u5904\u65f6\u5149\u6765\u6062\u590d\u7cbe\u529b'},\n  {id:3, dim:0,pos:true, t:'\u4f60\u559c\u6b22\u7ed3\u4ea4\u65b0\u670b\u53cb\uff0c\u8d8a\u5e7f\u6cdb\u7684\u793e\u4ea4\u5708\u8d8a\u8ba9\u4f60\u611f\u5230\u5145\u5b9e'},\n  {id:4, dim:0,pos:false,t:'\u4f60\u503e\u5411\u4e8e\u5148\u5728\u5fc3\u91cc\u60f3\u6e05\u695a\uff0c\u518d\u628a\u60f3\u6cd5\u8868\u8fbe\u51fa\u6765'},\n  {id:5, dim:0,pos:true, t:'\u70ed\u95f9\u7684\u805a\u4f1a\u8ba9\u4f60\u611f\u5230\u7cbe\u529b\u5145\u6c9b\uff0c\u800c\u4e0d\u662f\u75b2\u60eb\u4e0d\u582a'},\n  {id:6, dim:0,pos:false,t:'\u5b89\u9759\u72ec\u5904\u5bf9\u4f60\u6765\u8bf4\u662f\u4e00\u79cd\u4eab\u53d7\uff0c\u800c\u975e\u65e0\u804a'},\n  {id:7, dim:0,pos:true, t:'\u4e0e\u964c\u751f\u4eba\u5f00\u59cb\u5bf9\u8bdd\u5bf9\u4f60\u6765\u8bf4\u5f88\u81ea\u7136\uff0c\u6beb\u4e0d\u5c34\u5c2c'},\n  {id:8, dim:0,pos:false,t:'\u4f60\u66f4\u770b\u91cd\u51e0\u6bb5\u6df1\u5165\u7684\u53cb\u8c0a\uff0c\u80dc\u8fc7\u5e7f\u6cdb\u7684\u6cdb\u6cdb\u4e4b\u4ea4'},\n  {id:9, dim:0,pos:true, t:'\u4f60\u559c\u6b22\u901a\u8fc7\u4e0e\u4ed6\u4eba\u8ba8\u8bba\u6765\u6574\u7406\u548c\u53d1\u5c55\u81ea\u5df1\u7684\u60f3\u6cd5'},\n  {id:10,dim:0,pos:false,t:'\u5728\u4eba\u7fa4\u4e2d\u5f85\u4e45\u4e86\uff0c\u4f60\u4f1a\u611f\u5230\u6d88\u8017\uff0c\u9700\u8981\u72ec\u5904\u6765\u5145\u7535'},\n  /* SN dimension (dim 1) \u2014 pos:true = agree \u2192 S */\n  {id:11,dim:1,pos:true, t:'\u4f60\u66f4\u5173\u6ce8\u5177\u4f53\u7684\u4e8b\u5b9e\u548c\u7ec6\u8282\uff0c\u800c\u975e\u62bd\u8c61\u6982\u5ff5\u4e0e\u53ef\u80fd\u6027'},\n  {id:12,dim:1,pos:false,t:'\u4f60\u7ecf\u5e38\u601d\u8003\u4e8b\u7269\u80cc\u540e\u7684\u6a21\u5f0f\u548c\u672a\u6765\u53ef\u80fd\u7684\u8d70\u5411'},\n  {id:13,dim:1,pos:true, t:'\u9762\u5bf9\u95ee\u9898\u65f6\uff0c\u4f60\u66f4\u76f8\u4fe1\u7ecf\u8fc7\u9a8c\u8bc1\u7684\u65b9\u6cd5\uff0c\u800c\u975e\u76f4\u89c9'},\n  {id:14,dim:1,pos:false,t:'\u4f60\u559c\u6b22\u63a2\u8ba8\u300c\u5982\u679c\u2026\u2026\u4f1a\u600e\u6837\u300d\u7684\u7406\u8bba\u6027\u5047\u8bbe\u95ee\u9898'},\n  {id:15,dim:1,pos:true, t:'\u4f60\u66f4\u6ce8\u91cd\u5f53\u4e0b\u5b9e\u9645\u53d1\u751f\u7684\u4e8b\u60c5\uff0c\u800c\u975e\u60f3\u8c61\u4e2d\u7684\u672a\u6765'},\n  {id:16,dim:1,pos:false,t:'\u4f60\u7ecf\u5e38\u80fd\u611f\u77e5\u5230\u4e8b\u7269\u4e4b\u95f4\u6df1\u5c42\u7684\u8054\u7cfb\u548c\u9690\u542b\u7684\u610f\u4e49'},\n  {id:17,dim:1,pos:true, t:'\u89e3\u51b3\u95ee\u9898\u65f6\uff0c\u4f60\u559c\u6b22\u4e00\u6b65\u4e00\u6b65\u6309\u987a\u5e8f\u6765\uff0c\u800c\u975e\u8df3\u8dc3\u5f0f'},\n  {id:18,dim:1,pos:false,t:'\u4f60\u7684\u76f4\u89c9\u548c\u521b\u610f\u7ecf\u5e38\u8ba9\u5468\u56f4\u7684\u4eba\u611f\u5230\u60ca\u8bb6'},\n  {id:19,dim:1,pos:true, t:'\u4f60\u66f4\u503e\u5411\u4e8e\u4f9d\u9760\u5b9e\u9645\u7ecf\u9a8c\uff0c\u800c\u975e\u7406\u8bba\u6765\u6307\u5bfc\u884c\u52a8'},\n  {id:20,dim:1,pos:false,t:'\u4f60\u66f4\u5728\u4e4e\u6574\u4f53\u56fe\u666f\u548c\u5927\u65b9\u5411\uff0c\u800c\u4e0d\u662f\u5177\u4f53\u7684\u6267\u884c\u6b65\u9aa4'},\n  /* TF dimension (dim 2) \u2014 pos:true = agree \u2192 T */\n  {id:21,dim:2,pos:true, t:'\u505a\u51b3\u5b9a\u65f6\uff0c\u4f60\u4e3b\u8981\u4f9d\u636e\u903b\u8f91\u548c\u5ba2\u89c2\u5206\u6790\uff0c\u800c\u975e\u4e2a\u4eba\u611f\u53d7'},\n  {id:22,dim:2,pos:false,t:'\u4ed6\u4eba\u7684\u611f\u53d7\u548c\u60c5\u7eea\u5bf9\u4f60\u7684\u5224\u65ad\u548c\u51b3\u7b56\u6709\u5f88\u5927\u7684\u5f71\u54cd'},\n  {id:23,dim:2,pos:true, t:'\u4f60\u8ba4\u4e3a\u76f4\u63a5\u6307\u51fa\u95ee\u9898\u6bd4\u987e\u53ca\u5bf9\u65b9\u611f\u53d7\u66f4\u6709\u5efa\u8bbe\u6027'},\n  {id:24,dim:2,pos:false,t:'\u4f60\u5f88\u96be\u505a\u51fa\u4f1a\u660e\u663e\u4f24\u5bb3\u4ed6\u4eba\u60c5\u611f\u7684\u51b3\u5b9a\uff0c\u5373\u4f7f\u5b83\u662f\u6b63\u786e\u7684'},\n  {id:25,dim:2,pos:true, t:'\u5728\u4e89\u8bba\u4e2d\uff0c\u4f60\u80fd\u4fdd\u6301\u5ba2\u89c2\u51b7\u9759\uff0c\u4e0d\u5bb9\u6613\u53d7\u60c5\u7eea\u5de6\u53f3'},\n  {id:26,dim:2,pos:false,t:'\u7ef4\u62a4\u4eba\u9645\u5173\u7cfb\u7684\u548c\u8c10\uff0c\u5bf9\u4f60\u548c\u505a\u51fa\u300c\u6b63\u786e\u300d\u51b3\u5b9a\u540c\u6837\u91cd\u8981'},\n  {id:27,dim:2,pos:true, t:'\u4f60\u8ba4\u4e3a\u6279\u8bc4\u5e94\u57fa\u4e8e\u5ba2\u89c2\u6807\u51c6\uff0c\u800c\u4e0d\u662f\u8003\u8651\u5bf9\u65b9\u7684\u627f\u53d7\u80fd\u529b'},\n  {id:28,dim:2,pos:false,t:'\u4ed6\u4eba\u7684\u8ba4\u53ef\u548c\u8d5e\u7f8e\u5bf9\u4f60\u5f88\u91cd\u8981\uff0c\u4f1a\u5f71\u54cd\u4f60\u7684\u60c5\u7eea\u548c\u6ee1\u8db3\u611f'},\n  {id:29,dim:2,pos:true, t:'\u4f60\u66f4\u770b\u91cd\u516c\u5e73\u548c\u5ba2\u89c2\uff0c\u800c\u4e0d\u662f\u4eba\u60c5\u548c\u9762\u5b50'},\n  {id:30,dim:2,pos:false,t:'\u4f60\u80fd\u5f88\u81ea\u7136\u5730\u611f\u53d7\u5230\u5468\u56f4\u4eba\u7684\u60c5\u7eea\u53d8\u5316\uff0c\u5e76\u6df1\u53d7\u5f71\u54cd'},\n  /* JP dimension (dim 3) \u2014 pos:true = agree \u2192 J */\n  {id:31,dim:3,pos:true, t:'\u4f60\u559c\u6b22\u63d0\u524d\u505a\u597d\u8ba1\u5212\uff0c\u5e76\u5c3d\u53ef\u80fd\u6309\u8ba1\u5212\u4e25\u683c\u6267\u884c'},\n  {id:32,dim:3,pos:false,t:'\u4f60\u503e\u5411\u4e8e\u4fdd\u6301\u9009\u62e9\u7684\u5f00\u653e\u6027\uff0c\u4e0d\u559c\u6b22\u8fc7\u65e9\u4e0b\u7ed3\u8bba'},\n  {id:33,dim:3,pos:true, t:'\u6574\u6d01\u6709\u5e8f\u7684\u5de5\u4f5c\u73af\u5883\u8ba9\u4f60\u611f\u5230\u66f4\u9ad8\u6548\u548c\u8e0f\u5b9e'},\n  {id:34,dim:3,pos:false,t:'\u4f60\u559c\u6b22\u7075\u6d3b\u5e94\u53d8\uff0c\u4eab\u53d7\u4e34\u65f6\u8c03\u6574\u65b9\u5411\u5e26\u6765\u7684\u65b0\u9c9c\u611f'},\n  {id:35,dim:3,pos:true, t:'\u63d0\u524d\u5b8c\u6210\u4efb\u52a1\u6bd4\u5728\u6700\u540e\u671f\u9650\u524d\u8d76\u5de5\u8ba9\u4f60\u66f4\u6709\u6ee1\u8db3\u611f'},\n  {id:36,dim:3,pos:false,t:'\u4f60\u559c\u6b22\u540c\u65f6\u63a2\u7d22\u591a\u4e2a\u65b9\u5411\uff0c\u4e0d\u613f\u8fc7\u65e9\u5173\u95ed\u4efb\u4f55\u53ef\u80fd\u6027'},\n  {id:37,dim:3,pos:true, t:'\u5f00\u59cb\u4efb\u4f55\u9879\u76ee\u524d\uff0c\u4f60\u90fd\u4f1a\u503e\u5411\u4e8e\u5236\u5b9a\u660e\u786e\u8be6\u7ec6\u7684\u8ba1\u5212'},\n  {id:38,dim:3,pos:false,t:'\u4f60\u8ba4\u4e3a\u622a\u6b62\u65e5\u671f\u662f\u5f39\u6027\u53c2\u8003\uff0c\u4e0d\u662f\u5fc5\u987b\u4e25\u683c\u9075\u5b88\u7684\u7ea6\u675f'},\n  {id:39,dim:3,pos:true, t:'\u4e8b\u60c5\u6709\u6e05\u6670\u7684\u7ed3\u8bba\u548c\u7ed3\u5c3e\uff0c\u6bd4\u4fdd\u6301\u5f00\u653e\u72b6\u6001\u66f4\u8ba9\u4f60\u8212\u9002'},\n  {id:40,dim:3,pos:false,t:'\u4f60\u559c\u6b22\u4fdd\u6301\u751f\u6d3b\u7684\u81ea\u53d1\u6027\uff0c\u4e0d\u88ab\u56fa\u5b9a\u8ba1\u5212\u675f\u7f1a'},\n];\n\nvar BADGES = [\n  {label:'\u80fd\u91cf\u6765\u6e90',cls:'badge-primary'},\n  {label:'\u611f\u77e5\u65b9\u5f0f',cls:'badge-success'},\n  {label:'\u51b3\u7b56\u4f9d\u636e',cls:'badge-info'},\n  {label:'\u751f\u6d3b\u65b9\u5f0f',cls:'badge-warning'},\n];\n\nvar TYPES = {\n  INTJ:{name:'\u5efa\u7b51\u5e08',sub:'\u5206\u6790\u5bb6',bg:'linear-gradient(135deg,#1d3557,#457b9d)',\n    tagline:'\u72ec\u7acb\u3001\u6218\u7565\u3001\u51b3\u65ad\u2014\u2014\u4ed6\u4eec\u77e5\u9053\u81ea\u5df1\u60f3\u8981\u4ec0\u4e48\uff0c\u5e76\u5df2\u5236\u5b9a\u597d\u8ba1\u5212',\n    d1:'INTJ \u662f\u6700\u5177\u6218\u7565\u773c\u5149\u548c\u72ec\u7acb\u601d\u60f3\u7684\u4eba\u683c\u4e4b\u4e00\u3002\u4ed6\u4eec\u5c06\u4e00\u5207\u90fd\u89c6\u4e3a\u53ef\u5206\u6790\u548c\u6539\u8fdb\u7684\u7cfb\u7edf\uff0c\u4ee5\u9ad8\u5ea6\u7684\u81ea\u5f8b\u8ffd\u6c42\u76ee\u6807\u3002',\n    d2:'\u4ed6\u4eec\u7684\u76f4\u89c9\u80fd\u770b\u5230\u522b\u4eba\u770b\u4e0d\u5230\u7684\u6df1\u5c42\u6a21\u5f0f\uff0c\u540c\u65f6\u4ee5\u7406\u6027\u601d\u8003\u628a\u76f4\u89c9\u8f6c\u5316\u4e3a\u5177\u4f53\u8ba1\u5212\u3002\u4eba\u6570\u7a00\u5c11\uff0c\u4f46\u5f71\u54cd\u6df1\u8fdc\u3002',\n    str:['\u6218\u7565\u773c\u5149','\u72ec\u7acb\u81ea\u4e3b','\u610f\u5fd7\u575a\u5b9a','\u903b\u8f91\u4e25\u5bc6','\u6301\u7eed\u6539\u8fdb'],\n    wea:['\u5bb9\u6613\u663e\u5f97\u50b2\u6162','\u60c5\u611f\u8868\u8fbe\u6709\u9650','\u5bf9\u4f4e\u6548\u96f6\u5bb9\u5fcd','\u8fc7\u4e8e\u82db\u6c42\u81ea\u6211'],\n    car:['\u79d1\u5b66\u5bb6','\u6218\u7565\u987e\u95ee','\u8f6f\u4ef6\u67b6\u6784\u5e08','\u6295\u8d44\u5206\u6790\u5e08','\u5f8b\u5e08','\u5b66\u8005'],\n    fam:[{n:'\u5c3c\u53e4\u62c9\u00b7\u7279\u65af\u62c9',i:'fas fa-bolt'},{n:'\u65af\u8482\u82ac\u00b7\u970d\u91d1',i:'fas fa-atom'},{n:'\u9a6c\u514b\u00b7\u624e\u514b\u4f2f\u683c',i:'fas fa-laptop-code'}],\n    ideal:['ENFP','ENTP'],part:['ENTJ','INTP','INFJ'],\n    motto:'\u300c\u638c\u63e1\u89c4\u5219\uff0c\u4ee5\u4fbf\u6709\u6548\u5730\u6253\u7834\u5b83\u4eec\u3002\u300d'},\n  INTP:{name:'\u903b\u8f91\u5b66\u5bb6',sub:'\u5206\u6790\u5bb6',bg:'linear-gradient(135deg,#023e8a,#0096c7)',\n    tagline:'\u597d\u5947\u3001\u521b\u65b0\u3001\u6c89\u601d\u2014\u2014\u6c38\u8fdc\u5728\u8ffd\u9010\u4e0b\u4e00\u4e2a\u667a\u8bc6\u7684\u9ad8\u5cf0',\n    d1:'INTP \u662f\u771f\u6b63\u7684\u601d\u60f3\u5bb6\uff0c\u5bf9\u611f\u5174\u8da3\u7684\u8bdd\u9898\u8ffd\u6c42\u6df1\u523b\u7406\u89e3\uff0c\u601d\u7ef4\u7075\u6d3b\u3001\u521b\u610f\u65e0\u9650\uff0c\u603b\u80fd\u4ece\u5168\u65b0\u89d2\u5ea6\u770b\u5f85\u95ee\u9898\u3002',\n    d2:'\u4ed6\u4eec\u4e0d\u559c\u6b22\u6743\u5a01\uff0c\u66f4\u76f8\u4fe1\u903b\u8f91\u548c\u8bc1\u636e\u3002\u70ed\u8877\u63a2\u7d22\u300c\u4e3a\u4ec0\u4e48\u300d\uff0c\u5e38\u5728\u8111\u6d77\u4e2d\u6784\u5efa\u590d\u6742\u7684\u601d\u7ef4\u6846\u67b6\u3002',\n    str:['\u903b\u8f91\u601d\u7ef4\u5f3a','\u521b\u9020\u6027','\u5f00\u653e\u5305\u5bb9','\u6df1\u5ea6\u5206\u6790','\u8bda\u5b9e\u76f4\u63a5'],\n    wea:['\u5bb9\u6613\u62d6\u5ef6','\u8fc7\u4e8e\u7406\u60f3\u5316','\u4e0d\u5584\u8868\u8fbe\u60c5\u611f','\u5ffd\u89c6\u6267\u884c\u7ec6\u8282'],\n    car:['\u54f2\u5b66\u5bb6','\u6570\u5b66\u5bb6','\u7a0b\u5e8f\u5458','\u7814\u7a76\u5458','\u79d1\u5b66\u5bb6','\u7cfb\u7edf\u5206\u6790\u5e08'],\n    fam:[{n:'\u963f\u5c14\u4f2f\u7279\u00b7\u7231\u56e0\u65af\u5766',i:'fas fa-atom'},{n:'\u67e5\u5c14\u65af\u00b7\u8fbe\u5c14\u6587',i:'fas fa-dna'},{n:'\u6bd4\u5c14\u00b7\u76d6\u8328',i:'fas fa-laptop'}],\n    ideal:['ENTJ','ENFJ'],part:['INTJ','INFP','ENTP'],\n    motto:'\u300c\u6211\u5b81\u613f\u62e5\u6709\u95ee\u9898\uff0c\u4e5f\u4e0d\u613f\u63a5\u53d7\u5e73\u5eb8\u7684\u7b54\u6848\u3002\u300d'},\n  ENTJ:{name:'\u6307\u6325\u5b98',sub:'\u5206\u6790\u5bb6',bg:'linear-gradient(135deg,#1b1b2f,#6b2d8b)',\n    tagline:'\u9886\u5bfc\u3001\u679c\u65ad\u3001\u9ad8\u6548\u2014\u2014\u5929\u751f\u5c31\u662f\u4e3a\u4e86\u5e26\u9886\u4ed6\u4eba\u5b9e\u73b0\u5b8f\u5927\u76ee\u6807',\n    d1:'ENTJ \u662f\u5929\u751f\u7684\u9886\u8896\uff0c\u62e5\u6709\u8d85\u5f3a\u7684\u5224\u65ad\u529b\u548c\u6267\u884c\u529b\u3002\u5584\u4e8e\u53d1\u73b0\u673a\u4f1a\uff0c\u5236\u5b9a\u957f\u8fdc\u8ba1\u5212\uff0c\u6beb\u4e0d\u72b9\u8c6b\u5730\u5e26\u9886\u56e2\u961f\u524d\u8fdb\u3002',\n    d2:'\u4ed6\u4eec\u5bf9\u4f4e\u6548\u7387\u51e0\u4e4e\u6ca1\u6709\u8010\u5fc3\uff0c\u603b\u5728\u5bfb\u627e\u66f4\u597d\u7684\u65b9\u5f0f\u3002ENTJ \u76f8\u4fe1\u901a\u8fc7\u52aa\u529b\u548c\u6218\u7565\uff0c\u4efb\u4f55\u76ee\u6807\u90fd\u53ef\u4ee5\u5b9e\u73b0\u3002',\n    str:['\u9886\u5bfc\u529b\u5f3a','\u51b3\u65ad\u529b','\u6218\u7565\u89c4\u5212','\u6548\u7387\u81f3\u4e0a','\u81ea\u4fe1\u679c\u65ad'],\n    wea:['\u5bb9\u6613\u4e13\u65ad','\u7f3a\u4e4f\u8010\u5fc3','\u60c5\u611f\u8868\u8fbe\u6709\u9650','\u5bf9\u4ed6\u4eba\u8981\u6c42\u8fc7\u9ad8'],\n    car:['CEO','\u9879\u76ee\u7ecf\u7406','\u5f8b\u5e08','\u653f\u6cbb\u5bb6','\u521b\u4e1a\u8005','\u6295\u8d44\u4eba'],\n    fam:[{n:'\u53f2\u8482\u592b\u00b7\u4e54\u5e03\u65af',i:'fas fa-mobile-alt'},{n:'\u6770\u514b\u00b7\u97e6\u5c14\u5947',i:'fas fa-chart-line'},{n:'\u6492\u5207\u5c14\u592b\u4eba',i:'fas fa-landmark'}],\n    ideal:['INTP','INFP'],part:['INTJ','ENTP','ENTJ'],\n    motto:'\u300c\u8ba1\u5212\u9700\u8981\u8db3\u591f\u5927\uff0c\u8ba9\u4eba\u4eec\u5728\u5b9e\u73b0\u8fc7\u7a0b\u4e2d\u6210\u957f\u3002\u300d'},\n  ENTP:{name:'\u8fa9\u8bba\u5bb6',sub:'\u5206\u6790\u5bb6',bg:'linear-gradient(135deg,#3c1361,#7b2ff7)',\n    tagline:'\u806a\u660e\u3001\u597d\u5947\u3001\u6311\u6218\u5e38\u89c4\u2014\u2014\u4eab\u53d7\u667a\u8bc6\u6e38\u620f\u7684\u5feb\u4e50',\n    d1:'ENTP \u5934\u8111\u7075\u6d3b\u3001\u5145\u6ee1\u521b\u610f\uff0c\u5929\u751f\u559c\u6b22\u667a\u8bc6\u6311\u6218\u3002\u80fd\u4ece\u591a\u4e2a\u89d2\u5ea6\u770b\u95ee\u9898\uff0c\u5584\u4e8e\u8fa9\u8bba\uff0c\u559c\u6b22\u6311\u6218\u4f20\u7edf\u89c2\u70b9\u3002',\n    d2:'\u601d\u7ef4\u5f80\u5f80\u5feb\u4eba\u4e00\u6b65\uff0c\u70b9\u5b50\u5c42\u51fa\u4e0d\u7a77\uff0c\u4f46\u4e5f\u5bb9\u6613\u5728\u70b9\u5b50\u7684\u6f29\u6da1\u4e2d\u5931\u53bb\u65b9\u5411\u3002\u4e0e ENTP \u4ea4\u6d41\u5f80\u5f80\u662f\u4e00\u79cd\u601d\u7ef4\u4eab\u53d7\u3002',\n    str:['\u521b\u65b0\u601d\u7ef4','\u8fa9\u8bc1\u80fd\u529b','\u601d\u7ef4\u7075\u6d3b','\u6d3b\u529b\u5145\u6c9b','\u6709\u611f\u67d3\u529b'],\n    wea:['\u96be\u4ee5\u4e13\u6ce8','\u5bb9\u6613\u4e89\u5f3a\u597d\u80dc','\u6267\u884c\u529b\u6b20\u7f3a','\u4e0d\u5584\u60c5\u611f\u8868\u8fbe'],\n    car:['\u4f01\u4e1a\u5bb6','\u5f8b\u5e08','\u521b\u610f\u603b\u76d1','\u987e\u95ee','\u8bb0\u8005','\u4ea7\u54c1\u7ecf\u7406'],\n    fam:[{n:'\u6258\u9a6c\u65af\u00b7\u7231\u8fea\u751f',i:'fas fa-lightbulb'},{n:'\u672c\u6770\u660e\u00b7\u5bcc\u5170\u514b\u6797',i:'fas fa-feather'},{n:'\u5c3c\u91c7',i:'fas fa-book-open'}],\n    ideal:['INFJ','INTJ'],part:['ENTJ','INTP','ENFP'],\n    motto:'\u300c\u89c4\u5219\u662f\u4e3a\u4e0d\u613f\u610f\u601d\u8003\u7684\u4eba\u8bbe\u8ba1\u7684\u3002\u300d'},\n  INFJ:{name:'\u63d0\u5021\u8005',sub:'\u5916\u4ea4\u5b98',bg:'linear-gradient(135deg,#1a472a,#2d6a4f)',\n    tagline:'\u6d1e\u5bdf\u3001\u7406\u60f3\u3001\u575a\u5b9a\u2014\u2014\u7f55\u89c1\u800c\u6df1\u523b\u7684\u7075\u9b42\uff0c\u81f4\u529b\u4e8e\u8ba9\u4e16\u754c\u66f4\u7f8e\u597d',\n    d1:'INFJ \u662f\u6700\u7a00\u6709\u7684\u4eba\u683c\u7c7b\u578b\uff0c\u517c\u5177\u5f3a\u70c8\u7406\u60f3\u4e3b\u4e49\u548c\u9ad8\u5c1a\u9053\u5fb7\u6807\u51c6\u3002\u4ed6\u4eec\u4e0d\u4ec5\u662f\u68a6\u60f3\u8005\uff0c\u66f4\u662f\u5b9e\u5e72\u8005\u3002',\n    d2:'\u80fd\u6df1\u523b\u6d1e\u5bdf\u4eba\u6027\uff0c\u5929\u751f\u5bf9\u4ed6\u4eba\u6709\u5f3a\u70c8\u540c\u7406\u5fc3\u3002INFJ \u4f1a\u4e3a\u4e86\u81ea\u5df1\u76f8\u4fe1\u7684\u4e8b\u60c5\u5168\u529b\u4ee5\u8d74\uff0c\u5373\u4f7f\u8981\u9006\u6d41\u800c\u884c\u3002',\n    str:['\u6d1e\u5bdf\u529b\u5f3a','\u6709\u539f\u5219','\u521b\u9020\u529b','\u540c\u7406\u5fc3','\u6301\u7eed\u575a\u5b9a'],\n    wea:['\u8fc7\u4e8e\u654f\u611f','\u5b8c\u7f8e\u4e3b\u4e49','\u96be\u4ee5\u63a5\u53d7\u6279\u8bc4','\u5bb9\u6613\u7cbe\u529b\u8017\u5c3d'],\n    car:['\u5fc3\u7406\u54a8\u8be2\u5e08','\u4f5c\u5bb6','\u793e\u4f1a\u5de5\u4f5c\u8005','\u533b\u751f','\u5b66\u8005','\u975e\u8425\u5229\u9886\u57df'],\n    fam:[{n:'\u66fc\u5fb7\u62c9',i:'fas fa-hands'},{n:'\u7518\u5730',i:'fas fa-peace'},{n:'\u9a6c\u4e01\u00b7\u8def\u5fb7\u00b7\u91d1',i:'fas fa-dove'}],\n    ideal:['ENFP','ENTP'],part:['ENTJ','INFP','ENFJ'],\n    motto:'\u300c\u4f60\u6765\u8fd9\u91cc\u4e0d\u662f\u4e3a\u4e86\u522b\u4eba\u7684\u8ba4\u53ef\uff0c\u800c\u662f\u4e3a\u4e86\u8ba9\u4f60\u7684\u5149\u8292\u7167\u4eae\u4e16\u754c\u3002\u300d'},\n  INFP:{name:'\u8c03\u505c\u8005',sub:'\u5916\u4ea4\u5b98',bg:'linear-gradient(135deg,#2d6a4f,#52b788)',\n    tagline:'\u7406\u60f3\u3001\u771f\u8bda\u3001\u521b\u9020\u2014\u2014\u5728\u5e73\u51e1\u4e2d\u5bfb\u627e\u7f8e\u597d\uff0c\u5728\u5185\u5fc3\u6df1\u5904\u71c3\u70e7\u70ed\u60c5',\n    d1:'INFP \u662f\u771f\u6b63\u7684\u7406\u60f3\u4e3b\u4e49\u8005\uff0c\u603b\u5728\u5e73\u51e1\u4e8b\u7269\u4e2d\u5bfb\u627e\u66f4\u6df1\u7684\u610f\u4e49\u548c\u7f8e\u597d\uff0c\u62e5\u6709\u6781\u4e3a\u4e30\u5bcc\u7684\u5185\u5fc3\u4e16\u754c\u3002',\n    d2:'\u5bf9\u81ea\u5df1\u5728\u4e4e\u7684\u4ef7\u503c\u89c2\u5f02\u5e38\u575a\u5b9a\uff0c\u613f\u610f\u4e3a\u7406\u60f3\u505a\u51fa\u727a\u7272\u3002INFP \u6709\u5f3a\u70c8\u521b\u9020\u529b\uff0c\u5e38\u4ee5\u72ec\u7279\u65b9\u5f0f\u8868\u8fbe\u81ea\u6211\u3002',\n    str:['\u540c\u7406\u5fc3','\u521b\u9020\u529b','\u70ed\u60c5\u4e13\u6ce8','\u5fe0\u8bda\u771f\u8bda','\u5f00\u653e\u5305\u5bb9'],\n    wea:['\u8fc7\u4e8e\u7406\u60f3\u5316','\u81ea\u6211\u6279\u8bc4','\u56de\u907f\u51b2\u7a81','\u60c5\u7eea\u5316'],\n    car:['\u4f5c\u5bb6','\u827a\u672f\u5bb6','\u793e\u4f1a\u5de5\u4f5c\u8005','\u6559\u5e08','\u5fc3\u7406\u54a8\u8be2\u5e08','\u8bbe\u8ba1\u5e08'],\n    fam:[{n:'\u6258\u5c14\u91d1',i:'fas fa-book'},{n:'\u5965\u9edb\u4e3d\u00b7\u8d6b\u672c',i:'fas fa-film'},{n:'\u838e\u58eb\u6bd4\u4e9a',i:'fas fa-feather-alt'}],\n    ideal:['ENTJ','ENFJ'],part:['INFJ','INTP','ENFP'],\n    motto:'\u300c\u6211\u4e0d\u5b8c\u7f8e\uff0c\u4f46\u8fd9\u6b63\u662f\u6211\u771f\u5b9e\u7684\u5730\u65b9\u3002\u300d'},\n  ENFJ:{name:'\u4e3b\u4eba\u516c',sub:'\u5916\u4ea4\u5b98',bg:'linear-gradient(135deg,#b5179e,#7209b7)',\n    tagline:'\u6709\u611f\u53ec\u529b\u3001\u6709\u540c\u7406\u5fc3\u3001\u6709\u6fc0\u60c5\u2014\u2014\u5929\u751f\u7684\u5f15\u8def\u4eba',\n    d1:'ENFJ \u662f\u5145\u6ee1\u9b45\u529b\u548c\u6fc0\u60c5\u7684\u9886\u8896\u578b\u4eba\u683c\uff0c\u5584\u4e8e\u503e\u542c\uff0c\u80fd\u81ea\u7136\u5730\u5e2e\u52a9\u4ed6\u4eba\u6210\u957f\uff0c\u63a8\u52a8\u96c6\u4f53\u5411\u5584\u3002',\n    d2:'\u5bf9\u4eba\u6709\u7740\u5929\u7136\u7406\u89e3\u529b\uff0c\u80fd\u770b\u5230\u6bcf\u4e2a\u4eba\u7684\u6f5c\u529b\u5e76\u5e2e\u52a9\u5b9e\u73b0\u3002ENFJ \u662f\u56e2\u961f\u4e2d\u7684\u7c98\u5408\u5242\uff0c\u4e5f\u662f\u6700\u53ef\u9760\u7684\u652f\u6301\u8005\u3002',\n    str:['\u6709\u611f\u53ec\u529b','\u540c\u7406\u5fc3\u5f3a','\u6c9f\u901a\u80fd\u529b','\u53ef\u9760\u8d1f\u8d23','\u5584\u4e8e\u6fc0\u52b1'],\n    wea:['\u8fc7\u4e8e\u7406\u60f3\u4e3b\u4e49','\u96be\u4ee5\u505a\u8270\u96be\u51b3\u5b9a','\u5bb9\u6613\u8fc7\u5ea6\u4ed8\u51fa'],\n    car:['\u6559\u5e08','\u8f85\u5bfc\u5458','\u653f\u6cbb\u5bb6','\u57f9\u8bad\u5e08','\u516c\u5173\u603b\u76d1','\u793e\u533a\u9886\u8896'],\n    fam:[{n:'\u5965\u5df4\u9a6c',i:'fas fa-flag'},{n:'\u5965\u666e\u62c9',i:'fas fa-microphone'},{n:'\u9a6c\u4e01\u00b7\u8def\u5fb7\u00b7\u91d1',i:'fas fa-bullhorn'}],\n    ideal:['INFP','INTP'],part:['INFJ','ENFP','ENTJ'],\n    motto:'\u300c\u6211\u4eec\u4e0d\u662f\u4e3a\u81ea\u5df1\u800c\u751f\uff0c\u800c\u662f\u4e3a\u5f7c\u6b64\u7684\u6210\u957f\u800c\u5b58\u5728\u3002\u300d'},\n  ENFP:{name:'\u7ade\u9009\u8005',sub:'\u5916\u4ea4\u5b98',bg:'linear-gradient(135deg,#f77f00,#d62828)',\n    tagline:'\u70ed\u60c5\u3001\u521b\u610f\u3001\u81ea\u7531\u2014\u2014\u751f\u547d\u5bf9\u4ed6\u4eec\u6765\u8bf4\u662f\u65e0\u9650\u53ef\u80fd\u7684\u5927\u821e\u53f0',\n    d1:'ENFP \u662f\u5145\u6ee1\u70ed\u60c5\u7684\u81ea\u7531\u7075\u9b42\uff0c\u628a\u6bcf\u4e00\u5929\u90fd\u89c6\u4e3a\u5145\u6ee1\u53ef\u80fd\u6027\u7684\u5192\u9669\u3002\u6709\u611f\u67d3\u529b\uff0c\u80fd\u6fc0\u52b1\u8eab\u8fb9\u7684\u6bcf\u4e00\u4e2a\u4eba\u3002',\n    d2:'\u5584\u4e8e\u53d1\u73b0\u8054\u7cfb\u548c\u53ef\u80fd\u6027\uff0c\u5bf9\u4e16\u754c\u5145\u6ee1\u597d\u5947\u3002ENFP \u7684\u70ed\u60c5\u662f\u56e2\u961f\u7684\u50ac\u5316\u5242\uff0c\u8ba9\u5e73\u51e1\u7684\u4e8b\u60c5\u53d8\u5f97\u751f\u52a8\u6709\u8da3\u3002',\n    str:['\u70ed\u60c5\u6d0b\u6ea2','\u521b\u9020\u529b','\u793e\u4ea4\u80fd\u529b\u5f3a','\u597d\u5947\u5fc3','\u6d1e\u5bdf\u4eba\u5fc3'],\n    wea:['\u6ce8\u610f\u529b\u5206\u6563','\u8fc7\u5ea6\u60c5\u7eea\u5316','\u96be\u4ee5\u957f\u671f\u4e13\u6ce8','\u8fc7\u4e8e\u4e50\u89c2'],\n    car:['\u8bb0\u8005','\u6f14\u5458','\u8425\u9500\u7b56\u5212','\u987e\u95ee','\u521b\u4e1a\u8005','\u57f9\u8bad\u5e08'],\n    fam:[{n:'\u7f57\u5bbe\u00b7\u5a01\u5ec9\u65af',i:'fas fa-laugh'},{n:'J.K.\u7f57\u7433',i:'fas fa-magic'},{n:'\u67e5\u5c14\u65af\u00b7\u72c4\u66f4\u65af',i:'fas fa-pen'}],\n    ideal:['INTJ','INFJ'],part:['INFP','ENTP','ENFJ'],\n    motto:'\u300c\u751f\u547d\u592a\u77ed\u6682\uff0c\u4e0d\u80fd\u53ea\u505a\u4e00\u4ef6\u4e8b\u3002\u300d'},\n  ISTJ:{name:'\u68c0\u67e5\u5458',sub:'\u5b88\u62a4\u8005',bg:'linear-gradient(135deg,#003049,#023e8a)',\n    tagline:'\u53ef\u9760\u3001\u8d1f\u8d23\u3001\u4f20\u7edf\u2014\u2014\u4ee5\u5b9e\u9645\u884c\u52a8\u8bc1\u660e\u627f\u8bfa\u7684\u4ef7\u503c',\n    d1:'ISTJ \u662f\u6700\u53ef\u9760\u7684\u4eba\u683c\u7c7b\u578b\u4e4b\u4e00\uff0c\u8bda\u5b9e\u5b88\u4fe1\uff0c\u6709\u6761\u4e0d\u7d0a\uff0c\u4f20\u7edf\u7a33\u91cd\u3002\u4e00\u65e6\u627f\u8bfa\u67d0\u4e8b\uff0c\u4ed6\u4eec\u4f1a\u4e0d\u9057\u4f59\u529b\u5730\u5b8c\u6210\u3002',\n    d2:'\u76f8\u4fe1\u4e8b\u5b9e\u548c\u89c4\u5219\uff0c\u6ce8\u91cd\u7ec6\u8282\u548c\u51c6\u786e\u6027\uff0c\u662f\u7ec4\u7ec7\u4e2d\u4e0d\u53ef\u6216\u7f3a\u7684\u7a33\u5b9a\u529b\u91cf\u3002\u5728\u65e2\u5b9a\u6846\u67b6\u5185\u80fd\u53d1\u6325\u6781\u5927\u7684\u80fd\u91cf\u3002',\n    str:['\u53ef\u9760\u8bda\u4fe1','\u6709\u6761\u7406','\u5c3d\u804c\u5c3d\u8d23','\u6ce8\u91cd\u7ec6\u8282','\u5b9e\u4e8b\u6c42\u662f'],\n    wea:['\u56fa\u6267\u5df1\u89c1','\u4e0d\u5584\u7075\u6d3b\u53d8\u901a','\u60c5\u611f\u8868\u8fbe\u6709\u9650','\u6297\u62d2\u53d8\u5316'],\n    car:['\u4f1a\u8ba1\u5e08','\u5ba1\u8ba1\u5e08','\u884c\u653f\u7ba1\u7406','\u519b\u4e8b/\u8b66\u5bdf','\u6cd5\u5f8b\u987e\u95ee','\u5de5\u7a0b\u5e08'],\n    fam:[{n:'\u4e54\u6cbb\u00b7\u534e\u76db\u987f',i:'fas fa-landmark'},{n:'\u6c83\u4f26\u00b7\u5df4\u83f2\u7279',i:'fas fa-chart-bar'},{n:'\u5b89\u5409\u62c9\u00b7\u9ed8\u514b\u5c14',i:'fas fa-globe-europe'}],\n    ideal:['ESFP','ESTP'],part:['ESTJ','ISFJ','INTJ'],\n    motto:'\u300c\u627f\u8bfa\u4e0d\u662f\u8bf4\u8bf4\u800c\u5df2\uff0c\u5b83\u662f\u4f60\u7528\u884c\u52a8\u5199\u4e0b\u7684\u5951\u7ea6\u3002\u300d'},\n  ISFJ:{name:'\u5b88\u536b\u8005',sub:'\u5b88\u62a4\u8005',bg:'linear-gradient(135deg,#0077b6,#00b4d8)',\n    tagline:'\u4f53\u8d34\u3001\u5949\u732e\u3001\u9ed8\u9ed8\u4ed8\u51fa\u2014\u2014\u6700\u6e29\u6696\u7684\u5b88\u62a4\u529b\u91cf',\n    d1:'ISFJ \u662f\u6700\u4f53\u8d34\u548c\u4e13\u6ce8\u7684\u6027\u683c\u7c7b\u578b\u4e4b\u4e00\uff0c\u603b\u662f\u51c6\u5907\u597d\u4fdd\u62a4\u548c\u652f\u6301\u6240\u7231\u4e4b\u4eba\uff0c\u5bcc\u6709\u8010\u5fc3\u4e0e\u5949\u732e\u7cbe\u795e\u3002',\n    d2:'\u8bb0\u5fc6\u529b\u6781\u5f3a\uff0c\u5bf9\u7ec6\u8282\u6709\u5929\u7136\u654f\u611f\u3002ISFJ \u4e0d\u559c\u6b22\u805a\u5149\u706f\uff0c\u5374\u603b\u5728\u80cc\u540e\u9ed8\u9ed8\u652f\u6491\u7740\u6574\u4e2a\u56e2\u961f\u6216\u5bb6\u5ead\u3002',\n    str:['\u4f53\u8d34\u7ec6\u5fc3','\u5fe0\u8bda\u53ef\u9760','\u8010\u5fc3\u7a33\u5b9a','\u89c2\u5bdf\u654f\u9510','\u611f\u6069\u77e5\u8db3'],\n    wea:['\u8fc7\u4e8e\u8c26\u900a','\u96be\u4ee5\u62d2\u7edd\u4ed6\u4eba','\u5bb9\u6613\u627f\u8f7d\u8fc7\u591a','\u6297\u62d2\u6539\u53d8'],\n    car:['\u62a4\u58eb/\u533b\u751f','\u6559\u5e08','\u884c\u653f\u52a9\u7406','\u793e\u4f1a\u5de5\u4f5c\u8005','\u56fe\u4e66\u9986\u5458','\u4eba\u529b\u8d44\u6e90'],\n    fam:[{n:'\u7279\u857e\u838e\u4fee\u5973',i:'fas fa-hands'},{n:'\u78a7\u6602\u65af',i:'fas fa-music'},{n:'\u7f57\u6770\u00b7\u8d39\u5fb7\u52d2',i:'fas fa-trophy'}],\n    ideal:['ESFP','ESTP'],part:['ISTJ','INFJ','ESFJ'],\n    motto:'\u300c\u6700\u597d\u7684\u670d\u52a1\uff0c\u662f\u88ab\u4eba\u611f\u53d7\u5230\u5374\u770b\u4e0d\u89c1\u7684\u670d\u52a1\u3002\u300d'},\n  ESTJ:{name:'\u603b\u7ecf\u7406',sub:'\u5b88\u62a4\u8005',bg:'linear-gradient(135deg,#14213d,#006d77)',\n    tagline:'\u7ec4\u7ec7\u3001\u53ef\u9760\u3001\u539f\u5219\u2014\u2014\u79e9\u5e8f\u548c\u4f20\u7edf\u7684\u575a\u5b9a\u5b88\u62a4\u8005',\n    d1:'ESTJ \u662f\u51fa\u8272\u7684\u7ba1\u7406\u8005\uff0c\u70ed\u5fc3\u4e3a\u793e\u533a\u548c\u7ec4\u7ec7\u670d\u52a1\uff0c\u91cd\u89c6\u4f20\u7edf\u3001\u79e9\u5e8f\u548c\u89c4\u5219\uff0c\u5584\u4e8e\u7ec4\u7ec7\u8d44\u6e90\u5b9e\u73b0\u76ee\u6807\u3002',\n    d2:'\u76f4\u63a5\u5766\u7387\uff0c\u8bf4\u5230\u505a\u5230\u3002ESTJ \u5728\u6df7\u4e71\u4e2d\u80fd\u8fc5\u901f\u5efa\u7acb\u79e9\u5e8f\uff0c\u662f\u5927\u5bb6\u4fe1\u8d56\u7684\u4e2d\u6d41\u7825\u67f1\u3002',\n    str:['\u7ec4\u7ec7\u80fd\u529b\u5f3a','\u5fe0\u8bda\u53ef\u9760','\u76f4\u63a5\u5766\u7387','\u5c3d\u804c\u5c3d\u8d23','\u51b3\u65ad\u529b'],\n    wea:['\u56fa\u5b88\u89c4\u5219','\u96be\u4ee5\u653e\u677e','\u8bc4\u5224\u4ed6\u4eba','\u4e0d\u5584\u503e\u542c'],\n    car:['\u4f01\u4e1a\u7ba1\u7406\u8005','\u91d1\u878d\u4e1a','\u519b\u5b98/\u8b66\u5bdf','\u6cd5\u5b98','\u9879\u76ee\u7ecf\u7406','\u8d28\u68c0\u7763\u5bfc'],\n    fam:[{n:'\u7ea6\u7ff0\u00b7D\u00b7\u6d1b\u514b\u83f2\u52d2',i:'fas fa-oil-can'},{n:'\u79d1\u6bd4\u00b7\u5e03\u83b1\u6069\u7279',i:'fas fa-basketball-ball'},{n:'\u5e0c\u62c9\u91cc\u00b7\u514b\u6797\u987f',i:'fas fa-vote-yea'}],\n    ideal:['ISTP','INTP'],part:['ISTJ','ESFJ','ENTJ'],\n    motto:'\u300c\u89c4\u5219\u4e0d\u662f\u9650\u5236\uff0c\u800c\u662f\u8ba9\u6bcf\u4e2a\u4eba\u90fd\u80fd\u516c\u5e73\u7ade\u4e89\u7684\u57fa\u7840\u3002\u300d'},\n  ESFJ:{name:'\u6267\u653f\u5b98',sub:'\u5b88\u62a4\u8005',bg:'linear-gradient(135deg,#8338ec,#3a86ff)',\n    tagline:'\u5173\u6000\u3001\u70ed\u60c5\u3001\u51dd\u805a\u2014\u2014\u8ba9\u6bcf\u4e2a\u4eba\u90fd\u611f\u5230\u88ab\u5173\u6ce8\u548c\u73cd\u89c6',\n    d1:'ESFJ \u662f\u6781\u5bcc\u5173\u6000\u7cbe\u795e\u7684\u4eba\u683c\uff0c\u6e34\u671b\u5f52\u5c5e\u611f\uff0c\u613f\u610f\u4e3a\u4ed6\u4eba\u63d0\u4f9b\u5e2e\u52a9\uff0c\u662f\u793e\u533a\u548c\u56e2\u961f\u4e2d\u65e0\u53ef\u66ff\u4ee3\u7684\u7c98\u5408\u5242\u3002',\n    d2:'\u5bf9\u5468\u56f4\u4eba\u7684\u9700\u6c42\u6781\u4e3a\u654f\u611f\uff0c\u5929\u751f\u5177\u5907\u7167\u987e\u548c\u670d\u52a1\u4ed6\u4eba\u7684\u80fd\u529b\u3002ESFJ \u7684\u5b58\u5728\u8ba9\u6240\u6709\u4eba\u90fd\u611f\u5230\u6e29\u6696\u3002',\n    str:['\u5173\u5fc3\u4ed6\u4eba','\u5fe0\u8bda\u8d1f\u8d23','\u5584\u4e8e\u5408\u4f5c','\u6709\u8d23\u4efb\u611f','\u793e\u4ea4\u80fd\u529b\u5f3a'],\n    wea:['\u8fc7\u4e8e\u5728\u610f\u8bc4\u4ef7','\u96be\u4ee5\u63a5\u53d7\u6279\u8bc4','\u5ffd\u89c6\u81ea\u8eab\u9700\u6c42','\u8fc7\u4e8e\u4f20\u7edf'],\n    car:['\u6559\u5e08','\u62a4\u58eb','\u9500\u552e/\u516c\u5173','\u6d3b\u52a8\u7b56\u5212','\u5a5a\u793c/\u793e\u533a\u670d\u52a1','HR \u7ecf\u7406'],\n    fam:[{n:'\u6cf0\u52d2\u00b7\u65af\u5a01\u592b\u7279',i:'fas fa-guitar'},{n:'\u8a79\u59ae\u5f17\u00b7\u52a0\u7eb3',i:'fas fa-film'},{n:'\u6bd4\u5c14\u00b7\u514b\u6797\u987f',i:'fas fa-flag'}],\n    ideal:['ISFP','INFP'],part:['ISFJ','ESTJ','ENFJ'],\n    motto:'\u300c\u6ca1\u6709\u4eba\u662f\u5b64\u5c9b\uff0c\u6211\u4eec\u56e0\u5f7c\u6b64\u800c\u5b8c\u6574\u3002\u300d'},\n  ISTP:{name:'\u9274\u8d4f\u5bb6',sub:'\u63a2\u7d22\u8005',bg:'linear-gradient(135deg,#370617,#9d0208)',\n    tagline:'\u51b7\u9759\u3001\u5b9e\u7528\u3001\u7075\u6d3b\u2014\u2014\u7528\u53cc\u624b\u7406\u89e3\u4e16\u754c\u7684\u5927\u5e08',\n    d1:'ISTP \u662f\u5145\u6ee1\u6d3b\u529b\u7684\u5b9e\u9a8c\u8005\uff0c\u559c\u6b22\u52a8\u624b\u5c1d\u8bd5\uff0c\u5584\u4e8e\u5206\u6790\uff0c\u7075\u6d3b\u53d8\u901a\uff0c\u5bf9\u673a\u68b0\u548c\u7cfb\u7edf\u6709\u5929\u7136\u7684\u654f\u611f\u548c\u70ed\u60c5\u3002',\n    d2:'\u5728\u5371\u673a\u4e2d\u5f80\u5f80\u6700\u4e3a\u51b7\u9759\uff0c\u80fd\u8fc5\u901f\u627e\u5230\u5b9e\u9645\u89e3\u51b3\u65b9\u6848\u3002ISTP \u4e0d\u559c\u6b22\u957f\u7bc7\u5927\u8bba\uff0c\u66f4\u76f8\u4fe1\u884c\u52a8\u80dc\u4e8e\u8bed\u8a00\u3002',\n    str:['\u5b9e\u7528\u6280\u80fd\u5f3a','\u968f\u673a\u5e94\u53d8','\u72ec\u7acb\u51b7\u9759','\u5584\u4e8e\u89c2\u5bdf','\u903b\u8f91\u6e05\u6670'],\n    wea:['\u60c5\u611f\u758f\u79bb','\u56fa\u6267\u79c1\u5bc6','\u5192\u9669\u884c\u4e3a','\u4e0d\u5584\u957f\u671f\u89c4\u5212'],\n    car:['\u5de5\u7a0b\u5e08','\u673a\u68b0\u5e08','\u98de\u884c\u5458','\u6d88\u9632\u5458','\u5916\u79d1\u533b\u751f','\u8fd0\u52a8\u5458'],\n    fam:[{n:'\u5e03\u9c81\u65af\u00b7\u674e',i:'fas fa-dumbbell'},{n:'\u8fc8\u514b\u5c14\u00b7\u4e54\u4e39',i:'fas fa-basketball-ball'},{n:'\u514b\u6797\u7279\u00b7\u4f0a\u65af\u7279\u4f0d\u5fb7',i:'fas fa-film'}],\n    ideal:['ESTJ','ESFJ'],part:['ESTP','ISFP','ISTJ'],\n    motto:'\u300c\u5c11\u8bf4\u591a\u505a\uff0c\u7ed3\u679c\u624d\u662f\u552f\u4e00\u7684\u8bc1\u660e\u3002\u300d'},\n  ISFP:{name:'\u63a2\u9669\u5bb6',sub:'\u63a2\u7d22\u8005',bg:'linear-gradient(135deg,#3a0ca3,#7209b7)',\n    tagline:'\u81ea\u7531\u3001\u6e29\u67d4\u3001\u611f\u6027\u2014\u2014\u7528\u7075\u9b42\u611f\u53d7\u4e16\u754c\u7684\u827a\u672f\u5bb6',\n    d1:'ISFP \u662f\u771f\u6b63\u7684\u827a\u672f\u5bb6\uff0c\u7528\u81ea\u5df1\u7684\u884c\u52a8\u6311\u6218\u4f20\u7edf\uff0c\u4ee5\u72ec\u7279\u7684\u65b9\u5f0f\u8868\u8fbe\u5185\u5fc3\u7684\u7f8e\u548c\u611f\u53d7\u3002',\n    d2:'\u5bf9\u611f\u5b98\u548c\u7f8e\u6709\u6781\u9ad8\u7684\u654f\u611f\u5ea6\uff0c\u73cd\u89c6\u81ea\u7531\u548c\u771f\u5b9e\u3002ISFP \u62e5\u6709\u5f3a\u70c8\u7684\u81ea\u6211\u4ef7\u503c\u89c2\uff0c\u4f46\u4ece\u4e0d\u5c06\u5176\u5f3a\u52a0\u4e8e\u4eba\u3002',\n    str:['\u5f00\u653e\u5305\u5bb9','\u60f3\u8c61\u529b\u4e30\u5bcc','\u70ed\u60c5\u53cb\u5584','\u4f53\u8d34\u7ec6\u817b','\u6d3b\u5728\u5f53\u4e0b'],\n    wea:['\u7ade\u4e89\u610f\u8bc6\u5f31','\u8fc7\u4e8e\u79c1\u5bc6','\u5bb9\u6613\u53d7\u538b\u529b\u5f71\u54cd','\u77ed\u89c6'],\n    car:['\u827a\u672f\u5bb6','\u8bbe\u8ba1\u5e08','\u62a4\u58eb','\u97f3\u4e50\u5bb6','\u6444\u5f71\u5e08','\u53a8\u5e08'],\n    fam:[{n:'\u8fc8\u514b\u5c14\u00b7\u6770\u514b\u900a',i:'fas fa-music'},{n:'\u739b\u4e3d\u83b2\u00b7\u68a6\u9732',i:'fas fa-star'},{n:'\u83ab\u624e\u7279',i:'fas fa-guitar'}],\n    ideal:['ESTJ','ESFJ'],part:['ESFP','ISTP','INFP'],\n    motto:'\u300c\u7f8e\u4e0d\u662f\u70b9\u7f00\uff0c\u800c\u662f\u4e00\u5207\u4e8b\u7269\u7684\u672c\u8d28\u3002\u300d'},\n  ESTP:{name:'\u4f01\u4e1a\u5bb6',sub:'\u63a2\u7d22\u8005',bg:'linear-gradient(135deg,#dc2f02,#f48c06)',\n    tagline:'\u76f4\u63a5\u3001\u884c\u52a8\u3001\u7cbe\u660e\u2014\u2014\u6c38\u8fdc\u6d3b\u5728\u5f53\u4e0b\uff0c\u628a\u63e1\u6bcf\u4e00\u4e2a\u673a\u4f1a',\n    d1:'ESTP \u7cbe\u660e\u673a\u7075\uff0c\u5584\u4e8e\u6d1e\u5bdf\u4ed6\u4eba\uff0c\u5145\u6ee1\u6d3b\u529b\uff0c\u559c\u6b22\u76f4\u63a5\u884c\u52a8\u80dc\u4e8e\u957f\u65f6\u95f4\u7684\u8ba1\u5212\u548c\u601d\u8003\u3002',\n    d2:'\u5929\u751f\u5584\u4e8e\u5728\u9ad8\u538b\u548c\u5371\u673a\u73af\u5883\u4e2d\u53d1\u6325\u6700\u597d\u6c34\u5e73\u3002ESTP \u7684\u9b45\u529b\u548c\u81ea\u4fe1\u8ba9\u4ed6\u4eec\u81ea\u7136\u6210\u4e3a\u5173\u6ce8\u7126\u70b9\u3002',\n    str:['\u884c\u52a8\u529b\u5f3a','\u793e\u4ea4\u9b45\u529b','\u53cd\u5e94\u654f\u6377','\u5584\u4e8e\u8c08\u5224','\u9002\u5e94\u80fd\u529b\u5f3a'],\n    wea:['\u7f3a\u4e4f\u8010\u5fc3','\u5192\u9669\u6027\u5f3a','\u96be\u4ee5\u957f\u671f\u627f\u8bfa','\u4e0d\u91cd\u7ec6\u8282'],\n    car:['\u4f01\u4e1a\u5bb6','\u9500\u552e\u51a0\u519b','\u7ecf\u7eaa\u4eba','\u6f14\u5458','\u8fd0\u52a8\u5458','\u6025\u8bca/\u5371\u673a\u5904\u7406'],\n    fam:[{n:'\u9ea6\u5f53\u5a1c',i:'fas fa-music'},{n:'\u6b27\u5185\u65af\u7279\u00b7\u6d77\u660e\u5a01',i:'fas fa-pen-nib'},{n:'\u5510\u7eb3\u5fb7\u00b7\u7279\u6717\u666e',i:'fas fa-city'}],\n    ideal:['ISTJ','ISFJ'],part:['ISTP','ESTP','ESFP'],\n    motto:'\u300c\u673a\u4f1a\u4e0d\u4f1a\u7b49\u4eba\uff0c\u6240\u4ee5\u6211\u6c38\u8fdc\u51c6\u5907\u597d\u4e86\u3002\u300d'},\n  ESFP:{name:'\u8868\u6f14\u8005',sub:'\u63a2\u7d22\u8005',bg:'linear-gradient(135deg,#e36414,#9c4a1a)',\n    tagline:'\u6d3b\u529b\u3001\u4e50\u89c2\u3001\u5f53\u4e0b\u2014\u2014\u8ba9\u6bcf\u4e00\u523b\u90fd\u6210\u4e3a\u5e86\u5178',\n    d1:'ESFP \u81ea\u53d1\u6027\u5f3a\u3001\u5145\u6ee1\u6d3b\u529b\uff0c\u70ed\u60c5\u53cb\u5584\u3002\u751f\u6d3b\u5bf9\u4ed6\u4eec\u6765\u8bf4\u6c38\u8fdc\u4e0d\u4e4f\u5473\uff0c\u603b\u80fd\u5728\u4efb\u4f55\u60c5\u51b5\u4e0b\u627e\u5230\u4e50\u8da3\u3002',\n    d2:'\u611f\u67d3\u529b\u548c\u5feb\u4e50\u662f\u771f\u8bda\u7684\uff0c\u80fd\u8fc5\u901f\u8ba9\u6c14\u6c1b\u6d3b\u8dc3\u8d77\u6765\u3002ESFP \u6d3b\u5728\u5f53\u4e0b\uff0c\u7528\u70ed\u60c5\u62e5\u62b1\u751f\u6d3b\u7684\u6bcf\u4e00\u4e2a\u77ac\u95f4\u3002',\n    str:['\u4e50\u89c2\u5f00\u6717','\u73b0\u5b9e\u4e3b\u4e49','\u5ba1\u7f8e\u611f\u5f3a','\u793e\u4ea4\u81ea\u7136','\u9002\u5e94\u529b\u5f3a'],\n    wea:['\u5bb9\u6613\u654f\u611f','\u56de\u907f\u51b2\u7a81','\u96be\u4ee5\u89c4\u5212\u672a\u6765','\u5bb9\u6613\u88ab\u6253\u6270'],\n    car:['\u6f14\u5458/\u827a\u4eba','\u6d3b\u52a8\u7b56\u5212','\u9500\u552e/\u4e3b\u6301','\u5e7c\u6559/\u62a4\u7406','\u5ba4\u5185\u8bbe\u8ba1','\u65f6\u5c1a'],\n    fam:[{n:'\u827e\u5c14\u987f\u00b7\u7ea6\u7ff0',i:'fas fa-guitar'},{n:'\u739b\u4e3d\u4e9a\u00b7\u51ef\u8389',i:'fas fa-microphone-alt'},{n:'\u8fea\u5361\u666e\u91cc\u5965',i:'fas fa-award'}],\n    ideal:['ISTJ','ISFJ'],part:['ISFP','ESTP','ESFJ'],\n    motto:'\u300c\u4eba\u751f\u592a\u77ed\u6682\uff0c\u4e0d\u5e94\u5c06\u5feb\u4e50\u63a8\u8fdf\u5230\u660e\u5929\u3002\u300d'},\n};\n\nvar state = { cur:0, ans:{} };\n\nfunction showScreen(n) {\n  ['intro','test','result'].forEach(function(s){\n    document.getElementById('screen-'+s).style.display = s===n?'block':'none';\n  });\n}\n\nfunction start() {\n  state.cur = 0; state.ans = {};\n  showScreen('test');\n  renderQ(0);\n}\n\nfunction renderQ(idx) {\n  var q = QS[idx];\n  var pct = (idx/40)*100;\n  document.getElementById('q-fill').style.transform  = 'scaleX('+(pct/100)+')';\n  document.getElementById('q-num').textContent   = idx+1;\n  var bdg = BADGES[q.dim];\n  var b   = document.getElementById('q-badge');\n  b.className = 'q-badge badge '+bdg.cls;\n  b.textContent = bdg.label;\n\n  var card = document.getElementById('q-card');\n  card.style.opacity='0'; card.style.transform='translateY(10px)';\n  document.getElementById('q-text').textContent = q.t;\n\n  var chosen = state.ans[q.id];\n  document.querySelectorAll('.lbtn').forEach(function(btn){\n    var isSelected = parseInt(btn.dataset.v)===chosen;\n    btn.classList.toggle('on', isSelected);\n    btn.setAttribute('aria-pressed', isSelected);\n  });\n\n  document.getElementById('btn-prev').disabled = idx===0;\n  var nxt = document.getElementById('btn-next');\n  nxt.disabled = !chosen;\n  nxt.innerHTML = idx===39\n    ? '<i class=\"fas fa-flag-checkered mr-1\"></i> \u67e5\u770b\u7ed3\u679c'\n    : '\u4e0b\u4e00\u9898 <i class=\"fas fa-arrow-right ml-1\"></i>';\n\n  setTimeout(function(){\n    card.style.transition='opacity .25s,transform .25s';\n    card.style.opacity='1'; card.style.transform='translateY(0)';\n  },20);\n}\n\nfunction pick(v) {\n  var q = QS[state.cur];\n  state.ans[q.id] = v;\n  document.querySelectorAll('.lbtn').forEach(function(b){\n    var isSelected = parseInt(b.dataset.v)===v;\n    b.classList.toggle('on', isSelected);\n    b.setAttribute('aria-pressed', isSelected);\n  });\n  document.getElementById('btn-next').disabled = false;\n  if(state.cur < 39) setTimeout(function(){ next(); }, 380);\n}\n\nfunction next() {\n  if(!state.ans[QS[state.cur].id]) return;\n  if(state.cur < 39){ state.cur++; renderQ(state.cur); }\n  else calculate();\n}\n\nfunction prev() {\n  if(state.cur>0){ state.cur--; renderQ(state.cur); }\n}\n\nfunction calculate() {\n  var sc=[0,0,0,0];\n  QS.forEach(function(q){\n    var a = state.ans[q.id]||3;\n    var c = a-3;\n    if(!q.pos) c=-c;\n    sc[q.dim]+=c;\n  });\n  var letters = [sc[0]>=0?'E':'I', sc[1]>=0?'S':'N', sc[2]>=0?'T':'F', sc[3]>=0?'J':'P'];\n  var typeStr  = letters.join('');\n  var pcts = sc.map(function(s){ return Math.round(50+(s/20)*50); });\n  try { localStorage.setItem('mbti_result',JSON.stringify({type:typeStr,pcts:pcts,date:Date.now()})); } catch(e){}\n  showResult(typeStr, pcts);\n}\n\nfunction showResult(typeStr, pcts) {\n  var t = TYPES[typeStr]||TYPES['INTJ'];\n  showScreen('result');\n\n  var hero = document.getElementById('res-hero');\n  hero.style.background = t.bg;\n  document.getElementById('res-letters').textContent = typeStr;\n  document.getElementById('res-sub').textContent     = t.sub+' \u00b7 '+typeStr;\n  document.getElementById('res-name').textContent    = t.name;\n  document.getElementById('res-tagline').textContent = t.tagline;\n  document.getElementById('res-desc').textContent    = t.d1;\n  document.getElementById('res-desc2').textContent   = t.d2;\n\n  ['EI','SN','TF','JP'].forEach(function(dim,i){\n    setTimeout(function(){\n      document.getElementById('fill-'+dim).style.transform = 'scaleX('+(pcts[i]/100)+')';\n      document.getElementById('pct-'+dim).textContent  = pcts[i]+'% \u00b7 '+(100-pcts[i])+'%';\n    }, 350+i*140);\n  });\n\n  function tags(id, arr, cls) {\n    document.getElementById(id).innerHTML = arr.map(function(s){\n      return '<span class=\"tag '+cls+'\">'+s+'</span>';\n    }).join('');\n  }\n  tags('res-str', t.str, 'tag-s');\n  tags('res-wea', t.wea, 'tag-w');\n  tags('res-car', t.car, 'tag-c');\n\n  document.getElementById('res-fam').innerHTML = t.fam.map(function(f){\n    return '<div class=\"famous-item\"><i class=\"'+f.i+'\"></i><div>'+f.n+'</div></div>';\n  }).join('');\n\n  document.getElementById('res-ideal').innerHTML = t.ideal.map(function(tp){\n    return '<span class=\"compat-type\">'+tp+'</span>';\n  }).join('');\n  document.getElementById('res-part').innerHTML = t.part.map(function(tp){\n    return '<span class=\"compat-type\">'+tp+'</span>';\n  }).join('');\n  document.getElementById('res-motto').textContent = t.motto;\n\n  window.scrollTo({top:0, behavior:'smooth'});\n}\n\nfunction retake() {\n  try{ localStorage.removeItem('mbti_result'); }catch(e){}\n  ['EI','SN','TF','JP'].forEach(function(d){\n    document.getElementById('fill-'+d).style.transform='scaleX(0)';\n    document.getElementById('pct-'+d).textContent='\u2014';\n  });\n  showScreen('intro');\n  window.scrollTo({top:0,behavior:'smooth'});\n}\n\nfunction share() {\n  var lt = document.getElementById('res-letters').textContent;\n  var nm = document.getElementById('res-name').textContent;\n  var txt = '\u6211\u7684 MBTI \u7c7b\u578b\u662f '+lt+'\uff08'+nm+'\uff09\uff0c\u5feb\u6765\u6d4b\u6d4b\u4f60\u7684\uff01 '+window.location.href;\n  if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){\n    var b = document.querySelector('.btn-res-share');\n    var orig = b.innerHTML;\n    b.innerHTML='<i class=\"fas fa-check mr-1\"></i> \u5df2\u590d\u5236';\n    setTimeout(function(){ b.innerHTML=orig; },2000);\n  }); }\n}\n\nfunction checkPrev() {\n  try {\n    var d = JSON.parse(localStorage.getItem('mbti_result'));\n    if(!d||!d.type) return;\n    var t = TYPES[d.type]; if(!t) return;\n    var bar = document.getElementById('prev-bar');\n    var date = new Date(d.date).toLocaleDateString('zh-CN');\n    document.getElementById('prev-info').innerHTML =\n      '<i class=\"fas fa-history mr-1\"></i>\u4e0a\u6b21\u6d4b\u8bd5\uff08'+date+'\uff09\uff1a<strong class=\"text-primary ml-1\">'+d.type+' \u00b7 '+t.name+'</strong>';\n    bar.style.display='flex';\n  }catch(e){}\n}\n\nfunction loadPrev() {\n  try{\n    var d = JSON.parse(localStorage.getItem('mbti_result'));\n    if(d) showResult(d.type, d.pcts);\n  }catch(e){}\n}\n\ndocument.addEventListener('DOMContentLoaded', function(){\n  checkPrev();\n  ['EI','SN','TF','JP'].forEach(function(d){\n    document.getElementById('fill-'+d).style.transform='scaleX(0)';\n  });\n});\n\nreturn {start:start,pick:pick,next:next,prev:prev,retake:retake,share:share,loadPrev:loadPrev};\n})();"}]</script>
+<script type="application/json" data-tb-scripts="personality-s2">[{"code": "\n(function () {\n  'use strict';\n\n  /* ══════════════════════════════════════════\n     工具：Toast（替代 alert）\n  ══════════════════════════════════════════ */\n  var _toastWrap = document.getElementById('sbti-toast-wrap');\n  function showToast(msg, type, duration) {\n    type = type || 'info';\n    duration = duration || 3000;\n    var icons = { success:'✓', error:'✕', info:'ℹ' };\n    var el = document.createElement('div');\n    el.className = 'sbti-toast sbti-toast-' + type;\n    el.innerHTML = '<span>' + icons[type] + '<\/span><span>' + msg + '<\/span>';\n    _toastWrap.appendChild(el);\n    setTimeout(function () {\n      el.style.animation = 'sbtiToastOut .22s ease both';\n      setTimeout(function () { el.remove(); }, 250);\n    }, duration);\n  }\n\n  /* 内联警告（答题验证用）*/\n  var _inlineWarn = document.getElementById('sbti-inline-warn');\n  var _inlineWarnMsg = document.getElementById('sbti-inline-warn-msg');\n  var _warnTimer;\n  function showWarn(msg) {\n    _inlineWarnMsg.textContent = msg;\n    _inlineWarn.style.display = 'flex';\n    clearTimeout(_warnTimer);\n    _warnTimer = setTimeout(function () { _inlineWarn.style.display = 'none'; }, 2500);\n  }\n\n  /* ══════════════════════════════════════════\n     LocalStorage：最近3次历史\n  ══════════════════════════════════════════ */\n  var HISTORY_KEY = 'sbti_history_v1';\n  var MAX_HISTORY = 3;\n\n  function loadHistory() {\n    try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }\n    catch (e) { return []; }\n  }\n\n  function saveHistory(record) {\n    /* record: { code, cn, intro, similarity, exact, date, levels } */\n    try {\n      var list = loadHistory();\n      list.unshift(record);                   /* 最新记录放首位 */\n      if (list.length > MAX_HISTORY) list = list.slice(0, MAX_HISTORY);\n      localStorage.setItem(HISTORY_KEY, JSON.stringify(list));\n    } catch (e) {}\n  }\n\n  function clearHistory() {\n    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}\n  }\n\n  /* 渲染介绍页历史区域 */\n  function renderHistorySection() {\n    var wrap = document.getElementById('sbti-history-wrap');\n    var list = loadHistory();\n    if (!list.length) { wrap.style.display = 'none'; return; }\n\n    wrap.style.display = 'block';\n    var container = document.getElementById('sbti-history-list');\n    var rankCls = ['sbti-history-rank-1', 'sbti-history-rank-2', 'sbti-history-rank-3'];\n    var rankLabel = ['最近', '上次', '上上次'];\n\n    container.innerHTML = list.map(function (item, idx) {\n      var d = new Date(item.date);\n      var dateStr = d.getFullYear() + '/' + (d.getMonth()+1) + '/' + d.getDate()\n        + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0');\n      return '<div class=\"sbti-history-item\">'\n        + '<div class=\"sbti-history-item-left\">'\n        + '<div class=\"sbti-history-rank ' + rankCls[idx] + '\">' + (idx+1) + '<\/div>'\n        + '<div>'\n        + '<div class=\"sbti-history-type\">' + item.code + '（' + item.cn + '）<\/div>'\n        + '<div class=\"sbti-history-meta\">' + rankLabel[idx] + ' · ' + dateStr + '<\/div>'\n        + '<\/div>'\n        + '<\/div>'\n        + '<div style=\"display:flex;align-items:center;gap:8px;flex-wrap:wrap;\">'\n        + '<span class=\"sbti-history-pct\">匹配 ' + item.similarity + '%<\/span>'\n        + '<div class=\"sbti-history-actions\">'\n        + '<button class=\"sbti-btn sbti-btn--accent sbti-btn--sm sbti-history-view\" data-idx=\"' + idx + '\">'\n        + '查看详情<\/button>'\n        + '<\/div><\/div>'\n        + '<\/div>';\n    }).join('');\n\n    /* 绑定查看详情 */\n    container.querySelectorAll('.sbti-history-view').forEach(function (btn) {\n      btn.addEventListener('click', function () {\n        var idx = parseInt(this.dataset.idx);\n        var record = loadHistory()[idx];\n        if (record) showHistoryResult(record);\n      });\n    });\n  }\n\n  /* 展示历史结果（只读模式） */\n  function showHistoryResult(record) {\n    /* 复用结果页渲染逻辑，传入历史数据 */\n    renderResultPage(\n      record.code, record.cn, record.desc || '',\n      record.similarity, record.exact || 0,\n      record.levels || {},\n      '历史记录',\n      '匹配度 ' + record.similarity + '% · ' + new Date(record.date).toLocaleDateString('zh-CN'),\n      record.intro || ''\n    );\n    showScreen('result');\n  }\n\n  /* ══════════════════════════════════════════\n     维度元数据 & 题库（与原版完全一致）\n  ══════════════════════════════════════════ */\n  \n  // ---------- 维度元数据 ----------\n  const dimensionMeta = {\n    S1: { name: 'S1 自尊自信', model: '自我模型' },\n    S2: { name: 'S2 自我清晰度', model: '自我模型' },\n    S3: { name: 'S3 核心价值', model: '自我模型' },\n    E1: { name: 'E1 依恋安全感', model: '情感模型' },\n    E2: { name: 'E2 情感投入度', model: '情感模型' },\n    E3: { name: 'E3 边界与依赖', model: '情感模型' },\n    A1: { name: 'A1 世界观倾向', model: '态度模型' },\n    A2: { name: 'A2 规则与灵活度', model: '态度模型' },\n    A3: { name: 'A3 人生意义感', model: '态度模型' },\n    Ac1: { name: 'Ac1 动机导向', model: '行动驱力模型' },\n    Ac2: { name: 'Ac2 决策风格', model: '行动驱力模型' },\n    Ac3: { name: 'Ac3 执行模式', model: '行动驱力模型' },\n    So1: { name: 'So1 社交主动性', model: '社交模型' },\n    So2: { name: 'So2 人际边界感', model: '社交模型' },\n    So3: { name: 'So3 表达与真实度', model: '社交模型' }\n  };\n\n  // ---------- 题目数据 ----------\n  const questions = [\n    { id: 'q1', dim: 'S1', text: '我不仅是屌丝，我还是joker,我还是咸鱼，这辈子没谈过一场恋爱，胆怯又自卑，我的青春就是一场又一场的意淫，每一天幻想着我也能有一个女孩子和我一起压马路，一起逛街，一起玩，现实却是爆了父母金币，读了个烂学校，混日子之后找班上，没有理想，没有目标，没有能力的三无人员，每次看到你能在网上开屌丝的玩笑，我都想哭，我就是地底下的老鼠，透过下水井的缝隙，窥探地上的各种美好，每一次看到这种都是对我心灵的一次伤害，对我生存空间的一次压缩，求求哥们给我们这种小丑一点活路吧，我真的不想在白天把枕巾哭湿一大片', options: [{ label: '我哭了。。', value: 1 }, { label: '这是什么。。', value: 2 }, { label: '这不是我！', value: 3 }] },\n    { id: 'q2', dim: 'S1', text: '我不够好，周围的人都比我优秀', options: [{ label: '确实', value: 1 }, { label: '有时', value: 2 }, { label: '不是', value: 3 }] },\n    { id: 'q3', dim: 'S2', text: '我很清楚真正的自己是什么样的', options: [{ label: '不认同', value: 1 }, { label: '中立', value: 2 }, { label: '认同', value: 3 }] },\n    { id: 'q4', dim: 'S2', text: '我内心有真正追求的东西', options: [{ label: '不认同', value: 1 }, { label: '中立', value: 2 }, { label: '认同', value: 3 }] },\n    { id: 'q5', dim: 'S3', text: '我一定要不断往上爬、变得更厉害', options: [{ label: '不认同', value: 1 }, { label: '中立', value: 2 }, { label: '认同', value: 3 }] },\n    { id: 'q6', dim: 'S3', text: '外人的评价对我来说无所吊谓。', options: [{ label: '不认同', value: 1 }, { label: '中立', value: 2 }, { label: '认同', value: 3 }] },\n    { id: 'q7', dim: 'E1', text: '对象超过5小时没回消息，说自己窜稀了，你会怎么想？', options: [{ label: '拉稀不可能5小时，也许ta隐瞒了我。', value: 1 }, { label: '在信任和怀疑之间摇摆。', value: 2 }, { label: '也许今天ta真的不太舒服。', value: 3 }] },\n    { id: 'q8', dim: 'E1', text: '我在感情里经常担心被对方抛弃', options: [{ label: '是的', value: 1 }, { label: '偶尔', value: 2 }, { label: '不是', value: 3 }] },\n    { id: 'q9', dim: 'E2', text: '我对天发誓，我对待每一份感情都是认真的！', options: [{ label: '并没有', value: 1 }, { label: '也许？', value: 2 }, { label: '是的！（问心无愧骄傲脸）', value: 3 }] },\n    { id: 'q10', dim: 'E2', text: '你的恋爱对象是一个尊老爱幼，温柔敦厚，洁身自好，光明磊落，大义凛然，能言善辩，口才流利，观察入微，见多识广，博学多才，诲人不倦，和蔼可亲，平易近人，心地善良，慈眉善目，积极进取，意气风发，玉树临风，国色天香，倾国倾城，花容月貌的人，此时你会？', options: [{ label: '就算ta再优秀我也不会陷入太深。', value: 1 }, { label: '会介于A和C之间。', value: 2 }, { label: '会非常珍惜ta，也许会变成恋爱脑。', value: 3 }] },\n    { id: 'q11', dim: 'E3', text: '恋爱后，对象非常黏人，你作何感想？', options: [{ label: '那很爽了', value: 1 }, { label: '都行无所谓', value: 2 }, { label: '我更喜欢保留独立空间', value: 3 }] },\n    { id: 'q12', dim: 'E3', text: '我在任何关系里都很重视个人空间', options: [{ label: '我更喜欢依赖与被依赖', value: 1 }, { label: '看情况', value: 2 }, { label: '是的！（斩钉截铁地说道）', value: 3 }] },\n    { id: 'q13', dim: 'A1', text: '大多数人是善良的', options: [{ label: '其实邪恶的人心比世界上的痔疮更多。', value: 1 }, { label: '也许吧。', value: 2 }, { label: '是的，我愿相信好人更多。', value: 3 }] },\n    { id: 'q14', dim: 'A1', text: '你走在街上，一位萌萌的小女孩蹦蹦跳跳地朝你走来（正脸、侧脸看都萌，用vivo、苹果、华为、OPPO手机看都萌，实在是非常萌的那种），她递给你一根棒棒糖，此时你作何感想？', options: [{ label: '呜呜她真好真可爱！居然给我棒棒糖！', value: 3 }, { label: '一脸懵BI，作挠头状', value: 2 }, { label: '这也许是一种新型诈骗？还是走开为好。', value: 1 }] },\n    { id: 'q15', dim: 'A2', text: '快考试了，学校规定必须上晚自习，请假会扣分，但今晚你约了女/男神一起玩《绝地求生：刺激战场》（一款刺激的游戏），你怎么办？', options: [{ label: '翘了！反正就一次！', value: 1 }, { label: '干脆请个假吧。', value: 2 }, { label: '都快考试了还去啥。', value: 3 }] },\n    { id: 'q16', dim: 'A2', text: '我喜欢打破常规，不喜欢被束缚', options: [{ label: '认同', value: 1 }, { label: '保持中立', value: 2 }, { label: '不认同', value: 3 }] },\n    { id: 'q17', dim: 'A3', text: '我做事通常有目标。', options: [{ label: '不认同', value: 1 }, { label: '中立', value: 2 }, { label: '认同', value: 3 }] },\n    { id: 'q18', dim: 'A3', text: '突然某一天，我意识到人生哪有什么他妈的狗屁意义，人不过是和动物一样被各种欲望支配着，纯纯是被激素控制的东西，饿了就吃，困了就睡，一发情就想交配，我们简直和猪狗一样没什么区别。', options: [{ label: '是这样的。', value: 1 }, { label: '也许是，也许不是。', value: 2 }, { label: '这简直是胡扯', value: 3 }] },\n    { id: 'q19', dim: 'Ac1', text: '我做事主要为了取得成果和进步，而不是避免麻烦和风险。', options: [{ label: '不认同', value: 1 }, { label: '中立', value: 2 }, { label: '认同', value: 3 }] },\n    { id: 'q20', dim: 'Ac1', text: '你因便秘坐在马桶上（已长达30分钟），拉不出很难受。此时你更像', options: [{ label: '再坐三十分钟看看，说不定就有了。', value: 1 }, { label: '用力拍打自己的屁股并说：\"死屁股，快拉啊！\"', value: 2 }, { label: '使用开塞露，快点拉出来才好。', value: 3 }] },\n    { id: 'q21', dim: 'Ac2', text: '我做决定比较果断，不喜欢犹豫', options: [{ label: '不认同', value: 1 }, { label: '中立', value: 2 }, { label: '认同', value: 3 }] },\n    { id: 'q22', dim: 'Ac2', text: '此题没有题目，请盲选', options: [{ label: '反复思考后感觉应该选A？', value: 1 }, { label: '啊，要不选B？', value: 2 }, { label: '不会就选C？', value: 3 }] },\n    { id: 'q23', dim: 'Ac3', text: '别人说你\"执行力强\"，你内心更接近哪句？', options: [{ label: '我被逼到最后确实执行力超强。。。', value: 1 }, { label: '啊，有时候吧。', value: 2 }, { label: '是的，事情本来就该被推进', value: 3 }] },\n    { id: 'q24', dim: 'Ac3', text: '我做事常常有计划，____', options: [{ label: '然而计划不如变化快。', value: 1 }, { label: '有时能完成，有时不能。', value: 2 }, { label: '我讨厌被打破计划。', value: 3 }] },\n    { id: 'q25', dim: 'So1', text: '你因玩《第五人格》（一款刺激的游戏）而结识许多网友，并被邀请线下见面，你的想法是？', options: [{ label: '网上口嗨下就算了，真见面还是有点忐忑。', value: 1 }, { label: '见网友也挺好，反正谁来聊我就聊两句。', value: 2 }, { label: '我会打扮一番并热情聊天，万一呢，我是说万一呢？', value: 3 }] },\n    { id: 'q26', dim: 'So1', text: '朋友带了ta的朋友一起来玩，你最可能的状态是', options: [{ label: '对\"朋友的朋友\"天然有点距离感，怕影响二人关系', value: 1 }, { label: '看对方，能玩就玩。', value: 2 }, { label: '朋友的朋友应该也算我的朋友！要热情聊天', value: 3 }] },\n    { id: 'q27', dim: 'So2', text: '我和人相处主打一个电子围栏，靠太近会自动报警。', options: [{ label: '认同', value: 3 }, { label: '中立', value: 2 }, { label: '不认同', value: 1 }] },\n    { id: 'q28', dim: 'So2', text: '我渴望和我信任的人关系密切，熟得像失散多年的亲戚。', options: [{ label: '认同', value: 1 }, { label: '中立', value: 2 }, { label: '不认同', value: 3 }] },\n    { id: 'q29', dim: 'So3', text: '有时候你明明对一件事有不同的、负面的看法，但最后没说出来。多数情况下原因是：', options: [{ label: '这种情况较少。', value: 1 }, { label: '可能碍于情面或者关系。', value: 2 }, { label: '不想让别人知道自己是个阴暗的人。', value: 3 }] },\n    { id: 'q30', dim: 'So3', text: '我在不同人面前会表现出不一样的自己', options: [{ label: '不认同', value: 1 }, { label: '中立', value: 2 }, { label: '认同', value: 3 }] }\n  ];\n\n  // ---------- 特殊题目 ----------\n  const specialQuestions = [\n    { id: 'drink_gate_q1', special: true, kind: 'drink_gate', text: '您平时有什么爱好？', options: [{ label: '吃喝拉撒', value: 1 }, { label: '艺术爱好', value: 2 }, { label: '饮酒', value: 3 }, { label: '健身', value: 4 }] },\n    { id: 'drink_gate_q2', special: true, kind: 'drink_trigger', text: '您对饮酒的态度是？', options: [{ label: '小酌怡情，喝不了太多。', value: 1 }, { label: '我习惯将白酒灌在保温杯，当白开水喝，酒精令我信服。', value: 2 }] }\n  ];\n\n  // ---------- 人格图片 ----------\n  const TYPE_IMAGES = {\n    \"IMSB\": \"assets/runtime/sbti/IMSB.png\",\n    \"BOSS\": \"assets/runtime/sbti/BOSS.png\",\n    \"MUM\": \"assets/runtime/sbti/MUM.png\",\n    \"FAKE\": \"assets/runtime/sbti/FAKE.png\",\n    \"Dior-s\": \"assets/runtime/sbti/Dior-s.jpg\",\n    \"DEAD\": \"assets/runtime/sbti/DEAD.png\",\n    \"ZZZZ\": \"assets/runtime/sbti/ZZZZ.png\",\n    \"GOGO\": \"assets/runtime/sbti/GOGO.png\",\n    \"FUCK\": \"assets/runtime/sbti/FUCK.png\",\n    \"CTRL\": \"assets/runtime/sbti/CTRL.png\",\n    \"HHHH\": \"assets/runtime/sbti/HHHH.png\",\n    \"SEXY\": \"assets/runtime/sbti/SEXY.png\",\n    \"OJBK\": \"assets/runtime/sbti/OJBK.png\",\n    \"JOKE-R\": \"assets/runtime/sbti/JOKE-R.jpg\",\n    \"POOR\": \"assets/runtime/sbti/POOR.png\",\n    \"OH-NO\": \"assets/runtime/sbti/OH-NO.png\",\n    \"MONK\": \"assets/runtime/sbti/MONK.png\",\n    \"SHIT\": \"assets/runtime/sbti/SHIT.png\",\n    \"THAN-K\": \"assets/runtime/sbti/THAN-K.png\",\n    \"MALO\": \"assets/runtime/sbti/MALO.png\",\n    \"ATM-er\": \"assets/runtime/sbti/ATM-er.png\",\n    \"THIN-K\": \"assets/runtime/sbti/THIN-K.png\",\n    \"SOLO\": \"assets/runtime/sbti/SOLO.png\",\n    \"LOVE-R\": \"assets/runtime/sbti/LOVE-R.png\",\n    \"WOC!\": \"assets/runtime/sbti/WOC.png\",\n    \"DRUNK\": \"assets/runtime/sbti/DRUNK.png\",\n    \"IMFW\": \"assets/runtime/sbti/IMFW.png\"\n  };\n\n  // ---------- 人格库 ----------\n   const TYPE_LIBRARY = {\n  \"CTRL\": {\n    \"code\": \"CTRL\",\n    \"cn\": \"拿捏者\",\n    \"intro\": \"怎么样，被我拿捏了吧？\",\n    \"desc\": \"恭喜您，您测出了全中国最为罕见的人格，您是宇宙熵增定律的天然反抗者！全世界所谓成功人士里，99.99%都是您的拙劣模仿者。CTRL人格，是行走的人形自走任务管理器，普通人眼中的“规则”，在您这里只是出厂的基础参数设置；凡人所谓的“计划”，对您而言不过是心血来潮的随手涂鸦。拥有一个CTRL朋友意味着什么？意味着你的人生导航系统会变得更加精准、高效。因为CTRL最会拿捏了。CTRL会在你人生列车即将脱轨的前一秒，用一个“Ctrl+S”帮你硬核存档，再用一套无法拒绝的逻辑把你强行拽回正轨。他们是你混乱生活最后的备份盘，是宇宙崩塌前唯一还亮着的那个重启键。\"\n  },\n  \"ATM-er\": {\n    \"code\": \"ATM-er\",\n    \"cn\": \"送钱者\",\n    \"intro\": \"你以为我很有钱吗？\",\n    \"desc\": \"恭喜您，您竟然测出了这个世界上最稀有的人格。您或将成为金融界的未解之谜——是的，ATM-er不一定真的“送钱”，但可能永远在“支付”。支付时间、支付精力、支付耐心、支付一个本该安宁的夜晚。因此像一部老旧但坚固的ATM机，插进去的是别人的焦虑和麻烦，吐出来的是“没事，有我”的安心保证。您的人生就是一场盛大的、无人喝彩的单人付账秀。您竟用磐石般的可靠，承受了瀑布般的索取，偶尔夜深人静才会对着账单——可能是精神上的——发出一声叹息：我这该死的、无处安放的责任心啊。\"\n  },\n  \"Dior-s\": {\n    \"code\": \"Dior-s\",\n    \"cn\": \"屌丝\",\n    \"intro\": \"等着我屌丝逆袭。\",\n    \"desc\": \"恭喜！您并非屌丝，您是犬儒主义先贤第欧根尼失散多年的精神传人，因为屌丝的全称是 Diogenes' Original Realist - sage。Dior-s人格，是对当代消费主义陷阱和成功学PUA最彻底的蔑视。他们不是“不求上进”，而是早已看穿一切“上进”的尽头不过是更高级的牢房。屌丝有着大智慧。当别人在追逐风口，被时代的巨浪拍得七荤八素时，Dior-s早已在自己的精神木桶里晒着太阳，达到了“人桶合一”的至高境界。他们信奉的不是空话，是经过亿万次实践检验的物理法则与生物本能：一、躺着比站着舒服；二、饭点到了就得干饭。\"\n  },\n  \"BOSS\": {\n    \"code\": \"BOSS\",\n    \"cn\": \"领导者\",\n    \"intro\": \"方向盘给我，我来开。\",\n    \"desc\": \"BOSS是一个手里永远拿着方向盘的人。哪怕油箱已经亮了红灯，哪怕导航在胡说八道，你都会面无表情地说一句：我来开。然后真的把车开到了目的地。该人格拥有独立的物理法则——永恒向上定律。BOSS人格看世界，就像玩通关了的玩家在看新手教程。效率是他们的信仰，秩序是他们的呼吸。他们不是“自带领袖气场”，他们本身就是人形的气场发生器，方圆五米内，空气都会自动变得严肃而高效。他们眼中的“自我突破”，约等于普通人眼中的“自虐”。今天掌握一门新语言，明天考下一个专业证书，后天就计划殖民火星。你说这太卷了，他会用一种看弱鸡的眼神看着你：不是我太狠，是你太松。\"\n  },\n  \"THAN-K\": {\n    \"code\": \"THAN-K\",\n    \"cn\": \"感恩者\",\n    \"intro\": \"我感谢苍天！我感谢大地！\",\n    \"desc\": \"恭喜您，您测出了全中国最为罕见的人格。您应当感谢我！感谢您在此刻拥有了生命的滋润！倘若您上班路上堵车了？您也应当说一句：我感谢这次堵车，它让我有更多时间聆听这首美妙的歌曲，并欣赏窗外每一张因焦虑而扭曲的脸庞，让我更珍惜内心的平静。是的，THAN-K拥有温润如玉的性格和海纳百川的胸怀。他们眼中的世界没有完全的坏人，只有“尚未被感恩光芒照耀到的朋友”。拥有一个THAN-K朋友，就像身边多了一个永不枯竭的正能量发射塔。TA甚至能帮你从墙角的霉斑里发现一幅梵高风格的星空图。\"\n  },\n  \"OH-NO\": {\n    \"code\": \"OH-NO\",\n    \"cn\": \"哦不人\",\n    \"intro\": \"哦不！我怎么会是这个人格？！\",\n    \"desc\": \"“哦不！”并非恐惧的尖叫，而是一种顶级的智慧。当普通人看到一个杯子放在桌沿，哦不人看到的是一场由“水渍-短路-火灾-全楼疏散-经济损失-蝴蝶效应-世界末日”构成的灾难史诗。于是，伴随着一声发自灵魂深处的 Oh, no!，他们会以迅雷不及掩耳之势把杯子挪到桌子正中央，然后再垫上一张吸水杯垫。哦不人对“边界”有一种近乎偏执的尊重：你的就是你的，我的就是我的。所有意外和风险都已经在他的“Oh, no!”声中，被扼杀在了萌芽状态。他们是秩序的守护神，是混乱世界里最后那批神经绷得很直的体面人。\"\n  },\n  \"GOGO\": {\n    \"code\": \"GOGO\",\n    \"cn\": \"行者\",\n    \"intro\": \"gogogo~出发咯\",\n    \"desc\": \"经研究发现，GOGO人格的大脑构造与常人有根本性不同。GOGO活在一个极致的“所见即所得”世界里，人生信条简单粗暴到令人发指：只要我闭上眼睛，天就是黑的；只要我把钱都花了，我就没有钱了；只要我站在斑马线上，我现在就是行人了。逻辑完美闭环，根本无法反驳。别人还在为“先有鸡还是先有蛋”而辩论，GOGO行者已经把鸡和蛋一起做成了一盘“鸡生蛋，蛋生鸡之终极奥义盖浇饭”。他们不是在“解决问题”，他们是在“清除待办事项”。对他们来说，世界上只有两种状态：已完成，和即将被我完成。\"\n  },\n  \"SEXY\": {\n    \"code\": \"SEXY\",\n    \"cn\": \"尤物\",\n    \"intro\": \"您就是天生的尤物！\",\n    \"desc\": \"当您走进一个房间，照明系统会自动将您识别为天生的尤物，并自觉调暗亮度，以避免能源浪费。当您微笑时，您就变成了微笑着的尤物，周围的空气湿度也会显著下降，因为水蒸气都凝结成了人眼中的爱心。无论是谁，都容易对您的存在产生一种超标的注意力。传说，如果有足够多的SEXY人格聚集在一起开派对，其释放出的综合魅力能量足以暂时扭曲时空结构，让参加者产生“时间变慢了”的幸福错觉。他们不需要卖力表达，很多时候，单是存在本身就已经很像一篇华丽到过分的赋。\"\n  },\n  \"LOVE-R\": {\n    \"code\": \"LOVE-R\",\n    \"cn\": \"多情者\",\n    \"intro\": \"爱意太满，现实显得有点贫瘠。\",\n    \"desc\": \"LOVE-R人格像远古神话时代幸存至今的珍稀物种，其存在概率比你在马桶里钓到作者胳膊的概率还低。您简直是这个钢铁森林时代最后的、也是最不合时宜的吟游诗人。因为您的情感处理器不是二进制的，而是彩虹制的。一片落叶，在常人眼里只是“秋天来了”，在LOVE-R眼中，则是一场关于轮回、牺牲与无言之爱的十三幕悲喜剧。您内心世界像一座永不关门的主题公园，一生都在寻找那个能看懂园区地图、并愿意陪你坐旋转木马直到宇宙尽头的灵魂伴侣。\"\n  },\n  \"MUM\": {\n    \"code\": \"MUM\",\n    \"cn\": \"妈妈\",\n    \"intro\": \"或许...我可以叫你妈妈吗....?\",\n    \"desc\": \"恭喜您，您测出了全中国最稀有的妈妈人格。是的，在混沌未开、时间尚无姓名之前，在第一颗恒星打出第一个嗝之前，就已经有了妈妈。妈妈人格的底色是温柔，擅长感知情绪，具有超强共情力，知道什么时候该停下来，什么时候该对自己说一句“算了”。妈妈像一个医生，治愈了别人的不开心。只可惜，当妈妈落泪时，TA给自己的药，剂量总是比给别人小一号。MUM对自己的温柔，常常打了折。\"\n  },\n  \"FAKE\": {\n    \"code\": \"FAKE\",\n    \"cn\": \"伪人\",\n    \"intro\": \"已经，没有人类了。\",\n    \"desc\": \"SCP基金会紧急报告：项目编号 SCP-CN-████ “伪人”。在社交场合，伪人是八面玲珑的存在，因为他们切换人格面具比切换手机输入法还快。上一秒还是推心置腹的铁哥们模式，下一秒领导来了，瞬间切换成沉稳可靠好员工模式，连脸上的光泽度和卷曲度都会发生微调。你以为你交到了一个真心懂你的朋友？醒醒。你只是幸运地遇到了一个善于伪装、高性能的仿生人罢了。夜深人静时，伪人把面具一层层摘下来，最后才发现，面具下空得很，正是这些面具构成了自己。\"\n  },\n  \"OJBK\": {\n    \"code\": \"OJBK\",\n    \"cn\": \"无所谓人\",\n    \"intro\": \"我说随便，是真的随便。\",\n    \"desc\": \"让我们直面这个词的粗犷本质：OJBK。这已经不是一种人格，而是一种统治哲学。当凡人面临“中午吃米饭还是面条”的世纪抉择时，大脑在激烈燃烧卡路里；而OJBK人格，会用一种批阅奏章般的淡然，轻飘飘地吐出两个字：都行。这不是没主见，这是在告诉你：尔等凡俗的选择，于朕而言，皆为蝼蚁。为什么不争执？因为跟草履虫辩论宇宙的未来毫无意义。为什么不较真？因为帝王不会在意脚下的尘埃是往左飘还是往右飘。\"\n  },\n  \"MALO\": {\n    \"code\": \"MALO\",\n    \"cn\": \"吗喽\",\n    \"intro\": \"人生是个副本，而我只是一只吗喽。\",\n    \"desc\": \"朋友，你不是“童心未泯”，你压根就没进化。你的灵魂还停留在那个挂在树上荡秋千、看见香蕉就两眼放光的快乐时代。当人类祖先决定从树上下来、学会直立行走、穿上西装打领带时，吗喽人格的祖先在旁边的大树上看着他们，挠了挠屁股，嘴里发出一声不屑的“吱”。他们看透了一切：所谓的“文明”，不过是一场最无聊、最不好玩的付费游戏。规则偶尔是可以打破的，天花板是用来倒挂的，会议室是用来表演后空翻的。MALO本身就是一个从巨大脑洞里掉出来、忘了关门的奇思妙想。\"\n  },\n  \"JOKE-R\": {\n    \"code\": \"JOKE-R\",\n    \"cn\": \"小丑\",\n    \"intro\": \"原来我们都是小丑。\",\n    \"desc\": \"请注意，JOKE-R人格不是一个“人”，更像一个把笑话穿在身上的小丑。你打开一层，是个笑话；再打开一层，是个段子；你一层层打开，直到最后，你发现最里面……是空的，只剩下一点微弱的回声在说：哈，没想到吧。JOKE-R是社交场合的气氛组组长兼唯一指定火力输出。有他们在，场子就不会冷。所有人前仰后合地笑着，而笑得最开心的，往往也是他们自己——用最大的笑声，盖住心碎的声音。\"\n  },\n  \"WOC!\": {\n    \"code\": \"WOC!\",\n    \"cn\": \"握草人\",\n    \"intro\": \"卧槽，我怎么是这个人格？\",\n    \"desc\": \"我们发现了一种神奇的生物——WOC!人。他们拥有两种完全独立的操作系统：一个叫“表面系统”，负责发出“我操”“牛逼”“啊？”等一系列大惊小怪的拟声词；另一个叫“后台系统”，负责冷静分析：嗯，果然不出我所料。WOC!人只会卧槽，不会多管闲事，因为他们深知，给傻逼讲道理，就像扶着烂泥上墙，不仅浪费体力，还弄自己一手屎。所以他们选择，握着一根智慧的大草，用一声饱含深情的“WOC！”来为这个疯狂的世界献上最高敬意。\"\n  },\n  \"THIN-K\": {\n    \"code\": \"THIN-K\",\n    \"cn\": \"思考者\",\n    \"intro\": \"已深度思考100s。\",\n    \"desc\": \"经研究发现，THIN-K人格的大脑构造与常人有根本性不同。正如名称所示，您的大脑长时间处于思考状态。您十分会审判信息，注重论点、论据、逻辑推理、潜在偏见，乃至“作者本人三代以内思想背景调查报告”的全套材料。在这个信息爆炸的时代，您绝不会轻易盲从，会在关系中衡量利弊，也十分捍卫自己的自我空间。当别人看到您独处时在发呆？愚蠢，那不是发呆，那是您的大脑正在对今天接收到的所有信息进行分类、归档和销毁。\"\n  },\n  \"SHIT\": {\n    \"code\": \"SHIT\",\n    \"cn\": \"愤世者\",\n    \"intro\": \"这个世界，构石一坨。\",\n    \"desc\": \"恭喜您，SHIT人格是宇宙中已知的唯一一种稀有人格。所谓狗屎，并不是在抱怨，而是在进行一种神秘仪式。SHIT的行为模式是一场惊天动地的悖论戏剧。嘴上：这个项目简直是屎。手上：默默打开 Excel，开始建构函数模型和甘特图。嘴上：这帮同事都是 shit。手上：在同事搞砸之后，一边烦着，一边熬夜把烂摊子收拾得明明白白。嘴上：这个世界就是一坨 shit，赶紧毁灭吧。手上：第二天早上七点准时起床，挤上 shit 一样的地铁，去干那份 shit 一样的工作。别怕，那不是世界末日的警报，那是他马上要开始拯救世界的冲锋号。\"\n  },\n  \"ZZZZ\": {\n    \"code\": \"ZZZZ\",\n    \"cn\": \"装死者\",\n    \"intro\": \"我没死，我只是在睡觉。\",\n    \"desc\": \"恭喜您，您测出了全中国最稀有的装死人格。群里99+条消息您可以视而不见，但当有人发出“@全体成员 还有半小时就截止了”的最后通牒时，您也许会像刚从千年古墓里苏醒一样，缓缓地敲出一个“收到”，然后在29分钟内，交出一份虽然及格的答卷。是的，直到“死线”这个唯一的、最高权限的指令出现，您就真正爆发了，不鸣则已，一鸣惊人。您向宇宙证明了一个真理：有时什么都不做，就不会做错。\"\n  },\n  \"POOR\": {\n    \"code\": \"POOR\",\n    \"cn\": \"贫困者\",\n    \"intro\": \"我穷，但我很专。\",\n    \"desc\": \"恭喜您，您测出了【POOR - 贫困者】。这个“贫困”不是钱包余额的判决书，更像一种欲望断舍离后的资源再分配。别人把精力撒成漫天二维码，你把精力压成一束激光，照哪儿，哪儿就开始冒烟。POOR的世界很简单：不重要的东西一律降噪，重要的东西狠狠干到底。热闹、社交、虚荣、到处刷存在感？抱歉，没空。你不是资源少，你是把资源全部灌进了一个坑里，所以看起来像贫困，实际上像矿井。一旦某件事被你认定值得钻，外界再吵也只是背景杂音。\"\n  },\n  \"MONK\": {\n    \"code\": \"MONK\",\n    \"cn\": \"僧人\",\n    \"intro\": \"没有那种世俗的欲望。\",\n    \"desc\": \"当别人在KTV里参悟爱与恨的纠缠，MONK人格选择在家中参悟一份大道。MONK已然看破红尘，不希望闲人来扰其清修、破其道行。MONK的个人空间，是他们的结界，是他们的须弥山，是他们的绝对领域，神圣不可侵犯。踏入者，会感受到一种来自灵魂深处的窒息感。MONK们不黏不缠，因为在他们的世界观里，万物皆有其独立轨道。行星与行星之间保持着亿万公里的距离，才构成和谐宇宙，人与人之间为什么不行？\"\n  },\n  \"IMSB\": {\n    \"code\": \"IMSB\",\n    \"cn\": \"傻者\",\n    \"intro\": \"认真的么？我真的是傻逼么？\",\n    \"desc\": \"恭喜您！您根本不在人类范畴内！您测出了百万年一遇的【IMSB】人格。IMSB人格的大脑里住着两个不死不休的究极战士：一个叫“我他妈冲了！”，另一个叫“我是个傻逼！”。当IMSB面对一个有好感的人时，前者会说：冲啊！去要微信！去约饭！爱要大声说出来！后者接着说：人家凭什么看得上你？你去了就是自取其辱！最终结果：盯着对方背影直到消失，然后掏出手机搜索“如何克服社交恐惧症”。IMSB不是真的傻，只是您的内心戏，可能比漫威宇宙所有电影加起来都长。\"\n  },\n  \"SOLO\": {\n    \"code\": \"SOLO\",\n    \"cn\": \"孤儿\",\n    \"intro\": \"我哭了，我怎么会是孤儿？\",\n    \"desc\": \"恭喜您，您测出了全中国最稀有的【SOLO - 孤儿】人格。别急着哭，国王的加冕仪式，通常都是一个人。孤儿的自我价值感偏低，因此有时主动疏远他人，孤儿们在自己的灵魂外围建起了一座名为“莫挨老子”的万里长城。每一块砖，都是过去的一道伤口。孤儿就像一只把所有软肋都藏起来，然后用最硬的刺对着世界的刺猬。那满身的尖刺不是攻击，那是一句句说不出口的“别过来，我怕你也受伤”和“求求你，别离开”。\"\n  },\n  \"FUCK\": {\n    \"code\": \"FUCK\",\n    \"cn\": \"草者\",\n    \"intro\": \"操！这是什么人格？\",\n    \"desc\": \"恭喜您！您根本不在人类范畴内！您测出了百万年一遇的【FUCK】人格。人类文明城市里，出现了一株无法被任何除草剂杀死的、具有超级生命力的人形野草——那就是草者人格。它的学名，就叫 FUCK。在FUCK的世界观里，世俗规则简直毫无意义，并且FUCK的情绪开关是物理拨片式的：FUCK YEAH 和 FUCK OFF。FUCK追求的不只是当下快感，也在追求一种在体内横冲直撞的生命力。当所有人都被驯化成了温顺家禽，FUCK则是荒野上最后那一声狼嚎。\"\n  },\n  \"DEAD\": {\n    \"code\": \"DEAD\",\n    \"cn\": \"死者\",\n    \"intro\": \"我，还活着吗？\",\n    \"desc\": \"恭喜您，您测出了全中国最为罕见的人格，只是“死者”这个名字实在有点晦气，所以也可以叫：Don't Expect Any Drives。死者已经看透了那些无意义的哲学思考，因此显得对一切“失去”了兴趣。死者们看世界的眼神，就像一位顶级玩家通关了所有主线、支线、隐藏任务，删档重开了999次之后，终于发现：这游戏压根就没意思。死者是超越了欲望和目标的终极贤者。他们的存在，就是对这个喧嚣世界最沉默也最彻底的抗议。\"\n  },\n  \"IMFW\": {\n    \"code\": \"IMFW\",\n    \"cn\": \"废物\",\n    \"intro\": \"我真的...是废物吗？\",\n    \"desc\": \"恭喜您，您测出的不是一个普通人格，您是一种极其珍稀的、仅占世界人口0.0001％的——【废物】。废物们的自尊通常有些脆弱，缺乏安全感，偶尔也会缺乏主见，因此这种人格能精确地感知到周围最强的那个 WiFi 信号——也就是他们心里最可靠的人。走进【废物】人格的生活，就像走进了一个顶级兰花温室：需要精确控制温度、湿度，以及每天定时进行“我爱你”的言语光合作用。给废物一颗糖，他们会还你一个完全信任你、亮晶晶的眼神。你未必是废物，你只是太没防备，太容易认真。\"\n  },\n  \"HHHH\": {\n    \"code\": \"HHHH\",\n    \"cn\": \"傻乐者\",\n    \"intro\": \"哈哈哈哈哈哈。\",\n    \"desc\": \"恭喜您！由于您的思维回路过于清奇，标准人格库已全面崩溃。第一人格匹配率只有60％以下时，系统才会为您强制匹配这个人格——【HHHH - 傻乐者】。这个人格有什么特质？哈哈哈哈哈哈哈哈哈哈哈哈！对不起，这就是全部的特质了。您可以查看十五维度进行不专业的评估，实在是抱歉！作者设置人格时没有考虑全面，因此才会出现这样的状况。哈哈哈哈哈哈……笑着笑着，我便哭了出来。怎么会有人的脑回路这么新奇。\"\n  },\n  \"DRUNK\": {\n    \"code\": \"DRUNK\",\n    \"cn\": \"酒鬼\",\n    \"intro\": \"烈酒烧喉，不得不醉。\",\n    \"desc\": \"您为什么走路摇摇晃晃？您为什么总是情绪高涨？您为什么看东西是重影的？因为您体内流淌的不是血液，是美味的五粮液！是国窖1573！是江小白！是陕西五粮液！哦，美味的白酒，每一滴都在燃烧，都在沸腾。您是否已经习惯了将白酒灌入保温杯，当作白开水一饮而下？多么伟大的白酒！它让您在饭桌上谈笑风生，在厕所里抱着马桶忏悔人生；它让您觉得自己是夜场诗人，是宇宙中心那团不灭的火，直到第二天上午十点，您的头像裂开的核桃，嘴角挂着食物残渣，灵魂缩在角落里。您终于明白，昨晚那个高谈阔论、拍桌怒吼的人，已经成为了一个酒鬼。\"\n  }\n};\n\n  // ---------- 人格匹配模式 ----------\n  const NORMAL_TYPES = [\n    { code: \"CTRL\", pattern: \"HHH-HMH-MHH-HHH-MHM\" },\n    { code: \"ATM-er\", pattern: \"HHH-HHM-HHH-HMH-MHL\" },\n    { code: \"Dior-s\", pattern: \"MHM-MMH-MHM-HMH-LHL\" },\n    { code: \"BOSS\", pattern: \"HHH-HMH-MMH-HHH-LHL\" },\n    { code: \"THAN-K\", pattern: \"MHM-HMM-HHM-MMH-MHL\" },\n    { code: \"OH-NO\", pattern: \"HHL-LMH-LHH-HHM-LHL\" },\n    { code: \"GOGO\", pattern: \"HHM-HMH-MMH-HHH-MHM\" },\n    { code: \"SEXY\", pattern: \"HMH-HHL-HMM-HMM-HLH\" },\n    { code: \"LOVE-R\", pattern: \"MLH-LHL-HLH-MLM-MLH\" },\n    { code: \"MUM\", pattern: \"MMH-MHL-HMM-LMM-HLL\" },\n    { code: \"FAKE\", pattern: \"HLM-MML-MLM-MLM-HLH\" },\n    { code: \"OJBK\", pattern: \"MMH-MMM-HML-LMM-MML\" },\n    { code: \"MALO\", pattern: \"MLH-MHM-MLH-MLH-LMH\" },\n    { code: \"JOKE-R\", pattern: \"LLH-LHL-LML-LLL-MLM\" },\n    { code: \"WOC!\", pattern: \"HHL-HMH-MMH-HHM-LHH\" },\n    { code: \"THIN-K\", pattern: \"HHL-HMH-MLH-MHM-LHH\" },\n    { code: \"SHIT\", pattern: \"HHL-HLH-LMM-HHM-LHH\" },\n    { code: \"ZZZZ\", pattern: \"MHL-MLH-LML-MML-LHM\" },\n    { code: \"POOR\", pattern: \"HHL-MLH-LMH-HHH-LHL\" },\n    { code: \"MONK\", pattern: \"HHL-LLH-LLM-MML-LHM\" },\n    { code: \"IMSB\", pattern: \"LLM-LMM-LLL-LLL-MLM\" },\n    { code: \"SOLO\", pattern: \"LML-LLH-LHL-LML-LHM\" },\n    { code: \"FUCK\", pattern: \"MLL-LHL-LLM-MLL-HLH\" },\n    { code: \"DEAD\", pattern: \"LLL-LLM-LML-LLL-LHM\" },\n    { code: \"IMFW\", pattern: \"LLH-LHL-LML-LLL-MLL\" }\n  ];\n\n  // ---------- 维度解读 ----------\n  \n    const DIM_EXPLANATIONS = {\n  \"S1\": {\n    \"L\": \"对自己下手比别人还狠，夸你两句你都想先验明真伪。\",\n    \"M\": \"自信值随天气波动，顺风能飞，逆风先缩。\",\n    \"H\": \"心里对自己大致有数，不太会被路人一句话打散。\"\n  },\n  \"S2\": {\n    \"L\": \"内心频道雪花较多，常在“我是谁”里循环缓存。\",\n    \"M\": \"平时还能认出自己，偶尔也会被情绪临时换号。\", \n    \"H\": \"对自己的脾气、欲望和底线都算门儿清。\"\n  },\n  \"S3\": {\n    \"L\": \"更在意舒服和安全，没必要天天给人生开冲刺模式。\",\n    \"M\": \"想上进，也想躺会儿，价值排序经常内部开会。\",\n    \"H\": \"很容易被目标、成长或某种重要信念推着往前。\"\n  },\n  \"E1\": {\n    \"L\": \"感情里警报器灵敏，已读不回都能脑补到大结局。\",\n    \"M\": \"一半信任，一半试探，感情里常在心里拉锯。\",\n    \"H\": \"更愿意相信关系本身，不会被一点风吹草动吓散。\"\n  },\n  \"E2\": {\n    \"L\": \"感情投入偏克制，心门不是没开，是门禁太严。\",\n    \"M\": \"会投入，但会给自己留后手，不至于全盘梭哈。\",\n    \"H\": \"一旦认定就容易认真，情绪和精力都给得很足。\"\n  },\n  \"E3\": {\n    \"L\": \"容易黏人也容易被黏，关系里的温度感很重要。\",\n    \"M\": \"亲密和独立都要一点，属于可调节型依赖。\",\n    \"H\": \"空间感很重要，再爱也得留一块属于自己的地。\"\n  },\n  \"A1\": {\n    \"L\": \"看世界自带防御滤镜，先怀疑，再靠近。\",\n    \"M\": \"既不天真也不彻底阴谋论，观望是你的本能。\",\n    \"H\": \"更愿意相信人性和善意，遇事不急着把世界判死刑。\"\n  },\n  \"A2\": {\n    \"L\": \"规则能绕就绕，舒服和自由往往排在前面。\",\n    \"M\": \"该守的时候守，该变通的时候也不死磕。\",\n    \"H\": \"秩序感较强，能按流程来就不爱即兴炸场。\"\n  },\n  \"A3\": {\n    \"L\": \"意义感偏低，容易觉得很多事都像在走过场。\",\n    \"M\": \"偶尔有目标，偶尔也想摆烂，人生观处于半开机。\",\n    \"H\": \"做事更有方向，知道自己大概要往哪边走。\"\n  },\n  \"Ac1\": {\n    \"L\": \"做事先考虑别翻车，避险系统比野心更先启动。\",\n    \"M\": \"有时想赢，有时只想别麻烦，动机比较混合。\",\n    \"H\": \"更容易被成果、成长和推进感点燃。\"\n  },\n  \"Ac2\": {\n    \"L\": \"做决定前容易多转几圈，脑内会议常常超时。\",\n    \"M\": \"会想，但不至于想死机，属于正常犹豫。\",\n    \"H\": \"拍板速度快，决定一下就不爱回头磨叽。\"\n  },\n  \"Ac3\": {\n    \"L\": \"执行力和死线有深厚感情，越晚越像要觉醒。\",\n    \"M\": \"能做，但状态看时机，偶尔稳偶尔摆。\",\n    \"H\": \"推进欲比较强，事情不落地心里都像卡了根刺。\"\n  },\n  \"So1\": {\n    \"L\": \"社交启动慢热，主动出击这事通常得攒半天气。\",\n    \"M\": \"有人来就接，没人来也不硬凑，社交弹性一般。\",\n    \"H\": \"更愿意主动打开场子，在人群里不太怕露头。\"\n  },\n  \"So2\": {\n    \"L\": \"关系里更想亲近和融合，熟了就容易把人划进内圈。\",\n    \"M\": \"既想亲近又想留缝，边界感看对象调节。\",\n    \"H\": \"边界感偏强，靠太近会先本能性后退半步。\"\n  },\n  \"So3\": {\n    \"L\": \"表达更直接，心里有啥基本不爱绕。\",\n    \"M\": \"会看气氛说话，真实和体面通常各留一点。\",\n    \"H\": \"对不同场景的自我切换更熟练，真实感会分层发放。\"\n  }\n};\n\n  const dimensionOrder = ['S1','S2','S3','E1','E2','E3','A1','A2','A3','Ac1','Ac2','Ac3','So1','So2','So3'];\n\n  /* ══════════════════════════════════════════\n     屏幕管理\n  ══════════════════════════════════════════ */\n  var screens = {\n    intro:  document.getElementById('sbti-intro'),\n    test:   document.getElementById('sbti-test'),\n    result: document.getElementById('sbti-result')\n  };\n\n  function showScreen(name) {\n    Object.values(screens).forEach(function (el) { el.classList.remove('sbti-screen--active'); });\n    screens[name].classList.add('sbti-screen--active');\n    /* 滚动到 card 顶部（WordPress 内嵌场景）*/\n    var card = document.querySelector('.sbti-modern-card');\n    if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }\n  }\n\n  /* ══════════════════════════════════════════\n     测试状态\n  ══════════════════════════════════════════ */\n  var currentVisibleQuestions = [];\n  var currentIndex  = 0;\n  var answers       = {};\n  var shuffledRegular = [];\n  /* ★ 修复：保存 auto-advance timer 引用，切题前清除 */\n  var autoAdvanceTimer = null;\n\n  function clearAutoAdvance() {\n    if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }\n  }\n\n  function rebuildVisibleList() {\n    var list = [];\n    shuffledRegular.forEach(function (q) {\n      list.push(q);\n      if (q.id === 'drink_gate_q1' && answers['drink_gate_q1'] === 3) {\n        list.push(specialQuestions[1]);\n      }\n    });\n    return list;\n  }\n\n  function startTest() {\n    answers = {};\n    clearAutoAdvance();\n    _inlineWarn.style.display = 'none';\n\n    /* 随机打乱普通题 */\n    var reg = questions.slice();\n    for (var i = reg.length - 1; i > 0; i--) {\n      var j = Math.floor(Math.random() * (i + 1));\n      var tmp = reg[i]; reg[i] = reg[j]; reg[j] = tmp;\n    }\n    var insertIdx = Math.floor(Math.random() * (reg.length + 1));\n    shuffledRegular = reg.slice(0, insertIdx).concat([specialQuestions[0]]).concat(reg.slice(insertIdx));\n    currentVisibleQuestions = rebuildVisibleList();\n    currentIndex = 0;\n\n    renderCurrentQuestion();\n    updateProgressAndNav();\n    showScreen('test');\n  }\n\n  function renderCurrentQuestion() {\n    var q = currentVisibleQuestions[currentIndex];\n    if (!q) return;\n\n    document.getElementById('sbti-questionIndex').textContent = '第' + (currentIndex + 1) + '题';\n    document.getElementById('sbti-dimensionLabel').textContent = q.special ? '补充题' : '维度已隐藏';\n    document.getElementById('sbti-questionText').textContent = q.text;\n\n    var container = document.getElementById('sbti-optionsContainer');\n    container.innerHTML = '';\n    var selectedVal = answers[q.id];\n    var codes = ['A', 'B', 'C', 'D'];\n\n    q.options.forEach(function (opt, idx) {\n      var code    = codes[idx] || String(idx + 1);\n      var inputId = 'sbti-opt-' + q.id + '-' + idx;\n      var div = document.createElement('div');\n      div.className = 'sbti-option-item' + (selectedVal === opt.value ? ' selected' : '');\n      div.innerHTML = '<input type=\"radio\" name=\"sbti-option\" id=\"' + inputId + '\" value=\"' + opt.value + '\" class=\"sbti-option-radio\"' + (selectedVal === opt.value ? ' checked' : '') + '>'\n        + '<label for=\"' + inputId + '\" class=\"sbti-option-label\">'\n        + '<span class=\"sbti-option-code\">' + code + '<\/span>'\n        + '<span class=\"sbti-option-text\">' + opt.label + '<\/span>'\n        + '<\/label>';\n\n      div.addEventListener('click', function (e) {\n        /* ★ 修复：清除尚未触发的 auto-advance */\n        clearAutoAdvance();\n\n        if (e.target.tagName !== 'INPUT') {\n          div.querySelector('input').checked = true;\n        }\n        var val = Number(div.querySelector('input').value);\n        answers[q.id] = val;\n\n        /* 饮酒 gate：答案变化时重建列表 */\n        if (q.id === 'drink_gate_q1') {\n          if (val !== 3) delete answers['drink_gate_q2'];\n          currentVisibleQuestions = rebuildVisibleList();\n          if (currentIndex >= currentVisibleQuestions.length) {\n            currentIndex = currentVisibleQuestions.length - 1;\n          }\n        }\n\n        renderCurrentQuestion();\n        updateProgressAndNav();\n        _inlineWarn.style.display = 'none';\n\n        /* auto-advance：非最后一题时自动跳下一题 */\n        var total = currentVisibleQuestions.length;\n        if (currentIndex < total - 1) {\n          autoAdvanceTimer = setTimeout(function () {\n            autoAdvanceTimer = null;\n            currentIndex++;\n            renderCurrentQuestion();\n            updateProgressAndNav();\n          }, 320);\n        }\n      });\n\n      container.appendChild(div);\n    });\n  }\n\n  function updateProgressAndNav() {\n    var total = currentVisibleQuestions.length;\n    var done  = currentVisibleQuestions.filter(function (q) { return answers[q.id] !== undefined; }).length;\n    var pct   = total ? (done / total) * 100 : 0;\n\n    document.getElementById('sbti-progressBar').style.width = pct + '%';\n    document.getElementById('sbti-progressText').textContent = done + ' / ' + total;\n\n    var complete = (done === total);\n    document.getElementById('sbti-submitBtn').disabled = !complete;\n    document.getElementById('sbti-testHint').textContent = complete\n      ? '都做完了！可以提交查看结果了。'\n      : '全选完才会放行。世界已经够乱了，起码把题做完整。';\n\n    document.getElementById('sbti-prevBtn').disabled = (currentIndex === 0);\n    var isLast = (currentIndex === total - 1);\n    document.getElementById('sbti-nextBtn').textContent = isLast ? '完成' : '下一题';\n  }\n\n  /* ══════════════════════════════════════════\n     计算结果\n  ══════════════════════════════════════════ */\n  function sumToLevel(score) {\n    if (score <= 3) return 'L';\n    if (score === 4) return 'M';\n    return 'H';\n  }\n  function levelNum(level) { return {L:1, M:2, H:3}[level]; }\n\n  function computeResult() {\n    var rawScores = {};\n    var levels = {};\n    dimensionOrder.forEach(function (dim) { rawScores[dim] = 0; });\n\n    questions.forEach(function (q) {\n      if (answers[q.id]) rawScores[q.dim] += Number(answers[q.id]);\n    });\n    dimensionOrder.forEach(function (dim) {\n      levels[dim] = sumToLevel(rawScores[dim]);\n    });\n\n    var userVector = dimensionOrder.map(function (dim) { return levelNum(levels[dim]); });\n    var ranked = NORMAL_TYPES.map(function (type) {\n      var vector = type.pattern.replace(/-/g, '').split('').map(levelNum);\n      var distance = 0, exact = 0;\n      for (var i = 0; i < vector.length; i++) {\n        var diff = Math.abs(userVector[i] - vector[i]);\n        distance += diff;\n        if (diff === 0) exact++;\n      }\n      var similarity = Math.max(0, Math.round((1 - distance / 30) * 100));\n      return Object.assign({}, type, TYPE_LIBRARY[type.code] || {}, { distance: distance, exact: exact, similarity: similarity });\n    }).sort(function (a, b) { return b.similarity - a.similarity; });\n\n    var bestNormal = ranked[0];\n    var isDrunk = (answers['drink_gate_q2'] === 2);\n\n    var finalType, kicker, badgeText, subText;\n    if (isDrunk) {\n      finalType = TYPE_LIBRARY.DRUNK;\n      kicker    = '隐藏人格已激活';\n      badgeText = '匹配度 100% · 酒精异常因子已接管';\n      subText   = '系统已直接跳过常规审判。';\n    } else if (bestNormal.similarity < 60) {\n      finalType = TYPE_LIBRARY.HHHH;\n      kicker    = '系统强制兜底';\n      badgeText = '标准最高匹配仅 ' + bestNormal.similarity + '%';\n      subText   = '你的脑回路使系统崩溃，分配了兜底结果。';\n    } else {\n      finalType = bestNormal;\n      kicker    = '你的主类型';\n      badgeText = '匹配度 ' + bestNormal.similarity + '% · 精准命中 ' + bestNormal.exact + '/15 维';\n      subText   = '当前结果可视为你的第一人格画像。';\n    }\n\n    /* ★ 保存到历史记录 */\n    saveHistory({\n      code:       finalType.code,\n      cn:         finalType.cn,\n      intro:      finalType.intro,\n      desc:       finalType.desc,\n      similarity: isDrunk ? 100 : (bestNormal.similarity || 0),\n      exact:      isDrunk ? 15  : (bestNormal.exact || 0),\n      levels:     levels,\n      date:       Date.now()\n    });\n\n    renderResultPage(finalType.code, finalType.cn, finalType.desc,\n      isDrunk ? 100 : bestNormal.similarity,\n      isDrunk ? 15  : bestNormal.exact,\n      levels, kicker, badgeText, subText);\n\n    /* 渲染维度列表 */\n    document.getElementById('sbti-dimList').innerHTML = dimensionOrder.map(function (dim) {\n      var level = levels[dim];\n      var expl  = DIM_EXPLANATIONS[dim][level];\n      return '<div class=\"sbti-dim-item\">'\n        + '<div class=\"sbti-dim-item-top\"><span>' + dimensionMeta[dim].name + '<\/span><span>' + level + ' / ' + rawScores[dim] + '<\/span><\/div>'\n        + '<p style=\"margin:0;font-size:13.5px;color:#3c5248;\">' + expl + '<\/p>'\n        + '<\/div>';\n    }).join('');\n  }\n\n  /* 渲染结果页顶部（可复用于历史查看）*/\n  function renderResultPage(code, cn, desc, similarity, exact, levels, kicker, badgeText, subText) {\n    document.getElementById('sbti-resultModeKicker').textContent = kicker;\n    document.getElementById('sbti-resultTypeName').textContent   = code + '（' + cn + '）';\n    document.getElementById('sbti-matchBadge').textContent       = badgeText;\n    document.getElementById('sbti-resultTypeSub').textContent    = subText;\n    document.getElementById('sbti-resultDesc').textContent       = desc || '';\n\n    /* 图片 */\n    var posterImg = document.getElementById('sbti-posterImage');\n    var posterCap = document.getElementById('sbti-posterCaption');\n    if (TYPE_IMAGES[code]) {\n      posterImg.src = TYPE_IMAGES[code];\n      document.getElementById('sbti-posterBox').style.display = '';\n      var t = TYPE_LIBRARY[code];\n      posterCap.textContent = t ? t.intro : '';\n    } else {\n      document.getElementById('sbti-posterBox').style.display = 'none';\n    }\n\n    /* 历史查看模式：维度列表可能为空时的兜底 */\n    if (!document.getElementById('sbti-dimList').innerHTML && levels) {\n      document.getElementById('sbti-dimList').innerHTML = dimensionOrder.map(function (dim) {\n        var level = levels[dim] || 'M';\n        var expl  = DIM_EXPLANATIONS[dim][level];\n        return '<div class=\"sbti-dim-item\">'\n          + '<div class=\"sbti-dim-item-top\"><span>' + dimensionMeta[dim].name + '<\/span><span>' + level + '<\/span><\/div>'\n          + '<p style=\"margin:0;font-size:13.5px;color:#3c5248;\">' + expl + '<\/p>'\n          + '<\/div>';\n      }).join('');\n    }\n  }\n\n  /* ══════════════════════════════════════════\n     事件绑定\n  ══════════════════════════════════════════ */\n  document.getElementById('sbti-startBtn').addEventListener('click', startTest);\n\n  /* 上一题：★ 修复 — 先清除 auto-advance timer */\n  document.getElementById('sbti-prevBtn').addEventListener('click', function () {\n    clearAutoAdvance();\n    if (currentIndex > 0) {\n      currentIndex--;\n      renderCurrentQuestion();\n      updateProgressAndNav();\n      _inlineWarn.style.display = 'none';\n    }\n  });\n\n  /* 下一题：★ 修复 — 用内联警告替代 alert */\n  document.getElementById('sbti-nextBtn').addEventListener('click', function () {\n    clearAutoAdvance();\n    var q = currentVisibleQuestions[currentIndex];\n    if (!q || answers[q.id] === undefined) {\n      showWarn('请先回答本题，再继续下一题 👆');\n      return;\n    }\n    _inlineWarn.style.display = 'none';\n    if (currentIndex < currentVisibleQuestions.length - 1) {\n      currentIndex++;\n      renderCurrentQuestion();\n      updateProgressAndNav();\n    } else {\n      if (!document.getElementById('sbti-submitBtn').disabled) {\n        document.getElementById('sbti-submitBtn').click();\n      } else {\n        showWarn('还有题目未完成，请检查进度条 📋');\n      }\n    }\n  });\n\n  document.getElementById('sbti-submitBtn').addEventListener('click', function () {\n    computeResult();\n    showScreen('result');\n  });\n\n  document.getElementById('sbti-backIntroFromTest').addEventListener('click', function () {\n    clearAutoAdvance();\n    renderHistorySection();\n    showScreen('intro');\n  });\n\n  document.getElementById('sbti-restartBtn').addEventListener('click', startTest);\n\n  document.getElementById('sbti-toTopBtn').addEventListener('click', function () {\n    renderHistorySection();\n    showScreen('intro');\n  });\n\n  /* ★ 新增：复制结果按钮 */\n  document.getElementById('sbti-copyBtn').addEventListener('click', function () {\n    var code = document.getElementById('sbti-resultTypeName').textContent;\n    var badge = document.getElementById('sbti-matchBadge').textContent;\n    var desc  = document.getElementById('sbti-resultDesc').textContent;\n    var text  = '【SBTI 测试结果】\\n'\n      + '人格类型：' + code + '\\n'\n      + badge + '\\n\\n'\n      + desc.slice(0, 80) + '……\\n\\n'\n      + '🔗 ' + window.location.href;\n\n    if (navigator.clipboard && navigator.clipboard.writeText) {\n      navigator.clipboard.writeText(text).then(function () {\n        showToast('结果已复制到剪贴板 ✓', 'success');\n        var btn = document.getElementById('sbti-copyBtn');\n        var orig = btn.innerHTML;\n        btn.innerHTML = '<i class=\"fas fa-check mr-1\"><\/i>已复制';\n        setTimeout(function () { btn.innerHTML = orig; }, 2000);\n      }).catch(function () { fallbackCopy(text); });\n    } else {\n      fallbackCopy(text);\n    }\n  });\n\n  function fallbackCopy(text) {\n    var ta = document.createElement('textarea');\n    ta.value = text;\n    ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';\n    document.body.appendChild(ta);\n    ta.select();\n    try {\n      document.execCommand('copy');\n      showToast('结果已复制到剪贴板 ✓', 'success');\n    } catch (e) {\n      showToast('复制失败，请手动选取文字', 'error');\n    }\n    document.body.removeChild(ta);\n  }\n\n  /* ★ 清除历史记录 */\n  document.getElementById('sbti-clearHistory').addEventListener('click', function () {\n    clearHistory();\n    renderHistorySection();\n    showToast('历史记录已清除', 'info');\n  });\n\n  /* ══════════════════════════════════════════\n     初始化\n  ══════════════════════════════════════════ */\n  renderHistorySection();\n  showScreen('intro');\n\n})();\n"}]</script>
+
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

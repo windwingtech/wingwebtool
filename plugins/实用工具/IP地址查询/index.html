@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP  地址查询 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+ <style>
+    .gradient-bg {
+        background: linear-gradient(135deg, #6b73ff 0%, #000dff 100%);
+    }
+    .info-card {
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    .info-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    .glow {
+        animation: glow 2s infinite alternate;
+    }
+    @keyframes glow {
+        from {
+            box-shadow: 0 0 5px rgba(59, 130, 246, 0.5);
+        }
+        to {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
+        }
+    }
+    .map-container {
+        height: 300px;
+        border-radius: 0.5rem;
+        overflow: hidden;
+    }
+</style>
+<div class="row">
+    <div class="col-md-12">
+                <div class="card">
+            <div class="card-header">
+                <h4>
+                    <i class="fas fa-map-marker-alt"></i>
+                    IP  地址查询                    <strong style="color:red;" id="locateIP"></strong>
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12 shadow p-3 mb-5  bg-light rounded">
+                        <div class="input-group input-group-lg">
+                            <input type="text" class="form-control" id="ipstr" placeholder="输入 IP 地址" value="" aria-describedby="basic-addon1">
+                            <div class="input-group-append">
+                                <button class="btn btn-outline-primary" type="button" id="checkIP">查询</button>
+                            </div>
+                        </div>
+                        <p class="small text-muted mt-2 mb-0">留空则查询当前访客 IP；数据来自 ipwho.is / ipapi.co / ip-api.com 等公共接口，无需 API Key。</p>
+                        <div class="card-body p-4">
+               
+                
+                <div class="row mb-4">
+                    <div class="col-md-4 mb-4">
+                        <div class="info-card h-100 p-4 bg-white rounded border">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="icon-wrapper blue">
+                                    <i class="fas fa-globe text-primary"></i>&nbsp;
+                                </div>
+                                <h3 class="h5 font-weight-semibold mb-0">IP 地址</h3>
+                            </div>
+                            <p id="ip-address" class="h4 font-monospace text-dark mb-0"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-4">
+                        <div class="info-card h-100 p-4 bg-white rounded border">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="icon-wrapper green">
+                                    <i class="fas fa-map-marked-alt text-success"></i>&nbsp;
+                                </div>
+                                <h3 class="h5 font-weight-semibold mb-0">地理位置</h3>
+                            </div>
+                            <p id="location" class="h4 text-dark mb-0"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-4">
+                        <div class="info-card h-100 p-4 bg-white rounded border">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="icon-wrapper purple">
+                                    <i class="fas fa-network-wired text-purple"></i>&nbsp;
+                                </div>
+                                <h3 class="h5 font-weight-semibold mb-0">网络提供商</h3>
+                            </div>
+                            <p id="isp" class="h4 text-dark mb-0"></p>
+                        </div>
+                    </div>
+                </div>
+                
+
+                        <table id="GeoResults" class="table table-hover mt-4"></table>
+                    </div>
+                    <div class="col-md-12 p-3 mb-5 rounded">
+                        <div id="map"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="assets/vendor/leaflet-386172a3.css" />
+<script src="assets/vendor/leaflet-8d9bc148.js"></script>
+<style>
+    #map {
+        height: 400px;
+    }
+</style>
+<script type="text/javascript">
+(function($) {
+    // 公共 IP 地理接口（均无需 API Key），按顺序尝试，前一个失败自动换下一个
+    var labels = {query: 'IP', country: '国家/地区', regionName: '省份/地区', city: '城市', isp: '运营商', timezone: '时区'};
+
+    // 初始化地图
+    var map = L.map('map', { attributionControl: false }).setView([0, 0], 2);
+    L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+        subdomains: '1234',
+        attribution: '&copy; 高德地图',
+        maxZoom: 18
+    }).addTo(map);
+
+    var marker = null;
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+            return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+        });
+    }
+
+    function fetchJson(url, timeout) {
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = setTimeout(function() {
+            if (controller) controller.abort();
+        }, timeout || 12000);
+        return fetch(url, { cache: 'no-store', signal: controller ? controller.signal : undefined })
+            .then(function(resp) {
+                if (!resp.ok) throw new Error('接口返回 HTTP ' + resp.status);
+                return resp.json();
+            })
+            .then(function(data) {
+                clearTimeout(timer);
+                return data;
+            })
+            .catch(function(err) {
+                clearTimeout(timer);
+                if (err && err.name === 'AbortError') throw new Error('接口请求超时');
+                throw err;
+            });
+    }
+
+    // ipwho.is：备用接口（HTTPS、CORS 友好，支持中文）
+    function queryIpWhois(ip) {
+        var url = 'https://ipwho.is/' + (ip ? encodeURIComponent(ip) : '') + '?lang=zh-CN';
+        return fetchJson(url).then(function(d) {
+            if (!d || d.success === false || !d.ip) throw new Error((d && d.message) || 'ipwho.is 查询失败');
+            return {
+                query: d.ip,
+                country: d.country,
+                regionName: d.region,
+                city: d.city,
+                isp: d.connection && d.connection.isp,
+                timezone: d.timezone && d.timezone.id,
+                lat: d.latitude,
+                lon: d.longitude
+            };
+        });
+    }
+
+    // ipapi.co：无需 Key 的备用接口
+    function queryIpapiCo(ip) {
+        var url = ip ? 'https://ipapi.co/' + encodeURIComponent(ip) + '/json/' : 'https://ipapi.co/json/';
+        return fetchJson(url).then(function(d) {
+            if (!d || !d.ip || d.error) throw new Error((d && (d.reason || d.message)) || 'ipapi.co 查询失败');
+            return {
+                query: d.ip,
+                country: d.country_name || d.country,
+                regionName: d.region,
+                city: d.city,
+                isp: d.org,
+                timezone: d.timezone,
+                lat: d.latitude,
+                lon: d.longitude
+            };
+        });
+    }
+
+    // ip-api.com：主接口（无需 Key，国内可直连，免费版仅 HTTP 且限速 45 次/分钟）
+    function queryIpApiCom(ip) {
+        var url = 'http://ip-api.com/json/' + (ip ? encodeURIComponent(ip) : '') +
+            '?fields=status,message,query,country,regionName,city,isp,lat,lon,timezone&lang=zh-CN';
+        return fetchJson(url).then(function(d) {
+            if (!d || d.status !== 'success') throw new Error((d && d.message) || 'ip-api.com 查询失败');
+            return {
+                query: d.query || ip,
+                country: d.country,
+                regionName: d.regionName,
+                city: d.city,
+                isp: d.isp,
+                timezone: d.timezone,
+                lat: d.lat,
+                lon: d.lon
+            };
+        });
+    }
+
+    var providers = [queryIpApiCom, queryIpWhois, queryIpapiCo];
+
+    function lookup(ip) {
+        var index = 0;
+        var errors = [];
+        function next() {
+            if (index >= providers.length) {
+                return Promise.reject(new Error('公共 IP 接口暂不可用' +
+                    (errors.length ? '（' + errors.join('；') + '）' : '') + '，请检查网络后重试。'));
+            }
+            var provider = providers[index++];
+            return provider(ip).catch(function(err) {
+                errors.push(err && err.message ? err.message : String(err));
+                return next();
+            });
+        }
+        return next();
+    }
+
+    $("#checkIP").click(function() {
+        var btn = $(this);
+        var ip = $.trim($("#ipstr").val());
+        // 输入校验：IPv4 或包含冒号的 IPv6，留空则由公共接口返回访客 IP
+        if (ip !== '' && !/^(\d{1,3}\.){3}\d{1,3}$/.test(ip) && ip.indexOf(':') === -1) {
+            alert('请输入有效的 IP 地址');
+            return;
+        }
+        btn.prop('disabled', true).text('查询中…');
+        $("#locateIP").text('');
+        lookup(ip)
+            .then(function(d) {
+                var table_body = "";
+                $.each(labels, function(k, label) {
+                    if (d[k] === undefined || d[k] === null || d[k] === '') return;
+                    table_body += "<tr><td>" + esc(label) + "</td><td><b>" + esc(d[k]) + "</b></td></tr>";
+                });
+                $("#ip-address").text(d.query || '');
+                $("#location").text([d.country, d.regionName, d.city].filter(Boolean).join(" ") || '未知');
+                $("#isp").text(d.isp || '未知');
+                $("#GeoResults").html(table_body);
+                markUserLocation(d);
+            })
+            .catch(function(err) {
+                $("#ip-address").text(ip || '未知');
+                $("#location").text('—');
+                $("#isp").text('—');
+                $("#GeoResults").html('<tr><td>查询失败</td><td>' + esc(err && err.message ? err.message : err) + '</td></tr>');
+                alert(err && err.message ? err.message : '查询请求失败，请稍后重试');
+            })
+            .then(function() {
+                btn.prop('disabled', false).text('查询');
+            });
+    });
+
+    // 自动触发一次查询
+    $("#checkIP").click();
+
+    // 在地图上标记查询位置（复用同一个 marker，避免多次查询后叠加）
+    function markUserLocation(data) {
+        if (data.lat === undefined || data.lon === undefined || data.lat === null || data.lon === null) return;
+        var latlng = [parseFloat(data.lat), parseFloat(data.lon)];
+        if (isNaN(latlng[0]) || isNaN(latlng[1])) return;
+        if (!marker) marker = L.marker(latlng).addTo(map);
+        else marker.setLatLng(latlng);
+        marker.bindPopup(String(data.city || '')).openPopup();
+        map.setView(latlng, 10);
+    }
+})(jQuery);
+</script>
+</div>
+
+<!-- Footer -->
+
+</main>
+</body>
+</html>

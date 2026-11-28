@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript 运行器 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<link rel="stylesheet" href="assets/vendor/codemirror/lib/codemirror.css">
+<script src="assets/vendor/codemirror/lib/codemirror.js"></script>
+<script src="assets/vendor/codemirror/mode/javascript/javascript.js"></script>
+<script src="assets/vendor/codemirror/addon/edit/matchbrackets.js"></script>
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-shell { max-width: none; margin: 0 auto; }
+
+.jr-panel {
+  border: 1px solid var(--border); border-radius: 14px;
+  background-color: var(--panel); padding: 16px 18px 18px;
+}
+.jr-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.jr-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border: 1px solid var(--border); border-radius: 9px;
+  background-color: var(--panel-2); color: var(--text); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: .15s;
+}
+.jr-btn:hover { border-color: var(--accent); color: var(--accent); }
+.jr-btn-primary { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.jr-btn-primary:hover { color: var(--on-accent); opacity: .88; }
+.jr-tip { font-size: 12.5px; color: var(--dim); margin-left: auto; }
+.jr-editor { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.jr-editor .CodeMirror {
+  height: 330px; font-size: 13px; line-height: 1.6;
+  font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace;
+  background-color: var(--panel-2); color: var(--text);
+}
+.jr-editor .CodeMirror-gutters { background-color: var(--panel-2); border-right: 1px solid var(--border); }
+.jr-editor .CodeMirror-linenumber { color: var(--dim); }
+.jr-editor .CodeMirror-cursor { border-left: 2px solid var(--text); }
+.jr-editor .CodeMirror-selected { background-color: rgba(85, 99, 239, .22); }
+.jr-out-head {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  margin: 14px 0 8px; font-size: 12px; font-weight: 700; color: var(--dim);
+}
+.jr-out-head span.lbl { font-size: 13px; color: var(--text); }
+.jr-out {
+  border: 1px solid var(--border); border-radius: 10px;
+  background-color: var(--panel-2); padding: 10px 12px;
+  min-height: 190px; max-height: 340px; overflow: auto;
+  font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace;
+  font-size: 12.5px; line-height: 1.7;
+}
+.jr-line { display: flex; gap: 8px; padding: 2px 0; border-bottom: 1px dashed var(--border); white-space: pre-wrap; word-break: break-word; }
+.jr-line:last-child { border-bottom: none; }
+.jr-line .idx { flex: 0 0 auto; color: var(--dim); opacity: .7; user-select: none; }
+.jr-line .txt { flex: 1 1 auto; color: var(--text); }
+.jr-line.is-warn .txt { color: #c08b23; }
+.jr-line.is-error .txt { color: #e5534b; }
+.jr-line.is-info .txt { color: #3d8bcd; }
+.jr-line.is-ret .txt { color: #2e9e6b; font-weight: 600; }
+.jr-line.is-meta .txt { color: var(--dim); font-style: italic; }
+.jr-empty { color: var(--dim); font-size: 12.5px; }
+.jr-stat { margin: 10px 0 0; font-size: 12.5px; color: var(--dim); }
+.jr-stat b { color: var(--text); }
+.jr-note { margin: 10px 0 0; font-size: 12px; color: var(--dim); line-height: 1.7; }
+.jr-note code { color: var(--accent); }
+
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>JavaScript 运行器</h1>
+    <p class="tb-lead">在浏览器中直接运行 JavaScript 代码片段，捕获 console 输出、返回值、异常与执行耗时。</p>
+  </header>
+  <main class="tool-body">
+    <section class="jr-panel">
+      <div class="jr-bar">
+        <button type="button" class="jr-btn jr-btn-primary" id="jr-run"><i class="fas fa-play"></i> 运行代码</button>
+        <button type="button" class="jr-btn" id="jr-clear-out"><i class="fas fa-broom"></i> 清空输出</button>
+        <button type="button" class="jr-btn" id="jr-copy"><i class="far fa-copy"></i> 复制代码</button>
+        <button type="button" class="jr-btn" id="jr-sample"><i class="fas fa-lightbulb"></i> 示例</button>
+        <button type="button" class="jr-btn" id="jr-clear-code"><i class="fas fa-eraser"></i> 清空代码</button>
+        <span class="jr-tip">快捷键：Ctrl / ⌘ + Enter 运行</span>
+      </div>
+      <div class="jr-editor">
+        <textarea id="jr-code" spellcheck="false"></textarea>
+      </div>
+      <div class="jr-out-head">
+        <span class="lbl"><i class="fas fa-terminal"></i> 输出</span>
+        <span id="jr-count" style="font-weight:400;">0 条</span>
+      </div>
+      <div class="jr-out" id="jr-out">
+        <div class="jr-empty">运行代码后，console 输出、返回值与异常信息将显示在这里。</div>
+      </div>
+      <div class="jr-stat" id="jr-stat"></div>
+      <p class="jr-note">
+        说明：代码在浏览器沙箱内的 <code>new Function</code> 中执行，支持 <code>await</code> 与 ES2020 语法；
+        无法访问页面中的 DOM 与插件变量，也<b>不支持中断死循环</b>，请避免编写无限循环。
+      </p>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SAMPLE =
+    '// 简单示例：数组去重 + 统计\n' +
+    'const list = [1, 2, 2, 3, 3, 3, 4];\n' +
+    'const unique = [...new Set(list)];\n' +
+    'console.log("原始数组:", list);\n' +
+    'console.log("去重结果:", unique);\n' +
+    'console.warn("元素个数:", unique.length);\n' +
+    '\n' +
+    'const stat = list.reduce((acc, n) => {\n' +
+    '  acc[n] = (acc[n] || 0) + 1;\n' +
+    '  return acc;\n' +
+    '}, {});\n' +
+    'console.log("出现次数:", stat);\n' +
+    '\n' +
+    '// 支持 await\n' +
+    'await new Promise(r => setTimeout(r, 120));\n' +
+    'return unique.join(", ");';
+
+  var cm = CodeMirror.fromTextArea(document.getElementById('jr-code'), {
+    lineNumbers: true,
+    matchBrackets: true,
+    indentUnit: 2,
+    tabSize: 2,
+    lineWrapping: true,
+    mode: 'javascript',
+    extraKeys: {
+      'Ctrl-Enter': run,
+      'Cmd-Enter': run,
+      'Tab': function (editor) { editor.replaceSelection('  '); }
+    }
+  });
+  cm.setValue(SAMPLE);
+
+  var outBox = document.getElementById('jr-out');
+  var lines = 0;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function typeLabel(type) {
+    return { log: '', info: '[info]', warn: '[warn]', error: '[error]', ret: '[return]', meta: '[meta]' }[type] || '';
+  }
+
+  function push(text, type) {
+    if (!lines) outBox.innerHTML = '';
+    lines++;
+    var row = document.createElement('div');
+    row.className = 'jr-line' + (type && type !== 'log' ? ' is-' + type : '');
+
+    var idx = document.createElement('span');
+    idx.className = 'idx';
+    idx.textContent = lines + '.';
+
+    var txt = document.createElement('span');
+    txt.className = 'txt';
+    var label = typeLabel(type);
+    txt.textContent = (label ? label + ' ' : '') + text;
+
+    row.appendChild(idx);
+    row.appendChild(txt);
+    outBox.appendChild(row);
+    outBox.scrollTop = outBox.scrollHeight;
+  }
+
+  function resetOutput() {
+    outBox.innerHTML = '';
+    lines = 0;
+    $('jr-count').textContent = '0 条';
+    $('jr-stat').textContent = '';
+  }
+
+  function countUpdate() {
+    $('jr-count').textContent = lines + ' 条';
+  }
+
+  function formatValue(v) {
+    if (typeof v === 'string') return JSON.stringify(v);
+    if (typeof v === 'bigint') return v.toString() + 'n';
+    if (typeof v === 'function') return '[Function ' + (v.name || 'anonymous') + ']';
+    if (typeof v === 'undefined') return 'undefined';
+    if (v === null) return 'null';
+    if (v instanceof Error) return v.name + ': ' + v.message;
+    if (typeof v === 'object') {
+      try {
+        var seen = [];
+        var s = JSON.stringify(v, function (k, val) {
+          if (typeof val === 'object' && val !== null) {
+            if (seen.indexOf(val) >= 0) return '[Circular]';
+            seen.push(val);
+          }
+          if (typeof val === 'bigint') return val.toString() + 'n';
+          return val;
+        }, 2);
+        if (typeof s === 'string') return s;
+      } catch (e) { /* ignore */ }
+      if (Array.isArray(v)) return '[Array(' + v.length + ')]';
+      try { return Object.prototype.toString.call(v) + ' ' + String(v); } catch (e2) { return '[object]'; }
+    }
+    return String(v);
+  }
+
+  function buildConsole() {
+    var fake = {};
+    ['log', 'info', 'warn', 'error', 'debug', 'dir', 'table'].forEach(function (level) {
+      fake[level] = function () {
+        var parts = Array.prototype.map.call(arguments, formatValue);
+        var type = level === 'warn' ? 'warn' : (level === 'error' ? 'error' : (level === 'info' ? 'info' : 'log'));
+        push(parts.join(' '), type);
+        countUpdate();
+      };
+    });
+    fake.clear = function () { resetOutput(); };
+    return fake;
+  }
+
+  function run() {
+    var code = cm.getValue();
+    resetOutput();
+    if (!code.trim()) {
+      push('请输入需要运行的 JavaScript 代码。', 'meta');
+      countUpdate();
+      return;
+    }
+
+    var fakeConsole = buildConsole();
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+
+    var fn;
+    try {
+      fn = new Function('console', '"use strict";\nreturn (async () => {\n' + code + '\n})();\n');
+    } catch (e) {
+      endRun(t0, e);
+      return;
+    }
+
+    var ret;
+    try {
+      ret = fn(fakeConsole);
+    } catch (e) {
+      endRun(t0, e);
+      return;
+    }
+
+    Promise.resolve(ret).then(function (value) {
+      endRun(t0, null, value);
+    }, function (err) {
+      endRun(t0, err);
+    });
+  }
+
+  function endRun(t0, err, value) {
+    var t1 = (window.performance && performance.now) ? performance.now() : Date.now();
+    var ms = Math.max(0, t1 - t0);
+
+    if (err) {
+      var msg = (err && err.name ? err.name + ': ' : '') + (err && err.message ? err.message : String(err));
+      push(msg, 'error');
+      if (err && err.stack) {
+        var stack = String(err.stack)
+          .split('\n')
+          .filter(function (l) { return l.trim() && l.indexOf('at ') === 0; })
+          .slice(0, 5)
+          .map(function (l) { return l.replace(/^\s+/, '').replace(/\(<anonymous>:\d+:\d+\)/, '(<代码片段>)'); });
+        if (stack.length) push(stack.join('\n'), 'meta');
+      }
+      $('jr-stat').innerHTML = '执行状态：<b style="color:#e5534b;">出现异常</b> · 耗时 <b>' + ms.toFixed(1) + ' ms</b>';
+    } else {
+      if (typeof value !== 'undefined') push(formatValue(value), 'ret');
+      $('jr-stat').innerHTML = '执行状态：<b style="color:#2e9e6b;">成功</b> · 耗时 <b>' + ms.toFixed(1) + ' ms</b>';
+    }
+    countUpdate();
+  }
+
+  $('jr-run').addEventListener('click', run);
+  $('jr-clear-out').addEventListener('click', resetOutput);
+  $('jr-sample').addEventListener('click', function () {
+    cm.setValue(SAMPLE);
+    resetOutput();
+    cm.focus();
+  });
+  $('jr-clear-code').addEventListener('click', function () {
+    cm.setValue('');
+    resetOutput();
+    cm.focus();
+  });
+  $('jr-copy').addEventListener('click', function () {
+    var text = cm.getValue();
+    if (!text) { push('代码为空，无可复制内容。', 'meta'); countUpdate(); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text);
+    }
+  });
+
+  push('准备就绪，点击「运行代码」或按 Ctrl + Enter 执行。', 'meta');
+  countUpdate();
+  cm.focus();
+})();
+</script>
+</body>
+</html>

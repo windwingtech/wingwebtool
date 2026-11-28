@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>程序员变量名助手 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+	
+<style>
+#editor-container {
+   
+}
+#code {
+    width: 100%;
+    min-height: 600px;
+}
+</style>
+<div class="row">
+	<div class="col-md-12">
+		<div class="card">
+					<div class="card-header">
+      <div class="row">
+      <div class="col-md-8 form-inline">
+      <h4><i class="fas fa-robot"></i> 程序员变量名助手</h4>
+   
+      <a href="/front-end/9233/" target="_blank" type="button" class="btn btn-outline-primary ml-1 mb-1"> AI 注释代码</a>
+      <a href="/front-end/9231/" target="_blank" type="button" class="btn btn-outline-info ml-1 mb-1"> AI 解析代码</a>
+      
+     
+      </div>
+     
+      </div>
+			</div>
+			<div class="card-body">
+        <div class="form-group">
+          <div class="row">
+					 <div class="col-md-12">
+
+<!-- start -->
+
+<div class="form-row">
+
+<div class="col-md-4 shadow p-3 bg-light border" >
+<div class="form-group">
+
+<div class="col-md-12 mb-3 font-weight-bold text-secondary border-bottom" style="font-size: 16px;"><i class="fas fa-user-cog"></i>
+
+  输入中文名
+
+</div>
+
+  
+</div>
+
+<div class="input-group mb-3 input-group-lg">
+  <input type="text" class="form-control" id="aiInfo" placeholder="变量命名助手...">
+  <div class="input-group-append">
+    <button class="btn btn-outline-secondary" type="button" id="aiBtn"><i class="far fa-paper-plane"></i></button>
+  </div>
+</div>
+<p>在以上输入框中输入中文名，点击“生成变量名”按钮，即可生成遵循编程规范的变量名。
+
+</p>
+<div>
+<p><button type="button" class="btn btn-outline-warning">姓名</button></p>
+<p><button type="button" class="btn btn-outline-warning">密码</button></p>
+<p><button type="button" class="btn btn-outline-warning">分类</button></p>
+<p><button type="button" class="btn btn-outline-warning">性别</button></p>
+</div>
+<div class="alert alert-danger" role="alert" id="errorBox" style="display:none;">
+  
+ </div>
+
+</div>
+  <div class="col-md-8  shadow p-3 bg-light border ">
+   
+      <div class="col-md-12 mb-3 font-weight-bold text-secondary border-bottom" style="font-size: 16px;"><i class="fas fa-eye"></i> AI 生成的内容</div>
+        <div class="col-md-12 text-center">
+        <div id="responseContainer" style="text-align: left;font-weight: bold;"></div>
+      
+    </div>
+
+  </div>
+  </div>
+
+
+<!-- end -->
+
+
+
+					 </div>
+					</div>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+</div>
+
+<script src="assets/vendor/hmac-client-cf2fd47e.js"></script>
+<script src="assets/vendor/run_prettify-219e3349.js"></script>
+<script src="assets/vendor/marked.umd-13f5f8da.js"></script>
+
+
+<script type="text/javascript">
+$(function() {
+  $('.btn-outline-warning').each(function() {
+      // 点击按钮
+      $(this).click(function() {
+        $("#aiInfo").val($(this).text());
+        $("#aiBtn").click();
+
+      });
+      // 输出按钮的文本内容
+      // console.log($(this).text());
+  });
+  // 获取当前 url
+  const currentUrl = window.location.href;
+    // 创建一个 URL 对象
+  const urlObj = new URL(currentUrl);
+
+  // 使用 URLSearchParams 获取查询参数
+  const params = new URLSearchParams(urlObj.search);
+
+  // 监听输入框的键盘事件
+  $('#aiInfo').on('keydown', function(event) {
+      // 检查是否按下了回车键 (Enter 键)
+      if (event.key === 'Enter') {
+          // 在这里执行你想要的操作
+          $('#aiBtn').click(); // 触发按钮的点击事件
+      }
+  });
+  
+
+  $('#aiBtn').on('click', function () {
+         if ($(this).prop('disabled')) return;
+        var requestToken =  '';
+        // Get the input text
+        var inputText =  $("#aiInfo").val().trim();
+ 
+       if (inputText === "") {
+          alert('请输入查询内容');
+          return;
+        }
+       
+        inputText = encodeURIComponent(inputText);
+        // Request data
+        var requestData = {
+            'RequestId': generateUUID(),
+            'requestToken' : requestToken,
+            'userRegex': inputText
+        };
+
+
+        $("#aiBtn").prop("disabled", true);
+        var loadingText = 'AI 正在解析代码。。。';
+        $('#responseContainer').html(loadingText);
+
+        const url = "/more/ai/stream_app.php?ptype=named&userInput=" + inputText + '&token='+requestData.requestToken;
+        const eventSource = new HmacEventSource(url);
+
+        eventSource.addEventListener("open", (event) => {
+         //  console.log("连接已建立", JSON.stringify(event));
+        });
+
+        eventSource.addEventListener("message", (event) => {
+          try {
+            var result = JSON.parse(event.data);
+          
+            if(result.output ){
+              $(".loading-container").hide();
+             // var htmlText = hmacMarkdown(result.output.text);
+              var htmlText = hmacMarkdown(result.output.text); // 取第一个选项
+              htmlText = htmlText.replace(/<pre>/g, '<pre class="prettyprint prettyprinted">');
+              $('#responseContainer').html(htmlText);
+             
+            }
+            if(result.output.finish_reason == 'stop' ){
+              eventSource.close();
+              $("#aiBtn").prop("disabled", false);
+               //console.log("数据完成");
+          
+            }
+          } catch (error) {
+            console.log(error);
+          }
+          
+        });
+
+        eventSource.addEventListener('error', (error) => {
+          $("#aiBtn").prop("disabled", false);
+          console.error('EventSource failed:', error);
+          eventSource.close();
+          });
+
+        eventSource.addEventListener("close", (event) => {
+          console.log("连接已关闭", JSON.stringify(event.data));
+          eventSource.close();
+          contentEnd = true;
+          console.log((new Date().getTime()), 'answer end');
+        });
+        // 设置连接超时时间为 60 秒
+        setTimeout(function() {
+            if (eventSource.closed) return;
+            eventSource.close();
+            $('#aiBtn').prop('disabled', false);
+            console.log('Connection timed out');
+          }, 60000);
+    });
+    // 检查 's' 参数是否存在且不为空
+    if (params.has('q')) {
+      const sParam = params.get('q');
+      if (sParam) {
+      
+        $("#aiInfo").val(sParam);
+        $("#aiBtn").click();
+      } else {
+      //  console.log('q 参数为空');
+      }
+    } else {
+      //console.log('q 参数不存在');
+    }
+
+
+  // Function to generate a UUID
+  function generateUUID() {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+          var r = Math.random() * 16 | 0,
+              v = c == 'x' ? r : (r & 0x3 | 0x8);
+          return v.toString(16);
+      });
+  }
+  function getQueryVariable(variable)
+  {
+      var query = window.location.search.substring(1);
+      var vars = query.split("&");
+      for (var i=0;i<vars.length;i++) {
+          var pair = vars[i].split("=");
+          if(pair[0] == variable){return pair[1];}
+      }
+      return(false);
+  }
+});
+</script>
+	
+
+      
+
+</main>
+</body>
+</html>

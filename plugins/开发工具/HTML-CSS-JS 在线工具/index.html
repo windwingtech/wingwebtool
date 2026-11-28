@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML/CSS/JS 在线工具 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+<!-- CodeMirror 5.65.16 本地资源 -->
+<link rel="stylesheet" href="assets/vendor/codemirror/lib/codemirror.css">
+<script src="assets/vendor/codemirror/lib/codemirror.js"></script>
+<script src="assets/vendor/codemirror/mode/xml/xml.js"></script>
+<script src="assets/vendor/codemirror/mode/javascript/javascript.js"></script>
+<script src="assets/vendor/codemirror/mode/css/css.js"></script>
+<script src="assets/vendor/codemirror/mode/htmlmixed/htmlmixed.js"></script>
+<script src="assets/vendor/codemirror/mode/sql/sql.js"></script>
+<script src="assets/vendor/codemirror/mode/stex/stex.js"></script>
+<script src="assets/vendor/codemirror/addon/edit/matchbrackets.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+<script src="assets/vendor/jqxcore-7bc938f0.js"></script>
+<script src="assets/vendor/jqxdata-7fe8ad5c.js"></script>
+<link rel="stylesheet" href="assets/vendor/jqx.base-2d9d3a96.css">
+
+<script src="assets/vendor/jqxsplitter-71616c45.js"></script>
+<script src="assets/vendor/closetag-e656eec0.js"></script>
+<script src="assets/vendor/closebrackets-bd5f3f89.js"></script>
+<script src="assets/vendor/placeholder-3f4daf4f.js"></script>
+<script src="assets/vendor/download.min-ce107f3e.js"></script>
+<script src="assets/vendor/beautify-html.min-89bb0052.js"></script>
+
+<style>
+/* ══════════════════════════════════════════
+   CSS 变量 & 全局重置
+══════════════════════════════════════════ */
+:root {
+  --apple-blue:       #0a1c2f;
+  --apple-blue-dark:  #020e1b;
+  --apple-green:      #31663e;
+  --apple-orange:     #100a01;
+  --apple-red:        #ff453a;
+  --apple-gray1:      #1d1d1f;
+  --apple-gray2:      #6e6e73;
+  --apple-gray3:      #aeaeb2;
+  --apple-gray4:      #d1d1d6;
+  --apple-gray5:      #e5e5ea;
+  --apple-gray6:      #f2f2f7;
+  --apple-bg:         #ffffff;
+  --apple-surface:    #f5f5f7;
+
+  /* 面板标签配色 */
+  --label-html:  #e8734a;
+  --label-js:    #f7df1e;
+  --label-js-bg: #323330;
+  --label-css:   #232f62;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
+  --transition: all 0.18s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* ── 工具栏 ── */
+#runoob-content .card {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#runoob-content .card-header {
+  background: var(--apple-surface);
+  border: 1px solid var(--apple-gray5);
+  padding: 10px 16px;
+}
+
+#runoob-content .card-header form.form-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  row-gap: 6px;
+}
+
+/* 标题 */
+.compiler-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--apple-gray1);
+  letter-spacing: -0.2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 6px;
+}
+.compiler-title i {
+  color: var(--apple-blue);
+  font-size: 16px;
+}
+
+/* ── Apple 风格按钮基础 ── */
+.btn-apple {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 13px;
+  border-radius: 980px;          /* 胶囊形 */
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+  letter-spacing: -0.1px;
+  -webkit-font-smoothing: antialiased;
+  box-shadow: var(--shadow-sm);
+}
+.btn-apple:focus { outline: none; box-shadow: 0 0 0 3px rgba(0,113,227,0.3); }
+.btn-apple:active { transform: scale(0.96); }
+
+/* 蓝色主按钮 */
+.btn-apple-blue {
+  background: var(--apple-blue);
+  color: #fff;
+}
+.btn-apple-blue:hover {
+  background: var(--apple-blue-dark);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0,113,227,0.35);
+  transform: translateY(-1px);
+}
+
+/* 绿色（运行） */
+.btn-apple-green {
+  background: var(--apple-green);
+  color: #fff;
+}
+.btn-apple-green:hover {
+  background: #2db84d;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(52,199,89,0.38);
+  transform: translateY(-1px);
+}
+
+/* 橙色（下载） */
+.btn-apple-orange {
+  background: var(--apple-orange);
+  color: #fff;
+}
+.btn-apple-orange:hover {
+  background: #e8900a;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(255,159,10,0.38);
+  transform: translateY(-1px);
+}
+
+/* 中性（HTML模板、案例等） */
+.btn-apple-gray {
+  background: rgba(0,0,0,0.07);
+  color: var(--apple-gray1);
+  box-shadow: none;
+  border: 1px solid rgba(0,0,0,0.08);
+}
+.btn-apple-gray:hover {
+  background: rgba(0,0,0,0.12);
+  color: var(--apple-gray1);
+  transform: translateY(-1px);
+}
+
+/* 保存（深色） */
+.btn-apple-dark {
+  background: var(--apple-gray1);
+  color: #fff;
+}
+.btn-apple-dark:hover {
+  background: #2d2d2f;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+  transform: translateY(-1px);
+}
+
+/* ── 下拉选择框 ── */
+.select-apple {
+  height: 30px;
+  padding: 0 28px 0 10px;
+  border-radius: 980px;
+  border: 1px solid var(--apple-gray4);
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E") no-repeat right 10px center;
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--apple-gray1);
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: var(--shadow-sm);
+}
+.select-apple:focus {
+  outline: none;
+  border-color: var(--apple-blue);
+  box-shadow: 0 0 0 3px rgba(0,113,227,0.2);
+}
+
+/* ── 自动执行 Toggle ── */
+.toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--apple-gray2);
+}
+.toggle-track {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  background: var(--apple-gray4);
+  border-radius: 10px;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.toggle-wrap input { display: none; }
+.toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s cubic-bezier(0.25,0.46,0.45,0.94);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.toggle-wrap input:checked ~ .toggle-track { background: var(--apple-green); }
+.toggle-wrap input:checked ~ .toggle-track .toggle-thumb { transform: translateX(16px); }
+
+/* https badge */
+.badge-https {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 980px;
+  background: rgba(255,68,58,0.1);
+  color: var(--apple-red);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  border: 1px solid rgba(255,68,58,0.2);
+}
+
+/* ══════════════════════════════════════════
+   分割面板 & CodeMirror 核心修复
+══════════════════════════════════════════ */
+#runoob-content .card-body { padding: 0; }
+#runoob-content .card-body form { height: 100%; }
+
+/* splitContainer 由 JS 动态设高度 */
+#splitContainer {
+  width: 100%;
+  min-height: 600px;
+  overflow: hidden;
+}
+
+/* jqxSplitter 直接子 div 默认 height:100% */
+#splitContainer > div,
+#leftSplitter  > div,
+#rightSplitter > div {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ── 核心修复：每个编辑面板 ── */
+.editor-panel {
+  position: relative;     /* ① 给 label、CodeMirror 提供定位基准 */
+  height: 100%;
+  overflow: hidden;       /* ② 防止 label 溢出 */
+  display: flex;
+  flex-direction: column;
+}
+
+/* CodeMirror 撑满面板 */
+.editor-panel .CodeMirror {
+  position: absolute !important;  /* ③ 绝对定位充满父容器 */
+  inset: 0;
+  height: 100% !important;
+  width: 100% !important;
+  border: 0;
+  border-radius: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 输出 iframe 面板 */
+#output {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+}
+#iframeResult {
+  display: block;
+  border: 0 !important;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+}
+
+/* ── 面板语言标签（苹果风格 pill） ── */
+.panel-badge {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 3px 6px;
+  border-radius: 980px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  pointer-events: auto;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  opacity: 0.82;
+  transition: opacity 0.2s;
+}
+.editor-panel:hover .panel-badge { opacity: 1; }
+
+.panel-badge.html-badge {
+  background: rgba(232,115,74,0.15);
+  color: var(--label-html);
+  border: 1px solid rgba(232,115,74,0.25);
+}
+.panel-badge.js-badge {
+  background: rgba(50,51,48,0.88);
+  color: var(--label-js);
+  border: 1px solid rgba(247,223,30,0.25);
+}
+.panel-badge.css-badge {
+  background: rgba(38,77,228,0.1);
+  color: var(--label-css);
+  border: 1px solid rgba(38,77,228,0.22);
+}
+.panel-badge.result-badge {
+  background: rgba(52,199,89,0.12);
+  color: #1a7f3c;
+  border: 1px solid rgba(52,199,89,0.25);
+}
+
+/* ── jqxSplitter gutter 美化 ── */
+.jqx-splitter-bar-horizontal,
+.jqx-splitter-bar-vertical {
+  background: var(--apple-gray5) !important;
+  transition: background 0.15s;
+}
+.jqx-splitter-bar-horizontal:hover,
+.jqx-splitter-bar-vertical:hover {
+  background: var(--apple-gray4) !important;
+}
+
+/* ── Toast 提示 ── */
+#compiler-toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 99999;
+  min-width: 280px;
+  max-width: 380px;
+  display: none;
+  border-radius: var(--radius-md);
+  background: rgba(28,28,30,0.92);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  color: #fff;
+  padding: 12px 16px;
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.22), 0 1px 4px rgba(0,0,0,0.1);
+  display: none;
+  align-items: center;
+  gap: 10px;
+  animation: toastIn 0.22s cubic-bezier(0.34,1.56,0.64,1);
+}
+#compiler-toast.show { display: flex; }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-12px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+#compiler-toast .toast-icon {
+  font-size: 16px;
+  color: var(--apple-orange);
+  flex-shrink: 0;
+}
+#compiler-toast .toast-close {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.5);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: color 0.15s;
+}
+#compiler-toast .toast-close:hover { color: #fff; }
+
+/* ── Modal 美化 ── */
+.modal-dialog { max-width: min(800px, 95vw); }
+.modal-content {
+  border: none;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.modal-header {
+  background: var(--apple-surface);
+  border-bottom: 1px solid var(--apple-gray5);
+  padding: 14px 20px;
+}
+.modal-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--apple-gray1);
+}
+.modal-footer {
+  background: var(--apple-surface);
+  border-top: 1px solid var(--apple-gray5);
+}
+.modal-body { padding: 20px; }
+
+/* ── 库搜索表格 ── */
+#libs-table { font-size: 13px; border-radius: var(--radius-sm); overflow: hidden; }
+#libs-tbody tr { cursor: pointer; transition: background 0.12s; }
+#libs-tbody tr:hover:not(.inserted) { background: var(--apple-gray6); }
+#libs-tbody tr.inserted { background: rgba(52,199,89,0.08); }
+#libs-tbody tr.inserted td { color: var(--apple-gray3); }
+
+/* ── 输入框美化 ── */
+.input-apple {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--apple-gray4);
+  padding: 8px 12px;
+  font-size: 14px;
+  transition: var(--transition);
+  width: 100%;
+}
+.input-apple:focus {
+  outline: none;
+  border-color: var(--apple-blue);
+  box-shadow: 0 0 0 3px rgba(0,113,227,0.15);
+}
+
+/* ── 响应式 ── */
+@media (max-width: 768px) {
+  .compiler-title span { display: none; }
+  .btn-apple span { display: none; }
+  .btn-apple { padding: 6px 10px; }
+  .badge-https { display: none; }
+}
+
+/* 修正你发现的面板定位问题 */
+.editor-panel.jqx-splitter-panel {
+    position: absolute !important;
+    
+}
+</style>
+
+
+<!-- Toast 提示 -->
+<div id="compiler-toast" role="alert">
+  <i class="fas fa-exclamation-circle toast-icon"></i>
+  <span id="compiler-toast-msg"></span>
+  <button class="toast-close" onclick="CompilerApp.hideToast()">&times;</button>
+</div>
+
+<div class="row" id="runoob-content">
+  <div class="col-md-12">
+    <div class="card">
+      
+      <!-- ── 工具栏 ── -->
+      <div class="card-header">
+        <form class="form-inline" role="form" onsubmit="return false;">
+
+          <div class="compiler-title">
+            <i class="fa fa-cogs"></i>
+            <span>HTML/CSS/JS 在线工具</span>
+          </div>
+
+                                  <button type="button" class="btn-apple btn-apple-gray" id="basehtml">
+              <i class="fab fa-html5" style="color:var(--label-html);"></i><span>HTML 模板</span>
+            </button>
+            <a href="https://www.jyshare.com/codedemo/" class="btn-apple btn-apple-gray" target="_blank">
+              <i class="fas fa-th-list"></i><span>案例</span>
+            </a>
+            <select class="select-apple" id="sel1">
+              <option value="nourl" selected>选择库...</option>
+              <option value="jq">jQuery 3.6.0</option>
+              <option value="bs3">Bootstrap 3</option>
+              <option value="bs4">Bootstrap 4</option>
+              <option value="bs5">Bootstrap 5</option>
+              <option value="ag">Angular 1.6.6</option>
+              <option value="vue2">Vue 2.2.2</option>
+              <option value="vue3">Vue 3.2.33</option>
+              <option value="fa">Font Awesome 4.7.0</option>
+              <option value="more">更多……</option>
+            </select>
+          
+          <button type="button" class="btn-apple btn-apple-orange" id="downloadCode" title="下载代码">
+            <i class="fas fa-cloud-download-alt"></i><span>下载</span>
+          </button>
+
+          <button type="button" class="btn-apple btn-apple-green" id="runcode" title="运行 (Ctrl+Enter)">
+            <i class="fa fa-play"></i><span>运行</span>
+          </button>
+
+          <!-- Apple 风格 Toggle -->
+          <label class="toggle-wrap" title="修改后自动执行">
+            <input type="checkbox" id="isautorun">
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+            <span>自动执行</span>
+          </label>
+
+                      <span class="badge-https">
+              <i class="fas fa-lock" style="font-size:9px;"></i> 外部资源请使用 https
+            </span>
+          
+        </form>
+      </div><!-- /.card-header -->
+
+      <!-- ── 编辑器主体 ── -->
+      <div class="card-body">
+        <div id="splitContainer">
+          <!-- 左列：HTML + JS -->
+          <div>
+            <div id="leftSplitter">
+              <!-- HTML 面板 -->
+              <div class="editor-panel">
+                <span class="panel-badge html-badge">
+                  <i class="fab fa-html5" style="font-size:11px;"></i> HTML
+                </span>
+                <textarea placeholder="输入 HTML 代码……" id="code-html" class="form-control"></textarea>
+              </div>
+              <!-- JS 面板 -->
+              <div class="editor-panel">
+                <span class="panel-badge js-badge">
+                  <i class="fab fa-js" style="font-size:11px;"></i> JavaScript
+                </span>
+                <textarea placeholder="输入 JavaScript 代码……" id="code-js" class="form-control"></textarea>
+              </div>
+            </div>
+          </div>
+          <!-- 右列：CSS + 预览 -->
+          <div>
+            <div id="rightSplitter">
+              <!-- CSS 面板 -->
+              <div class="editor-panel">
+                <span class="panel-badge css-badge">
+                  <i class="fab fa-css3-alt" style="font-size:11px;"></i> CSS
+                </span>
+                <textarea placeholder="输入 CSS 代码……" id="code-css" class="form-control"></textarea>
+              </div>
+              <!-- 预览面板 -->
+              <div class="editor-panel" style="background:#fff;">
+                <span class="panel-badge result-badge">
+                  <i class="fas fa-eye" style="font-size:10px;"></i> 预览
+                  <i class="fas fa-expand-arrows-alt fullscreen-btn" id="toggle-fullscreen" title="全屏预览" style="margin-left:10px; cursor:pointer;"></i>
+                </span>
+                <div id="output" style="position:absolute;inset:0;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /.card-body -->
+    </div>
+  </div>
+</div>
+
+<!-- ── 保存 Modal ── -->
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="saveModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="saveModalLabel"><i class="fas fa-cloud-upload-alt mr-2 text-primary"></i>生成链接</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span>&times;</span></button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <div class="input-group-prepend"><span class="input-group-text">标题</span></div>
+          <input type="text" id="post_title" class="form-control" placeholder="请输入标题（不少于6个字符）……">
+        </div>
+        <div class="alert mt-3 mb-0" style="background:rgba(255,159,10,0.1);border:1px solid rgba(255,159,10,0.2);border-radius:var(--radius-sm);color:#7a4b00;font-size:13px;padding:10px 14px;">
+          <i class="fas fa-info-circle mr-1" style="color:var(--apple-orange);"></i>
+          发布内容我们会定期审核，违规或错误代码将被删除处理。
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-apple btn-apple-gray" data-dismiss="modal">关闭</button>
+        <button type="button" class="btn-apple btn-apple-blue" id="save">
+          <i class="fas fa-save"></i><span>保存代码</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 扩展库 Modal ── -->
+<div class="modal fade" id="libs" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-cube mr-2 text-primary"></i>扩展库</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span>&times;</span></button>
+      </div>
+      <div class="modal-body" style="padding:16px;">
+        <div class="input-group mb-3">
+          <div class="input-group-prepend"><span class="input-group-text" style="font-size:13px;">搜索</span></div>
+          <input type="text" class="form-control" id="filter" placeholder="输入库名（如 lodash、axios）" autocomplete="off" style="font-size:13px;">
+        </div>
+        <div id="libs-spinner" class="text-center py-4" style="display:none;">
+          <i class="fas fa-spinner fa-spin fa-2x" style="color:var(--apple-blue);"></i>
+          <p class="mt-2 mb-0" style="font-size:13px;color:var(--apple-gray2);">搜索中…</p>
+        </div>
+        <table id="libs-table" class="table table-sm mb-0" style="display:none;">
+          <thead style="background:var(--apple-gray6);">
+            <tr>
+              <th style="font-size:12px;font-weight:600;color:var(--apple-gray2);border:none;padding:8px 12px;">库名</th>
+              <th style="font-size:12px;font-weight:600;color:var(--apple-gray2);border:none;padding:8px 12px;">版本地址</th>
+              <th style="font-size:12px;font-weight:600;color:var(--apple-gray2);border:none;padding:8px 12px;width:60px;text-align:center;">插入</th>
+            </tr>
+          </thead>
+          <tbody id="libs-tbody"></tbody>
+        </table>
+        <div id="libs-empty" style="display:none;padding:24px;text-align:center;color:var(--apple-gray3);font-size:13px;">
+          <i class="fas fa-search fa-2x d-block mb-2"></i>未找到相关库
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+/* ══════════════════════════════════════════
+   CompilerApp — IIFE，不污染全局作用域
+══════════════════════════════════════════ */
+var CompilerApp = (function () {
+  'use strict';
+
+  /* ── 工具 ─────────────────────────────── */
+  function debounce(fn, ms) {
+    var t;
+    return function () {
+      var args = arguments, ctx = this;
+      clearTimeout(t);
+      t = setTimeout(function () { fn.apply(ctx, args); }, ms);
+    };
+  }
+
+  function getWinHeight() {
+    return window.innerHeight
+      || document.documentElement.clientHeight
+      || document.body.clientHeight
+      || 600;
+  }
+
+  function getSplitterHeight() {
+    return Math.max(300, (getWinHeight() - 60) * 0.86);
+  }
+
+  /* ── Toast ──────────────────────────────── */
+  var _toastTimer;
+  function showToast(msg) {
+    var el  = document.getElementById('compiler-toast');
+    var txt = document.getElementById('compiler-toast-msg');
+    txt.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(function () { el.classList.remove('show'); }, 5000);
+  }
+  function hideToast() {
+    document.getElementById('compiler-toast').classList.remove('show');
+  }
+
+  /* ── CodeMirror 初始化 ───────────────────── */
+  var CM_BASE = {
+    gutter: true,
+    lineNumbers: true,
+    autoCloseBrackets: true,
+    autoCloseTags: true,
+    lineWrapping: true,
+    matchBrackets: true,
+    extraKeys: {
+      'Ctrl-Enter': function () { submitTryit(); },
+      'Cmd-Enter':  function () { submitTryit(); },
+    },
+  };
+
+  var htmlEditor = CodeMirror.fromTextArea(
+    document.getElementById('code-html'),
+    Object.assign({}, CM_BASE, { mode: 'text/html' })
+  );
+  var cssEditor = CodeMirror.fromTextArea(
+    document.getElementById('code-css'),
+    Object.assign({}, CM_BASE, { mode: 'css' })
+  );
+  var jsEditor = CodeMirror.fromTextArea(
+    document.getElementById('code-js'),
+    Object.assign({}, CM_BASE, { mode: 'javascript' })
+  );
+
+  /* 内容注入 */
+      
+  /* ── 修复核心：setSize 设置编辑器填满面板 ── */
+  function refreshEditors() {
+    htmlEditor.setSize('100%', '100%');
+    cssEditor.setSize('100%',  '100%');
+    jsEditor.setSize('100%',   '100%');
+    htmlEditor.refresh();
+    cssEditor.refresh();
+    jsEditor.refresh();
+  }
+
+  /* ── 运行缓存 ─────────────────────────── */
+  var lastCompiledSource = '';
+
+  /* ── 主运行函数 ──────────────────────── */
+  function submitTryit() {
+    var html = htmlEditor.getValue();
+    var css  = cssEditor.getValue();
+    var js   = jsEditor.getValue();
+
+    if (css.indexOf('<style>')  !== -1) { showToast('CSS 编辑框不需要 <style> 标签'); return; }
+    if (js.indexOf('<script>') !== -1) { showToast('JavaScript 编辑框不需要 <script> 标签'); return; }
+
+    var src     = html;
+    var hasHead = /<\/head>/i.test(src);
+    var hasBody = /<\/body>/i.test(src);
+
+    if (css) {
+      var cssBlock = '\n<style>\n' + css + '\n</style>\n';
+      if (hasHead)       { src = src.replace(/<\/head>/i, cssBlock + '</head>'); }
+      else if (hasBody)  { src = src.replace(/<\/body>/i, cssBlock + '</body>'); }
+      else               { src += cssBlock; }
+    }
+
+    if (js) {
+      var jsBlock = '\n<script>\n' + js + '\n<\/script>\n';
+      if (/<\/body>/i.test(src)) { src = src.replace(/<\/body>/i, jsBlock + '</body>'); }
+      else                       { src += jsBlock; }
+    }
+
+    lastCompiledSource = src;
+
+    var wrapper = document.getElementById('output');
+    wrapper.innerHTML = '';
+    var ifr = document.createElement('iframe');
+    ifr.setAttribute('frameborder', '0');
+    ifr.setAttribute('id', 'iframeResult');
+    ifr.setAttribute('title', '预览');
+    wrapper.appendChild(ifr);
+
+    var ifrw = ifr.contentWindow || ifr.contentDocument;
+    ifrw.document.open();
+    ifrw.document.write(src);
+    ifrw.document.close();
+  }
+
+  /* ── 自动执行（防抖 600ms）─────────────── */
+  var debouncedRun = debounce(submitTryit, 600);
+  function onEditorChange() {
+    if (document.getElementById('isautorun').checked) debouncedRun();
+  }
+  htmlEditor.on('change', onEditorChange);
+  cssEditor.on('change',  onEditorChange);
+  jsEditor.on('change',   onEditorChange);
+
+  /* ── jqxSplitter & 尺寸 ─────────────────── */
+  $(function () {
+    var h = getSplitterHeight();
+
+    $('#splitContainer').jqxSplitter({
+        width: '100%',
+        height: getSplitterHeight(),
+        orientation: 'vertical',
+        panels: [{ size: '50%' }, { size: '50%' }],
+        // 关键：在外层 Splitter 准备好后再渲染内层
+        initContent: function () {
+            $('#leftSplitter').jqxSplitter({
+                width: '100%',
+                height: '100%',
+                orientation: 'horizontal',
+                panels: [{ size: '50%' }, { size: '50%' }]
+            });
+            $('#rightSplitter').jqxSplitter({
+                width: '100%',
+                height: '100%',
+                orientation: 'horizontal',
+                panels: [{ size: '50%' }, { size: '50%' }]
+            });
+        }
+    });
+    $('#leftSplitter').jqxSplitter({
+      height: '100%', width: '100%',
+      orientation: 'horizontal',
+      panels: [{ size: '50%' }, { size: '50%' }],
+    });
+    $('#rightSplitter').jqxSplitter({
+      height: '100%', width: '100%',
+      orientation: 'horizontal',
+      panels: [{ size: '50%' }, { size: '50%' }],
+    });
+
+    // splitter 拖动时也刷新编辑器
+    $('#splitContainer, #leftSplitter, #rightSplitter').on('resize', refreshEditors);
+
+    // 初始化完成后设尺寸
+    setTimeout(function () {
+      refreshEditors();
+      submitTryit();
+    }, 80);
+
+    // 默认开启自动执行
+    $('#isautorun').prop('checked', true);
+ 
+   // 绑定全屏切换事件
+    $('#toggle-fullscreen').on('click', function () {
+        // 如果还没编译过，先执行一次
+        if (!lastCompiledSource) {
+            submitTryit();
+        }
+
+        // 打开新窗口（宽度几乎全屏，高度全屏）
+        var previewWindow = window.open(
+            '', 
+            '_blank', 
+            'width=' + (screen.width - 100) + 
+            ',height=' + (screen.height - 100) + 
+            ',menubar=no,toolbar=no,location=no,status=no,scrollbars=yes,resizable=yes'
+        );
+
+        if (!previewWindow) {
+            CompilerApp.showToast('浏览器阻止了弹出窗口，请允许弹出窗口后重试');
+            return;
+        }
+
+        // 把当前编译好的完整 HTML 写入新窗口
+        previewWindow.document.open();
+        previewWindow.document.write(lastCompiledSource);
+        previewWindow.document.close();
+
+        // 窗口标题
+        previewWindow.document.title = '全屏预览 - ' + document.title;
+
+        // 尝试自动全屏（浏览器安全限制下会需要用户手动确认）
+        setTimeout(function () {
+            if (previewWindow.document.documentElement.requestFullscreen) {
+                previewWindow.document.documentElement.requestFullscreen().catch(function () {});
+            } else if (previewWindow.document.documentElement.webkitRequestFullscreen) {
+                previewWindow.document.documentElement.webkitRequestFullscreen();
+            }
+        }, 800);
+
+        // 新窗口也支持 Ctrl+Enter 重新运行（可选增强）
+        previewWindow.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                if (typeof submitTryit === 'function') submitTryit(); // 但新窗口无编辑器，此处仅提示
+            }
+        });
+    });
+
+    /* ── 按钮绑定 ── */
+    $('#runcode').on('click', submitTryit);
+
+    $('#downloadCode').on('click', function () {
+      if (!lastCompiledSource) submitTryit();
+      var pretty = html_beautify(lastCompiledSource, { indent_size: 4, space_in_empty_paren: true });
+      download(pretty, 'runoob-test.html', 'text/html');
+    });
+
+    $('#basehtml').on('click', function () {
+      htmlEditor.getDoc().setValue(
+        '<!DOCTYPE html>\n<html>\n<head>\n<meta charset="utf-8">\n<title>文档标题</title>\n</head>\n<body>\n\n\t<h1>我的第一个HTML页面</h1>\n\t<p>我的第一个段落。</p>\n\n</body>\n</html>\n'
+      );
+    });
+
+    $('#librep').on('click', function () { $('#libs').modal('show'); });
+
+    /* 库下拉选择 */
+    var LIB_SCRIPTS = {
+      jq:   '<script src="assets/vendor/jquery.min-57022f82.js"><\/script>\n',
+      bs3:  '<link rel="stylesheet" href="assets/vendor/bootstrap.min-6336ceb5.css">\n<script src="assets/vendor/jquery.min-57022f82.js"><\/script>\n<script src="assets/vendor/bootstrap.min-acbcded5.js"><\/script>\n',
+      bs4:  '<link rel="stylesheet" href="assets/vendor/bootstrap.min-6af0d99f.css">\n<script src="assets/vendor/jquery.min-57022f82.js"><\/script>\n<script src="assets/vendor/bootstrap.min-7efbc19f.js"><\/script>\n',
+      bs5:  '<link rel="stylesheet" href="assets/vendor/bootstrap.min-8a834626.css">\n<script src="assets/vendor/jquery.min-57022f82.js"><\/script>\n<script src="assets/vendor/bootstrap.min-a4578945.js"><\/script>\n',
+      ag:   '<script src="assets/vendor/angular.min-1363d926.js"><\/script>\n',
+      vue2: '<script src="assets/vendor/vue.min-ba6b3336.js"><\/script>\n',
+      vue3: '<script src="assets/vendor/vue.global-c380b80b.js"><\/script>\n',
+      fa:   '<link rel="stylesheet" href="assets/vendor/font-awesome.min-0d4efa74.css">\n',
+    };
+
+    $('#sel1').on('change', function () {
+      var val = $(this).val();
+      if (val === 'more') { $('#libs').modal('show'); $(this).val('nourl'); return; }
+      if (LIB_SCRIPTS[val]) {
+        htmlEditor.getDoc().setValue(LIB_SCRIPTS[val] + htmlEditor.getValue());
+        $(this).val('nourl');
+      }
+    });
+
+    $('#libs').on('hidden.bs.modal', function () { $('#sel1').val('nourl'); });
+
+    /* 保存代码 */
+    $('#save').on('click', function () {
+      var title = $('#post_title').val().trim();
+      if (/^\d+$/.test(title))      { showToast('请认真填写标题！'); return; }
+      if (/^[a-zA-Z]+$/.test(title)){ showToast('加点中文描述，大家更容易理解！'); return; }
+      if (!title || title.length < 6){ showToast('标题不能为空且不能少于6个字符'); return; }
+
+      var h = htmlEditor.getValue(), c = cssEditor.getValue(), j = jsEditor.getValue();
+      if (!h && !c && !j) { showToast('请输入你要展示的代码……'); return; }
+
+      var $btn = $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> 保存中…');
+      $.post('/savecode.php', {
+        post_title: title, html: h, js: j, css: c,
+        filename: "",
+      }, function (data) {
+        if (data.errno) { showToast(data.msg); }
+        else { alert(data.msg); window.location.href = data.url; }
+      }, 'json').always(function () {
+        $btn.prop('disabled', false).html('<i class="fas fa-save"></i> 保存代码');
+      });
+    });
+
+   
+
+    /* ── 扩展库搜索（事件委托，只绑一次）── */
+    $(document).on('click', '#libs-tbody tr', function () {
+      var $row = $(this);
+      if ($row.hasClass('inserted')) return;
+
+      var libsrc = $row.find('td').eq(1).text().trim();
+      var cur = htmlEditor.getValue();
+      if (cur.indexOf(libsrc) !== -1) { $row.addClass('inserted'); return; }
+
+      var tag = libsrc.endsWith('.js')
+        ? '<script src="' + libsrc + '"><\/script>\n'
+        : '<link rel="stylesheet" href="' + libsrc + '">\n';
+      var updated = /<\/head>/i.test(cur)
+        ? cur.replace(/<\/head>/i, tag + '</head>')
+        : /<\/body>/i.test(cur) ? cur.replace(/<\/body>/i, tag + '</body>') : tag + cur;
+
+      htmlEditor.getDoc().setValue(updated);
+      $row.addClass('inserted');
+      submitTryit();
+    });
+
+    /* 库搜索输入 */
+    $('#filter').on('keyup', debounce(function () {
+      var q = $(this).val().trim();
+      var $tbody = $('#libs-tbody');
+      var $table = $('#libs-table');
+      var $empty = $('#libs-empty');
+      var $spin  = $('#libs-spinner');
+
+      if (!q) { $tbody.empty(); $table.hide(); $empty.hide(); return; }
+
+      $spin.show(); $table.hide(); $empty.hide();
+
+      $.get('https://api.cdnjs.com/libraries', { search: q, fields: 'homepage' })
+        .done(function (data) {
+          var results = (data.results || []).slice(0, 10);
+          if (!results.length) { $empty.show(); return; }
+          $tbody.html(results.map(function (item) {
+            return '<tr>'
+              + '<td style="font-weight:500;">' + $('<s>').text(item.name).html() + '</td>'
+              + '<td style="font-size:11px;color:var(--apple-gray2);word-break:break-all;">' + $('<s>').text(item.latest).html() + '</td>'
+              + '<td style="text-align:center;"><i class="fas fa-plus-circle" style="color:var(--apple-green);"></i></td>'
+              + '</tr>';
+          }).join(''));
+          $table.show();
+        })
+        .fail(function () {
+          $empty.find('i').attr('class', 'fas fa-exclamation-circle fa-2x d-block mb-2');
+          $('#libs-empty').text('请求失败，请检查网络连接').show();
+        })
+        .always(function () { $spin.hide(); });
+    }, 400));
+  }); // end document.ready
+
+  /* ── resize 防抖 ─────────────────────── */
+  window.addEventListener('resize', debounce(function () {
+    var h = getSplitterHeight();
+    document.getElementById('splitContainer').style.height = h + 'px';
+    refreshEditors();
+  }, 200));
+
+  /* ── 全局快捷键 ─────────────────────── */
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      submitTryit();
+    }
+  });
+
+  /* 暴露公共接口 */
+  return { showToast: showToast, hideToast: hideToast, run: submitTryit };
+
+})();
+</script>
+
+
+</main>
+</body>
+</html>

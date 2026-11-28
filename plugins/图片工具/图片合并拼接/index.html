@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图片合并拼接 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="assets/vendor/tools-9b55c47e.css">
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 合并 */
+:where(#pane-1-imgmerge) .merge-container { border: 1px solid #e9ecef; border-radius: 12px; overflow: hidden; background: #fff; }
+:where(#pane-1-imgmerge) .left-settings { background-color: #f8f9fa; border-right: 1px solid #e9ecef; padding: 1.5rem; }
+:where(#pane-1-imgmerge) .right-results { background-color: #ffffff; padding: 1.5rem; min-height: 550px; display: flex; flex-direction: column; }
+:where(#pane-1-imgmerge) #drop-area {
+        border: 2px dashed #cbd5e0; border-radius: 10px; padding: 25px 10px;
+        text-align: center; background: #fff; cursor: pointer; transition: 0.3s;
+    }
+:where(#pane-1-imgmerge) #drop-area.hover { border-color: #007bff; background-color: #f0f7ff; }
+:where(#pane-1-imgmerge) #drop-area i { color: #007bff; margin-bottom: 8px; }
+:where(#pane-1-imgmerge) #thumbnails { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+:where(#pane-1-imgmerge) .thumb-item {
+        width: 90px; height: 90px; border-radius: 8px; overflow: hidden;
+        border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        position: relative; background: #eee;
+    }
+:where(#pane-1-imgmerge) .thumb-item img { width: 100%; height: 100%; object-fit: cover; }
+:where(#pane-1-imgmerge) .btn-del {
+        position: absolute; top: -2px; right: -2px; width: 22px; height: 22px;
+        background: #ff4d4f; color: #fff; border-radius: 50%; border: 2px solid #fff;
+        font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        z-index: 10; transition: 0.2s;
+    }
+:where(#pane-1-imgmerge) .btn-del:hover { background: #ff7875; transform: scale(1.1); }
+:where(#pane-1-imgmerge) .thumb-index {
+        position: absolute; bottom: 0; left: 0; right: 0; 
+        background: rgba(0,0,0,0.4); color: #fff; font-size: 10px; text-align: center;
+    }
+:where(#pane-1-imgmerge) #result-wrapper {
+        flex: 1; border: 1px solid #edf2f7; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        background-color: #f8f9fa; overflow: auto; padding: 20px; min-height: 400px;
+    }
+:where(#pane-1-imgmerge) #result img { max-width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+:where(#pane-1-imgmerge) .setting-label { font-weight: bold; font-size: 1rem; color: #555; display: block; margin-bottom: 0.5rem; }
+/* 深色补丁 · 合并 */
+html[data-theme="dark"] #pane-1-imgmerge .merge-container {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-imgmerge .left-settings {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-imgmerge .right-results {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-imgmerge #drop-area {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-imgmerge #drop-area.hover {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-imgmerge .thumb-item {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-imgmerge #result-wrapper {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-imgmerge .setting-label {color:var(--dim)!important}
+/* 深色补丁 · 拼接 */
+
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>图片合并拼接</h1>
+    <p class="tb-lead">多张图片横向/纵向合并拼接，可设置间距、对齐与输出格式。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-imgmerge">合并</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-imgmerge">拼接</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-imgmerge" data-slug="imgmerge-s1" role="tabpanel">
+
+ 
+
+
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0 font-weight-bold text-primary"><i class="fas fa-images mr-2"></i> 在线图片合并工具</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="container-fluid merge-container">
+            <div class="row">
+                <div class="col-md-5 left-settings">
+                    <div class="setting-group mb-4">
+                        <label class="setting-label text-primary"><i class="fas fa-plus-circle mr-1"></i> 1. 添加图片 (可多次上传)</label>
+                        <div id="drop-area">
+                            <i class="fas fa-cloud-upload-alt fa-2x"></i>
+                            <p class="small mb-2 font-weight-bold">拖拽或点击上传</p>
+                            <input type="file" id="images" accept="image/*" multiple style="display:none;">
+                            <button class="btn btn-sm btn-outline-primary" onclick="document.getElementById('images').click()">选择图片</button>
+                        </div>
+                        <div id="thumbnails"></div>
+                    </div>
+
+                    <div class="setting-group mb-3 border-top pt-3">
+                        <label class="setting-label"><i class="fas fa-arrows-alt mr-1"></i> 2. 合并方向</label>
+                        <select id="layout" class="form-control">
+                            <option value="horizontal">横向排列 (水平拼接)</option>
+                            <option value="vertical">纵向排列 (长图拼接)</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="setting-label">图片间距 (px)</label>
+                            <input type="number" id="margin" class="form-control" value="0">
+                        </div>
+                        <div class="col-6">
+                            <label class="setting-label">背景颜色</label>
+                            <input type="color" id="bgColor" class="form-control" value="#ffffff">
+                        </div>
+                    </div>
+
+                    <div class="btn-group w-100 mt-4">
+                        <button class="btn btn-primary btn-lg" id="mergeBtn"><i class="fas fa-object-group mr-1"></i> 合并图片</button>
+                        <button class="btn btn-success btn-lg" id="downloadBtn" style="display:none;"><i class="fas fa-download"></i> 下载图片</button>
+                    </div>
+                </div>
+
+                <div class="col-md-7 right-results text-center">
+                    <div id="result-wrapper">
+                        <div id="empty-state">
+                            <i class="fas fa-layer-group fa-4x mb-3 text-light"></i>
+                            <p class="text-muted">请先在左侧上传并筛选图片</p>
+                        </div>
+                        <div id="result"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-imgmerge" data-slug="imgmerge-s2" role="tabpanel">
+
+<div class="row">
+    <div class="col-md-12">
+                <div class="card">
+            <div class="card-header"><h4><i class="far fa-images mr-1" aria-hidden="true"></i>在线图片拼接工具</h4></div>
+            <div class="card-body"><div class="rit" data-rit-tool="stitch"></div><noscript>请启用 JavaScript 使用图片工具。</noscript></div>
+        </div>
+    </div>
+    
+</div>
+
+
+
+
+
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="imgmerge-s1">[{"code": "\n    const imagesInput = document.getElementById('images');\n    const dropArea = document.getElementById('drop-area');\n    const thumbnailsContainer = document.getElementById('thumbnails');\n    \n    // 关键：使用数组维护所有上传的文件\n    let filesArray = [];\n\n    // --- 拖拽上传逻辑修复 ---\n    ['dragenter', 'dragover'].forEach(name => {\n        dropArea.addEventListener(name, (e) => {\n            e.preventDefault();\n            dropArea.classList.add('hover');\n        }, false);\n    });\n\n    ['dragleave', 'drop'].forEach(name => {\n        dropArea.addEventListener(name, (e) => {\n            e.preventDefault();\n            dropArea.classList.remove('hover');\n        }, false);\n    });\n\n    dropArea.addEventListener('drop', (e) => {\n        const dt = e.dataTransfer;\n        handleNewFiles(dt.files);\n    });\n\n    // --- 点击上传逻辑 ---\n    imagesInput.addEventListener('change', function() {\n        handleNewFiles(this.files);\n        this.value = ''; // 清空input，允许重复选择同一个文件\n    });\n\n    // 处理新添加的文件 (追加模式)\n    function handleNewFiles(newFiles) {\n        Array.from(newFiles).forEach(file => {\n            if (file.type.startsWith('image/')) {\n                filesArray.push(file);\n            }\n        });\n        renderThumbnails();\n    }\n\n    // 渲染缩略图并添加删除按钮\n    function renderThumbnails() {\n        thumbnailsContainer.innerHTML = '';\n        filesArray.forEach((file, index) => {\n            const div = document.createElement('div');\n            div.className = 'thumb-item';\n            \n            // 创建图片预览\n            const img = document.createElement('img');\n            img.src = URL.createObjectURL(file);\n            \n            // 创建删除按钮\n            const delBtn = document.createElement('div');\n            delBtn.className = 'btn-del';\n            delBtn.innerHTML = '×';\n            delBtn.onclick = (e) => {\n                e.stopPropagation();\n                removeFile(index);\n            };\n\n            const indexTag = document.createElement('div');\n            indexTag.className = 'thumb-index';\n            indexTag.innerText = `图 ${index + 1}`;\n\n            div.appendChild(img);\n            div.appendChild(delBtn);\n            div.appendChild(indexTag);\n            thumbnailsContainer.appendChild(div);\n        });\n    }\n\n    // 删除文件\n    function removeFile(index) {\n        filesArray.splice(index, 1);\n        renderThumbnails();\n    }\n\n    // --- 合并逻辑 ---\n    document.getElementById('mergeBtn').onclick = async function() {\n        if (filesArray.length === 0) return alert(\"请先上传图片\");\n\n        const layout = document.getElementById('layout').value;\n        const margin = parseInt(document.getElementById('margin').value) || 0;\n        const bgColor = document.getElementById('bgColor').value;\n        const resultDiv = document.getElementById('result');\n        const emptyState = document.getElementById('empty-state');\n\n        resultDiv.innerHTML = '<div class=\"spinner-border text-primary\"><\/div>';\n        emptyState.style.display = 'none';\n\n        try {\n            // 加载图片对象\n            const imgObjects = await Promise.all(filesArray.map(file => {\n                return new Promise((resolve) => {\n                    const img = new Image();\n                    img.src = URL.createObjectURL(file);\n                    img.onload = () => resolve(img);\n                });\n            }));\n\n            let totalWidth = 0, totalHeight = 0;\n            const imagesConfig = [];\n\n            if (layout === 'horizontal') {\n                totalWidth = imgObjects.reduce((acc, img) => acc + img.width, 0) + (imgObjects.length - 1) * margin;\n                totalHeight = Math.max(...imgObjects.map(img => img.height));\n                let currentX = 0;\n                imgObjects.forEach(img => {\n                    imagesConfig.push({ src: img.src, x: currentX, y: (totalHeight - img.height) / 2 });\n                    currentX += img.width + margin;\n                });\n            } else {\n                totalHeight = imgObjects.reduce((acc, img) => acc + img.height, 0) + (imgObjects.length - 1) * margin;\n                totalWidth = Math.max(...imgObjects.map(img => img.width));\n                let currentY = 0;\n                imgObjects.forEach(img => {\n                    imagesConfig.push({ src: img.src, x: (totalWidth - img.width) / 2, y: currentY });\n                    currentY += img.height + margin;\n                });\n            }\n\n            // 合并图片\n            const b64 = await mergeImages(imagesConfig, { width: totalWidth, height: totalHeight });\n\n            // 补充背景色\n            const canvas = document.createElement('canvas');\n            canvas.width = totalWidth;\n            canvas.height = totalHeight;\n            const ctx = canvas.getContext('2d');\n            ctx.fillStyle = bgColor;\n            ctx.fillRect(0, 0, totalWidth, totalHeight);\n            \n            const finalImg = new Image();\n            finalImg.src = b64;\n            finalImg.onload = () => {\n                ctx.drawImage(finalImg, 0, 0);\n                const finalDataUrl = canvas.toDataURL('image/png');\n                resultDiv.innerHTML = `<img src=\"${finalDataUrl}\" class=\"img-fluid\">`;\n                \n                const dlBtn = document.getElementById('downloadBtn');\n                dlBtn.style.display = 'inline-block';\n                dlBtn.onclick = () => {\n                    const a = document.createElement('a');\n                    a.href = finalDataUrl;\n                    a.download = `merged_${Date.now()}.png`;\n                    a.click();\n                };\n            };\n        } catch (err) {\n            console.error(err);\n            resultDiv.innerHTML = '合并失败';\n        }\n    };\n"}]</script>
+<script type="application/json" data-tb-scripts="imgmerge-s2">[]</script>
+<script src="assets/vendor/index.umd-208d3398.js"></script>
+<script src="assets/vendor/catalog-53d50029.js"></script>
+<script src="assets/vendor/core-64e789ca.js"></script>
+<script src="assets/vendor/codecs-feb70cb5.js"></script>
+<script src="assets/vendor/operations-38b0c501.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

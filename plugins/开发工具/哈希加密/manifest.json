@@ -1,0 +1,5 @@
+{
+  "name": "哈希加密",
+  "description": "MD5 与 SHA 系列（SHA-1/256/384/512）在线加密，支持大小写与批量计算。",
+  "icon": "icon.png"
+}

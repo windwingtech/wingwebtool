@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>调色板 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 调色板 */
+:where(#pane-1-palette) path,
+:where(#pane-1-palette) i,
+:where(#pane-1-palette) svg {
+  pointer-events: none;
+}
+:where(#pane-1-palette) .colors {
+  min-height: 80vh;
+  display: flex;
+  color: rgb(212, 212, 212);
+}
+:where(#pane-1-palette) .color {
+  height: 80vh;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  position: relative;
+  overflow: hidden;
+}
+:where(#pane-1-palette) .color h2 {
+  font-size: 2rem;
+  cursor: pointer;
+}
+:where(#pane-1-palette) .sliders {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  bottom: 0%;
+  background: rgb(255, 255, 255);
+  opacity: 0;
+  padding: 1rem;
+  width: 80%;
+  border-top-right-radius: 1rem;
+  border-top-left-radius: 1rem;
+  pointer-events: none;
+  /* We are adding an adjustemnt class */
+  transform: translateY(100px);
+  transition: all 0.5s ease-in-out;
+}
+:where(#pane-1-palette) .sliders.active {
+  opacity: 1;
+  transform: translateY(0px);
+  pointer-events: all;
+}
+:where(#pane-1-palette) .sliders button,
+:where(#pane-1-palette) .close-save,
+:where(#pane-1-palette) .close-library {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0.5rem;
+  border-top-left-radius: 1rem;
+  border-bottom-left-radius: 1rem;
+  border: none;
+  background: rgb(73, 73, 73);
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+:where(#pane-1-palette) .controls {
+  display: flex;
+  flex-direction: column;
+}
+:where(#pane-1-palette) .panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  height: 20vh;
+}
+:where(#pane-1-palette) .panel button {
+  font-size: 1.2rem;
+  margin: 1rem;
+  padding: 1rem 2rem;
+  background: rgb(31, 33, 63);
+  border: none;
+  color: white;
+  cursor: pointer;
+  border-radius: 1rem;
+}
+:where(#pane-1-palette) .panel p {
+  font-size: 1.2rem;
+}
+:where(#pane-1-palette) .library-panel,
+:where(#pane-1-palette) .generate-panel,
+:where(#pane-1-palette) .save-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+:where(#pane-1-palette) .adjust,
+:where(#pane-1-palette) .lock {
+  font-size: 2rem;
+  border: none;
+  background: none;
+  cursor: pointer;
+  margin: 2rem 0rem;
+}
+:where(#pane-1-palette) input[type="range"] {
+  -webkit-appearance: none;
+  margin: 1rem 0rem;
+  width: 100%;
+  position: relative;
+  border-radius: 1rem;
+  cursor: pointer;
+}
+:where(#pane-1-palette) .copy-container,
+:where(#pane-1-palette) .save-container,
+:where(#pane-1-palette) .library-container {
+  position: fixed;
+  top: 0%;
+  left: 0%;
+  background: rgba(0, 0, 0, 0.5);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  transition: all 0.5s ease-in-out;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+}
+:where(#pane-1-palette) .copy-popup,
+:where(#pane-1-palette) .save-popup,
+:where(#pane-1-palette) .library-popup {
+  background: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  transition: transform 0.5s ease;
+  transform: translateY(-2rem);
+  min-width: 30%;
+  min-height: 30vh;
+}
+:where(#pane-1-palette) .copy-popup h4,
+:where(#pane-1-palette) .save-popup h4,
+:where(#pane-1-palette) .library-popup h4 {
+  font-size: 2rem;
+  padding: 2rem;
+}
+:where(#pane-1-palette) .copy-container.active,
+:where(#pane-1-palette) .save-container.active,
+:where(#pane-1-palette) .library-container.active {
+  opacity: 1;
+  pointer-events: all;
+}
+:where(#pane-1-palette) .copy-popup.active,
+:where(#pane-1-palette) .save-popup.active,
+:where(#pane-1-palette) .library-popup.active {
+  transform: translateY(0rem);
+}
+:where(#pane-1-palette) .save-name {
+  font-size: 1.5rem;
+  padding: 1rem;
+}
+:where(#pane-1-palette) .close-save,
+:where(#pane-1-palette) .close-library {
+  border-top-right-radius: 1rem;
+  border-bottom-left-radius: 1rem;
+  padding: 0.5rem;
+}
+:where(#pane-1-palette) .submit-save {
+  margin: 2rem;
+  padding: 1rem 3rem;
+  background: rgb(60, 60, 92);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+}
+:where(#pane-1-palette) .library-popup {
+  min-width: 40%;
+  padding: 1rem;
+  justify-content: flex-start;
+  overflow-y: scroll;
+  max-height: 50vh;
+}
+:where(#pane-1-palette) .custom-palette {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  width: 100%;
+  padding: 2rem;
+}
+:where(#pane-1-palette) .small-preview {
+  display: flex;
+  flex: 1;
+}
+:where(#pane-1-palette) .custom-palette h4 {
+  flex: 1;
+}
+:where(#pane-1-palette) .small-preview div {
+  height: 5rem;
+  flex: 1;
+}
+:where(#pane-1-palette) .pick-palette-btn {
+  height: 5rem;
+  border: none;
+  padding: 1rem;
+  cursor: pointer;
+  margin: 0.2rem;
+  font-size: 1.2rem;
+  background: rgb(0, 0, 0);
+  color: rgb(255, 255, 255);
+}
+/* 随机配色 */
+:where(#pane-2-palette) .badge-wrap {
+	display: inline-block;
+	white-space: normal;
+
+}
+:where(#pane-2-palette) .bottom-btn {
+	position: absolute;
+	bottom: 6px;
+}
+/* 随机配色 */
+:where(#pane-2-palette) .runoob-random-color {
+  
+  background-color: #f5f5f5;
+}
+/* 深色补丁 · 随机配色 */
+html[data-theme="dark"] #pane-2-palette .runoob-random-color {background-color:var(--panel-2)!important;color:var(--text)!important}
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>调色板</h1>
+    <p class="tb-lead">配色方案生成与随机配色，可预览、锁定与导出调色板。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-palette">调色板</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-palette">随机配色</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-palette" data-slug="palette-s1" role="tabpanel">
+
+	
+
+<div class="row">
+
+	<div class="col-md-12">
+		<div class="card">
+					<div id="compiler" class="card-header">
+			<form class="form-inline" role="form">
+		
+			
+               <h3><i class="fa fa-cogs"></i> 调色板</h3>
+			
+			</form>
+			</div>
+			<div class="card-body">
+
+			<div class="panel">
+				<div class="library-panel">
+					<button class="library"><i class="fas fa-book-open"></i></button>
+					<p>我保存的调色板</p>
+				</div>
+				<div class="generate-panel">
+					<button class="generate"><i class="fas fa-sync"></i></button>
+					<p>生成</p>
+				</div>
+				<div class="save-panel">
+					<button class="save"><i class="fas fa-save"></i></button>
+					<p>保存</p>
+				</div>
+				</div>
+				<div class="colors">
+				<div class="color">
+					<h2>十六进制</h2>
+					<div class="controls">
+					<button class="adjust"><i class="fas fa-sliders-h"></i></button>
+					<button class="lock"><i class="fas fa-lock-open"></i></button>
+					</div>
+					<div class="sliders">
+					<button class="close-adjustment">X</button>
+					<span>色调</span>
+					<input type="range" min="0" max="360" step="1" name="hue" class="hue-input" data-hue="0" />
+					<span>亮度</span>
+					<input type="range" min="0" max="1" step="0.01" name="brightness" class="bright-input" data-bright="0" />
+					<span>饱和度</span>
+					<input type="range" min="0" max="1" step="0.01" name="saturation" class="sat-input" data-sat="0" />
+					</div>
+				</div>
+				<div class="color">
+					<h2>十六进制</h2>
+					<div class="controls">
+					<button class="adjust"><i class="fas fa-sliders-h"></i></button>
+					<button class="lock"><i class="fas fa-lock-open"></i></button>
+					</div>
+					<div class="sliders">
+					<button class="close-adjustment">X</button>
+					<span>色调</span>
+					<input type="range" min="0" max="360" step="1" name="hue" class="hue-input" data-hue="1" />
+					<span>亮度</span>
+					<input type="range" min="0" max="1" step="0.01" name="brightness" class="bright-input" data-bright="1" />
+					<span>饱和度</span>
+					<input type="range" min="0" max="1" step="0.01" name="saturation" class="sat-input" data-sat="1" />
+					</div>
+				</div>
+				<div class="color">
+					<h2>十六进制</h2>
+					<div class="controls">
+					<button class="adjust"><i class="fas fa-sliders-h"></i></button>
+					<button class="lock"><i class="fas fa-lock-open"></i></button>
+					</div>
+					<div class="sliders">
+					<button class="close-adjustment">X</button>
+					<span>色调</span>
+					<input type="range" min="0" max="360" step="1" name="hue" class="hue-input" data-hue="2" />
+					<span>亮度</span>
+					<input type="range" min="0" max="1" step="0.01" name="brightness" class="bright-input" data-bright="2" />
+					<span>饱和度</span>
+					<input type="range" min="0" max="1" step="0.01" name="saturation" class="sat-input" data-sat="2" />
+					</div>
+				</div>
+				<div class="color">
+					<h2>十六进制</h2>
+					<div class="controls">
+					<button class="adjust"><i class="fas fa-sliders-h"></i></button>
+					<button class="lock"><i class="fas fa-lock-open"></i></button>
+					</div>
+					<div class="sliders">
+					<button class="close-adjustment">X</button>
+					<span>色调</span>
+					<input type="range" min="0" max="360" step="1" name="hue" class="hue-input" data-hue="3" />
+					<span>亮度</span>
+					<input type="range" min="0" max="1" step="0.01" name="brightness" class="bright-input" data-bright="3" />
+					<span>饱和度</span>
+					<input type="range" min="0" max="1" step="0.01" name="saturation" class="sat-input" data-sat="3" />
+					</div>
+				</div>
+				<div class="color">
+					<h2>十六进制</h2>
+					<div class="controls">
+					<button class="adjust"><i class="fas fa-sliders-h"></i></button>
+					<button class="lock"><i class="fas fa-lock-open"></i></button>
+					</div>
+					<div class="sliders">
+					<button class="close-adjustment">X</button>
+					<span>色调</span>
+					<input type="range" min="0" max="360" step="1" name="hue" class="hue-input" data-hue="4" />
+					<span>亮度</span>
+					<input type="range" min="0" max="1" step="0.01" name="brightness" class="bright-input" data-bright="4" />
+					<span>饱和度</span>
+					<input type="range" min="0" max="1" step="0.01" name="saturation" class="sat-input" data-sat="4" />
+					</div>
+				</div>
+				<div class="color">
+					<h2>十六进制</h2>
+					<div class="controls">
+					<button class="adjust"><i class="fas fa-sliders-h"></i></button>
+					<button class="lock"><i class="fas fa-lock-open"></i></button>
+					</div>
+					<div class="sliders">
+					<button class="close-adjustment">X</button>
+					<span>色调</span>
+					<input type="range" min="0" max="360" step="1" name="hue" class="hue-input" data-hue="5" />
+					<span>亮度</span>
+					<input type="range" min="0" max="1" step="0.01" name="brightness" class="bright-input" data-bright="5" />
+					<span>饱和度</span>
+					<input type="range" min="0" max="1" step="0.01" name="saturation" class="sat-input" data-sat="5" />
+					</div>
+				</div>
+				</div>
+
+				<div class="copy-container">
+				<div class="copy-popup">
+					<h3>已复制到剪贴板!</h3>
+					<h4>&#128077;</h4>
+				</div>
+				</div>
+				<div class="save-container">
+				<div class="save-popup">
+					<button class="close-save">Close</button>
+					<h4>给你的调色板起个名字</h4>
+					<input type="text" max-length="35" class="save-name" />
+					<button type="submit" class="submit-save">保存</button>
+				</div>
+				</div>
+				<div class="library-container">
+				<div class="library-popup">
+					<button class="close-library">关闭</button>
+					<h4>选择你的调色板</h4>
+				</div>
+				</div>
+
+
+			</div>
+		</div>
+	</div>
+	
+
+	
+	
+</div>
+
+
+
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-palette" data-slug="palette-s2" role="tabpanel">
+
+	
+
+<div class="row">
+
+	<div class="col-md-12">
+		
+				<div class="card">
+			<div class="card-header">
+			<div class="media">
+			<div class="media-body">
+			<h4 class="media-heading d-inline"><i class="fa fa-cogs"></i> 随机颜色生成器</h4>
+		
+
+
+	
+			</div>
+			</div>
+			</div>
+			<div class="card-body ">
+			<div class="form-row bg-light">
+          
+        <div class="col-md-4 border shadow-sm p-3 mb-2  ">
+          <div class="form-group mb-3 font-weight-bold text-secondary border-bottom" style="font-size: 16px;"><i class="fas fa-user-cog"></i> 设置</div>
+        
+
+            <div class="form-group">
+              <label>生成数量：</label>
+              <input type="range" class="form-control-range" min="1" max="100" step="1" value="50" id="numberOfColors" placeholder="数量">
+            </div>
+
+            <div class="form-group">
+            <label>设置主色：</label>
+              <select class="form-control custom-select" id="colorSelect">
+                <option value="random">选择主色</option>
+                <option value="red">随机红色</option>
+                <option value="orange">随机橙色</option>
+                <option value="yellow">随机黄色</option>
+                <option value="green">随机绿色</option>
+                <option value="blue">随机蓝色</option>
+                <option value="purple">随机紫色</option>
+                <option value="pink">随机粉色</option>
+                <option value="monochrome">随机灰色</option>
+                
+              </select>
+            </div>
+
+            
+            <div class="form-group">
+            <label>设置亮度：</label>
+              <select class="custom-select form-control" id="colorLuminositySelect">
+                <option value="random">选择亮度</option>
+                <option value="dark">暗色</option>
+                <option value="light">亮色</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+            <label>颜色格式：</label>
+              <select class="custom-select form-control" id="colorFormat">
+                <option value="hex">选择格式</option>
+                <option value="rgb">RGB</option>
+                <option value="rgba">RGBA</option>
+                <option value="hsl">HSL</option>
+                <option value="hsla">HSLA</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+            <label>设置透明度：</label>
+              <input type="range" class="form-control-range" min="0" max="1" step="0.1" value="0.5" id="colorAlpha" placeholder="透明度">
+            </div>
+            <div class="form-group">
+            <button class="btn btn-primary" id="generateColors" type="button" ><i class="fas fa-sync-alt"></i> 生成颜色</button>
+            <button class="btn  btn-danger" type="button" id="clearAll" ><strong><i class="fas fa-eraser"></i> 重置选项</strong></button>
+            </div>
+						
+				</div>
+			
+				<div class="col-md-8 border shadow-sm p-3 mb-2  align-middle"> 
+        <div class="form-group mb-3 font-weight-bold text-secondary border-bottom" style="font-size: 16px;"><i class="fas fa-check-circle"></i> 结果</div>
+              <div  id="colorContainer" class="row" style="max-height: 600px; overflow: auto; "></div>
+					
+					
+					</div>
+					
+				</div>
+				
+			</div>
+			</div>
+		
+
+	</div>
+
+  
+
+
+</div>
+
+<!-- Footer -->
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="palette-s1">[{"code": "\n// main functionalaty\nconst colorDivs = document.querySelectorAll(\".color\");\nconst generateBtn = document.querySelector(\".generate\");\nconst sliders = document.querySelectorAll('input[type=\"range\"]');\nconst currentHexes = document.querySelectorAll(\".color h2\");\nconst popup = document.querySelector(\".copy-container\");\nconst adjustButton = document.querySelectorAll(\".adjust\");\nconst lockButton = document.querySelectorAll(\".lock\");\nconst closeAdjustments = document.querySelectorAll(\".close-adjustment\");\nconst sliderContainers = document.querySelectorAll(\".sliders\");\n//local storage\nconst saveBtn = document.querySelector(\".save\");\nconst submitSave = document.querySelector(\".submit-save\");\nconst closeSave = document.querySelector(\".close-save\");\nconst saveContainer = document.querySelector(\".save-container\");\nconst saveInput = document.querySelector(\".save-container input\");\nconst libraryContainer = document.querySelector(\".library-container\");\nconst libraryBtn = document.querySelector(\".library\");\nconst closeLibraryBtn = document.querySelector(\".close-library\");\nlet initialColors;\n\nlet savedPalettes = []; //local storage -- array of objects\n\n// AlL event listeners---\n\ngenerateBtn.addEventListener(\"click\", setRandomColors);\nsliders.forEach((slider) => {\n  slider.addEventListener(\"input\", hslControls);\n});\n\ncolorDivs.forEach((div, index) => {\n  div.addEventListener(\"change\", () => {\n    updateTextUI(index);\n  });\n});\ncurrentHexes.forEach((hex) => {\n  hex.addEventListener(\"click\", () => {\n    copyToClipboard(hex);\n  });\n});\npopup.addEventListener(\"transitionend\", () => {\n  // removing popup after transition end\n  const popupBox = popup.children[0];\n  popup.classList.remove(\"active\");\n  popupBox.classList.remove(\"active\");\n});\nadjustButton.forEach((button, index) => {\n  button.addEventListener(\"click\", () => {\n    openAdjustmentPanel(index);\n  });\n});\ncloseAdjustments.forEach((button, index) => {\n  button.addEventListener(\"click\", () => {\n    closeAdjustmentPanel(index);\n  });\n});\nlockButton.forEach((button, index) => {\n  button.addEventListener(\"click\", (e) => {\n    lockLayer(e, index);\n  });\n});\n\n// local storage\nsaveBtn.addEventListener(\"click\", openPalette);\ncloseSave.addEventListener(\"click\", closePalette);\nsubmitSave.addEventListener(\"click\", savePalette);\nlibraryBtn.addEventListener(\"click\", openLibrary);\ncloseLibraryBtn.addEventListener(\"click\", closeLibrary);\n\n// ---ALL OF THE FUNCTIONS-->\n\nfunction generateHexColor() {\n  //Color Generator\n  const hexColor = chroma.random();\n  return hexColor;\n}\n\nfunction setRandomColors() {\n  initialColors = [];\n\n  colorDivs.forEach((div, index) => {\n    const hexText = div.children[0];\n    const randomColor = generateHexColor();\n\n    // if div is locked the we add that to the arrray instead of generating new\n    if (div.classList.contains(\"locked\")) {\n      initialColors.push(hexText.innerText);\n      return;\n    } else {\n      initialColors.push(chroma(randomColor).hex());\n    }\n\n    // changing the background and text value\n    div.style.backgroundColor = randomColor;\n    hexText.innerText = randomColor;\n\n    //Check for luminance and update text color accordingly\n    checkTextContrast(randomColor, hexText);\n\n    //Initial Coloriing of Sliders\n    const color = chroma(randomColor);\n    const sliders = div.querySelectorAll(\".sliders input\");\n    const hue = sliders[0];\n    const brightness = sliders[1];\n    const saturation = sliders[2];\n\n    coloringSliders(color, hue, brightness, saturation);\n  });\n  //Reset Inputs\n  setInputsValue();\n  //Check For Button Contrast\n  adjustButton.forEach((button, index) => {\n    checkTextContrast(initialColors[index], button);\n    checkTextContrast(initialColors[index], lockButton[index]);\n  });\n}\n\nfunction checkTextContrast(color, text) {\n  const luminance = chroma(color).luminance();\n  if (luminance > 0.5) {\n    text.style.color = \"black\";\n  } else {\n    text.style.color = \"white\";\n  }\n}\n\nfunction coloringSliders(color, hue, brightness, saturation) {\n  const noSat = color.set(\"hsl.s\", 0);\n  const fullSat = color.set(\"hsl.s\", 1);\n  const scaleSat = chroma.scale([noSat, color, fullSat]);\n\n  const midBright = color.set(\"hsl.l\", 0.5);\n  const scaleBright = chroma.scale([\"black\", midBright, \"white\"]);\n\n  //Update Input Colors\n  saturation.style.backgroundImage = `linear-gradient(to right,${scaleSat(\n    0\n  )}, ${scaleSat(1)})`;\n  brightness.style.backgroundImage = `linear-gradient(to right,${scaleBright(\n    0\n  )},${scaleBright(0.5)} ,${scaleBright(1)})`;\n  hue.style.backgroundImage = `linear-gradient(to right, rgb(204,75,75),rgb(204,204,75),rgb(75,204,75),rgb(75,204,204),rgb(75,75,204),rgb(204,75,204),rgb(204,75,75))`;\n}\n\nfunction hslControls(e) {\n  const index =\n    e.target.getAttribute(\"data-bright\") ||\n    e.target.getAttribute(\"data-sat\") ||\n    e.target.getAttribute(\"data-hue\");\n\n  let sliders = e.target.parentElement.querySelectorAll('input[type=\"range\"]');\n  const hue = sliders[0];\n  const brightness = sliders[1];\n  const saturation = sliders[2];\n\n  const bgColor = initialColors[index];\n\n  let color = chroma(bgColor)\n    .set(\"hsl.s\", saturation.value)\n    .set(\"hsl.l\", brightness.value)\n    .set(\"hsl.h\", hue.value);\n\n  colorDivs[index].style.backgroundColor = color;\n\n  //Colorize inputs/sliders\n  coloringSliders(color, hue, brightness, saturation);\n}\nfunction updateTextUI(index) {\n  const activeDiv = colorDivs[index];\n  const color = chroma(activeDiv.style.backgroundColor);\n  const textHex = activeDiv.querySelector(\"h2\");\n  const icons = activeDiv.querySelectorAll(\".controls button\");\n  textHex.innerText = color.hex();\n  //Check Contrast\n  checkTextContrast(color, textHex);\n  for (icon of icons) {\n    checkTextContrast(color, icon);\n  }\n}\nfunction setInputsValue() {\n  const sliders = document.querySelectorAll(\".sliders input\");\n  sliders.forEach((slider) => {\n    if (slider.name === \"hue\") {\n      const hueColor = initialColors[slider.getAttribute(\"data-hue\")];\n      const hueValue = chroma(hueColor).hsl()[0];\n      slider.value = Math.floor(hueValue);\n    }\n    if (slider.name === \"brightness\") {\n      const brightColor = initialColors[slider.getAttribute(\"data-bright\")];\n      const brightValue = chroma(brightColor).hsl()[2];\n      slider.value = Math.floor(brightValue * 100) / 100;\n    }\n    if (slider.name === \"saturation\") {\n      const satColor = initialColors[slider.getAttribute(\"data-sat\")];\n      const satValue = chroma(satColor).hsl()[1];\n      slider.value = Math.floor(satValue * 100) / 100;\n    }\n  });\n}\nfunction copyToClipboard(hex) {\n  const el = document.createElement(\"textarea\");\n  el.value = hex.innerText;\n  document.body.appendChild(el);\n  el.select();\n  document.execCommand(\"copy\");\n  document.body.removeChild(el);\n  // popup\n  const popupBox = popup.children[0];\n  popup.classList.add(\"active\");\n  popupBox.classList.add(\"active\");\n}\nfunction openAdjustmentPanel(index) {\n  sliderContainers[index].classList.toggle(\"active\");\n}\nfunction closeAdjustmentPanel(index) {\n  sliderContainers[index].classList.remove(\"active\");\n}\nfunction lockLayer(e, index) {\n  const lockSVG = e.target.children[0];\n  const activeBg = colorDivs[index];\n  activeBg.classList.toggle(\"locked\");\n\n  if (lockSVG.classList.contains(\"fa-lock-open\")) {\n    e.target.innerHTML = '<i class=\"fas fa-lock\"><\/i>';\n  } else {\n    e.target.innerHTML = '<i class=\"fas fa-lock-open\"><\/i>';\n  }\n}\n\n// locoal storage implementation-->\nfunction openPalette(e) {\n  const popup = saveContainer.children[0];\n  saveContainer.classList.add(\"active\");\n  popup.classList.add(\"active\");\n}\nfunction closePalette(e) {\n  const popup = saveContainer.children[0];\n  saveContainer.classList.remove(\"active\");\n  popup.classList.add(\"remove\");\n}\nfunction savePalette(e) {\n  saveContainer.classList.remove(\"active\");\n  popup.classList.remove(\"active\");\n\n  let name = saveInput.value;\n\n  if (!name) {\n    name = \"Unnamed\";\n  }\n  const colors = [];\n  currentHexes.forEach((hex) => {\n    colors.push(hex.innerText);\n  });\n\n  let paletteNr;\n  const paletteObjects = JSON.parse(localStorage.getItem(\"palettes\"));\n  if (paletteObjects) {\n    paletteNr = paletteObjects.length;\n  } else {\n    paletteNr = savedPalettes.length;\n  }\n\n  const paletteObj = { name, colors, nr: paletteNr };\n  savedPalettes.push(paletteObj);\n  //Save to localStorage\n  savetoLocal(paletteObj);\n  saveInput.value = \"\";\n  //Generate the palette for Library\n  const palette = document.createElement(\"div\");\n  palette.classList.add(\"custom-palette\");\n  const title = document.createElement(\"h4\");\n  title.innerText = paletteObj.name;\n  const preview = document.createElement(\"div\");\n  preview.classList.add(\"small-preview\");\n  paletteObj.colors.forEach((smallColor) => {\n    const smallDiv = document.createElement(\"div\");\n    smallDiv.style.backgroundColor = smallColor;\n    preview.appendChild(smallDiv);\n  });\n  const paletteBtn = document.createElement(\"button\");\n  paletteBtn.classList.add(\"pick-palette-btn\");\n  paletteBtn.classList.add(paletteObj.nr);\n  paletteBtn.innerText = \"选取\";\n\n  //Attach event to the btn\n  paletteBtn.addEventListener(\"click\", (e) => {\n    closeLibrary();\n    const paletteIndex = e.target.classList[1];\n    initialColors = [];\n    savedPalettes[paletteIndex].colors.forEach((color, index) => {\n      initialColors.push(color);\n      colorDivs[index].style.backgroundColor = color;\n      const text = colorDivs[index].children[0];\n      checkTextContrast(color, text);\n      updateTextUI(index);\n    });\n    setInputsValue();\n  });\n\n  //Append to Library\n  palette.appendChild(title);\n  palette.appendChild(preview);\n  palette.appendChild(paletteBtn);\n  libraryContainer.children[0].appendChild(palette);\n}\n\nfunction savetoLocal(paletteObj) {\n  let localPalettes;\n  if (localStorage.getItem(\"palettes\") === null) {\n    localPalettes = [];\n  } else {\n    localPalettes = JSON.parse(localStorage.getItem(\"palettes\"));\n  }\n  localPalettes.push(paletteObj);\n  localStorage.setItem(\"palettes\", JSON.stringify(localPalettes));\n}\nfunction openLibrary() {\n  const popup = libraryContainer.children[0];\n  libraryContainer.classList.add(\"active\");\n  popup.classList.add(\"active\");\n}\nfunction closeLibrary() {\n  const popup = libraryContainer.children[0];\n  libraryContainer.classList.remove(\"active\");\n  popup.classList.remove(\"active\");\n}\n\nfunction getFromLocalStorage() {\n  if (localStorage.getItem(\"palettes\") === null) {\n    //Local Palettes\n    localPalettes = [];\n  } else {\n    const paletteObjects = JSON.parse(localStorage.getItem(\"palettes\"));\n\n    savedPalettes = [...paletteObjects];\n    paletteObjects.forEach((paletteObj) => {\n      // Generating the library\n      const palette = document.createElement(\"div\");\n      palette.classList.add(\"custom-palette\");\n      const title = document.createElement(\"h4\");\n      title.innerText = paletteObj.name;\n      const preview = document.createElement(\"div\");\n      preview.classList.add(\"small-preview\");\n      paletteObj.colors.forEach((smallColor) => {\n        const smallDiv = document.createElement(\"div\");\n        smallDiv.style.backgroundColor = smallColor;\n        preview.appendChild(smallDiv);\n      });\n      const paletteBtn = document.createElement(\"button\");\n      paletteBtn.classList.add(\"pick-palette-btn\");\n      paletteBtn.classList.add(paletteObj.nr);\n      paletteBtn.innerText = \"选取\";\n\n      //Attach event to the btn\n      paletteBtn.addEventListener(\"click\", (e) => {\n        closeLibrary();\n        const paletteIndex = e.target.classList[1];\n        initialColors = [];\n        paletteObjects[paletteIndex].colors.forEach((color, index) => {\n          initialColors.push(color);\n          colorDivs[index].style.backgroundColor = color;\n          const text = colorDivs[index].children[0];\n          checkTextContrast(color, text);\n          updateTextUI(index);\n        });\n        setInputsValue();\n      });\n\n      // Adding to the library\n      palette.appendChild(title);\n      palette.appendChild(preview);\n      palette.appendChild(paletteBtn);\n      libraryContainer.children[0].appendChild(palette);\n    });\n  }\n}\n\ngetFromLocalStorage();\nsetRandomColors();\n\n"}]</script>
+<script type="application/json" data-tb-scripts="palette-s2">[{"code": "\n$(function() {\n    var numberOfColors = parseInt($(\"#numberOfColors\").val());\n\n    // 生成随机颜色并添加到页面\n    var _htmlStr = '';\n\n    $(\"#colorLuminositySelect\").change(function(){\n      $(\"#generateColors\").click();\n      \n    });\n\n   \n    $(\"#colorSelect\").change(function(){\n      $(\"#generateColors\").click();\n      \n    });\n    $(\"#colorFormat\").change(function(){\n      $(\"#generateColors\").click();\n      \n    });\n    \n    $(\"#colorAlpha\").change(function(){\n      $(\"#generateColors\").click();\n      \n    });\n    \n    \n\n    $(\"#numberOfColors\").change(function(){\n      // 更新当前值的显示\n      $(\"#generateColors\").click();\n    });\n  // 监听按钮点击事件\n  $(\"#generateColors\").click(function() {\n      var selectedColorValue1 = $(\"#colorSelect\").val();\n      \n      var selectedColorValue2 = $(\"#colorLuminositySelect\").val();\n      var selectedColorValue3 = $(\"#colorFormat\").val();\n      var selectedColorValue4 = $(\"#colorAlpha\").val();\n      colorFormat\n      // 获取用户输入的数量\n      numberOfColors = parseInt($(\"#numberOfColors\").val());\n\n      colorData = randomColor({alpha:selectedColorValue4, format: selectedColorValue3,luminosity: selectedColorValue2, hue: selectedColorValue1, count: numberOfColors});\n      _htmlStr = '';\n     \n      for (var i = 0; i < colorData.length; i++) {\n        var randomColorStr = colorData[i];\n        _htmlStr += \"<div class='col rounded p-4 shadow  m-2 text-white font-weight-bold runoob-random-color' data-color='\"+randomColorStr+\"' style='background-color:\" + randomColorStr + \";'>\"+ randomColorStr +\"<\/div>\";\n      }\n\n     \n      $(\"#colorContainer\").html(_htmlStr);\n      \n      $(\"#colorContainer div\").each(function(index) {\n          $(this).click(function() {\n            //console.log(\"点击了颜色块 \" + index + \"，内容：\" + $(this).text());\n            colorText = $(this).text();\n            _tmpColorText = $( this ).data( \"color\" );\n            var $temp = $(\"<input>\");\n            $(\"body\").append($temp);\n              // 将文本设置为 input 的值，并选中它\n            $temp.val(colorText).select();\n            \n            // 执行复制操作\n            document.execCommand(\"copy\");\n            \n            // 移除临时的 input 元素\n            $temp.remove();\n            $(this).text('已复制！').delay( 1800 ).queue(function(){\n              $(this).text(_tmpColorText);\n            });\n\n          });\n          $(this).hover(\n            function() {\n              // 在这里可以添加移入时的其他操作\n              $(this).css('transform', 'scale(1.05)');\n            },\n            function() {\n              // 鼠标移出时的处理，恢复原始大小\n              $(this).css('transform', 'scale(1)');\n            }\n          );\n\n\n        });\n    });\n\n    // 生成随机颜色函数\n    function getRandomColor() {\n      return randomColor();\n    }\n    $(\"#generateColors\").click();\n\n    $(\"#clearAll\").click(function() {\n      $(\"#numberOfColors\").val(50);\n      $(\"#colorAlpha\").val(0.5);\n      \n      $(\"#colorSelect\").val('random');\n      $(\"#colorLuminositySelect\").val('random');\n      $(\"#generateColors\").click();\n    });\n    \n\n      \n})\n"}]</script>
+<script src="assets/vendor/chroma.min-ea8e5389.cjs"></script>
+<script src="assets/vendor/randomColor.min-ab4c61de.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

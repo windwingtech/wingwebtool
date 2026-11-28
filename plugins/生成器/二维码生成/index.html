@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二维码 / 条形码生成 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="assets/vendor/styles-30ed35c5.css">
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 极简生成 */
+#pane-2-qrcode {
+      --bg: #0a0d14; --panel: #131824; --panel-2: #0e131d; --border: #242c3c;
+      --text: #e9edf6; --dim: #9aa5bd; --faint: #69738a;
+      --accent: #7c8cff; --accent-2: #5eead4; --on-accent: #0b1020;
+      --danger: #fb7185; --ok: #34d399;
+      color-scheme: dark;
+    }
+html[data-theme="light"] #pane-2-qrcode {
+      --bg: #f4f6fb; --panel: #ffffff; --panel-2: #f7f9fd; --border: #e2e8f2;
+      --text: #161b26; --dim: #5b6579; --faint: #8a94a8;
+      --accent: #5563ef; --accent-2: #0d9488; --on-accent: #ffffff;
+      --danger: #dc2626; --ok: #059669;
+      color-scheme: light;
+    }
+:where(#pane-2-qrcode) * { box-sizing: border-box; }
+#pane-2-qrcode {
+      margin: 0; min-height: 100vh; padding: 32px 20px 48px;
+      background: var(--bg); color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+:where(#pane-2-qrcode) .wrap { max-width: none; margin: 0 auto; }
+:where(#pane-2-qrcode) .back { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; text-decoration: none; }
+:where(#pane-2-qrcode) .back:hover { color: var(--text); }
+:where(#pane-2-qrcode) header { margin: 18px 0 22px; }
+:where(#pane-2-qrcode) h1 { margin: 0 0 6px; font-size: 26px; }
+:where(#pane-2-qrcode) .lead { margin: 0; color: var(--dim); font-size: 14px; }
+:where(#pane-2-qrcode) .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+:where(#pane-2-qrcode) .tab {
+      padding: 9px 18px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--panel); color: var(--dim); font: inherit; font-size: 14px;
+      font-weight: 600; cursor: pointer; transition: 0.18s;
+    }
+:where(#pane-2-qrcode) .tab:hover { color: var(--text); border-color: var(--accent); }
+:where(#pane-2-qrcode) .tab.is-active { color: var(--accent); border-color: var(--accent); background: var(--panel-2); }
+:where(#pane-2-qrcode) .panel { padding: 20px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; }
+:where(#pane-2-qrcode) .label { margin-bottom: 8px; color: var(--faint); font-size: 12px; }
+:where(#pane-2-qrcode) textarea {
+      width: 100%; min-height: 110px; padding: 13px 14px; resize: vertical; outline: none;
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; font: inherit; font-size: 14px; line-height: 1.65;
+    }
+:where(#pane-2-qrcode) textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+:where(#pane-2-qrcode) .options { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 14px; }
+:where(#pane-2-qrcode) .field { display: inline-flex; align-items: center; gap: 8px; color: var(--dim); font-size: 13px; }
+:where(#pane-2-qrcode) select {
+      padding: 9px 12px; color: var(--text); background: var(--panel-2);
+      border: 1px solid var(--border); border-radius: 9px; font: inherit; font-size: 13px;
+      outline: none; cursor: pointer;
+    }
+:where(#pane-2-qrcode) select:focus { border-color: var(--accent); }
+:where(#pane-2-qrcode) .btn {
+      padding: 9px 16px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--panel-2); color: var(--text); font: inherit; font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: 0.18s;
+    }
+:where(#pane-2-qrcode) .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+:where(#pane-2-qrcode) .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+:where(#pane-2-qrcode) .stage {
+      display: grid; place-items: center; min-height: 300px; margin-top: 18px; padding: 22px;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 14px;
+    }
+:where(#pane-2-qrcode) #canvas { display: none; width: 100%; max-width: 300px; height: auto; image-rendering: pixelated; }
+:where(#pane-2-qrcode) .placeholder { max-width: 260px; color: #7a8497; font-size: 13px; line-height: 1.7; text-align: center; }
+:where(#pane-2-qrcode) .status { min-height: 20px; margin-top: 14px; color: var(--dim); font-size: 13px; word-break: break-all; }
+:where(#pane-2-qrcode) .status.error { color: var(--danger); }
+:where(#pane-2-qrcode) .status.ok { color: var(--ok); }
+:where(#pane-2-qrcode) .hint { margin-top: 12px; color: var(--faint); font-size: 12px; }
+:where(#pane-2-qrcode) .dropzone {
+      display: grid; place-items: center; gap: 10px; min-height: 220px; padding: 24px;
+      text-align: center; border: 1.5px dashed var(--border); border-radius: 14px;
+      background: var(--panel-2); color: var(--dim); cursor: pointer; transition: 0.18s;
+    }
+:where(#pane-2-qrcode) .dropzone:hover,
+:where(#pane-2-qrcode) .dropzone.is-over { border-color: var(--accent); color: var(--text); }
+:where(#pane-2-qrcode) .dropzone.is-over { background: color-mix(in srgb, var(--accent) 8%, var(--panel-2)); }
+:where(#pane-2-qrcode) .dropzone svg { width: 34px; height: 34px; color: var(--faint); }
+:where(#pane-2-qrcode) .dropzone strong { display: block; margin-bottom: 4px; color: var(--text); font-size: 14px; }
+:where(#pane-2-qrcode) .dropzone span { font-size: 12px; }
+:where(#pane-2-qrcode) .dropzone input { display: none; }
+:where(#pane-2-qrcode) .preview { display: none; margin-top: 16px; align-items: flex-start; gap: 16px; }
+:where(#pane-2-qrcode) .preview img {
+      max-width: 220px; max-height: 220px; padding: 6px; background: #ffffff;
+      border: 1px solid var(--border); border-radius: 12px;
+    }
+:where(#pane-2-qrcode) .preview-info { color: var(--dim); font-size: 12px; line-height: 1.7; word-break: break-all; }
+:where(#pane-2-qrcode) .result-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+:where(#pane-2-qrcode) #decodeResult[readonly] { cursor: text; }
+
+/* 条形码生成 */
+:where(#pane-3-qrcode) .bc-panel {
+  border: 1px solid var(--border); border-radius: 14px;
+  background-color: var(--panel); padding: 16px 18px 18px;
+}
+:where(#pane-3-qrcode) .bc-layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 860px) { :where(#pane-3-qrcode) .bc-layout { grid-template-columns: minmax(0, 1fr); } }
+:where(#pane-3-qrcode) .bc-field { display: block; margin: 0 0 10px; }
+:where(#pane-3-qrcode) .bc-field > span { display: block; margin: 0 0 5px; font-size: 12px; font-weight: 600; color: var(--dim); }
+:where(#pane-3-qrcode) .bc-field input[type=text],
+:where(#pane-3-qrcode) .bc-field input[type=number],
+:where(#pane-3-qrcode) .bc-field select {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+  background-color: var(--panel-2); color: var(--text); font: inherit; font-size: 13px;
+}
+:where(#pane-3-qrcode) .bc-field input[type=color] {
+  width: 100%; height: 36px; padding: 2px; border: 1px solid var(--border);
+  border-radius: 8px; background-color: var(--panel-2); cursor: pointer;
+}
+:where(#pane-3-qrcode) .bc-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+:where(#pane-3-qrcode) .bc-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--dim); cursor: pointer; }
+:where(#pane-3-qrcode) .bc-check input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+:where(#pane-3-qrcode) .bc-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+:where(#pane-3-qrcode) .bc-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 13px; border: 1px solid var(--border); border-radius: 8px;
+  background-color: var(--panel-2); color: var(--text); font: inherit; font-size: 12.5px;
+  font-weight: 600; cursor: pointer; transition: .15s;
+}
+:where(#pane-3-qrcode) .bc-btn:hover { border-color: var(--accent); color: var(--accent); }
+:where(#pane-3-qrcode) .bc-btn-primary { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+:where(#pane-3-qrcode) .bc-btn-primary:hover { color: var(--on-accent); opacity: .88; }
+:where(#pane-3-qrcode) .bc-stage {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  min-height: 300px; padding: 18px; border: 1px solid var(--border); border-radius: 12px;
+  background-color: var(--panel-2);
+}
+:where(#pane-3-qrcode) #bc-svg { max-width: 100%; height: auto; }
+:where(#pane-3-qrcode) .bc-hint { margin: 12px 0 0; font-size: 12px; color: var(--dim); line-height: 1.7; }
+:where(#pane-3-qrcode) .bc-msg { margin: 8px 0 0; font-size: 12.5px; color: var(--dim); min-height: 18px; }
+:where(#pane-3-qrcode) .bc-msg.is-ok { color: #2e9e6b; }
+:where(#pane-3-qrcode) .bc-msg.is-err { color: #e5534b; }
+:where(#pane-3-qrcode) .bc-size { font-size: 12px; color: var(--dim); }
+
+/* 深色补丁 · 生成二维码 */
+
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>二维码 / 条形码生成</h1>
+    <p class="tb-lead">在线生成二维码与一维条形码：支持多种内容模板、纠错等级、码制选择、颜色与 PNG / SVG 下载，并可识别二维码图片。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-qrcode">生成二维码</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-qrcode">极简生成</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-3-qrcode">条形码生成</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-qrcode" data-slug="qrcode-s1" role="tabpanel">
+
+
+<div class="row">
+    <div class="col-md-12">
+                <div class="card">
+            <div class="card-header">
+                <h4><i class="fas fa-qrcode" aria-hidden="true"></i> 在线二维码生成器</h4>
+            </div>
+            <div class="card-body">
+<div id="rn-qr-tool">
+<div class="rnqr-bg-grid" aria-hidden="true"></div>
+
+
+
+<div class="rnqr-layout">
+  <!-- ============ 左侧：配置 ============ -->
+  <section class="rnqr-panel rnqr-config-panel">
+    <div class="rnqr-tabs" id="rnqr-typeTabs" role="group" aria-label="二维码类型">
+      <button class="rnqr-tab rnqr-active" data-type="text" type="button"><i class="fas fa-link" aria-hidden="true"></i> 文本 / 网址</button>
+      <button class="rnqr-tab" data-type="wifi" type="button"><i class="fas fa-wifi" aria-hidden="true"></i> WiFi</button>
+      <button class="rnqr-tab" data-type="vcard" type="button"><i class="fas fa-address-card" aria-hidden="true"></i> 名片</button>
+      <button class="rnqr-tab" data-type="email" type="button"><i class="fas fa-envelope" aria-hidden="true"></i> 邮件</button>
+      <button class="rnqr-tab" data-type="sms" type="button"><i class="fas fa-comment-dots" aria-hidden="true"></i> 短信</button>
+      <button class="rnqr-tab" data-type="tel" type="button"><i class="fas fa-phone" aria-hidden="true"></i> 电话</button>
+      <button class="rnqr-tab" data-type="geo" type="button"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> 定位</button>
+      <button class="rnqr-tab" data-type="event" type="button"><i class="fas fa-calendar-alt" aria-hidden="true"></i> 日程</button>
+    </div>
+
+    <div class="rnqr-forms">
+      <!-- 文本 -->
+      <div class="rnqr-form rnqr-active" data-form="text">
+        <label class="rnqr-field">
+          <span>内容</span>
+          <textarea id="rnqr-text-content" rows="5" placeholder="输入任意文本，或以 https:// 开头的网址"></textarea>
+        </label>
+        <div class="rnqr-row-end"><span class="rnqr-counter" id="rnqr-text-counter">0 字符</span></div>
+      </div>
+
+      <!-- WiFi -->
+      <div class="rnqr-form" data-form="wifi">
+        <div class="rnqr-grid-2">
+          <label class="rnqr-field"><span>网络名称 SSID</span><input id="rnqr-wifi-ssid" type="text" placeholder="MyWiFi" autocomplete="off"></label>
+          <label class="rnqr-field"><span>密码</span><input id="rnqr-wifi-pass" type="text" placeholder="无密码网络请选择“无密码”" autocomplete="off"></label>
+        </div>
+        <div class="rnqr-grid-2">
+          <label class="rnqr-field"><span>加密方式</span>
+            <select id="rnqr-wifi-enc">
+              <option value="WPA">WPA / WPA2</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">无密码</option>
+            </select>
+          </label>
+          <div class="rnqr-field rnqr-switch-field">
+            <span>隐藏网络</span>
+            <label class="rnqr-switch"><input type="checkbox" id="rnqr-wifi-hidden"><i></i></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- vCard -->
+      <div class="rnqr-form" data-form="vcard">
+        <div class="rnqr-grid-2">
+          <label class="rnqr-field"><span>姓名</span><input id="rnqr-v-name" type="text" placeholder="张三"></label>
+          <label class="rnqr-field"><span>职务</span><input id="rnqr-v-title" type="text" placeholder="产品经理"></label>
+        </div>
+        <label class="rnqr-field"><span>公司</span><input id="rnqr-v-org" type="text" placeholder="某某科技有限公司"></label>
+        <div class="rnqr-grid-2">
+          <label class="rnqr-field"><span>电话</span><input id="rnqr-v-tel" type="text" placeholder="13800138000"></label>
+          <label class="rnqr-field"><span>邮箱</span><input id="rnqr-v-email" type="text" placeholder="hi@example.com"></label>
+        </div>
+        <label class="rnqr-field"><span>网址</span><input id="rnqr-v-url" type="text" placeholder="https://example.com"></label>
+        <label class="rnqr-field"><span>地址</span><input id="rnqr-v-addr" type="text" placeholder="北京市朝阳区…"></label>
+        <label class="rnqr-field"><span>备注</span><textarea id="rnqr-v-note" rows="2" placeholder="可选"></textarea></label>
+      </div>
+
+      <!-- 邮件 -->
+      <div class="rnqr-form" data-form="email">
+        <label class="rnqr-field"><span>收件人</span><input id="rnqr-e-to" type="text" placeholder="hi@example.com"></label>
+        <label class="rnqr-field"><span>主题</span><input id="rnqr-e-subject" type="text" placeholder="主题"></label>
+        <label class="rnqr-field"><span>正文</span><textarea id="rnqr-e-body" rows="3" placeholder="正文内容"></textarea></label>
+      </div>
+
+      <!-- 短信 -->
+      <div class="rnqr-form" data-form="sms">
+        <label class="rnqr-field"><span>号码</span><input id="rnqr-s-tel" type="text" placeholder="13800138000"></label>
+        <label class="rnqr-field"><span>内容</span><textarea id="rnqr-s-body" rows="3" placeholder="短信内容"></textarea></label>
+      </div>
+
+      <!-- 电话 -->
+      <div class="rnqr-form" data-form="tel">
+        <label class="rnqr-field"><span>电话号码</span><input id="rnqr-t-tel" type="text" placeholder="13800138000"></label>
+      </div>
+
+      <!-- 定位 -->
+      <div class="rnqr-form" data-form="geo">
+        <div class="rnqr-grid-2">
+          <label class="rnqr-field"><span>纬度 Latitude</span><input id="rnqr-g-lat" type="text" placeholder="39.9042"></label>
+          <label class="rnqr-field"><span>经度 Longitude</span><input id="rnqr-g-lng" type="text" placeholder="116.4074"></label>
+        </div>
+        <button class="rnqr-btn rnqr-ghost" type="button" id="rnqr-geoBtn">使用当前定位</button>
+      </div>
+
+      <!-- 日程 -->
+      <div class="rnqr-form" data-form="event">
+        <label class="rnqr-field"><span>标题</span><input id="rnqr-ev-title" type="text" placeholder="产品评审会"></label>
+        <div class="rnqr-grid-2">
+          <label class="rnqr-field"><span>开始</span><input id="rnqr-ev-start" type="datetime-local"></label>
+          <label class="rnqr-field"><span>结束</span><input id="rnqr-ev-end" type="datetime-local"></label>
+        </div>
+        <div class="rnqr-grid-2">
+          <label class="rnqr-field"><span>地点</span><input id="rnqr-ev-loc" type="text" placeholder="会议室 A"></label>
+          <div class="rnqr-field">
+            <span>全天</span>
+            <label class="rnqr-switch rnqr-inline"><input type="checkbox" id="rnqr-ev-allday"><i></i></label>
+          </div>
+        </div>
+        <label class="rnqr-field"><span>说明</span><textarea id="rnqr-ev-desc" rows="2" placeholder="可选"></textarea></label>
+      </div>
+
+      <p class="rnqr-empty-hint" id="rnqr-emptyHint">请填写内容以生成二维码</p>
+    </div>
+
+    <!-- 外观设置 -->
+    <details class="rnqr-style-panel">
+      <summary><i class="fas fa-sliders-h" aria-hidden="true"></i> 外观设置</summary>
+      <div class="rnqr-style-body">
+        <div class="rnqr-grid-2">
+          <label class="rnqr-field rnqr-range-field">
+            <span>预览尺寸 <b id="rnqr-sizeVal">320</b> px</span>
+            <input type="range" id="rnqr-opt-size" min="160" max="460" step="4" value="320">
+          </label>
+          <label class="rnqr-field rnqr-range-field">
+            <span>白边 <b id="rnqr-marginVal">4</b> 模块</span>
+            <input type="range" id="rnqr-opt-margin" min="0" max="8" step="1" value="4">
+          </label>
+        </div>
+        <div class="rnqr-grid-2">
+          <label class="rnqr-field"><span>容错级别</span>
+            <select id="rnqr-opt-ec">
+              <option value="L">L · 7%</option>
+              <option value="M">M · 15%</option>
+              <option value="Q">Q · 25%</option>
+              <option value="H" selected>H · 30%</option>
+            </select>
+          </label>
+          <label class="rnqr-field"><span>圆点样式</span>
+            <select id="rnqr-opt-dot">
+              <option value="square">方形</option>
+              <option value="rounded" selected>圆角</option>
+              <option value="dots">圆点</option>
+              <option value="smooth">平滑</option>
+            </select>
+          </label>
+        </div>
+        <div class="rnqr-grid-2">
+          <label class="rnqr-field"><span>定位点样式</span>
+            <select id="rnqr-opt-eye">
+              <option value="square">方形</option>
+              <option value="rounded" selected>圆角</option>
+              <option value="circle">圆形</option>
+            </select>
+          </label>
+          <div class="rnqr-field rnqr-switch-field">
+            <span>渐变前景</span>
+            <label class="rnqr-switch"><input type="checkbox" id="rnqr-opt-grad"><i></i></label>
+          </div>
+        </div>
+
+        <div class="rnqr-grid-2">
+          <label class="rnqr-field rnqr-color-field"><span>前景色</span>
+            <span class="rnqr-color-wrap"><input type="color" id="rnqr-opt-fg" value="#111827"><input type="text" id="rnqr-opt-fg-hex" value="#111827" spellcheck="false"></span>
+          </label>
+          <label class="rnqr-field rnqr-color-field"><span>背景色</span>
+            <span class="rnqr-color-wrap"><input type="color" id="rnqr-opt-bg" value="#ffffff"><input type="text" id="rnqr-opt-bg-hex" value="#ffffff" spellcheck="false"></span>
+          </label>
+        </div>
+        <div class="rnqr-grid-2 rnqr-grad-only">
+          <label class="rnqr-field rnqr-color-field"><span>渐变终色</span>
+            <span class="rnqr-color-wrap"><input type="color" id="rnqr-opt-fg2" value="#8b5cf6"><input type="text" id="rnqr-opt-fg2-hex" value="#8b5cf6" spellcheck="false"></span>
+          </label>
+          <label class="rnqr-field"><span>渐变方向</span>
+            <select id="rnqr-opt-grad-dir">
+              <option value="diagonal" selected>对角</option>
+              <option value="vertical">垂直</option>
+              <option value="horizontal">水平</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="rnqr-grid-2">
+          <label class="rnqr-field"><span>中心 Logo</span>
+            <input type="file" id="rnqr-opt-logo" accept="image/png,image/jpeg,image/webp"><button type="button" class="rnqr-link-btn" id="rnqr-removeLogo">移除 Logo</button>
+          </label>
+          <label class="rnqr-field rnqr-range-field">
+            <span>Logo 占比 <b id="rnqr-logoVal">16</b>%</span>
+            <input type="range" id="rnqr-opt-logo-size" min="12" max="22" step="1" value="16">
+          </label>
+        </div>
+
+        <div class="rnqr-presets">
+          <span class="rnqr-preset-label">快速配色</span>
+          <div class="rnqr-swatches" id="rnqr-swatches"></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ 右侧：预览 ============ -->
+  <section class="rnqr-panel rnqr-preview-panel">
+    <div class="rnqr-preview-stage">
+      <div class="rnqr-qr-card" id="rnqr-qrCard">
+        <canvas id="rnqr-qrCanvas" width="320" height="320"></canvas>
+        <div class="rnqr-qr-empty" id="rnqr-qrEmpty">二维码将在此显示</div>
+      </div>
+    </div>
+
+    <div class="rnqr-stats" id="rnqr-stats">
+      <div><span>版本</span><b id="rnqr-statVersion">—</b></div>
+      <div><span>矩阵</span><b id="rnqr-statModules">—</b></div>
+      <div><span>容错</span><b id="rnqr-statEc">—</b></div>
+      <div><span>字符</span><b id="rnqr-statChars">—</b></div>
+    </div>
+
+    <p class="rnqr-scan-note">添加 Logo 或修改颜色后，请扫码确认识别效果。</p><div class="rnqr-actions">
+      <div class="rnqr-export-group">
+        <select id="rnqr-pngSize" title="导出尺寸">
+          <option value="256">256 px</option>
+          <option value="512">512 px</option>
+          <option value="1024" selected>1024 px</option>
+          <option value="2048">2048 px</option>
+        </select>
+        <button class="rnqr-btn rnqr-primary" id="rnqr-dlPng" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          下载 PNG
+        </button>
+      </div>
+      <div class="rnqr-export-group">
+        <button class="rnqr-btn" id="rnqr-dlSvg" type="button"><i class="fas fa-file-code" aria-hidden="true"></i> 下载 SVG</button>
+        <button class="rnqr-btn" id="rnqr-copyImg" type="button"><i class="far fa-copy" aria-hidden="true"></i> 复制图片</button>
+      </div>
+    </div>
+    <p class="rnqr-tip" id="rnqr-toast" role="status" aria-live="polite"></p>
+
+    <div class="rnqr-history" id="rnqr-historyWrap">
+      <div class="rnqr-history-head">
+        <span><i class="fas fa-history" aria-hidden="true"></i> 最近生成 <b id="rnqr-historyCount">0</b></span>
+        <button class="rnqr-link-btn" id="rnqr-clearHistory" type="button"><i class="fas fa-trash-alt" aria-hidden="true"></i> 清空</button>
+      </div>
+      <p id="rnqr-historyEmpty" class="rnqr-history-empty">暂无记录，填写内容后自动保存最近 10 条。</p><ul class="rnqr-history-list" id="rnqr-historyList"></ul>
+    </div>
+  </section>
+</div>
+
+
+
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-qrcode" data-slug="qrcode-s2" role="tabpanel">
+
+  <div class="wrap">
+    
+    
+
+    <div class="tabs" role="tablist">
+      <button class="tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-generate" id="tab-generate" data-tab="generate">生成二维码</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-decode" id="tab-decode" data-tab="decode">识别二维码</button>
+    </div>
+
+    <div class="panel" id="panel-generate" role="tabpanel" aria-labelledby="tab-generate">
+      <div class="label">二维码内容</div>
+      <textarea id="content" spellcheck="false" placeholder="输入网址或任意文本，生成结果会自动更新…"></textarea>
+
+      <div class="options">
+        <span class="field">
+          <label for="level">纠错等级</label>
+          <select id="level">
+            <option value="L">L · 7%</option>
+            <option value="M" selected>M · 15%</option>
+            <option value="Q">Q · 25%</option>
+            <option value="H">H · 30%</option>
+          </select>
+        </span>
+        <span class="field">
+          <label for="size">输出尺寸</label>
+          <select id="size">
+            <option value="256">256 px</option>
+            <option value="320" selected>320 px</option>
+            <option value="400">400 px</option>
+            <option value="512">512 px</option>
+          </select>
+        </span>
+        <button class="btn" type="button" id="download" disabled>下载 PNG</button>
+        <button class="btn" type="button" id="clear">清空</button>
+      </div>
+
+      <div class="stage">
+        <div class="placeholder" id="placeholder">输入内容后自动生成二维码<br>内容越多，二维码越密集</div>
+        <canvas id="canvas" aria-label="二维码预览"></canvas>
+      </div>
+
+      <div id="status" class="status" role="status"></div>
+      <p class="hint">纠错等级越高，二维码受损后越容易被识别，但可容纳的内容会更少。</p>
+    </div>
+
+    <div class="panel" id="panel-decode" role="tabpanel" aria-labelledby="tab-decode" hidden>
+      <div class="label">二维码图片</div>
+      <label class="dropzone" id="dropzone" for="fileInput">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <path d="M17 8l-5-5-5 5"></path>
+          <path d="M12 3v12"></path>
+        </svg>
+        <div>
+          <strong>点击选择图片，或拖拽图片到这里</strong>
+          <span>支持 PNG、JPG、WebP 等常见格式，图片不会上传到任何服务器</span>
+        </div>
+        <input type="file" id="fileInput" accept="image/*">
+      </label>
+
+      <div class="preview" id="preview">
+        <img id="previewImage" alt="待识别的二维码图片">
+        <div class="preview-info" id="previewInfo"></div>
+      </div>
+
+      <div class="result-head">
+        <div class="label" style="margin:0">识别结果</div>
+        <button class="btn" type="button" id="copyResult" disabled>复制内容</button>
+      </div>
+      <textarea id="decodeResult" readonly spellcheck="false" placeholder="识别成功后，二维码包含的文本会显示在这里…"></textarea>
+
+      <div id="decodeStatus" class="status" role="status"></div>
+      <p class="hint">识别在浏览器本地完成，图片不会离开你的电脑。</p>
+    </div>
+  </div>
+
+  
+
+    </section>
+
+    <section class="tb-pane tool-body" id="pane-3-qrcode" data-slug="qrcode-s3" role="tabpanel">
+      <div class="bc-panel">
+        <div class="bc-layout">
+          <div>
+            <label class="bc-field">
+              <span>条码内容</span>
+              <input type="text" id="bc-value" spellcheck="false" placeholder="请输入条码内容">
+            </label>
+            <label class="bc-field">
+              <span>条码类型</span>
+              <select id="bc-format">
+                <option value="CODE128">CODE128（通用）</option>
+                <option value="CODE39">CODE39</option>
+                <option value="EAN13">EAN-13（商品码）</option>
+                <option value="EAN8">EAN-8</option>
+                <option value="UPC">UPC-A</option>
+                <option value="UPC-E">UPC-E</option>
+                <option value="ITF14">ITF-14（物流箱码）</option>
+                <option value="MSI">MSI</option>
+                <option value="pharmacode">Pharmacode（药品码）</option>
+                <option value="codabar">Codabar</option>
+              </select>
+            </label>
+            <div class="bc-grid2">
+              <label class="bc-field"><span>条宽（px）</span><input type="number" id="bc-width" min="1" max="6" step="0.5" value="2"></label>
+              <label class="bc-field"><span>条高（px）</span><input type="number" id="bc-height" min="30" max="200" step="10" value="80"></label>
+            </div>
+            <div class="bc-grid2">
+              <label class="bc-field"><span>边距（px）</span><input type="number" id="bc-margin" min="0" max="40" step="2" value="10"></label>
+              <label class="bc-field"><span>文字字号（px）</span><input type="number" id="bc-fontsize" min="8" max="32" step="1" value="16"></label>
+            </div>
+            <div class="bc-grid2">
+              <label class="bc-field"><span>条色</span><input type="color" id="bc-line" value="#000000"></label>
+              <label class="bc-field"><span>背景色</span><input type="color" id="bc-bg" value="#ffffff"></label>
+            </div>
+            <label class="bc-check" style="margin:2px 0 4px;"><input type="checkbox" id="bc-showtext" checked> 显示条码文字</label>
+            <div class="bc-bar">
+              <button type="button" class="bc-btn bc-btn-primary" id="bc-sample"><i class="fas fa-lightbulb"></i> 示例内容</button>
+              <button type="button" class="bc-btn" id="bc-copy"><i class="far fa-copy"></i> 复制内容</button>
+              <button type="button" class="bc-btn" id="bc-clear"><i class="fas fa-eraser"></i> 清空</button>
+            </div>
+          </div>
+          <div>
+            <div class="bc-stage">
+              <svg id="bc-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div class="bc-size" id="bc-size">—</div>
+            </div>
+            <div class="bc-bar">
+              <button type="button" class="bc-btn bc-btn-primary" id="bc-download-png"><i class="fas fa-file-image"></i> 下载 PNG</button>
+              <button type="button" class="bc-btn" id="bc-download-svg"><i class="fas fa-bezier-curve"></i> 下载 SVG</button>
+            </div>
+            <p class="bc-hint" id="bc-hint"></p>
+            <div class="bc-msg" id="bc-msg"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="qrcode-s1">[]</script>
+<script type="application/json" data-tb-scripts="qrcode-s2">[{"code": "\n    (() => {\n      // 以 UTF-8 字节写入二维码，否则中文会被按单字节编码，导致识别结果为空\n      if (typeof qrcode === 'function') {\n        qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];\n      }\n\n      /* ===== Tab 切换 ===== */\n      const tabs = Array.from(document.querySelectorAll('.tab'));\n      const panels = {\n        generate: document.getElementById('panel-generate'),\n        decode: document.getElementById('panel-decode'),\n      };\n\n      function switchTab(name) {\n        tabs.forEach((tab) => {\n          const active = tab.dataset.tab === name;\n          tab.classList.toggle('is-active', active);\n          tab.setAttribute('aria-selected', String(active));\n        });\n        Object.entries(panels).forEach(([key, panel]) => {\n          panel.hidden = key !== name;\n        });\n        if (name === 'generate') document.getElementById('content').focus();\n      }\n\n      tabs.forEach((tab) => tab.addEventListener('click', () => switchTab(tab.dataset.tab)));\n\n      /* ===== 生成 ===== */\n      const content = document.getElementById('content');\n      const level = document.getElementById('level');\n      const size = document.getElementById('size');\n      const canvas = document.getElementById('canvas');\n      const placeholder = document.getElementById('placeholder');\n      const download = document.getElementById('download');\n      const status = document.getElementById('status');\n      const context = canvas.getContext('2d');\n      let timer = null;\n\n      const setStatus = (message, type = '') => {\n        status.textContent = message;\n        status.className = `status ${type}`.trim();\n      };\n\n      function reset() {\n        canvas.style.display = 'none';\n        placeholder.style.display = 'block';\n        download.disabled = true;\n        context.clearRect(0, 0, canvas.width, canvas.height);\n      }\n\n      function draw(qr, targetSize) {\n        const count = qr.getModuleCount();\n        const margin = 4;\n        const total = count + margin * 2;\n        const cell = Math.max(1, Math.floor(targetSize / total));\n        const pixels = cell * total;\n\n        canvas.width = pixels;\n        canvas.height = pixels;\n        context.fillStyle = '#ffffff';\n        context.fillRect(0, 0, pixels, pixels);\n        context.fillStyle = '#000000';\n\n        for (let row = 0; row < count; row += 1) {\n          for (let column = 0; column < count; column += 1) {\n            if (!qr.isDark(row, column)) continue;\n            context.fillRect(\n              (column + margin) * cell,\n              (row + margin) * cell,\n              cell,\n              cell,\n            );\n          }\n        }\n\n        canvas.style.display = 'block';\n        placeholder.style.display = 'none';\n        download.disabled = false;\n        return count;\n      }\n\n      function generate() {\n        if (typeof qrcode !== 'function') {\n          setStatus('二维码生成库未加载成功。', 'error');\n          return;\n        }\n\n        const text = content.value;\n\n        if (!text.trim()) {\n          reset();\n          setStatus('输入内容后自动生成二维码。');\n          return;\n        }\n\n        try {\n          const qr = qrcode(0, level.value);\n          qr.addData(text);\n          qr.make();\n          const count = draw(qr, Number(size.value));\n          setStatus(`已生成 · ${count} × ${count} 模块 · 纠错等级 ${level.value} · ${text.length} 个字符`, 'ok');\n        } catch (error) {\n          reset();\n          setStatus('生成失败：内容可能过长，请缩短内容或降低纠错等级。', 'error');\n        }\n      }\n\n      const schedule = () => {\n        window.clearTimeout(timer);\n        timer = window.setTimeout(generate, 200);\n      };\n\n      content.addEventListener('input', schedule);\n      level.addEventListener('change', generate);\n      size.addEventListener('change', generate);\n\n      download.addEventListener('click', () => {\n        if (!canvas.width) return;\n        const link = document.createElement('a');\n        link.download = 'qrcode.png';\n        link.href = canvas.toDataURL('image/png');\n        link.click();\n        setStatus('二维码图片已下载。', 'ok');\n      });\n\n      document.getElementById('clear').addEventListener('click', () => {\n        content.value = '';\n        reset();\n        setStatus('');\n        content.focus();\n      });\n\n      /* ===== 识别 ===== */\n      const fileInput = document.getElementById('fileInput');\n      const dropzone = document.getElementById('dropzone');\n      const preview = document.getElementById('preview');\n      const previewImage = document.getElementById('previewImage');\n      const previewInfo = document.getElementById('previewInfo');\n      const decodeResult = document.getElementById('decodeResult');\n      const copyResult = document.getElementById('copyResult');\n      const decodeStatus = document.getElementById('decodeStatus');\n\n      const setDecodeStatus = (message, type = '') => {\n        decodeStatus.textContent = message;\n        decodeStatus.className = `status ${type}`.trim();\n      };\n\n      const MAX_FILE_SIZE = 20 * 1024 * 1024;\n      const MAX_SIDE = 1600;\n      let previewUrl = null;\n\n      // jsQR 的 data 按 UTF-8 解出；若二维码内容是 GBK 等编码会解出空串，\n      // 这时改用 binaryData 依次尝试常见中文编码\n      function resolveText(code) {\n        if (code.data) return code.data;\n        const bytes = code.binaryData ? new Uint8Array(code.binaryData) : null;\n        if (!bytes || !bytes.length) return '';\n        for (const encoding of ['utf-8', 'gbk']) {\n          try {\n            return new TextDecoder(encoding, { fatal: true }).decode(bytes);\n          } catch (error) { /* 尝试下一种编码 */ }\n        }\n        return '';\n      }\n\n      function clearPreview() {\n        if (previewUrl) URL.revokeObjectURL(previewUrl);\n        previewUrl = null;\n        preview.style.display = 'none';\n        previewImage.removeAttribute('src');\n        previewInfo.textContent = '';\n      }\n\n      function showImage(file) {\n        clearPreview();\n        previewUrl = URL.createObjectURL(file);\n        previewImage.src = previewUrl;\n        preview.style.display = 'flex';\n        previewInfo.textContent = `${file.name || '剪贴板图片'} · ${(file.size / 1024).toFixed(1)} KB`;\n      }\n\n      function decodeFile(file) {\n        if (!file) return;\n\n        if (!file.type.startsWith('image/')) {\n          setDecodeStatus('请选择图片文件（PNG、JPG、WebP 等）。', 'error');\n          return;\n        }\n        if (file.size > MAX_FILE_SIZE) {\n          setDecodeStatus('图片超过 20 MB，请压缩后再试。', 'error');\n          return;\n        }\n        if (typeof jsQR !== 'function') {\n          setDecodeStatus('二维码识别库未加载成功。', 'error');\n          return;\n        }\n\n        showImage(file);\n        decodeResult.value = '';\n        copyResult.disabled = true;\n        setDecodeStatus('正在识别…');\n\n        const url = URL.createObjectURL(file);\n        const image = new Image();\n\n        image.onload = () => {\n          try {\n            const scale = Math.min(1, MAX_SIDE / Math.max(image.naturalWidth, image.naturalHeight));\n            const width = Math.max(1, Math.round(image.naturalWidth * scale));\n            const height = Math.max(1, Math.round(image.naturalHeight * scale));\n\n            const buffer = document.createElement('canvas');\n            buffer.width = width;\n            buffer.height = height;\n            const bufferContext = buffer.getContext('2d', { willReadFrequently: true });\n            bufferContext.drawImage(image, 0, 0, width, height);\n            const pixels = bufferContext.getImageData(0, 0, width, height);\n\n            const code = jsQR(pixels.data, width, height, { inversionAttempts: 'attemptBoth' });\n            const text = code ? resolveText(code) : '';\n\n            if (text) {\n              decodeResult.value = text;\n              copyResult.disabled = false;\n              setDecodeStatus(`识别成功 · ${text.length} 个字符 · 图片 ${image.naturalWidth} × ${image.naturalHeight}`, 'ok');\n            } else {\n              setDecodeStatus('未识别到二维码，请换一张更清晰、完整的图片（尽量正对、无遮挡、留出白边）。', 'error');\n            }\n          } catch (error) {\n            setDecodeStatus('识别失败：图片无法读取，请换一张图片重试。', 'error');\n          } finally {\n            URL.revokeObjectURL(url);\n          }\n        };\n\n        image.onerror = () => {\n          URL.revokeObjectURL(url);\n          setDecodeStatus('图片解析失败，请确认文件格式是否受支持。', 'error');\n        };\n\n        image.src = url;\n      }\n\n      fileInput.addEventListener('change', () => {\n        const file = fileInput.files && fileInput.files[0];\n        decodeFile(file);\n        // 清空 value，便于再次选择同一个文件\n        fileInput.value = '';\n      });\n\n      ['dragenter', 'dragover'].forEach((type) => {\n        dropzone.addEventListener(type, (event) => {\n          event.preventDefault();\n          dropzone.classList.add('is-over');\n        });\n      });\n\n      ['dragleave', 'drop'].forEach((type) => {\n        dropzone.addEventListener(type, (event) => {\n          event.preventDefault();\n          dropzone.classList.remove('is-over');\n        });\n      });\n\n      dropzone.addEventListener('drop', (event) => {\n        const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];\n        if (file) decodeFile(file);\n      });\n\n      copyResult.addEventListener('click', async () => {\n        const text = decodeResult.value;\n        if (!text) return;\n        try {\n          await navigator.clipboard.writeText(text);\n          setDecodeStatus('识别结果已复制到剪贴板。', 'ok');\n        } catch (error) {\n          decodeResult.select();\n          document.execCommand('copy');\n          setDecodeStatus('识别结果已复制到剪贴板。', 'ok');\n        }\n      });\n\n      generate();\n    })();\n  "}]</script>
+<script src="assets/vendor/JsBarcode.all.min.js"></script>
+<script type="application/json" data-tb-scripts="qrcode-s3">[{"code": "(function () {\n  var $ = function (id) { return document.getElementById(id); };\n  var svg = $('bc-svg');\n  var input = $('bc-value');\n  var formatSel = $('bc-format');\n  var lastOk = false;\n\n  var HINTS = {\n    CODE128: '支持任意 ASCII 字符（字母、数字、符号），最通用的一维码。',\n    CODE39: '支持数字、大写字母与 - . $ / + % 空格，常用于资产标签。',\n    EAN13: '商品条码，请输入 12 位数字（自动补校验位）或完整 13 位数字。',\n    EAN8: '短版商品条码，请输入 7 位数字（自动补校验位）或完整 8 位数字。',\n    UPC: '北美商品条码，请输入 11 位数字（自动补校验位）或完整 12 位数字。',\n    'UPC-E': '压缩版 UPC，请输入 6 位数字。',\n    ITF14: '物流箱码，请输入 13 位数字（自动补校验位）。',\n    MSI: '工业码，仅支持数字。',\n    pharmacode: '药品条码，请输入 3 到 131070 之间的数字。',\n    codabar: '支持数字与 - $ : / . + 及 A-D 起止符，如 A123456A。'\n  };\n\n  var SAMPLES = {\n    CODE128: 'Toolbox-2024',\n    CODE39: 'CODE-39',\n    EAN13: '690123456789',\n    EAN8: '1234567',\n    UPC: '12345678901',\n    'UPC-E': '123456',\n    ITF14: '1234567890123',\n    MSI: '1234567',\n    pharmacode: '1234',\n    codabar: 'A123456A'\n  };\n\n  function setMsg(text, type) {\n    var el = $('bc-msg');\n    el.textContent = text || '';\n    el.className = 'bc-msg' + (type ? ' is-' + type : '');\n  }\n\n  function syncHint() {\n    var f = formatSel.value;\n    $('bc-hint').textContent = HINTS[f] || '';\n    input.placeholder = '请输入内容，例如：' + (SAMPLES[f] || '');\n  }\n\n  function currentOptions() {\n    return {\n      format: formatSel.value,\n      width: Number($('bc-width').value) || 2,\n      height: Number($('bc-height').value) || 80,\n      displayValue: $('bc-showtext').checked,\n      fontSize: Number($('bc-fontsize').value) || 16,\n      textMargin: 4,\n      margin: Number($('bc-margin').value),\n      background: $('bc-bg').value,\n      lineColor: $('bc-line').value\n    };\n  }\n\n  function refreshSize() {\n    var s = svg.getBoundingClientRect();\n    $('bc-size').textContent = lastOk\n      ? Math.round(s.width) + ' × ' + Math.round(s.height) + ' px'\n      : '—';\n  }\n\n  function generate() {\n    var value = input.value.trim();\n    var opts = currentOptions();\n    syncHint();\n\n    if (!value) {\n      svg.innerHTML = '';\n      lastOk = false;\n      $('bc-size').textContent = '—';\n      setMsg('请输入需要生成条码的内容。');\n      return;\n    }\n\n    try {\n      JsBarcode(svg, value, opts);\n      lastOk = true;\n      setMsg('生成成功：' + opts.format + ' · ' + value, 'ok');\n      setTimeout(refreshSize, 30);\n    } catch (e) {\n      lastOk = false;\n      svg.innerHTML = '';\n      $('bc-size').textContent = '—';\n      var raw = e && e.message ? e.message : String(e);\n      var tip = HINTS[opts.format] ? ' ' + HINTS[opts.format] : '';\n      setMsg('无法生成：' + raw + tip, 'err');\n    }\n  }\n\n  function downloadPng() {\n    if (!lastOk) { setMsg('请先生成有效的条码。', 'err'); return; }\n    var xml = new XMLSerializer().serializeToString(svg);\n    if (xml.indexOf('xmlns=\"http://www.w3.org/2000/svg\"') < 0) {\n      xml = xml.replace('<svg', '<svg xmlns=\"http://www.w3.org/2000/svg\"');\n    }\n    var img = new Image();\n    img.onload = function () {\n      var scale = 3;\n      var canvas = document.createElement('canvas');\n      canvas.width = Math.max(1, img.width * scale) || 800;\n      canvas.height = Math.max(1, img.height * scale) || 300;\n      var ctx = canvas.getContext('2d');\n      ctx.fillStyle = $('bc-bg').value || '#ffffff';\n      ctx.fillRect(0, 0, canvas.width, canvas.height);\n      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);\n      var a = document.createElement('a');\n      a.download = 'barcode-' + formatSel.value.toLowerCase() + '.png';\n      a.href = canvas.toDataURL('image/png');\n      a.click();\n      setMsg('已下载 PNG 图片。', 'ok');\n    };\n    img.onerror = function () {\n      setMsg('PNG 导出失败，可改用「下载 SVG」。', 'err');\n    };\n    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);\n  }\n\n  function downloadSvg() {\n    if (!lastOk) { setMsg('请先生成有效的条码。', 'err'); return; }\n    var xml = new XMLSerializer().serializeToString(svg);\n    if (xml.indexOf('xmlns=\"http://www.w3.org/2000/svg\"') < 0) {\n      xml = xml.replace('<svg', '<svg xmlns=\"http://www.w3.org/2000/svg\"');\n    }\n    var blob = new Blob(['<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n' + xml], { type: 'image/svg+xml;charset=utf-8' });\n    var a = document.createElement('a');\n    a.download = 'barcode-' + formatSel.value.toLowerCase() + '.svg';\n    a.href = URL.createObjectURL(blob);\n    a.click();\n    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);\n    setMsg('已下载 SVG 矢量图。', 'ok');\n  }\n\n  function copyValue() {\n    var text = input.value.trim();\n    if (!text) { setMsg('没有可复制的内容。', 'err'); return; }\n    if (navigator.clipboard && navigator.clipboard.writeText) {\n      navigator.clipboard.writeText(text).then(function () { setMsg('已复制条码内容。', 'ok'); });\n    } else {\n      input.select();\n      document.execCommand('copy');\n      setMsg('已复制条码内容。', 'ok');\n    }\n  }\n\n  ['bc-width', 'bc-height', 'bc-fontsize', 'bc-margin', 'bc-bg', 'bc-line', 'bc-showtext'].forEach(function (id) {\n    $(id).addEventListener('input', generate);\n    $(id).addEventListener('change', generate);\n  });\n  formatSel.addEventListener('change', function () {\n    input.value = '';\n    generate();\n  });\n  input.addEventListener('input', generate);\n  input.addEventListener('keydown', function (e) {\n    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); generate(); }\n  });\n  $('bc-sample').addEventListener('click', function () {\n    input.value = SAMPLES[formatSel.value] || 'Toolbox-2024';\n    generate();\n  });\n  $('bc-download-png').addEventListener('click', downloadPng);\n  $('bc-download-svg').addEventListener('click', downloadSvg);\n  $('bc-copy').addEventListener('click', copyValue);\n  $('bc-clear').addEventListener('click', function () {\n    input.value = '';\n    svg.innerHTML = '';\n    lastOk = false;\n    $('bc-size').textContent = '—';\n    setMsg('');\n    input.focus();\n  });\n\n  if (typeof JsBarcode !== 'function') {\n    setMsg('条码库 JsBarcode 未加载成功，请刷新页面。', 'err');\n    return;\n  }\n\n  formatSel.value = 'CODE128';\n  syncHint();\n  input.value = SAMPLES.CODE128;\n  generate();\n})();\n"}]</script>
+<script src="assets/vendor/qrcode.min-f5fa765d.js"></script>
+<script src="assets/vendor/app-aeccd918.js"></script>
+<script src="qrcode.js"></script>
+<script src="jsQR.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

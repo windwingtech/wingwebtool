@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>房贷计算器 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+    
+<style>
+    .calculator-container {
+        max-width: 800px;
+        margin: 30px auto;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        background-color: #f8f9fa;
+    }
+    .result-card {
+        background-color: #e9f7ef;
+        border-left: 5px solid #28a745;
+    }
+    .table-responsive {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    /* 错误提示 */
+    .input-error {
+        border-color: #dc3545;
+    }
+    /* 组合贷款专用容器，初始隐藏 */
+    #combineContainer {
+        display: none;
+        margin-top: 20px;
+        padding: 15px;
+        border: 1px dashed #6c757d;
+        border-radius: 5px;
+        background-color: #f8f9fa;
+    }
+</style>
+<div class="row">
+    <div class="col-md-12">
+                <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-calculator mr-2"></i> 房贷计算器</h3>
+            </div>
+            <div class="card-body" style="background: linear-gradient(to bottom right, #f6e7fc, #e3f4fc);">
+                <div class="calculator-container">
+                    <div class="form-row">
+                        <!-- 贷款模式选择 -->
+                        <div class="form-group col-md-12">
+                            <label class="form-label">
+                                <i class="fas fa-sliders-h mr-2"></i>贷款模式
+                            </label><br>
+                            <div class="btn-group" id="loanModeGroup" role="group" aria-label="贷款模式">
+                                <button type="button" class="btn btn-outline-dark active" data-mode="normal">商业贷款</button>
+                                <button type="button" class="btn btn-outline-dark" data-mode="provident">公积金贷款</button>
+                                <button type="button" class="btn btn-outline-dark" data-mode="combine">组合贷款</button>
+                            </div>
+                        </div>
+                      
+                    </div>
+                    <div class="form-row">
+                        <!-- 单一贷款金额，仅当贷款模式为 normal 或 provident 时显示 -->
+                        <div class="form-group col-md-6" id="singleLoanGroup">
+                            <label for="loanAmount" class="form-label">
+                                <i class="fas fa-home mr-2"></i>贷款金额（万元）
+                            </label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fas fa-yen-sign"></i></span>
+                                </div>
+                                <input type="number" value="100" class="form-control form-control-lg" id="loanAmount" placeholder="请输入贷款金额" step="0.1" required>
+                            </div>
+                        </div>
+                        <!-- 当贷款模式为 非组合贷款时显示统一利率 -->
+                        <div class="form-group col-md-6" id="singleRateGroup">
+                            <label for="interestRate" class="form-label">
+                                <i class="fas fa-percent mr-2"></i>年利率（%）
+                            </label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fas fa-chart-line"></i></span>
+                                </div>
+                                <input type="number" value="3.05" class="form-control form-control-lg" id="interestRate" placeholder="请输入利率" step="0.01" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 组合贷款专用输入区域 -->
+                    <div id="combineContainer">
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="loanAmountCommercial" class="form-label">
+                                    <i class="fas fa-building mr-2"></i>商业贷款金额（万元）
+                                </label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="fas fa-yen-sign"></i></span>
+                                    </div>
+                                    <input type="number" value="70" class="form-control form-control-lg" id="loanAmountCommercial" placeholder="请输入商业贷款金额" step="0.1" required>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="interestRateCommercial" class="form-label">
+                                    <i class="fas fa-percent mr-2"></i>商业贷款年利率（%）
+                                </label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="fas fa-chart-line"></i></span>
+                                    </div>
+                                    <input type="number" value="3.05" class="form-control form-control-lg" id="interestRateCommercial" placeholder="请输入商业利率" step="0.01" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="loanAmountProvident" class="form-label">
+                                    <i class="fas fa-university mr-2"></i>公积金贷款金额（万元）
+                                </label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="fas fa-yen-sign"></i></span>
+                                    </div>
+                                    <input type="number" value="30" class="form-control form-control-lg" id="loanAmountProvident" placeholder="请输入公积金贷款金额" step="0.1" required>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="interestRateProvident" class="form-label">
+                                    <i class="fas fa-percent mr-2"></i>公积金贷款年利率（%）
+                                </label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="fas fa-chart-line"></i></span>
+                                    </div>
+                                    <input type="number" value="2.85" class="form-control form-control-lg" id="interestRateProvident" placeholder="请输入公积金利率" step="0.01" required>
+                                </div>
+                            </div>
+                        </div>
+                    <!-- end combineContainer -->
+                    </div>
+
+                    <!-- 贷款期限与还款方式 -->
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="loanTerm" class="form-label">
+                                <i class="fas fa-calendar-alt mr-2"></i>贷款期限（年）
+                            </label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fas fa-clock"></i></span>
+                                </div>
+                                <input type="number" value="20" class="form-control form-control-lg" id="loanTerm" placeholder="请输入年限" min="1" required>
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="repaymentType" class="form-label">
+                                <i class="fas fa-exchange-alt mr-2"></i>还款方式
+                            </label>
+                            <select class="form-control form-control-lg" id="repaymentType">
+                                <option value="equalPayment">等额本息</option>
+                                <option value="equalPrincipal">等额本金</option>
+                            </select>
+                        </div>
+                     
+                    </div>
+                    <div class="form-group mt-4">
+                        <button type="button" class="btn btn-primary btn-block btn-lg" onclick="calculateMortgage()">
+                            <i class="fas fa-calculator mr-2"></i>立即计算
+                        </button>
+                    </div>
+                    <!-- 还款概览及明细表区域 -->
+                    <div class="card mt-4 result-card" id="resultContainer" style="display: none;">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="fas fa-chart-pie mr-2"></i>还款概览
+                            </h5>
+                            <div class="row mb-4">
+                                <div class="col-md-4">
+                                    <p class="mb-1"><i class="fas fa-money-bill-wave mr-2"></i>月供</p>
+                                    <h4 id="monthlyPayment">0.00 元</h4>
+                                </div>
+                                <div class="col-md-4">
+                                    <p class="mb-1"><i class="fas fa-coins mr-2"></i>总还款</p>
+                                    <h4 id="totalPayment">0.00 元</h4>
+                                </div>
+                                <div class="col-md-4">
+                                    <p class="mb-1"><i class="fas fa-percentage mr-2"></i>总利息</p>
+                                    <h4 id="totalInterest">0.00 元</h4>
+                                </div>
+                            </div>
+                            <h5 class="mt-3 mb-3">
+                                <i class="fas fa-table mr-2"></i>还款明细表
+                            </h5>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th>期数</th>
+                                            <th>月供（元）</th>
+                                            <th>本金（元）</th>
+                                            <th>利息（元）</th>
+                                            <th>剩余本金（元）</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="repaymentTableBody">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- /.calculator-container -->
+            </div><!-- /.card-body -->
+        </div><!-- /.card -->
+    </div><!-- /.col-md-12 -->
+</div><!-- /.row -->
+
+<script>
+   document.addEventListener('DOMContentLoaded', function() {
+        // 设置单一模式（默认为商业贷款）的利率
+        document.getElementById('interestRate').value = 3.05;
+        // 设置组合贷款中公积金贷款利率
+        document.getElementById('interestRateProvident').value = 2.85;
+    });
+    document.querySelectorAll('#loanModeGroup .btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('#loanModeGroup .btn').forEach(function(b) {
+                b.classList.remove('active');
+            });
+            this.classList.add('active');
+
+            // 根据选中的贷款模式显示或隐藏输入组
+            var mode = this.getAttribute('data-mode');
+            if (mode === 'combine') {
+                document.getElementById('combineContainer').style.display = 'block';
+                document.getElementById('singleLoanGroup').style.display = 'none';
+                document.getElementById('singleRateGroup').style.display = 'none';
+            } else {
+                document.getElementById('combineContainer').style.display = 'none';
+                document.getElementById('singleLoanGroup').style.display = 'block';
+                document.getElementById('singleRateGroup').style.display = 'block';
+                // 设置不同模式下的年利率默认值
+                if (mode === 'provident') {
+                    document.getElementById('interestRate').value = 2.85;
+                } else if (mode === 'normal') {
+                    document.getElementById('interestRate').value = 3.05;
+                }
+            }
+        });
+    });
+    // 监听贷款模式切换，显示或隐藏对应输入组
+    document.getElementById('loanMode').addEventListener('change', function() {
+        var mode = this.value;
+        if (mode === 'combine') {
+            document.getElementById('combineContainer').style.display = 'block';
+            document.getElementById('singleLoanGroup').style.display = 'none';
+            document.getElementById('singleRateGroup').style.display = 'none';
+        } else {
+            document.getElementById('combineContainer').style.display = 'none';
+            document.getElementById('singleLoanGroup').style.display = 'block';
+            document.getElementById('singleRateGroup').style.display = 'block';
+        }
+    });
+
+    function calculateMortgage() {
+        // 清除上次输入错误状态
+        var inputs = document.querySelectorAll('.form-control');
+        inputs.forEach(function(input) {
+            input.classList.remove('input-error');
+        });
+
+        // 获取当前选中按钮的 data-mode 属性
+        var activeBtn = document.querySelector('#loanModeGroup .btn.active');
+        var loanMode = activeBtn.getAttribute('data-mode');
+
+
+        var loanTermVal = document.getElementById('loanTerm').value;
+        if (!loanTermVal || isNaN(loanTermVal) || parseInt(loanTermVal) <= 0) {
+            document.getElementById('loanTerm').classList.add('input-error');
+            alert("请输入正确的贷款期限");
+            return;
+        }
+        var loanTerm = parseInt(loanTermVal);
+        var totalMonths = loanTerm * 12;
+        var repaymentType = document.getElementById('repaymentType').value;
+        var repaymentSchedule = [];
+        var monthlyPayment = 0, totalPayment = 0, totalInterest = 0;
+        
+
+        // 计算函数，返回一个包含 schedule 数组、月供、利息与总还款的对象
+        function computeSchedule(loanAmount, annualRate, totalMonths, repaymentType) {
+            var schedule = [];
+            if (repaymentType === 'equalPayment') {
+                var monthlyRate = annualRate / 12;
+                var mPayment = loanAmount * monthlyRate * Math.pow(1 + monthlyRate, totalMonths) /
+                               (Math.pow(1 + monthlyRate, totalMonths) - 1);
+                var remaining = loanAmount;
+                for (var i = 1; i <= totalMonths; i++) {
+                    var interest = remaining * monthlyRate;
+                    var principal = mPayment - interest;
+                    remaining -= principal;
+                    schedule.push({
+                        month: i,
+                        payment: mPayment,
+                        principal: principal,
+                        interest: interest,
+                        remaining: remaining > 0 ? remaining : 0
+                    });
+                }
+                return {schedule: schedule, monthlyPayment: mPayment, totalPayment: mPayment * totalMonths, totalInterest: (mPayment * totalMonths - loanAmount)};
+            } else {
+                // 等额本金计算
+                var mPrincipal = loanAmount / totalMonths;
+                var totalInt = 0;
+                var remaining = loanAmount;
+                for (var i = 1; i <= totalMonths; i++) {
+                    var interest = remaining * (annualRate / 12);
+                    var payment = mPrincipal + interest;
+                    totalInt += interest;
+                    remaining -= mPrincipal;
+                    schedule.push({
+                        month: i,
+                        payment: payment,
+                        principal: mPrincipal,
+                        interest: interest,
+                        remaining: remaining > 0 ? remaining : 0
+                    });
+                }
+                return {schedule: schedule, monthlyPayment: schedule[0].payment, totalPayment: loanAmount + totalInt, totalInterest: totalInt};
+            }
+        }
+
+        // 根据贷款模式分别计算
+        if (loanMode === 'combine') {
+            // 获取商业贷款与公积金贷款输入值
+            var loanAmountCommercialVal = document.getElementById('loanAmountCommercial').value;
+            var interestRateCommercialVal = document.getElementById('interestRateCommercial').value;
+            var loanAmountProvidentVal = document.getElementById('loanAmountProvident').value;
+            var interestRateProvidentVal = document.getElementById('interestRateProvident').value;
+
+            if (!loanAmountCommercialVal || isNaN(loanAmountCommercialVal) || parseFloat(loanAmountCommercialVal) <= 0) {
+                document.getElementById('loanAmountCommercial').classList.add('input-error');
+                alert("请输入正确的商业贷款金额");
+                return;
+            }
+            if (!interestRateCommercialVal || isNaN(interestRateCommercialVal) || parseFloat(interestRateCommercialVal) <= 0) {
+                document.getElementById('interestRateCommercial').classList.add('input-error');
+                alert("请输入正确的商业贷款利率");
+                return;
+            }
+            if (!loanAmountProvidentVal || isNaN(loanAmountProvidentVal) || parseFloat(loanAmountProvidentVal) <= 0) {
+                document.getElementById('loanAmountProvident').classList.add('input-error');
+                alert("请输入正确的公积金贷款金额");
+                return;
+            }
+            if (!interestRateProvidentVal || isNaN(interestRateProvidentVal) || parseFloat(interestRateProvidentVal) <= 0) {
+                document.getElementById('interestRateProvident').classList.add('input-error');
+                alert("请输入正确的公积金贷款利率");
+                return;
+            }
+
+            var loanAmountCommercial = parseFloat(loanAmountCommercialVal) * 10000;
+            var annualRateCommercial = parseFloat(interestRateCommercialVal) / 100;
+            var loanAmountProvident = parseFloat(loanAmountProvidentVal) * 10000;
+            var annualRateProvident = parseFloat(interestRateProvidentVal) / 100;
+            // 分别计算两部分还款计划
+            var resultCommercial = computeSchedule(loanAmountCommercial, annualRateCommercial, totalMonths, repaymentType);
+            var resultProvident = computeSchedule(loanAmountProvident, annualRateProvident, totalMonths, repaymentType);
+
+            // 合并每月数据（假设相同贷款期限）
+            for (var i = 0; i < totalMonths; i++) {
+                var payment = resultCommercial.schedule[i].payment + resultProvident.schedule[i].payment;
+                var principal = resultCommercial.schedule[i].principal + resultProvident.schedule[i].principal;
+                var interest = resultCommercial.schedule[i].interest + resultProvident.schedule[i].interest;
+                var remaining = resultCommercial.schedule[i].remaining + resultProvident.schedule[i].remaining;
+                repaymentSchedule.push({
+                    month: i+1,
+                    payment: payment,
+                    principal: principal,
+                    interest: interest,
+                    remaining: remaining
+                });
+            }
+            monthlyPayment = resultCommercial.monthlyPayment + resultProvident.monthlyPayment;
+            totalPayment = resultCommercial.totalPayment + resultProvident.totalPayment;
+            totalInterest = resultCommercial.totalInterest + resultProvident.totalInterest;
+        } else {
+            // 单一模式：商业贷款或公积金贷款
+            var loanAmountVal = document.getElementById('loanAmount').value;
+            var interestRateVal = document.getElementById('interestRate').value;
+            if (!loanAmountVal || isNaN(loanAmountVal) || parseFloat(loanAmountVal) <= 0) {
+                document.getElementById('loanAmount').classList.add('input-error');
+                alert("请输入正确的贷款金额");
+                return;
+            }
+            if (!interestRateVal || isNaN(interestRateVal) || parseFloat(interestRateVal) <= 0) {
+                document.getElementById('interestRate').classList.add('input-error');
+                alert("请输入正确的年利率");
+                return;
+            }
+            var loanAmount = parseFloat(loanAmountVal) * 10000;
+            var annualRate = parseFloat(interestRateVal) / 100;
+            var result = computeSchedule(loanAmount, annualRate, totalMonths, repaymentType);
+            repaymentSchedule = result.schedule;
+            monthlyPayment = result.monthlyPayment;
+            totalPayment = result.totalPayment;
+            totalInterest = result.totalInterest;
+        }
+        
+        // 显示计算结果
+        document.getElementById('monthlyPayment').textContent = monthlyPayment.toFixed(2) + ' 元';
+        document.getElementById('totalPayment').textContent = totalPayment.toFixed(2) + ' 元';
+        document.getElementById('totalInterest').textContent = totalInterest.toFixed(2) + ' 元';
+
+        var tbody = document.getElementById('repaymentTableBody');
+        tbody.innerHTML = '';
+        repaymentSchedule.forEach(function(item) {
+            var row = document.createElement('tr');
+            row.innerHTML = '<td>第' + item.month + '期</td>' +
+                            '<td>' + item.payment.toFixed(2) + '</td>' +
+                            '<td>' + item.principal.toFixed(2) + '</td>' +
+                            '<td>' + item.interest.toFixed(2) + '</td>' +
+                            '<td>' + item.remaining.toFixed(2) + '</td>';
+            tbody.appendChild(row);
+        });
+
+        document.getElementById('resultContainer').style.display = 'block';
+    }
+</script>
+
+</main>
+</body>
+</html>

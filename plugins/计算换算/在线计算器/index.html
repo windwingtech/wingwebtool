@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线计算器 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* 标准计算器 */
+:where(#pane-1-calculator) .standard-main,
+:where(#pane-1-calculator) .science-main,
+:where(#pane-1-calculator) .programmer-main {
+    background-color: #F2F2F2;
+    margin: 40px auto 0px;
+    box-shadow: 0px 0px 15px #4D4D4D;
+}
+:where(#pane-1-calculator) ul {
+    list-style: none;
+    margin: 0px;
+    padding: 0px;
+}
+:where(#pane-1-calculator) li {
+    float: left;
+    text-align: center;
+    cursor: pointer;
+}
+:where(#pane-1-calculator) li img {
+    height: 14px;
+}
+:where(#pane-1-calculator) .title {
+    height: 30px;
+    line-height: 30px;
+}
+:where(#pane-1-calculator) .result {
+    height: 120px;
+    text-align: right;
+}
+:where(#pane-1-calculator) .second {
+    font-size: 40px;
+    font-weight: bold;
+    padding-right: 10px;
+}
+:where(#pane-1-calculator) .pre {
+    color: #A7A7A7;
+    padding-right: 10px;
+}
+:where(#pane-1-calculator) .type {
+    height: 20px;
+    text-align: left;
+    margin-left: 10px;
+    font-weight: bold;
+    margin-top: 10px;
+    cursor: pointer;
+}
+:where(#pane-1-calculator) .type-bar {
+    display: none;
+    height: 90px;
+    width: 100px;
+    position: absolute;
+    top: 110px;
+    background-color: #E6E6E6;
+}
+:where(#pane-1-calculator) .type-bar li {
+    float: left;
+    width: 100px;
+    text-align: center;
+    line-height: 30px;
+}
+:where(#pane-1-calculator) .active {
+    background-color: #CFCFCF;
+}
+:where(#pane-1-calculator) .number {
+    font-weight: bold;
+}
+:where(#pane-1-calculator) .standard-main {
+    width: 350px;
+    height: 480px;
+}
+:where(#pane-1-calculator) #std-top-symbol {
+    border-top: 1px #A7A7A7 solid;
+    height: 52px;
+}
+:where(#pane-1-calculator) #std-num-symbol {
+    background-color: #E6E6E6;
+    height: 270px;
+    font-size: 20px;
+}
+:where(#pane-1-calculator) #std-top-symbol li,
+:where(#pane-1-calculator) #std-num-symbol li {
+    line-height: 52px;
+    width: 87.5px;
+}
+:where(#pane-1-calculator) .science-main {
+    display: none;
+    width: 350px;
+}
+:where(#pane-1-calculator) .sci-result {
+    height: 120px;
+    text-align: right;
+}
+:where(#pane-1-calculator) #sci-top-symbol {
+    border-top: 1px #A7A7A7 solid;
+    height: 135px;
+}
+:where(#pane-1-calculator) #sci-top-symbol li,
+:where(#pane-1-calculator) #sci-num-symbol li {
+    line-height: 45px;
+    width: 70px;
+}
+:where(#pane-1-calculator) #sci-num-symbol {
+    height: 235px;
+    background-color: #E6E6E6;
+}
+:where(#pane-1-calculator) .programmer-main {
+    display: none;
+    width: 350px;
+}
+:where(#pane-1-calculator) .pro-result {
+    height: 220px;
+    text-align: right;
+}
+:where(#pane-1-calculator) #pro-top-symbol {
+    border-top: 1px #A7A7A7 solid;
+    height: 45px;
+}
+:where(#pane-1-calculator) #pro-top-symbol li {
+    line-height: 45px;
+    width: 58px;
+}
+:where(#pane-1-calculator) #pro-num-symbol li {
+    line-height: 45px;
+    width: 70px;
+}
+:where(#pane-1-calculator) #pro-num-symbol {
+    height: 235px;
+    background-color: #E6E6E6;
+}
+:where(#pane-1-calculator) #pro-scales {
+    margin-left: 20px;
+}
+:where(#pane-1-calculator) #pro-scales div {
+    text-align: left;
+    margin-top: 5px;
+    cursor: pointer;
+}
+:where(#pane-1-calculator) .scale-active {
+    color: cornflowerblue;
+}
+:where(#pane-1-calculator) .disable-btn {
+    color: #CACACA;
+}
+/* 科学计算器 */
+:where(#pane-2-calculator) .calculator-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        margin-bottom: 30px;
+        overflow: hidden;
+    }
+:where(#pane-2-calculator) .calculator-card .card-header {
+        background: #f5f5f7;
+        color: #1d1d1f;
+        border-bottom: 1px solid #d2d2d7;
+        padding: 1.5rem;
+    }
+:where(#pane-2-calculator) .calculator-card .card-header h4 {
+        color: #1d1d1f;
+        margin: 0;
+        font-weight: 600;
+    }
+:where(#pane-2-calculator) .calculator-card .card-header .edit-link {
+        color: #0071e3;
+    }
+:where(#pane-2-calculator) .calc-main-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 30px;
+        flex-wrap: wrap;
+        padding: 30px 0;
+    }
+:where(#pane-2-calculator) .calculator-container {
+        background: #2c2c2e;
+        border-radius: 35px;
+        padding: 28px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 400px;
+        width: 100%;
+    }
+:where(#pane-2-calculator) .mode-toggle {
+        display: flex;
+        background: #1c1c1e;
+        border-radius: 15px;
+        padding: 4px;
+        margin-bottom: 20px;
+        gap: 4px;
+    }
+:where(#pane-2-calculator) .mode-btn {
+        flex: 1;
+        padding: 10px;
+        border: none;
+        background: transparent;
+        color: #888;
+        border-radius: 11px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+:where(#pane-2-calculator) .mode-btn:hover {
+        color: #aaa;
+    }
+:where(#pane-2-calculator) .mode-btn.active {
+        background: #505052;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+:where(#pane-2-calculator) .display {
+        background: #000;
+        border-radius: 20px;
+        padding: 25px 20px;
+        margin-bottom: 25px;
+        text-align: right;
+        min-height: 130px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        box-shadow: inset 0 2px 8px rgba(0,0,0,0.3);
+    }
+:where(#pane-2-calculator) .expression {
+        color: #888;
+        font-size: 15px;
+        min-height: 22px;
+        font-family: 'SF Mono', 'Consolas', 'Monaco', monospace;
+        margin-bottom: 8px;
+        word-break: break-all;
+        line-height: 1.4;
+    }
+:where(#pane-2-calculator) .result {
+        color: #fff;
+        font-size: 48px;
+        font-weight: 300;
+        line-height: 1.1;
+        word-break: break-all;
+        font-family: -apple-system, BlinkMacSystemFont, "San Francisco", sans-serif;
+    }
+:where(#pane-2-calculator) .buttons {
+        display: grid;
+        gap: 12px;
+    }
+:where(#pane-2-calculator) .standard-mode .buttons {
+        grid-template-columns: repeat(4, 1fr);
+    }
+:where(#pane-2-calculator) .scientific-mode .buttons {
+        grid-template-columns: repeat(5, 1fr);
+    }
+:where(#pane-2-calculator) .btn-calc {
+        border: none;
+        border-radius: 50%;
+        aspect-ratio: 1/1;
+        font-size: 22px;
+        font-weight: 400;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+:where(#pane-2-calculator) .btn-calc:hover {
+        transform: scale(1.05);
+        filter: brightness(1.1);
+    }
+:where(#pane-2-calculator) .btn-calc:active {
+        transform: scale(0.95);
+        filter: brightness(0.9);
+    }
+:where(#pane-2-calculator) .btn-number {
+        background: #505052;
+        color: #fff;
+    }
+:where(#pane-2-calculator) .btn-function {
+        background: #a5a5a5;
+        color: #000;
+    }
+:where(#pane-2-calculator) .btn-operator {
+        background: #ff9f0a;
+        color: #fff;
+        font-weight: 400;
+    }
+:where(#pane-2-calculator) .btn-scientific {
+        background: #3a3a3c;
+        color: #0a84ff;
+        font-size: 15px;
+        border-radius: 15px;
+        aspect-ratio: auto;
+        padding: 12px 8px;
+        font-weight: 500;
+    }
+:where(#pane-2-calculator) .btn-equals {
+        background: #ff9f0a;
+        color: #fff;
+        font-weight: 500;
+    }
+:where(#pane-2-calculator) .btn-zero {
+        grid-column: span 2;
+        aspect-ratio: auto;
+        border-radius: 30px;
+        justify-content: flex-start;
+        padding-left: 30px;
+    }
+:where(#pane-2-calculator) .history-sidebar {
+        width: 300px;
+        background: #ffffff;
+        border-radius: 25px;
+        padding: 24px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        border: 1px solid #f0f0f0;
+        height: 640px;
+        display: flex;
+        flex-direction: column;
+    }
+:where(#pane-2-calculator) .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f5f5f5;
+    }
+:where(#pane-2-calculator) .history-header h6 {
+        font-weight: 600;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+:where(#pane-2-calculator) #history-list {
+        overflow-y: auto;
+        flex-grow: 1;
+        padding-right: 5px;
+    }
+:where(#pane-2-calculator) #history-list::-webkit-scrollbar {
+        width: 6px;
+    }
+:where(#pane-2-calculator) #history-list::-webkit-scrollbar-track {
+        background: #f5f5f5;
+        border-radius: 3px;
+    }
+:where(#pane-2-calculator) #history-list::-webkit-scrollbar-thumb {
+        background: #ddd;
+        border-radius: 3px;
+    }
+:where(#pane-2-calculator) #history-list::-webkit-scrollbar-thumb:hover {
+        background: #ccc;
+    }
+:where(#pane-2-calculator) .history-item {
+        padding: 14px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-bottom: 8px;
+        border: 1px solid transparent;
+        background: #fafafa;
+    }
+:where(#pane-2-calculator) .history-item:hover {
+        background: #f8f9fa;
+        border-color: #e9ecef;
+        transform: translateX(4px);
+    }
+:where(#pane-2-calculator) .history-exp {
+        padding: 6px 10px;
+        font-size: 14px;
+        color: #000;
+        display: block;
+        margin-bottom: 4px;
+        font-family: 'SF Mono', 'Consolas', monospace;
+        background: #f1f3f5;
+    }
+:where(#pane-2-calculator) .history-res {
+        font-size: 16px;
+        color: #ff9f0a;
+        font-weight: 600;
+        text-align: right;
+        display: block;
+    }
+:where(#pane-2-calculator) .empty-history {
+        text-align: center;
+        color: #999;
+        font-size: 14px;
+        margin-top: 50px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+:where(#pane-2-calculator) .empty-history i {
+        font-size: 48px;
+        opacity: 0.3;
+    }
+:where(#pane-2-calculator) .scientific-mode,
+:where(#pane-2-calculator) .standard-mode {
+        display: none;
+    }
+:where(#pane-2-calculator) .active {
+        display: block !important;
+    }
+@media (max-width: 992px) {
+:where(#pane-2-calculator) .calc-main-wrapper {
+            flex-direction: column;
+            align-items: center;
+        }
+:where(#pane-2-calculator) .history-sidebar {
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            order: 2;
+        }
+}
+@media (max-width: 576px) {
+:where(#pane-2-calculator) .calculator-container {
+            padding: 20px;
+            max-width: 100%;
+        }
+:where(#pane-2-calculator) .result {
+            font-size: 40px;
+        }
+:where(#pane-2-calculator) .btn-calc {
+            font-size: 20px;
+        }
+:where(#pane-2-calculator) .btn-scientific {
+            font-size: 13px;
+            padding: 10px 6px;
+        }
+:where(#pane-2-calculator) .buttons {
+            gap: 10px;
+        }
+:where(#pane-2-calculator) .history-sidebar {
+            height: 250px;
+        }
+}
+:where(#pane-2-calculator) #clear-his-btn {
+        background: none;
+        border: none;
+        color: #dc3545;
+        font-size: 16px;
+        cursor: pointer;
+        padding: 5px 10px;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+:where(#pane-2-calculator) #clear-his-btn:hover {
+        background: #fff5f5;
+        transform: scale(1.1);
+    }
+/* 深色补丁 · 科学计算器 */
+html[data-theme="dark"] #pane-2-calculator .calculator-card .card-header {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-calculator .calculator-card .card-header h4 {color:var(--text)!important}
+html[data-theme="dark"] #pane-2-calculator .btn-function {color:var(--text)!important}
+html[data-theme="dark"] #pane-2-calculator .history-sidebar {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-calculator .history-header h6 {color:var(--text)!important}
+html[data-theme="dark"] #pane-2-calculator #history-list::-webkit-scrollbar-track {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-calculator #history-list::-webkit-scrollbar-thumb {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-calculator .history-item {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-calculator .history-item:hover {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-calculator .history-exp {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-calculator #clear-his-btn:hover {background-color:var(--panel)!important;color:var(--text)!important}
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>在线计算器</h1>
+    <p class="tb-lead">标准四则运算计算器与科学计算器（三角函数、对数、幂运算等）。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-calculator">标准计算器</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-calculator">科学计算器</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-calculator" data-slug="calculator-s1" role="tabpanel">
+
+    
+
+<div class="row">
+
+    <div class="col-md-12">
+        <div class="card">
+                        <div  class="card-header">
+            <form class="form-inline" role="form">
+                <h4 class="mr-sm-1"><i class="fa fa-calculator"></i> 在线计算器</h4>
+                <button type="button" class="btn btn-outline-primary mr-sm-1" id="submitBTN1"><i class="fa fa-calculator"></i> 标准计数器</button>
+                <button type="button" class="btn btn-outline-warning mr-sm-1" id="submitBTN2"><i class="fas fa-square-root-alt"></i> 科学计算器</button> 
+                <button type="button" class="btn btn-outline-dark mr-sm-1" id="submitBTN3"><i class="fab fa-buromobelexperte"></i> 进制转换器</button>
+            </form> 
+            </div>
+            <div class="card-body">
+            
+            <!--标准型-->
+            <div class="standard-main" id="std-main">
+                <div class="title">
+                    &nbsp;&nbsp;计算器
+                </div>
+                <!--结果显示区域-->
+                <div class="result">
+                    <!--显示类型信息-->
+                    <div class="type" id="std-show-bar">
+                        ☰&nbsp;&nbsp;&nbsp;标准计算器
+                    </div>
+                    <!--上一步的结果-->
+                    <div class="pre" id="std-pre-step">
+                        &nbsp;
+                    </div>
+                    <!--第二个/运算结果-->
+                    <div class="second" id="std-show-input">0</div>
+                </div>
+                <ul id="std-top-symbol">
+                    <li value="17">%</li>
+                    <li value="18">√</li>
+                    <li value="19"><img src="assets/vendor/x_2-84ea52fa.png" style="height: 18px;" /></li>
+                    <li value="20"><img src="assets/vendor/1_x-591f364b.png" /></li>
+                </ul>
+                <!--数字和符号-->
+                <ul id="std-num-symbol">
+                    <li value="37">CE</li>
+                    <li value="38">C</li>
+                    <li value="39">Back</li>
+                    <li value="16">÷</li>
+                    <li class="number" value="7">7</li>
+                    <li class="number" value="8">8</li>
+                    <li class="number" value="9">9</li>
+                    <li value="15">×</li>
+                    <li class="number" value="4">4</li>
+                    <li class="number" value="5">5</li>
+                    <li class="number" value="6">6</li>
+                    <li value="14">-</li>
+                    <li class="number" value="1">1</li>
+                    <li class="number" value="2">2</li>
+                    <li class="number" value="3">3</li>
+                    <li value="13">+</li>
+                    <li value="11">±</li>
+                    <li class="number" value="0">0</li>
+                    <li value="10">.</li>
+                    <li value="12">=</li>
+                </ul>
+                <!--侧边栏，选择计算器类型-->
+                <ul class="type-bar" id="std-type-bar">
+                    <li class="active">标准</li>
+                    <li value="2">科学</li>
+                    <li value="3">程序员</li>
+                </ul>
+            </div>
+            <!--科学型-->
+            <div class="science-main" id="sci-main">
+                <div class="title">
+                    &nbsp;&nbsp;计算器
+                </div>
+                <!--结果显示区域-->
+                <div class="sci-result">
+                    <!--显示类型信息-->
+                    <div class="type" id="sci-show-bar">
+                        ☰&nbsp;&nbsp;&nbsp;科学计算器
+                    </div>
+                    <!--上一步的结果-->
+                    <div class="pre" id="sci-pre-step">
+                        &nbsp;
+                    </div>
+                    <!--第二个/运算结果-->
+                    <div class="second" id="sci-show-input">0</div>
+                </div>
+                <!--上面的3行运算符-->
+                <ul id="sci-top-symbol">
+                    <li value="21">(</li>
+                    <li value="22">)</li>
+                    <li value="23"><img src="assets/vendor/x_y_sqrt-35ad6d77.png" style="height: 18px;width: 22px;" /></li>
+                    <li value="24">n!</li>
+                    <li value="25">Exp</li>
+                    <li value="19"><img src="assets/vendor/x_2-84ea52fa.png" style="height: 18px;" /></li>
+                    <li value="26"><img src="assets/vendor/x_y-7f73f57f.png" style="height: 18px;" /></li>
+                    <li value="27">sin</li>
+                    <li value="28">cos</li>
+                    <li value="29">tan</li>
+                    <li value="30"><img src="assets/vendor/10_x-10411ac9.png" /></li>
+                    <li value="31">log</li>
+                    <li value="32">sinh</li>
+                    <li value="33">cosh</li>
+                    <li value="34">tanh</li>
+                </ul>
+                <!--数字和符号-->
+                <ul id="sci-num-symbol">
+                    <li value="35">π</li>
+                    <li value="37">CE</li>
+                    <li value="38">C</li>
+                    <li value="39">Back</li>
+                    <li value="16">÷</li>
+                    <li value="18">√</li>
+                    <li value="7" class="number">7</li>
+                    <li value="8" class="number">8</li>
+                    <li value="9" class="number">9</li>
+                    <li value="15">×</li>
+                    <li value="17">%</li>
+                    <li value="4" class="number">4</li>
+                    <li value="5" class="number">5</li>
+                    <li value="6" class="number">6</li>
+                    <li value="14">-</li>
+                    <li value="20"><img src="assets/vendor/1_x-591f364b.png" /></li>
+                    <li value="1" class="number">1</li>
+                    <li value="2" class="number">2</li>
+                    <li value="3" class="number">3</li>
+                    <li value="13">+</li>
+                    <li value="36">↑</li>
+                    <li value="11">±</li>
+                    <li value="0" class="number">0</li>
+                    <li value="10">.</li>
+                    <li value="12">=</li>
+                </ul>
+                <!--侧边栏，选择计算器类型-->
+                <ul class="type-bar" id="sci-type-bar">
+                    <li value="1">标准</li>
+                    <li class="active">科学</li>
+                    <li value="3">程序员</li>
+                </ul>
+            </div>
+            <!--程序员型-->
+            <div class="programmer-main" id="pro-main">
+                <div class="title">
+                    &nbsp;&nbsp;计算器
+                </div>
+                <!--结果显示区域-->
+                <div class="pro-result">
+                    <!--显示类型信息-->
+                    <div class="type" id="pro-show-bar">
+                        ☰&nbsp;&nbsp;&nbsp;程序员计算器
+                    </div>
+                    <!--上一步的结果-->
+                    <div class="pre" id="pro-pre-step">
+                        &nbsp;
+                    </div>
+                    <!--第二个/运算结果-->
+                    <div class="second" id="pro-show-input">0</div>
+                    <!--显示16、10、8、2进制的值-->
+                    <div id="pro-scales">
+                        <div scale="16">十六进制(HEX)&nbsp;&nbsp;&nbsp;<span>0</span></div>
+                        <div scale="10" class="scale-active">十进制(DEC)&nbsp;&nbsp;&nbsp;<span>0</span></div>
+                        <div scale="8">八进制(OCT)&nbsp;&nbsp;&nbsp;<span>0</span></div>
+                        <div scale="2">二进制(BIN)&nbsp;&nbsp;&nbsp;&nbsp;<span>0</span></div>
+                    </div>
+                </div>
+                <!--上面的一行十六进制数字，因为默认是10进制，所以这些按钮默认禁用-->
+                <ul id="pro-top-symbol">
+                    <li class="disable-btn" value="40">A</li>
+                    <li class="disable-btn" value="41">B</li>
+                    <li class="disable-btn" value="42">C</li>
+                    <li class="disable-btn" value="43">D</li>
+                    <li class="disable-btn" value="44">E</li>
+                    <li class="disable-btn" value="45">F</li>
+                </ul>
+                <!--数字和符号-->
+                <ul id="pro-num-symbol">
+                    <li value="36">↑</li>
+                    <li value="37">CE</li>
+                    <li value="38">C</li>
+                    <li value="39">Back</li>
+                    <li value="16">÷</li>
+                    <li value="46">And</li>
+                    <li value="7" class="number" bin-disable="1">7</li>
+                    <li value="8" class="number" oct-disable="1" bin-disable="1">8</li>
+                    <li value="9" class="number" oct-disable="1" bin-disable="1">9</li>
+                    <li value="15">×</li>
+                    <li value="47">Or</li>
+                    <li value="4" class="number" bin-disable="1">4</li>
+                    <li value="5" class="number" bin-disable="1">5</li>
+                    <li value="6" class="number" bin-disable="1">6</li>
+                    <li value="14">-</li>
+                    <li value="48">Not</li>
+                    <li value="1" class="number">1</li>
+                    <li value="2" class="number" bin-disable="1">2</li>
+                    <li value="3" class="number" bin-disable="1">3</li>
+                    <li value="13">+</li>
+                    <li value="21">(</li>
+                    <li value="22">)</li>
+                    <li value="0" class="number">0</li>
+                    <li value="10" class="disable-btn" id="pro-point">.</li>
+                    <li value="12">=</li>
+                </ul>
+                <!--侧边栏，选择计算器类型-->
+                <ul class="type-bar" id="pro-type-bar">
+                    <li value="1">标准</li>
+                    <li value="2">科学</li>
+                    <li class="active">程序员</li>
+                </ul>
+            </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12 mt-2">
+        <div id="about" class="card">
+            <div class="card-header"><h3>概述</h3></div>
+            <div class="card-body">
+                <p>在线计算器可用于常用的标准计数器，可执行加减乘除等等。</p>
+<p>也可用与科学计算器，科学计算器可执行分数、统计学、指数函数、对数、三角函数运算等等。</p>
+<p>另外还提供了进制数转换计算器，可用于二进制，八进制，十进制，十六进制等相互转换功能。</p>            </div>
+        </div>
+    </div>
+    
+</div>
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-calculator" data-slug="calculator-s2" role="tabpanel">
+
+ 
+
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card calculator-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="m-0"><i class="fas fa-calculator mr-2" style="color: #ff9f0a;"></i>科学计算器</h4>
+                            </div>
+
+            <div class="card-body">
+                <div class="calc-main-wrapper">
+                    
+                    <!-- 计算器主体 -->
+                    <div class="calculator-container">
+                        <!-- 模式切换 -->
+                        <div class="mode-toggle">
+                            <button class="mode-btn active" data-mode="standard">
+                                <i class="fas fa-list-ul"></i>
+                                <span>标准</span>
+                            </button>
+                            <button class="mode-btn" data-mode="scientific">
+                                <i class="fas fa-flask"></i>
+                                <span>科学</span>
+                            </button>
+                        </div>
+
+                        <!-- 显示屏 -->
+                        <div class="display">
+                            <div class="expression" id="expression"></div>
+                            <div class="result" id="result">0</div>
+                        </div>
+
+                        <!-- 标准模式按钮 -->
+                        <div class="standard-mode active" id="standard-mode">
+                            <div class="buttons">
+                                <button class="btn-calc btn-function" data-action="clear">AC</button>
+                                <button class="btn-calc btn-function" data-action="negate">+/-</button>
+                                <button class="btn-calc btn-function" data-action="percent">%</button>
+                                <button class="btn-calc btn-operator" data-action="operator" data-value="/">÷</button>
+                                
+                                <button class="btn-calc btn-number" data-action="number" data-value="7">7</button>
+                                <button class="btn-calc btn-number" data-action="number" data-value="8">8</button>
+                                <button class="btn-calc btn-number" data-action="number" data-value="9">9</button>
+                                <button class="btn-calc btn-operator" data-action="operator" data-value="*">×</button>
+                                
+                                <button class="btn-calc btn-number" data-action="number" data-value="4">4</button>
+                                <button class="btn-calc btn-number" data-action="number" data-value="5">5</button>
+                                <button class="btn-calc btn-number" data-action="number" data-value="6">6</button>
+                                <button class="btn-calc btn-operator" data-action="operator" data-value="-">−</button>
+                                
+                                <button class="btn-calc btn-number" data-action="number" data-value="1">1</button>
+                                <button class="btn-calc btn-number" data-action="number" data-value="2">2</button>
+                                <button class="btn-calc btn-number" data-action="number" data-value="3">3</button>
+                                <button class="btn-calc btn-operator" data-action="operator" data-value="+">+</button>
+                                
+                                <button class="btn-calc btn-number btn-zero" data-action="number" data-value="0">0</button>
+                                <button class="btn-calc btn-number" data-action="decimal">.</button>
+                                <button class="btn-calc btn-equals" data-action="equals">=</button>
+                            </div>
+                        </div>
+
+                        <!-- 科学模式按钮 -->
+                        <div class="scientific-mode" id="scientific-mode">
+                            <div class="buttons">
+                                <button class="btn-calc btn-scientific" data-action="function" data-value="sin">sin</button>
+                                <button class="btn-calc btn-scientific" data-action="function" data-value="cos">cos</button>
+                                <button class="btn-calc btn-scientific" data-action="function" data-value="tan">tan</button>
+                                <button class="btn-calc btn-function" data-action="clear" style="border-radius:15px; aspect-ratio:auto;">AC</button>
+                                <button class="btn-calc btn-function" data-action="backspace" style="border-radius:15px; aspect-ratio:auto;"><i class="fas fa-backspace"></i></button>
+
+                                <button class="btn-calc btn-scientific" data-action="function" data-value="log">log</button>
+                                <button class="btn-calc btn-scientific" data-action="function" data-value="ln">ln</button>
+                                <button class="btn-calc btn-scientific" data-action="operator" data-value="^">x<sup>y</sup></button>
+                                <button class="btn-calc btn-scientific" data-action="square">x²</button>
+                                <button class="btn-calc btn-operator" data-action="operator" data-value="/">÷</button>
+
+                                <button class="btn-calc btn-scientific" data-action="function" data-value="sqrt">√</button>
+                                <button class="btn-calc btn-scientific" data-action="constant" data-value="pi">π</button>
+                                <button class="btn-calc btn-scientific" data-action="constant" data-value="e">e</button>
+                                <button class="btn-calc btn-function" data-action="percent">%</button>
+                                <button class="btn-calc btn-operator" data-action="operator" data-value="*">×</button>
+
+                                <button class="btn-calc btn-number" data-action="number" data-value="7">7</button>
+                                <button class="btn-calc btn-number" data-action="number" data-value="8">8</button>
+                                <button class="btn-calc btn-number" data-action="number" data-value="9">9</button>
+                                <button class="btn-calc btn-scientific" data-action="parenthesis" data-value="(">(</button>
+                                <button class="btn-calc btn-operator" data-action="operator" data-value="-">−</button>
+
+                                <button class="btn-calc btn-number" data-action="number" data-value="4">4</button>
+                                <button class="btn-calc btn-number" data-action="number" data-value="5">5</button>
+                                <button class="btn-calc btn-number" data-action="number" data-value="6">6</button>
+                                <button class="btn-calc btn-scientific" data-action="parenthesis" data-value=")">)</button>
+                                <button class="btn-calc btn-operator" data-action="operator" data-value="+">+</button>
+
+                                <button class="btn-calc btn-number" data-action="number" data-value="1">1</button>
+                                <button class="btn-calc btn-number" data-action="number" data-value="2">2</button>
+                                <button class="btn-calc btn-number" data-action="number" data-value="3">3</button>
+                                <button class="btn-calc btn-number" data-action="number" data-value="0">0</button>
+                                <button class="btn-calc btn-number" data-action="decimal">.</button>
+
+                                <button class="btn-calc btn-equals p-3" data-action="equals" style="grid-column: span 5; border-radius:15px; aspect-ratio:auto;">=</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 历史记录侧边栏 -->
+                    <div class="history-sidebar">
+                        <div class="history-header">
+                            <h6><i class="fas fa-history"></i>历史记录</h6>
+                            <button id="clear-his-btn" title="清除历史">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                        <div id="history-list"></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="calculator-s1">[{"code": "\nwindow.onload = function () {\n    Calculator.initCache();\n    Calculator.initListeners();\n};\n\n//全局计算器对象\nvar Calculator = (function () {\n    var cal = {\n        //计算器按键编码\n        keyCodes: {\n            0: '0',\n            1: '1',\n            2: '2',\n            3: '3',\n            4: '4',\n            5: '5',\n            6: '6',\n            7: '7',\n            8: '8',\n            9: '9',\n            10: '.',\n            11: '±',\n            12: '=',\n            13: '+',\n            14: '-',\n            15: '*',\n            16: '/',\n            17: '%',\n            18: '√',\n            19: 'x2',\n            20: '1/x',\n            21: '(',\n            22: ')',\n            23: 'yroot',\n            24: 'n!',\n            25: 'Exp',\n            26: '^',\n            27: 'sin',\n            28: 'cos',\n            29: 'tan',\n            30: 'powten',\n            31: 'log',\n            32: 'sinh',\n            33: 'cosh',\n            34: 'tanh',\n            35: 'π',\n            36: '↑',\n            37: 'CE',\n            38: 'C',\n            39: 'Back',\n            //以下是程序员型特有的按键\n            40: 'A',\n            41: 'B',\n            42: 'C',\n            43: 'D',\n            44: 'E',\n            45: 'F',\n            46: '&',\n            47: '|',\n            48: '~'\n        },\n        //映射用于显示的操作符，比如计算时用*，而显示时x更好\n        operatorFacade: {\n            13: '+',\n            14: '-',\n            15: '×',\n            16: '÷',\n            17: '%',\n            23: 'yroot',\n            26: '^',\n            46: '&',\n            47: '|'\n        },\n        //当前计算器的类型1 --> 标准型, 2-->科学型， 3-->程序员型，默认标准型\n        type: 1,\n        //计算器类型前缀，用于从页面获取元素\n        typePrefix: {\n            1: \"std-\",\n            2: \"sci-\",\n            3: \"pro-\"\n        },\n        //记录每个类型的计算器的事件监听是否已经绑定,key:typpe数值，value:默认标准型是true(已加载)\n        hasInited: {\n            1: true,\n            2: false,\n            3: false\n        },\n        //常量\n        constants: {\n            //鼠标悬停时的颜色\n            mouseHoverColor: \"#CFCFCF\",\n            //计算器第一行和下面其它行的颜色是不同的，这个是第一行的背景颜色\n            firstMouseOutColor: \"#F2F2F2\",\n            //剩余各行的背景颜色\n            mouseOutColor: \"#E6E6E6\"\n        },\n        cache: {\n            //输入内容显示元素\n            showInput: null,\n            //上一步计算结果显示区域\n            preStep: null,\n            //显示四种进制数值的span，只在程序员型有效\n            scaleSpans: null\n        },\n        /**\n         * 获取cache.showInput的内容\n         * @return String\n         */\n        getShowInput: function () {\n            return cal.cache.showInput.innerHTML;\n        },\n        /**\n         * 设置showInput的值\n         * @param value\n         */\n        setShowInput: function (value) {\n            cal.cache.showInput.innerHTML = value;\n        },\n        /**\n         * 获取cache.preStep的内容\n         * @return String\n         */\n        getPreStep: function () {\n            return cal.cache.preStep.innerHTML;\n        },\n        setPreStep: function (value) {\n            cal.cache.preStep.innerHTML = value;\n        },\n        //操作数栈\n        operandStack: [],\n        //运算符栈\n        operatorStack: [],\n        //上一次输入是否是二元运算符，如果是并且再次输入二元运算符，那么忽略此次输入\n        isPreInputBinaryOperator: false,\n        //上次按键是否是一元操作\n        isPreInputUnaryOperator: false,\n        //等号不可以连按\n        isPreInputEquals: false,\n        //如果为true，那么接下来输入的数字需要覆盖在showInput上，而不是追加\n        //上一次计算的结果(=)\n        preResult: 0,\n        //当前使用的进制(只在程序员中有效),默认10进制(DEC)\n        currentScale: 10,\n        isOverride: false,\n        //int校验\n        intPattern: /^-?\\d+$/,\n        //小数校验\n        floatPattern: /^-?\\d+\\.\\d+$/,\n        //科学计数法校验\n        scientificPattern: /^\\d+\\.\\d+e(\\+|-)\\d+$/,\n        //校验16进制数字\n        hexPattern: /^[0-9A-F]+$/,\n        //辅助判断运算符的优先级\n        operatorPriority: {\n            \")\": 0,\n            \"|\": 1,\n            \"&\": 2,\n            \"+\": 3,\n            \"-\": 3,\n            \"*\": 4,\n            \"%\": 4,\n            \"/\": 4,\n            \"^\": 5,\n            \"yroot\": 5,\n            \"(\": 6\n        },\n        /**\n         * 初始化缓存对象(cal.cache)\n         */\n        initCache: function () {\n            var prefix = cal.typePrefix[cal.type];\n            cal.cache.showInput = document.getElementById(prefix + \"show-input\");\n            cal.cache.preStep = document.getElementById(prefix + \"pre-step\");\n            if (cal.type == 3) {\n                cal.cache.scaleSpans = document.getElementById(\"pro-scales\").getElementsByTagName(\"span\");\n            }\n        },\n        //各种事件监听函数\n        listeners: {\n            /**\n             * 鼠标悬停在按键上的变色效果\n             */\n            mouseHoverListener: function (e) {\n                var event = e || window.event;\n                event.currentTarget.style.backgroundColor = cal.constants.mouseHoverColor;\n            },\n            /**\n             * 鼠标从上排符号中移出的变色效果\n             */\n            firstMouseOutListener: function (e) {\n                var event = e || window.event;\n                event.currentTarget.style.backgroundColor = cal.constants.firstMouseOutColor;\n            },\n            /**\n             * 鼠标从下排数字、符号中移出的变色效果\n             */\n            mouseOutListener: function (e) {\n                var event = e || window.event;\n                event.currentTarget.style.backgroundColor = cal.constants.mouseOutColor;\n            },\n            /**\n             * 按键按下事件监听\n             */\n            keyPressListener: function (e) {\n                var event = e || window.event;\n                cal.handleKey(event.currentTarget.value);\n            },\n            /**\n             * 显示/隐藏计算器类型选择栏\n             */\n            toggleTypeBarListener: function () {\n                var bar = document.getElementById(cal.typePrefix[cal.type] + \"type-bar\");\n                if (bar.style.display === \"block\") {\n                    bar.style.display = \"none\";\n                } else {\n                    bar.style.display = \"block\";\n                }\n            },\n            /**\n             * 切换计算器类型监听器\n             */\n            switchTypeListener: function (e) {\n                var event = e || window.event;\n                cal.switchType(parseInt(event.currentTarget.value));\n            },\n            /**\n             * 切换进制(程序员专用)\n             */\n            switchScaleListener: function (e) {\n                var event = e || window.event;\n                var scales = document.getElementById(\"pro-scales\").getElementsByTagName(\"div\"),\n                    //此处应该使用currentTarget属性，因为target属性在绑定事件的元素有子元素的情况下会返回子元素\n                    scale = parseInt(event.currentTarget.getAttribute(\"scale\")),\n                    oldScale = cal.currentScale;\n                //切换选中样式\n                for (var i = 0, l = scales.length; i < l; ++i) {\n                    scales[i].removeAttribute(\"class\");\n                }\n                event.currentTarget.setAttribute(\"class\", \"scale-active\");\n                var lis, btns;\n                if (scale === 16) {\n                    //处理上排6个16进制数字\n                    cal.listeners._initFirstRowListeners();\n                    if (oldScale < 10) {\n                        cal.listeners._initSecondRowListeners();\n                    }\n                } else if (scale === 10) {\n                    if (oldScale === 16) {\n                        lis = document.getElementById(\"pro-top-symbol\").getElementsByTagName(\"li\");\n                        cal.disableButtons(lis, cal.listeners.firstMouseOutListener);\n                    } else {\n                        cal.listeners._initSecondRowListeners();\n                    }\n                } else if (scale === 8) {\n                    if (oldScale > 8) {\n                        lis = document.getElementById(\"pro-top-symbol\").getElementsByTagName(\"li\");\n                        cal.disableButtons(lis, cal.listeners.firstMouseOutListener);\n                        //禁用8和9\n                        btns = cal.getElementsByAttribute(\"li\", \"oct-disable\", document.getElementById(\"pro-num-symbol\"));\n                        cal.disableButtons(btns, cal.listeners.mouseOutListener);\n                    } else {\n                        cal.listeners._initSecondRowListeners();\n                    }\n                } else if (scale === 2) {\n                    if (oldScale === 16) {\n                        lis = document.getElementById(\"pro-top-symbol\").getElementsByTagName(\"li\");\n                        cal.disableButtons(lis, cal.listeners.firstMouseOutListener);\n                    }\n                    //禁用2-9\n                    btns = cal.getElementsByAttribute(\"li\", \"bin-disable\", document.getElementById(\"pro-num-symbol\"));\n                    cal.disableButtons(btns, cal.listeners.mouseOutListener);\n                }\n                cal.currentScale = scale;\n            },\n            /**\n             * 初始化第一排操运算符事件监听\n             * @private\n             */\n            _initFirstRowListeners: function () {\n                var lis = document.getElementById(cal.typePrefix[cal.type] + \"top-symbol\").getElementsByTagName(\"li\");\n                cal.rebuildButtons(lis, cal.listeners.firstMouseOutListener);\n            },\n            /**\n             * 初始化第二排运算符事件监听\n             * @private\n             */\n            _initSecondRowListeners: function () {\n                var lis = document.getElementById(cal.typePrefix[cal.type] + \"num-symbol\").getElementsByTagName(\"li\");\n                cal.rebuildButtons(lis, cal.listeners.mouseOutListener);\n                if (cal.type === 3) {\n                    //程序员型的小数点是禁用的\n                    cal.disableButtons([document.getElementById(\"pro-point\")], cal.listeners.mouseOutListener);\n                }\n            }\n        },\n        //初始化事件监听器\n        initListeners: function () {\n            var prefix = cal.typePrefix[cal.type];\n            //设置上排运算符事件监听,如果是程序员型，因为默认是10进制，而上排是16进制数字，所以不需要设置事件监听\n            if (cal.type < 3) {\n                cal.listeners._initFirstRowListeners();\n            }\n            //设置下面一栏数字、四则运算事件监听\n            cal.listeners._initSecondRowListeners();\n            //显示/隐藏计算器类型选择侧边栏\n            cal.addEvent(document.getElementById(prefix + \"show-bar\"), \"click\", cal.listeners.toggleTypeBarListener);\n            //为侧边栏下的li绑定切换类型事件\n            var bar = document.getElementById(prefix + \"type-bar\");\n            lis = bar.getElementsByTagName(\"li\");\n            var li;\n            for (var i = 0, l = lis.length; i < l; ++i) {\n                li = lis[i];\n                //非当前类型才有必要绑定事件\n                if (li.className !== \"active\") {\n                    cal.addEvent(li, \"click\", cal.listeners.switchTypeListener);\n                }\n            }\n            //加载程序员型特有的\n            if (cal.type === 3) {\n                var scales = document.getElementById(\"pro-scales\").getElementsByTagName(\"div\"),\n                    scale;\n                for (i = 0, l = scales.length; i < l; ++i) {\n                    scale = scales[i];\n                    cal.addEvent(scale, \"click\", cal.listeners.switchScaleListener);\n                }\n            }\n        },\n        /**\n         * 相应按键按下事件\n         * @param value 按键的value值(即其keyCode)\n         */\n        handleKey: function (value) {\n            var keyCode = parseInt(value);\n            //如果是一个数字或者小数点，直接显示出来\n            if (keyCode < 11 || (keyCode > 39 && keyCode < 46)) {\n                cal.showInput(cal.keyCodes[keyCode]);\n                if (cal.type === 3) {\n                    //如果是程序员型，那么需要同步显示4中进制的值\n                    cal.showScales(cal.getShowInput());\n                }\n            } else {\n                switch (keyCode) {\n                    //正负号\n                    case 11:\n                        cal.unaryOperate(function (oldValue) {\n                            oldValue += \"\";\n                            if (oldValue === \"0\") {\n                                return [oldValue];\n                            }\n                            if (oldValue.charAt(0) === '-') {\n                                return [oldValue.substring(1)];\n                            } else {\n                                return [\"-\" + oldValue];\n                            }\n                        });\n                        break;\n                        //开根下\n                    case 18:\n                        cal.unaryOperate(function (si) {\n                            return [Math.sqrt(si), \"sqrt\"];\n                        });\n                        break;\n                        //平方\n                    case 19:\n                        cal.unaryOperate(function (si) {\n                            return [Math.pow(si, 2), \"sqr\"];\n                        });\n                        break;\n                        //取倒数\n                    case 20:\n                        cal.unaryOperate(function (si) {\n                            return [si === 0 ? \"0不能作为被除数\" : 1 / si, \"1/\"];\n                        });\n                        break;\n                        //阶乘\n                    case 24:\n                        cal.unaryOperate(function (si) {\n                            if (si < 0) {\n                                si = (0 - si);\n                            }\n                            if (cal.isFloat(si + \"\")) {\n                                si = Math.floor(si);\n                            }\n                            return [cal.fact(si), \"fact\"];\n                        });\n                        break;\n                        //Exp 转为科学计数法表示\n                    case 25:\n                        cal.unaryOperate(function (si) {\n                            return [si.toExponential(7)];\n                        });\n                        break;\n                        //sin\n                    case 27:\n                        cal.unaryOperate(function (si) {\n                            return [Math.sin(si), \"sin\"];\n                        });\n                        break;\n                        //cos\n                    case 28:\n                        cal.unaryOperate(function (si) {\n                            return [Math.cos(si), \"cos\"];\n                        });\n                        break;\n                        //tan\n                    case 29:\n                        cal.unaryOperate(function (si) {\n                            return [Math.tan(si), \"tan\"];\n                        });\n                        break;\n                        //10的x次方\n                    case 30:\n                        cal.unaryOperate(function (si) {\n                            return [Math.pow(10, si), \"powten\"];\n                        });\n                        break;\n                        //log\n                    case 31:\n                        cal.unaryOperate(function (si) {\n                            //js的Math.log是e的对数，Windows计算器是10的对数，此处参考Windows\n                            return [Math.log10(si), \"log\"];\n                        });\n                        break;\n                        //sinh(双曲正弦函数)\n                    case 32:\n                        cal.unaryOperate(function (si) {\n                            return [Math.sinh(si), \"sinh\"];\n                        });\n                        break;\n                        //cosh(双曲余弦函数)\n                    case 33:\n                        cal.unaryOperate(function (si) {\n                            return [Math.cosh(si), \"cosh\"];\n                        });\n                        break;\n                        //tanh(双曲余切函数)\n                    case 34:\n                        cal.unaryOperate(function (si) {\n                            return [Math.tanh(si), \"tanh\"];\n                        });\n                        break;\n                        //π\n                    case 35:\n                        cal.unaryOperate(function (si) {\n                            return [Math.PI];\n                        });\n                        break;\n                        //按位取反(~)\n                    case 48:\n                        cal.unaryOperate(function (si) {\n                            var result = eval(\"~\" + si);\n                            //显示四种进制的数值\n                            cal.showScales(result);\n                            return [result];\n                        });\n                        break;\n                        //二元运算符开始\n                        //加、减、乘、除、取余，运算比较简单，直接利用eval即可求值\n                    case 13:\n                    case 14:\n                    case 15:\n                    case 16:\n                    case 17:\n                        //x的y次方\n                    case 26:\n                        //开任意次方根\n                    case 23:\n                        //And Or\n                    case 46:\n                    case 47:\n                        if (cal.isPreInputBinaryOperator) {\n                            break;\n                        }\n                        cal.isPreInputBinaryOperator = true;\n                        cal.isOverride = true;\n                        cal.binaryOperate(cal.keyCodes[keyCode], cal.operatorFacade[keyCode]);\n                        break;\n                    case 12:\n                        cal.calculate();\n                        break;\n                        //ce\n                    case 37:\n                        cal.ce();\n                        break;\n                        //c\n                    case 38:\n                        cal.clear();\n                        break;\n                        //back\n                    case 39:\n                        cal.back();\n                        break;\n                        // (\n                    case 21:\n                        cal.setPreStep(cal.getPreStep() + \" (\");\n                        cal.operatorStack.push(\"(\");\n                        break;\n                        // )\n                    case 22:\n                        cal.rightTag();\n                        break;\n                        //向上箭头，把上次计算结果显示出来\n                    case 36:\n                        cal.setShowInput(cal.preResult);\n                        break;\n                }\n            }\n        },\n        /**\n         * 执行一元运算 比如取倒数、平方\n         * @param operation 具体运算回调函数\n         * 会向operation传递一个参数si，为用户当前的输入，同时operation函数应该返回一个数组，数组的第一个\n         * 元素是计算的结果，第二个元素示例sqrt，第二个参数可选\n         */\n        unaryOperate: function (operation) {\n            var si = cal.getShowInput(),\n                result;\n            if (cal.isInteger(si)) {\n                result = operation(parseInt(si));\n            } else if (cal.isFloat(si) || cal.isScientific(si)) {\n                result = operation(parseFloat(si));\n            }\n            if (result != null) {\n                cal.setShowInput(cal.checkLength(result[0]));\n                if (result.length > 1) {\n                    //显示prestep有两种情况:\n                    //第一种就是这是第一次(指连续调用的第一次)调用一元函数，此时直接接在末尾即可\n                    if (!cal.isPreInputUnaryOperator) {\n                        cal.setPreStep(cal.getPreStep() + \" \" + result[1] + \"(\" + si + \")\");\n                        cal.isPreInputUnaryOperator = true;\n                    } else {\n                        //第二种就是这不是第一次，那么应该截取最后一个空格之后的内容进行替换\n                        //比如1 + 3 + sqrt(100)，那么应该从最后一个空格后替换为此次操作的内容\n                        var pi = cal.getPreStep();\n                        pi = pi.substring(0, pi.lastIndexOf(\" \"));\n                        pi += (\" \" + result[1] + \"(\" + si + \")\");\n                        cal.setPreStep(pi);\n                    }\n                }\n                //一元运算结束后应该覆盖\n                cal.isOverride = true;\n            }\n            cal.isPreInputBinaryOperator = false;\n        },\n        /**\n         * 二元操作(+ - * / %)\n         * @param operator 操作符\n         * @param facade 运算符门面，用于显示在preStep中\n         */\n        binaryOperate: function (operator, facade) {\n            //如果是程序员型，那么需要重置scalesSpan\n            if (cal.type === 3) {\n                cal.resetScales();\n            }\n            var si = cal.getShowInput(),\n                pi = cal.getPreStep();\n            if (cal.isNumber(si)) {\n                //压操作数栈\n                cal.operandStack.push(si);\n                //设置preStep有三种情况:第一种上一步不是一元操作，那么需要设置si，第二种是一元操作，那么由于一元操作会把\n                //函数表达式(比如sqrt(100))设置到preStep，所以不需要再次设置si\n                //第三种就是如果最后一位是右括号，那么也不需要设置si\n                cal.setPreStep(cal.getPreStep() + ((cal.isPreInputUnaryOperator || pi.charAt(pi.length - 1) === \")\") ?\n                    (\" \" + facade) : (\" \" + si + \" \" + facade)));\n                var preOp = cal.operatorStack.pop();\n                if (preOp != null) {\n                    var op = cal.operatorPriority[operator],\n                        pp = cal.operatorPriority[preOp];\n                    //如果当前运算符优先级更高，那么只需压栈不需要计算\n                    if (op > pp) {\n                        cal.operatorStack.push(preOp);\n                    }\n                    //两者的优先级相等并且高于3(加减)，那么只需要计算一步\n                    else if (op > 3 && op === pp) {\n                        cal.operatorStack.push(preOp);\n                        cal.travelStack(1);\n                    } else {\n                        cal.operatorStack.push(preOp);\n                        cal.setShowInput(cal.checkLength(cal.travelStack(null, op)));\n                    }\n                }\n                cal.operatorStack.push(operator);\n            }\n            cal.isPreInputUnaryOperator = false;\n            cal.isPreInputEquals = false;\n        },\n        /**\n         * 按下=时计算最终结果\n         */\n        calculate: function () {\n            if (!cal.isPreInputEquals) {\n                var si = cal.getShowInput(),\n                    result;\n                if (cal.isNumber(si)) {\n                    cal.operandStack.push(si);\n                    result = cal.checkLength(cal.travelStack());\n                    cal.setShowInput(result);\n                    cal.preResult = result;\n                    cal.setPreStep(\"&nbsp;\");\n                    //程序员型需要把计算结果的四种进制值显示出来\n                    if (cal.type === 3) {\n                        cal.showScales(result);\n                    }\n                    cal.isOverride = true;\n                }\n                cal._reset();\n                cal.isPreInputEquals = true;\n            }\n        },\n        /**\n         * 访问运算栈，返回计算结果\n         * @param level 计算的层数，如果不指定，那么遍历整个栈\n         * @param minPri(最小/截止优先级) 此参数针对下面的情况:\n         * 2 + 2 X 3 X 2 ^ 2 X 2，由于最后一个运算符是X，优先级比^低，所以触发了对操作栈的遍历，但是不能全部遍历，应该遍历到第一个X停止\n         * 如果不停止得到的将是错误的26 X 2 = 52，正确结果是2 + 24 X 2 = 50\n         * @return Number\n         * @private\n         */\n        travelStack: function (level, minPri) {\n            var op, f, s,\n                //result取操作数栈栈顶，因为防止在下列情况9 X (6 + 时出现undefined\n                result = cal.operandStack[cal.operandStack.length - 1],\n                l = level || cal.operatorStack.length,\n                p = minPri || 0;\n            for (var i = 0; i < l; ++i) {\n                op = cal.operatorStack.pop();\n                //遇到minPri或左括号立即停止，左括号也需要再次压入，因为只有一个右括号才能抵消一个左括号\n                if (cal.operatorPriority[op] < p || op === \"(\") {\n                    cal.operatorStack.push(op);\n                    break;\n                }\n                s = cal.operandStack.pop();\n                f = cal.operandStack.pop();\n                result = cal._stackHelper(f, s, op);\n                cal.operandStack.push(result);\n            }\n            return result;\n        },\n        /**\n         * 输入了一个右括号\n         */\n        rightTag: function () {\n            var si = cal.getShowInput();\n            if (cal.isNumber(si)) {\n                cal.setPreStep(cal.getPreStep() + (\" \" + si + \" )\"));\n                cal.operandStack.push(si);\n                //遍历计算操作栈，直至遇到左括号\n                var op = cal.operatorStack.pop(),\n                    f, s, result;\n                while (op !== \"(\" && op != null) {\n                    s = cal.operandStack.pop();\n                    f = cal.operandStack.pop();\n                    result = cal._stackHelper(f, s, op);\n                    cal.operandStack.push(result);\n                    op = cal.operatorStack.pop();\n                }\n                //此处应该直接把小括号的计算内容弹出，因为此结果显示在了showInput中，而再次执行二元操作时会先有一个压栈的操作，\n                // 并且执行=时也是根据showInput内容计算的\n                cal.setShowInput(cal.checkLength(cal.operandStack.pop()));\n            }\n        },\n        /**\n         * 辅助进行一次栈运算\n         * @param f 第一个操作数\n         * @param s 第二个操作数\n         * @param op 运算符\n         * @return 返回运算结果\n         * @private\n         */\n        _stackHelper: function (f, s, op) {\n            var result;\n            if (op === \"^\") {\n                result = Math.pow(f, s);\n            } else if (op === \"yroot\") {\n                result = Math.pow(f, 1 / s);\n            }\n            //+ - X / %5中操作\n            else {\n                //如果是程序员型，那么需要考虑进制的问题\n                if (cal.type === 3) {\n                    var scale = cal.currentScale,\n                        fi, si;\n                    if (scale === 10) {\n                        result = eval(f + op + s);\n                    } else if (scale === 16) {\n                        fi = parseInt(f, 16);\n                        si = parseInt(s, 16);\n                        result = eval(fi + op + si).toString(16);\n                    } else if (scale === 8) {\n                        fi = parseInt(f, 8);\n                        si = parseInt(s, 8);\n                        result = eval(fi + op + si).toString(8);\n                    } else {\n                        fi = parseInt(f, 2);\n                        si = parseInt(s, 2);\n                        result = eval(fi + op + si).toString(2);\n                    }\n                } else {\n                    result = eval(f + op + s);\n                }\n            }\n            return result;\n        },\n        /**\n         * 确保结果长度不大于13,如果超出，以科学计数法形式显示(小数点后7位)\n         * @param value 需要检查的结果\n         */\n        checkLength: function (value) {\n            var valueStr = value + \"\";\n            if (cal.isFloat(valueStr)) {\n                valueStr = valueStr.replace(/0+$/, \"\");\n            }\n            return valueStr.length > 12 ? value.toExponential(7) : valueStr;\n        },\n        //CE\n        ce: function () {\n            cal.setShowInput(\"0\");\n            if (cal.type === 3) {\n                cal.resetScales();\n            }\n        },\n        //C\n        clear: function () {\n            cal.setShowInput(\"0\");\n            cal.setPreStep(\"&nbsp;\");\n            cal._reset();\n            if (cal.type === 3) {\n                cal.resetScales();\n            }\n        },\n        /**\n         * 清空四个进制的值\n         * @private\n         */\n        resetScales: function () {\n            for (var i = 0; i < 4; i++) {\n                cal.cache.scaleSpans[i].innerHTML = \"0\";\n            }\n        },\n        back: function () {\n            var oldValue = cal.cache.showInput.innerText;\n            cal.setShowInput(oldValue.length < 2 ? \"0\" : oldValue.substring(0, oldValue.length - 1));\n        },\n        /**\n         * 当计算器类型是程序员时，需要同步显示四种进制的值\n         * @param num 需要显示的数字\n         */\n        showScales: function (num) {\n            var result = cal.calculateScales(num),\n                spans = cal.cache.scaleSpans;\n            for (var i = 0; i < 4; ++i) {\n                spans[i].innerHTML = result[i];\n            }\n        },\n        /**\n         * 根据当前进制分别计算出四种进制的值\n         * @param num 需要计算的值\n         * @return Array 共4个元素，依次为16、10、8、2进制的值\n         */\n        calculateScales: function (num) {\n            var scale = cal.currentScale,\n                result = [],\n                i;\n            if (scale === 10) {\n                i = parseInt(num);\n                result[0] = i.toString(16);\n                result[1] = i;\n                result[2] = i.toString(8);\n                result[3] = i.toString(2);\n            } else if (scale === 16) {\n                //先转成10进制，然后再转成其它进制\n                i = parseInt(num, 16);\n                result[0] = num;\n                result[1] = i;\n                result[2] = i.toString(8);\n                result[3] = i.toString(2);\n            } else if (scale === 8) {\n                i = parseInt(num, 8);\n                result[0] = i.toString(16);\n                result[1] = i;\n                result[2] = num;\n                result[3] = i.toString(2);\n            } else {\n                i = parseInt(num, 2);\n                result[0] = i.toString(16);\n                result[1] = i;\n                result[2] = i.toString(8);\n                result[3] = num;\n            }\n            return result;\n        },\n        /**\n         * 校验字符串是否是数字\n         * @param str\n         * @return 是返回true\n         */\n        isNumber: function (str) {\n            return cal.isInteger(str) || cal.isFloat(str) || cal.isScientific(str) || cal.isHex(str);\n        },\n        /**\n         * 校验是否是整数\n         * @param str\n         */\n        isInteger: function (str) {\n            return str.match(cal.intPattern);\n        },\n        /**\n         * 校验是否是小数\n         * @param str\n         */\n        isFloat: function (str) {\n            return str.match(cal.floatPattern);\n        },\n        /**\n         * 是否是科学计数法\n         * @param str\n         */\n        isScientific: function (str) {\n            return str.match(cal.scientificPattern);\n        },\n        /**\n         * 是否是16进制数字\n         * @param str\n         */\n        isHex: function (str) {\n            return str.match(cal.hexPattern);\n        },\n        /**\n         * 显示输入的内容\n         * 用于相应数字/小数点按键\n         * @param value 按键的内容，不是keyCode\n         */\n        showInput: function (value) {\n            var oldValue = cal.getShowInput();\n            var newValue = oldValue;\n            if (cal.isOverride) {\n                //既然是覆盖，那么如果直接输入.那么肯定是0.x\n                if (value === \".\") {\n                    newValue = \"0.\";\n                } else {\n                    newValue = value;\n                }\n            } else if (oldValue.length < 13) {\n                if (oldValue === \"0\") {\n                    if (value === \".\") {\n                        newValue = \"0.\";\n                    } else {\n                        newValue = value;\n                    }\n                } else {\n                    newValue += value;\n                }\n            }\n            cal.setShowInput(newValue);\n            cal.isOverride = false;\n            cal.isPreInputBinaryOperator = false;\n            cal.isPreInputUnaryOperator = false;\n            cal.isPreInputEquals = false;\n        },\n        /**\n         * 切换计算器类型\n         * @param type int 要切换到的类型\n         */\n        switchType: function (type) {\n            //关闭选择栏\n            var oldPrefix = cal.typePrefix[cal.type];\n            document.getElementById(oldPrefix + \"type-bar\").style.display = \"none\";\n            //切换面板\n            document.getElementById(oldPrefix + \"main\").style.display = \"none\";\n            document.getElementById(cal.typePrefix[type] + \"main\").style.display = \"block\";\n            cal.type = type;\n            if (!cal.hasInited[type]) {\n                cal.initListeners();\n                cal.hasInited[type] = true;\n            }\n            cal.initCache();\n            cal._reset();\n        },\n        /**\n         * 重置各个标志变量以及操作栈\n         * @private\n         */\n        _reset: function () {\n            cal.operandStack = [];\n            cal.operatorStack = [];\n            cal.isPreInputBinaryOperator = false;\n            cal.isPreInputUnaryOperator = false;\n            cal.isPreInputEquals = false;\n        },\n        /**\n         * 工具方法，为element添加事件处理函数\n         * @param element 需要添加事件的dom元素\n         * @param name name事件名称(不含on)\n         * @param handler 事件处理函数\n         */\n        addEvent: function (element, name, handler) {\n            if (window.addEventListener) {\n                element.addEventListener(name, handler);\n            } else if (window.attachEvent) {\n                element.attachEvent(\"on\" + name, handler);\n            }\n        },\n        /**\n         * 工具方法，为element移除特定的事件监听\n         * @param element 需要移除事件监听的dom元素\n         * @param name 事件名，没有\"on\"\n         * @param handler 需要移除的处理函数\n         */\n        removeEvent: function (element, name, handler) {\n            if (window.removeEventListener) {\n                element.removeEventListener(name, handler);\n            } else if (window.detachEvent) {\n                element.detachEvent(\"on\" + name, handler);\n            }\n        },\n        /**\n         * 根据元素的属性进行查找，只要存在此属性即可\n         * @param tag 目标标签名\n         * @param attr\n         * @param root 开始查找的起始节点，可选，默认document\n         */\n        getElementsByAttribute: function (tag, attr, root) {\n            var parent = root || document,\n                result = [];\n            var arr = parent.getElementsByTagName(tag),\n                a;\n            for (var i = 0, l = arr.length; i < l; ++i) {\n                a = arr[i];\n                if (a.getAttribute(attr) != null) {\n                    //这个写法...\n                    result[result.length] = a;\n                }\n            }\n            return result;\n        },\n        /**\n         * 阶乘\n         * @param n 操作数 int\n         * @return\n         */\n        fact: (function () {\n            //缓存\n            var cache = [1];\n\n            function factorial(n) {\n                var result = cache[n - 1];\n                if (result == null) {\n                    result = 1;\n                    for (var i = 1; i <= n; ++i) {\n                        result *= i;\n                    }\n                    cache[n - 1] = result;\n                }\n                return result;\n            }\n            return factorial;\n        })(),\n        /**\n         * 禁用按键，只有程序员型才会用到\n         * @param lis 按钮集合\n         * @param mouseOutListener function 鼠标移出时采用哪个监听函数，取决于按钮的位置(上排/下排)\n         */\n        disableButtons: function (lis, mouseOutListener) {\n            var li;\n            for (var i = 0, l = lis.length; i < l; ++i) {\n                li = lis[i];\n                li.setAttribute(\"class\", \"disable-btn\");\n                cal.removeEvent(li, \"click\", cal.listeners.keyPressListener);\n                cal.removeEvent(li, \"mouseout\", mouseOutListener);\n                cal.removeEvent(li, \"mouseover\", cal.listeners.mouseHoverListener);\n            }\n        },\n        /**\n         * 重新设置按键\n         * @param lis 按钮集合\n         * @param mouseOutListener function 鼠标移出时采用哪个监听函数，取决于按钮的位置(上排/下排)\n         */\n        rebuildButtons: function (lis, mouseOutListener) {\n            var li;\n            for (var i = 0, l = lis.length; i < l; ++i) {\n                li = lis[i];\n                li.removeAttribute(\"class\");\n                cal.addEvent(li, \"click\", cal.listeners.keyPressListener);\n                cal.addEvent(li, \"mouseout\", mouseOutListener);\n                cal.addEvent(li, \"mouseover\", cal.listeners.mouseHoverListener);\n            }\n        }\n    };\n    return cal;\n})();\n\n$(function() {\n    $(\"#submitBTN1\").click(function() {\n        Calculator.switchType(1);\n\n    });\n    $(\"#submitBTN2\").click(function() {\n        Calculator.switchType(2);\n\n    });\n    $(\"#submitBTN3\").click(function() {\n        Calculator.switchType(3);\n    });\n})\n"}]</script>
+<script type="application/json" data-tb-scripts="calculator-s2">[{"code": "\n    class ModernCalculator {\n        constructor() {\n            this.expr = '';\n            this.lastResult = null;\n            this.history = this.loadHistoryData();\n            this.displayExpr = document.getElementById('expression');\n            this.displayRes = document.getElementById('result');\n            this.historyList = document.getElementById('history-list');\n            this.init();\n        }\n\n        init() {\n            // 按钮点击事件\n            document.querySelectorAll('.btn-calc').forEach(btn => {\n                btn.addEventListener('click', () => this.handlePress(btn.dataset));\n            });\n\n            // 模式切换\n            document.querySelectorAll('.mode-btn').forEach(btn => {\n                btn.addEventListener('click', () => {\n                    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));\n                    btn.classList.add('active');\n                    const mode = btn.dataset.mode;\n                    document.getElementById('standard-mode').classList.toggle('active', mode === 'standard');\n                    document.getElementById('scientific-mode').classList.toggle('active', mode === 'scientific');\n                    this.clear();\n                });\n            });\n\n            // 清除历史记录\n            document.getElementById('clear-his-btn').addEventListener('click', () => {\n                if (confirm('确定要清除所有历史记录吗?')) {\n                    this.history = [];\n                    this.saveHistory();\n                    this.renderHistory();\n                }\n            });\n\n            // 键盘支持\n            document.addEventListener('keydown', (e) => this.handleKeyboard(e));\n\n            this.renderHistory();\n        }\n\n        handlePress({ action, value }) {\n            switch(action) {\n                case 'number':\n                    if (this.lastResult !== null) {\n                        this.expr = value;\n                        this.lastResult = null;\n                    } else {\n                        this.expr += value;\n                    }\n                    break;\n                    \n                case 'operator':\n                    if (this.lastResult !== null) {\n                        this.expr = this.lastResult + ' ' + value + ' ';\n                        this.lastResult = null;\n                    } else {\n                        // 替换最后的运算符或添加新运算符\n                        const trimmed = this.expr.trim();\n                        if (['+', '-', '*', '/', '^'].includes(trimmed.slice(-1))) {\n                            this.expr = trimmed.slice(0, -1) + value + ' ';\n                        } else {\n                            this.expr += ' ' + value + ' ';\n                        }\n                    }\n                    break;\n                    \n                case 'decimal':\n                    const parts = this.expr.split(/[\\+\\-\\*\\/\\^]/);\n                    const lastPart = parts[parts.length - 1].trim();\n                    if (!lastPart.includes('.')) {\n                        this.expr += this.expr === '' ? '0.' : '.';\n                    }\n                    break;\n                    \n                case 'function':\n                    this.expr += value + '(';\n                    this.lastResult = null;\n                    break;\n                    \n                case 'constant':\n                    const constValue = value === 'pi' ? 'pi' : 'e';\n                    if (this.lastResult !== null) {\n                        this.expr = constValue;\n                        this.lastResult = null;\n                    } else {\n                        this.expr += constValue;\n                    }\n                    break;\n                    \n                case 'parenthesis':\n                    this.expr += value;\n                    break;\n                    \n                case 'square':\n                    if (this.lastResult !== null) {\n                        this.expr = '(' + this.lastResult + ')^2';\n                        this.lastResult = null;\n                    } else {\n                        this.expr += '^2';\n                    }\n                    break;\n                    \n                case 'clear':\n                    this.expr = '';\n                    this.lastResult = null;\n                    this.displayRes.textContent = '0';\n                    break;\n                    \n                case 'backspace':\n                    this.expr = this.expr.trim().slice(0, -1);\n                    if (this.expr === '') {\n                        this.displayRes.textContent = '0';\n                    }\n                    break;\n                    \n                case 'negate':\n                    if (this.expr) {\n                        this.expr = this.expr.startsWith('-') ? this.expr.slice(1) : '-' + this.expr;\n                    }\n                    break;\n                    \n                case 'percent':\n                    this.expr += '/100';\n                    break;\n                    \n                case 'equals':\n                    this.calculate();\n                    return;\n            }\n            this.updateUI();\n        }\n\n        handleKeyboard(e) {\n            const key = e.key;\n            \n            if (key >= '0' && key <= '9') {\n                this.handlePress({ action: 'number', value: key });\n            } else if (key === '.') {\n                this.handlePress({ action: 'decimal' });\n            } else if (['+', '-', '*', '/'].includes(key)) {\n                this.handlePress({ action: 'operator', value: key });\n            } else if (key === 'Enter' || key === '=') {\n                e.preventDefault();\n                this.handlePress({ action: 'equals' });\n            } else if (key === 'Backspace') {\n                e.preventDefault();\n                this.handlePress({ action: 'backspace' });\n            } else if (key === 'Escape') {\n                this.handlePress({ action: 'clear' });\n            }\n        }\n\n        updateUI() {\n            this.displayExpr.textContent = this.expr || '';\n        }\n\n        calculate() {\n            if (!this.expr) return;\n\n            try {\n                // 使用 Math.js 进行计算\n                let evalExpr = this.expr\n                    .replace(/×/g, '*')\n                    .replace(/÷/g, '/')\n                    .replace(/−/g, '-');\n\n                const result = math.evaluate(evalExpr);\n                const formattedResult = this.formatResult(result);\n\n                // 保存历史记录\n                this.history.unshift({\n                    expression: this.expr,\n                    result: formattedResult,\n                    timestamp: Date.now()\n                });\n                \n                // 只保留最近 50 条\n                this.history = this.history.slice(0, 50);\n                this.saveHistory();\n\n                // 更新显示\n                this.displayRes.textContent = formattedResult;\n                this.lastResult = formattedResult;\n                this.expr = '';\n                \n                this.renderHistory();\n            } catch (error) {\n                this.displayRes.textContent = 'Error';\n                console.error('计算错误:', error);\n            }\n        }\n\n        formatResult(num) {\n            if (typeof num === 'number') {\n                if (Number.isInteger(num)) {\n                    return num.toString();\n                }\n                // 限制小数位数\n                const str = num.toString();\n                if (str.length > 12) {\n                    return parseFloat(num.toPrecision(10)).toString();\n                }\n                return str;\n            }\n            return num.toString();\n        }\n\n        renderHistory() {\n            if (this.history.length === 0) {\n                this.historyList.innerHTML = `\n                    <div class=\"empty-history\">\n                        <i class=\"fas fa-calculator\"><\/i>\n                        <span>暂无计算历史<\/span>\n                    <\/div>\n                `;\n                return;\n            }\n\n            this.historyList.innerHTML = this.history.map((item, index) => `\n                <div class=\"history-item\" onclick=\"calcApp.loadHistory(${index})\">\n                    <span class=\"history-exp\">${this.escapeHtml(item.expression)} =<\/span>\n                    <span class=\"history-res\">${this.escapeHtml(item.result)}<\/span>\n                <\/div>\n            `).join('');\n        }\n\n        loadHistory(index) {\n            const item = this.history[index];\n            this.expr = item.result;\n            this.lastResult = item.result;\n            this.updateUI();\n            this.displayRes.textContent = item.result;\n        }\n\n        loadHistoryData() {\n            try {\n                return JSON.parse(localStorage.getItem('wp_calc_history')) || [];\n            } catch {\n                return [];\n            }\n        }\n\n        saveHistory() {\n            try {\n                localStorage.setItem('wp_calc_history', JSON.stringify(this.history));\n            } catch (error) {\n                console.error('保存历史记录失败:', error);\n            }\n        }\n\n        escapeHtml(text) {\n            const div = document.createElement('div');\n            div.textContent = text;\n            return div.innerHTML;\n        }\n\n        clear() {\n            this.expr = '';\n            this.lastResult = null;\n            this.displayRes.textContent = '0';\n            this.displayExpr.textContent = '';\n        }\n    }\n\n    // 初始化计算器\n    const calcApp = new ModernCalculator();\n"}]</script>
+<script src="assets/vendor/math.min-35c501c2.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

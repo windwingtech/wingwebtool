@@ -1,0 +1,5 @@
+{
+  "name": "Crontab 在线生成器",
+  "description": "Cron 是 Linux 和类 Unix 系统中的一个定时任务调度程序，用于在特定的时间或周期性地执行命令或脚本。Cron 的任务称为 'cro…",
+  "icon": "icon.png"
+}

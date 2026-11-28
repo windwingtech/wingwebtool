@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线数独游戏 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+ 
+
+<style>
+/* 核心布局 */
+.sudoku-card-container { border: 1px solid #e9ecef; border-radius: 8px; overflow: hidden; background: #fff; }
+.left-settings { background-color: #f8f9fa; border-right: 1px solid #e9ecef; padding: 2rem; }
+.right-results { background-color: #ffffff; padding: 2rem; min-height: 550px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+/* 数独棋盘 */
+.sudoku-board { border: 2px solid #343a40; display: inline-grid; grid-template-columns: repeat(9, 45px); grid-template-rows: repeat(9, 45px); background-color: #343a40; gap: 1px; }
+.sudoku-cell { width: 45px; height: 45px; background: #fff; display: flex; align-items: center; justify-content: center; padding: 0; border: none; font-size: 1.2rem; font-weight: 500; color: #495057; text-align: center; outline: none; transition: background 0.2s; -moz-appearance: textfield; }
+
+/* 宫格加粗边框 */
+.sudoku-cell:nth-child(3n) { border-right: 2px solid #343a40; }
+.sudoku-cell:nth-child(9n) { border-right: none; }
+.sudoku-board > input:nth-child(n+19):nth-child(-n+27),
+.sudoku-board > input:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid #343a40; }
+
+/* 格子状态 */
+.sudoku-cell:focus { background: #e7f1ff !important; }
+.sudoku-cell.fixed { background: #f1f3f5; font-weight: bold; color: #212529; cursor: not-allowed; }
+.sudoku-cell.error { color: #dc3545; background: #fff5f5; }
+.sudoku-cell.hint { color: #28a745; font-weight: bold; }
+
+.sudoku-cell::-webkit-inner-spin-button, .sudoku-cell::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+@media (max-width: 767.98px) {
+    .left-settings { border-right: none; border-bottom: 1px solid #e9ecef; }
+    .sudoku-board { grid-template-columns: repeat(9, 35px); grid-template-rows: repeat(9, 35px); }
+    .sudoku-cell { width: 35px; height: 35px; font-size: 1rem; }
+}
+</style>
+
+<div class="card  shadow-sm">
+    <div class="card-header py-3">
+        <h5 class="mb-0 text-primary"><i class="fas fa-th mr-2"></i>在线数独游戏</h5> 
+    </div>
+    <div class="card-body p-0">
+        <div class="container-fluid sudoku-card-container">
+            <div class="row">
+                <div class="col-md-4 left-settings">
+                    <h6 class="text-uppercase text-muted font-weight-bold mb-2 py-2 border-bottom" style="font-size:1rem"><i class="fas fa-gamepad"></i> 游戏控制</h6>
+                    
+                    <div class="form-group">
+                        <label>挑战难度</label>
+                        <select id="difficulty" class="form-control mb-3">
+                            <option value="easy">简单 (填充较多)</option>
+                            <option value="medium" selected>中等 (适中挑战)</option>
+                            <option value="hard">困难 (考验逻辑)</option>
+                            <option value="expert">专家 (极少数提示)</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary btn-block py-2 mb-2 font-weight-bold" onclick="initGame()">
+                        <i class="fas fa-magic mr-2"></i>生成新局面
+                    </button>
+                    
+                    <button class="btn btn-outline-success btn-block py-2" onclick="showHint()">
+                        <i class="fas fa-eye mr-2"></i>显示答案
+                    </button>
+
+                    <div class="mt-4 p-3 bg-white border rounded small text-muted">
+                        <strong>玩法说明：</strong><br>
+                        1. 点击格子输入数字 1-9。<br>
+                        2. 同一行、列或 3x3 宫格内数字不能重复。<br>
+                        3. 红色高亮表示存在冲突。
+                    </div>
+                </div>
+
+                <div class="col-md-8 right-results">
+                    <div id="game-status" class="alert alert-warning w-100 text-center mb-4" style="display:none;">
+                        <i class="fas fa-trophy mr-2"></i> 恭喜你，成功解开了数独！
+                    </div>
+                    
+                    <div class="sudoku-board" id="sudokuBoard"></div>
+                    
+                    <div class="mt-4 d-flex justify-content-center small text-muted">
+                        <span class="mx-2"><i class="fas fa-square" style="color:#f1f3f5"></i> 题目</span>
+                        <span class="mx-2"><i class="fas fa-pen text-primary"></i> 你的输入</span>
+                        <span class="mx-2"><i class="fas fa-exclamation-circle text-danger"></i> 错误冲突</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let solution = [];
+
+    document.addEventListener('DOMContentLoaded', initGame);
+
+    function initGame() {
+        document.getElementById('game-status').style.display = 'none';
+        
+        // 1. 生成解
+        solution = generateSolution();
+        
+        // 2. 挖洞
+        const difficulty = document.getElementById('difficulty').value;
+        const holes = { 'easy': 30, 'medium': 40, 'hard': 50, 'expert': 60 }[difficulty];
+        const board = JSON.parse(JSON.stringify(solution));
+        
+        let count = 0;
+        while (count < holes) {
+            let r = Math.floor(Math.random() * 9);
+            let c = Math.floor(Math.random() * 9);
+            if (board[r][c] !== 0) {
+                board[r][c] = 0;
+                count++;
+            }
+        }
+        
+        renderBoard(board);
+    }
+
+    function generateSolution() {
+        let board = Array.from({ length: 9 }, () => Array(9).fill(0));
+        
+        // 先填充对角线上的三个 3x3 宫格，增加效率避免栈溢出
+        for (let i = 0; i < 9; i += 3) {
+            fillBox(board, i, i);
+        }
+        
+        // 填充剩余部分
+        solveSudoku(board);
+        return board;
+    }
+
+    function fillBox(board, row, col) {
+        let nums = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
+        let k = 0;
+        for (let i = 0; i < 3; i++) {
+            for (let j = 0; j < 3; j++) {
+                board[row+i][col+j] = nums[k++];
+            }
+        }
+    }
+
+    function solveSudoku(board) {
+        for (let row = 0; row < 9; row++) {
+            for (let col = 0; col < 9; col++) {
+                if (board[row][col] === 0) {
+                    let nums = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
+                    for (let num of nums) {
+                        if (checkValid(board, row, col, num)) {
+                            board[row][col] = num;
+                            if (solveSudoku(board)) return true;
+                            board[row][col] = 0;
+                        }
+                    }
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    function checkValid(board, row, col, num) {
+        for (let i = 0; i < 9; i++) {
+            if (board[row][i] === num || board[i][col] === num) return false;
+        }
+        let sRow = Math.floor(row / 3) * 3;
+        let sCol = Math.floor(col / 3) * 3;
+        for (let i = 0; i < 3; i++) {
+            for (let j = 0; j < 3; j++) {
+                if (board[sRow + i][sCol + j] === num) return false;
+            }
+        }
+        return true;
+    }
+
+    function renderBoard(board) {
+        const container = document.getElementById('sudokuBoard');
+        container.innerHTML = '';
+        
+        for (let r = 0; r < 9; r++) {
+            for (let c = 0; c < 9; c++) {
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.className = 'sudoku-cell';
+                if (board[r][c] !== 0) {
+                    input.value = board[r][c];
+                    input.disabled = true;
+                    input.classList.add('fixed');
+                } else {
+                    input.dataset.row = r;
+                    input.dataset.col = c;
+                    input.oninput = function() { validateCell(this); };
+                }
+                container.appendChild(input);
+            }
+        }
+    }
+
+    function validateCell(el) {
+        if (el.value.length > 1) el.value = el.value.slice(0, 1);
+        const val = parseInt(el.value);
+        const row = parseInt(el.dataset.row);
+        const col = parseInt(el.dataset.col);
+
+        el.classList.remove('error');
+        if (!val) return;
+
+        // 获取当前临时盘面进行验证
+        const currentBoard = [];
+        const inputs = document.querySelectorAll('.sudoku-cell');
+        let idx = 0;
+        for(let r=0; r<9; r++) {
+            currentBoard[r] = [];
+            for(let c=0; c<9; c++) {
+                currentBoard[r][c] = parseInt(inputs[idx++].value) || 0;
+            }
+        }
+
+        // 验证当前输入是否合法
+        // 注意：验证时需要排除掉自己，不然逻辑会判定自己跟自己冲突
+        let isSafe = true;
+        // 行列
+        for(let i=0; i<9; i++) {
+            if (i !== col && currentBoard[row][i] === val) isSafe = false;
+            if (i !== row && currentBoard[i][col] === val) isSafe = false;
+        }
+        // 宫
+        let sr = Math.floor(row/3)*3, sc = Math.floor(col/3)*3;
+        for(let i=0; i<3; i++) {
+            for(let j=0; j<3; j++) {
+                let currR = sr+i, currC = sc+j;
+                if ((currR !== row || currC !== col) && currentBoard[currR][currC] === val) isSafe = false;
+            }
+        }
+
+        if (!isSafe) el.classList.add('error');
+        checkWin();
+    }
+
+    function showHint() {
+        const inputs = document.querySelectorAll('.sudoku-cell:not(.fixed)');
+        inputs.forEach((input, i) => {
+            const r = input.dataset.row;
+            const c = input.dataset.col;
+            input.value = solution[r][c];
+            input.classList.remove('error');
+            input.classList.add('hint');
+        });
+        checkWin();
+    }
+
+    function checkWin() {
+        const inputs = document.querySelectorAll('.sudoku-cell');
+        let win = true;
+        inputs.forEach(input => {
+            if (!input.value || input.classList.contains('error')) win = false;
+        });
+        if (win) document.getElementById('game-status').style.display = 'block';
+    }
+</script>
+
+
+</main>
+</body>
+</html>

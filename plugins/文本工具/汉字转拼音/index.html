@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汉字转拼音 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+ 
+
+<div class="row" >
+	<div class="col-md-12">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 text-primary font-weight-bold" style="font-size: 18px;">
+                <i class="fas fa-font mr-2"></i>汉字转拼音            </h5>
+            <div class="btn-group">
+                <button class="btn btn-outline-danger btn-sm" onclick="clearInput()" title="清空全部">
+                    <i class="fas fa-eraser mr-1"></i> 清空
+                </button>
+                            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-lg-6 border-right">
+                    <div class="form-group">
+                        <label class="font-weight-bold text-muted mb-2">
+                            <i class="fas fa-keyboard mr-1"></i> 待转换文本
+                        </label>
+                        <textarea class="form-control bg-light" rows="10" id="test" placeholder="请输入汉字..." style="font-size: 14px;"></textarea>
+                    </div>
+
+                    <div class="p-3 bg-light rounded border">
+                        <label class="font-weight-bold text-muted d-block mb-3 border-bottom pb-2">
+                            <i class="fas fa-sliders-h mr-1"></i> 转换配置
+                        </label>
+                        
+                        <div class="mb-4">
+                            <div class="text-muted mb-2 "><i class="fas fa-th-list mr-1"></i> 拼音模式：</div>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input type="radio" id="type0" name="pinyin_type" value="0" class="custom-control-input" checked>
+                                <label class="custom-control-label" for="type0"> 带声调</label>
+                            </div>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input type="radio" id="type1" name="pinyin_type" value="1" class="custom-control-input">
+                                <label class="custom-control-label" for="type1"> 不带声调</label>
+                            </div>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input type="radio" id="type2" name="pinyin_type" value="2" class="custom-control-input">
+                                <label class="custom-control-label" for="type2"> 首字母</label>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="col-6 mb-3">
+                                <label class="text-muted "><i class="fas fa-text-height mr-1"></i> 大小写</label>
+                                <div class="input-group input-group-sm shadow-sm">
+                                  
+                                    <select id="case_type" class="form-control border-left-0" style="font-size: 14px;">
+                                        <option value="lower">小写 (abc)</option>
+                                        <option value="upper">大写 (ABC)</option>
+                                        <option value="capitalize">首字母大写 (Abc)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="text-muted "><i class="fas fa-arrows-alt-h mr-1"></i> 空格/连接符</label>
+                                <div class="input-group input-group-sm shadow-sm">
+                                   
+                                    <select id="space_style" class="form-control border-left-0" style="font-size: 14px;">
+										<option value="">无间距</option>
+                                        <option value=" ">空格分隔</option>
+                                        <option value="-">横杠 (-)</option>
+                                        <option value="_">下划线 (_)</option>
+                                        
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="custom-control custom-checkbox mt-2">
+                            <input type="checkbox" class="custom-control-input" id="remove_br">
+                            <label class="custom-control-label text-muted" for="remove_br">
+                              自动清除换行 (转为单行)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 mt-4 mt-lg-0">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="font-weight-bold text-muted mb-0">
+                            <i class="fas fa-terminal mr-1"></i> 转换结果
+                        </label>
+                        <button class="btn btn-warning btn-sm px-3 shadow-sm" onclick="copyResult()">
+                            <i class="fas fa-copy mr-1"></i> 复制结果
+                        </button>
+                    </div>
+                    <textarea id="result" class="form-control border rounded p-3" rows="18" readonly 
+                        style="background-color: #f8f9fa; color: #333; font-family: 'Consolas', monospace; font-size: 14px; resize: none;"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<script type="text/javascript" src="assets/vendor/pinyin_dict_withtone-c1358e9e.js"></script>
+<script type="text/javascript" src="assets/vendor/pinyinUtil-cd77c29a.js"></script>
+
+<script type="text/javascript">
+function getPinyin() {
+    let inputVal = document.getElementById('test').value;
+    const type = document.querySelector('[name="pinyin_type"]:checked').value;
+    const caseType = document.getElementById('case_type').value;
+    const spaceStyle = document.getElementById('space_style').value;
+    const removeBr = document.getElementById('remove_br').checked;
+
+    if (!inputVal) {
+        document.getElementById('result').value = '';
+        return;
+    }
+
+    if (removeBr) {
+        inputVal = inputVal.replace(/[\r\n]/g, "");
+    }
+
+    let result = '';
+    const polyphone = false;
+
+    if (type === '0') {
+        result = pinyinUtil.getPinyin(inputVal, spaceStyle, true, polyphone);
+    } else if (type === '1') {
+        result = pinyinUtil.getPinyin(inputVal, spaceStyle, false, polyphone);
+    } else if (type === '2') {
+        result = pinyinUtil.getFirstLetter(inputVal, polyphone);
+        if (spaceStyle !== "" && typeof result === 'string') {
+            result = result.split('').join(spaceStyle);
+        }
+    }
+
+    if (typeof result === 'string') {
+        if (caseType === 'upper') {
+            result = result.toUpperCase();
+        } else if (caseType === 'capitalize') {
+            result = result.toLowerCase().replace(/(^|\s|-|_)([a-z])/g, (m) => m.toUpperCase());
+        } else {
+            result = result.toLowerCase();
+        }
+    }
+
+    document.getElementById('result').value = result;
+}
+
+function clearInput() {
+    document.getElementById('test').value = '';
+    document.getElementById('result').value = '';
+    document.getElementById('test').focus();
+}
+
+function copyResult() {
+    const res = document.getElementById('result');
+    if(!res.value) return;
+    res.select();
+    document.execCommand('copy');
+    const btn = event.currentTarget;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-check mr-1"></i> 已复制';
+    btn.classList.replace('btn-success', 'btn-dark');
+    setTimeout(() => { 
+        btn.innerHTML = originalText; 
+        btn.classList.replace('btn-dark', 'btn-success');
+    }, 1500);
+}
+
+// 统一监听
+document.getElementById('test').addEventListener('input', getPinyin);
+document.getElementById('case_type').addEventListener('change', getPinyin);
+document.getElementById('space_style').addEventListener('change', getPinyin);
+document.getElementById('remove_br').addEventListener('change', getPinyin);
+document.querySelectorAll('[name="pinyin_type"]').forEach(radio => {
+    radio.addEventListener('change', getPinyin);
+});
+
+getPinyin();
+</script>
+
+<style>
+/* 确保 14px 统一 */
+body, .form-control, .custom-control-label, option { font-size: 14px !important; }
+
+.card { border-radius: 8px; border: 1px solid rgba(0,0,0,.1); }
+.border-right { border-right: 1px solid #ebedef !important; }
+.form-control { border-radius: 4px; border-color: #ced4da; }
+.form-control:focus { border-color: #007bff; box-shadow: 0 0 0 0.2rem rgba(0,123,255,.1); }
+
+/* --- 核心修复：解决文字与图标/选框不对齐 --- */
+.custom-control-label { 
+    padding-top: 2px; /* 微调文字高度 */
+    cursor: pointer;
+    line-height: 1.5;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+/* 强制让单选框/复选框的圆点/方块居中 */
+.custom-control-label::before, 
+.custom-control-label::after {
+    top: 0.2rem !important; /* 调整这个值可以精准控制选框高度 */
+}
+
+/* 调整图标对齐（如果有在 label 内放图标的话） */
+.custom-control-label i {
+    vertical-align: middle;
+    margin-top: -2px;
+}
+/* --- 修复结束 --- */
+
+.input-group-text { color: #6c757d; border-color: #ced4da; }
+
+@media (max-width: 991.98px) { .border-right { border-right: none !important; } }
+</style>
+
+
+</main>
+</body>
+</html>

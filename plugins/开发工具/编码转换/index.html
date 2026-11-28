@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>编码转换 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* Unicode */
+:where(#pane-3-encode) .ucs-tools {--uc-bg:#faf9f6;--uc-soft:#f3f3ef;--uc-border:#dfe4e1;--uc-text:#202a30;--uc-muted:#657176;--uc-accent:#526c60;--uc-accent-dark:#435b50;--uc-accent-soft:#e9ede9;color:var(--uc-text);font-size:14px}
+:where(#pane-3-encode) .ucs-tools .card {background:#fff;border:1px solid var(--uc-border);border-radius:14px;box-shadow:0 1px 3px rgba(32,42,48,.05);overflow:hidden}
+:where(#pane-3-encode) .ucs-tools .card-header {background:#fff;border-bottom:1px solid var(--uc-border);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+:where(#pane-3-encode) .ucs-btns {display:flex;flex-wrap:wrap;gap:8px}
+:where(#pane-3-encode) .ucs-tools .btn {border-radius:8px;font-weight:500;box-shadow:none;font-size:13px}
+:where(#pane-3-encode) .ucs-tools .btn:focus {outline:2px solid var(--uc-accent);outline-offset:2px;box-shadow:none}
+:where(#pane-3-encode) .ucs-tools .btn-conv {color:var(--uc-accent-dark);border:1px solid var(--uc-accent);background:var(--uc-accent-soft)}
+:where(#pane-3-encode) .ucs-tools .btn-conv:hover,
+:where(#pane-3-encode) .ucs-tools .btn-conv:focus {background:var(--uc-accent);border-color:var(--uc-accent);color:#fff}
+:where(#pane-3-encode) .ucs-tools .btn-clear {color:var(--uc-red,#b02a37);border:1px solid #d99aa0;background:#fdf1f0}
+:where(#pane-3-encode) .ucs-tools .btn-clear:hover,
+:where(#pane-3-encode) .ucs-tools .btn-clear:focus {background:#b02a37;border-color:#b02a37;color:#fff}
+:where(#pane-3-encode) .ucs-tools .btn-linkc {color:#3d6a94;border:1px solid #94b6d4;background:#eef4fa}
+:where(#pane-3-encode) .ucs-tools .btn-linkc:hover,
+:where(#pane-3-encode) .ucs-tools .btn-linkc:focus {background:#3d6a94;border-color:#3d6a94;color:#fff;text-decoration:none}
+:where(#pane-3-encode) .ucs-title {margin:0;font-size:17px;font-weight:600;line-height:1.5;display:flex;align-items:center;gap:10px}
+:where(#pane-3-encode) .ucs-icon {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--uc-accent);color:#fff;flex:none}
+:where(#pane-3-encode) .ucs-icon svg {width:20px;height:20px;display:block}
+:where(#pane-3-encode) .ucs-tools .card-body {padding:22px;background:var(--uc-bg)}
+:where(#pane-3-encode) .ucs-label {display:flex;align-items:center;gap:6px;font-weight:500;font-size:13px;color:#4c585e;margin-bottom:6px}
+:where(#pane-3-encode) .ucs-label i {color:var(--uc-accent)}
+:where(#pane-3-encode) .ucs-tools textarea.form-control {border:1px solid var(--uc-border);border-radius:10px;font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;font-size:13px;line-height:1.6;min-height:240px;background:#fff;color:var(--uc-text)}
+:where(#pane-3-encode) .ucs-tools textarea.form-control:focus {border-color:var(--uc-accent);box-shadow:0 0 0 .2rem rgba(82,108,96,.15)}
+:where(#pane-3-encode) .cm-copy-btn {position:absolute;top:5px;right:5px;z-index:10;padding:2px 10px;font-size:12px;color:#3d6a94;background:rgba(255,255,255,.92);border:1px solid #94b6d4;border-radius:6px;cursor:pointer;opacity:0;transition:all .2s ease}
+:where(#pane-3-encode) .CodeMirror:hover .cm-copy-btn,
+:where(#pane-3-encode) .ucs-ta-wrap:hover .cm-copy-btn {opacity:1}
+:where(#pane-3-encode) .cm-copy-btn:hover {color:#fff;background:#3d6a94;border-color:#3d6a94}
+:where(#pane-3-encode) .cm-copy-btn.active {color:#fff;background:#2e7d32;border-color:#2e7d32}
+:where(#pane-3-encode) .ucs-about .card-header {background:#fff;border-bottom:1px solid var(--uc-border);padding:12px 22px}
+:where(#pane-3-encode) .ucs-about .card-header h3 {margin:0;font-size:16px;font-weight:600}
+:where(#pane-3-encode) .ucs-about-body {font-size:14px;line-height:1.8;background:#fff}
+:where(#pane-3-encode) .ucs-tools .edit-link {display:block;margin-bottom:8px}
+@media (max-width:575.98px) {
+:where(#pane-3-encode) .ucs-tools .card-body {padding:14px}
+:where(#pane-3-encode) .ucs-tools .card-header {padding:12px 14px}
+}
+/* 深色补丁 · HTML 编码 */
+
+/* 深色补丁 · URL 编码 */
+
+/* 深色补丁 · Unicode */
+html[data-theme="dark"] #pane-3-encode .ucs-tools {--uc-bg:var(--panel);--uc-soft:var(--panel-2);--uc-border:var(--border);--uc-text:var(--text);--uc-muted:var(--dim)}
+html[data-theme="dark"] #pane-3-encode .ucs-tools .card {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-encode .ucs-tools .card-header {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-encode .ucs-tools .btn-clear {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-encode .ucs-tools .btn-linkc {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-encode .ucs-label {color:var(--dim)!important}
+html[data-theme="dark"] #pane-3-encode .ucs-tools textarea.form-control {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-encode .cm-copy-btn {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-encode .ucs-about .card-header {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-encode .ucs-about-body {background-color:var(--panel)!important;color:var(--text)!important}
+</style>
+<!-- CodeMirror 5.65.16 本地资源 -->
+<link rel="stylesheet" href="assets/vendor/codemirror/lib/codemirror.css">
+<script src="assets/vendor/codemirror/lib/codemirror.js"></script>
+<script src="assets/vendor/codemirror/mode/xml/xml.js"></script>
+<script src="assets/vendor/codemirror/mode/javascript/javascript.js"></script>
+<script src="assets/vendor/codemirror/mode/css/css.js"></script>
+<script src="assets/vendor/codemirror/mode/htmlmixed/htmlmixed.js"></script>
+<script src="assets/vendor/codemirror/mode/sql/sql.js"></script>
+<script src="assets/vendor/codemirror/mode/stex/stex.js"></script>
+<script src="assets/vendor/codemirror/addon/edit/matchbrackets.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>编码转换</h1>
+    <p class="tb-lead">HTML 实体、URL、Unicode 编码与解码，支持批量与多种转义风格。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-encode">HTML 编码</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-encode">URL 编码</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-3-encode">Unicode</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-encode" data-slug="encode-s1" role="tabpanel">
+
+	
+
+
+<div class="row">
+
+	<div class="col-md-12">
+		<div class="card">
+					<div id="encode1__compiler" class="card-header">
+			<form class="form-inline" role="form">
+			
+			<div class="col-md-8">
+              <button type="button" class="btn btn-outline-success mr-sm-1" id="encode1__submitBTN"><i class="fa fa-compress"></i> 编码</button>
+              <button type="button" class="btn btn-outline-dark mr-sm-1" id="encode1__submitBTN2"><i class="fa fa-expand"></i> 解码</button>
+			  </div> 
+			  <div class="col-md-4">
+               <label class="float-right"><strong style="font-size: 16px"><i class="fa fa-cogs"></i> HTML 编码/解码</strong></label>
+			   </div>
+			</form>
+			</div>
+			<div class="card-body">
+			<form role="form" id="encode1__compiler-form">
+              <div class="form-group">
+                <div class="row">
+                  <div class="col-md-6">
+                    <textarea class="form-control"  id="encode1__code" name="code" rows="10"></textarea>
+                  </div>
+                  <div class="col-md-6">
+                    <textarea placeholder="运行结果……" class="form-control" id="encode1__compiler-textarea-result" rows="10"></textarea>
+                  </div>
+                </div>
+              </div>
+            </form>
+			</div>
+		</div>
+	</div>
+	
+	
+</div>
+
+
+
+
+</div>
+
+<!-- Footer -->
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-encode" data-slug="encode-s2" role="tabpanel">
+
+	
+
+
+<div class="row">
+
+	<div class="col-md-12">
+		<div class="card">
+					<div id="encode2__compiler" class="card-header">
+			<form class="form-inline" role="form">
+			<div class="col-md-8">  
+              <button type="button" class="btn btn-outline-primary" id="encode2__submitBTN"><i class="fa fa-compress"></i> 编码</button>
+              <button type="button" class="btn btn-outline-dark" id="encode2__submitBTN2"><i class="fa fa-expand"></i> 解码</button>
+			  <button type="button" class="btn btn-warning  mr-sm-1" id="copycode"><i class="fa fa-copy"></i> 复制代码</button>
+			  <button class="btn  btn-danger  mr-sm-1" type="button " onclick="clearAll()"><strong><i class="fas fa-eraser"></i> 清空</strong></button>
+			  </div> 
+			  <div class="col-md-4">
+               <label class="float-right"><strong style="font-size: 16px"><i class="fa fa-cogs"></i> URL 编码/解码</strong></label>
+			</div>
+			</form>
+			</div>
+			<div class="card-body">
+			<form role="form" id="encode2__compiler-form">
+              <div class="form-group">
+                <div class="row">
+                  <div class="col-md-6">
+                    <textarea class="form-control"  id="encode2__code" name="code" rows="10"></textarea>
+                  </div>
+                  <div class="col-md-6">
+                    <textarea placeholder="运行结果……" class="form-control" id="encode2__compiler-textarea-result" rows="10"></textarea>
+                  </div>
+                </div>
+              </div>
+            </form>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-12 mt-2">
+	
+	<div id="encode2__about" class="card">
+		<div class="card-header"><h3>概述</h3></div>
+		<div class="card-body">
+		<p>以下是常见符号的 URL 编码表格，包括符号、URL编码和描述：</p>
+
+<table class="table font-weight-bold text-primary table-bordered table-striped"><thead class="table-secondary"><tr><th>符号</th><th>URL编码</th><th>描述</th></tr></thead><tbody><tr><td>空格</td><td>%20</td><td>空格</td></tr><tr><td>"</td><td>%22</td><td>双引号</td></tr><tr><td>#</td><td>%23</td><td>井号</td></tr><tr><td>$</td><td>%24</td><td>美元符号</td></tr><tr><td>%</td><td>%25</td><td>百分号</td></tr><tr><td>&amp;</td><td>%26</td><td>和号</td></tr><tr><td>'</td><td>%27</td><td>单引号</td></tr><tr><td>(</td><td>%28</td><td>左圆括号</td></tr><tr><td>)</td><td>%29</td><td>右圆括号</td></tr><tr><td>*</td><td>%2A</td><td>星号</td></tr><tr><td>+</td><td>%2B</td><td>加号</td></tr><tr><td>,</td><td>%2C</td><td>逗号</td></tr><tr><td>/</td><td>%2F</td><td>斜杠</td></tr><tr><td>:</td><td>%3A</td><td>冒号</td></tr><tr><td>;</td><td>%3B</td><td>分号</td></tr><tr><td>&lt;</td><td>%3C</td><td>小于号</td></tr><tr><td>=</td><td>%3D</td><td>等号</td></tr><tr><td>&gt;</td><td>%3E</td><td>大于号</td></tr><tr><td>?</td><td>%3F</td><td>问号</td></tr><tr><td>@</td><td>%40</td><td>亚瑟斯</td></tr><tr><td>[</td><td>%5B</td><td>左方括号</td></tr><tr><td>\</td><td>%5C</td><td>反斜杠</td></tr><tr><td>]</td><td>%5D</td><td>右方括号</td></tr><tr><td>^</td><td>%5E</td><td>尖角号</td></tr><tr><td>_</td><td>%5F</td><td>下划线</td></tr><tr><td>`</td><td>%60</td><td>反引号</td></tr><tr><td>{</td><td>%7B</td><td>左花括号</td></tr><tr><td>|</td><td>%7C</td><td>垂直线</td></tr><tr><td>}</td><td>%7D</td><td>右花括号</td></tr><tr><td>~</td><td>%7E</td><td>波浪号</td></tr></tbody></table>		</div>
+	</div>
+</div>
+	
+</div>
+
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-3-encode" data-slug="encode-s3" role="tabpanel">
+
+
+<div class="row ucs-tools">
+
+	<div class="col-md-12">
+		<div class="card">
+					<div class="card-header">
+				<div class="ucs-btns">
+					<button type="button" class="btn btn-conv" id="btn-u2h"><i class="fas fa-language" aria-hidden="true"></i> Unicode 转 中文</button>
+					<button type="button" class="btn btn-conv" id="btn-h2u"><i class="fas fa-code" aria-hidden="true"></i> 中文 转 Unicode</button>
+					<button type="button" class="btn btn-conv" id="asicctounicode"><i class="fas fa-terminal" aria-hidden="true"></i> ASCII 转 Unicode</button>
+					<button type="button" class="btn btn-conv" id="unicodetoasicc"><i class="fas fa-keyboard" aria-hidden="true"></i> Unicode 转 ASCII</button>
+					<button type="button" class="btn btn-clear" id="clear"><i class="far fa-trash-alt" aria-hidden="true"></i> 清空结果</button>
+					<a target="_blank" href="/front-end/6318/" class="btn btn-linkc"><i class="fas fa-table" aria-hidden="true"></i> ASCII 表</a>
+				</div>
+				<h4 class="ucs-title"><span class="ucs-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span> 在线 Unicode 编码转换</h4>
+			</div>
+			<div class="card-body">
+			<form role="form" id="encode3__compiler-form">
+              <div class="form-group">
+                <div class="row">
+                  <div class="col-md-6">
+                    <label class="ucs-label" for="encode3__code"><i class="far fa-keyboard" aria-hidden="true"></i> 输入内容</label>
+                    <textarea class="form-control" id="encode3__code" name="code" rows="10"></textarea>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="ucs-label" for="encode3__compiler-textarea-result"><i class="far fa-file-alt" aria-hidden="true"></i> 转换结果</label>
+                    <textarea placeholder="运行结果……" class="form-control" id="encode3__compiler-textarea-result" rows="10"></textarea>
+                  </div>
+                </div>
+              </div>
+            </form>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-12 mt-2">
+
+		<div id="encode3__about" class="card ucs-about">
+			<div class="card-header"><h3>概述</h3></div>
+			<div class="card-body ucs-about-body">
+			<p>本工具提供了在线 Unicode 编码转换，可以实现中文转 Unicode，Unicode 转中，ASCII 转 Unicode，Unicode 转 ASCII,在文本框里输入要转换的内容，然后点击要转换的类型按钮，转换完成后即可看到对应的内容。</p>
+<p>Unicode 是一种字符编码标准，旨在统一全球各种文字、符号的表示方式，它由 Unicode 联盟制定，支持几乎所有语言的字符，并广泛应用于计算机系统中。</p>
+<p><img decoding="async" class="img-fluid rounded mx-auto d-block" style="max-width:400px;" src="assets/vendor/New_Unicode_logo.svg-2657dd14.png"></p>
+    <h3>主要特点</h3>
+    <ol>
+        <li>
+            <p><strong>统一编码</strong>：为每个字符分配唯一的数字（码点），涵盖字母、符号、表情等。</p>
+        </li>
+        <li>
+            <p><strong>广泛覆盖</strong>：支持全球大多数语言的字符，包括拉丁字母、汉字、阿拉伯文等。</p>
+        </li>
+        <li>
+            <p><strong>多平台兼容</strong>：适用于不同操作系统和编程语言，确保字符在不同环境下一致显示。</p>
+        </li>
+        <li>
+            <p><strong>多种编码方式</strong>：提供 UTF-8、UTF-16、UTF-32 等编码方案，适应不同需求。</p>
+        </li>
+    </ol>
+    <h3>编码方式</h3>
+    <ol>
+        <li>
+            <p><strong>UTF-8</strong>：变长编码，兼容 ASCII，英文字符占 1 字节，其他字符占 2-4 字节。</p>
+        </li>
+        <li>
+            <p><strong>UTF-16</strong>：变长编码，大多数字符占 2 字节，部分占 4 字节。</p>
+        </li>
+        <li>
+            <p><strong>UTF-32</strong>：定长编码，每个字符占 4 字节，处理简单但空间占用大。</p>
+        </li>
+    </ol>
+    <h3>应用场景</h3>
+    <ul>
+        <li>
+            <p><strong>文本处理</strong>：确保多语言文本的正确显示和存储。</p>
+        </li>
+        <li>
+            <p><strong>软件开发</strong>：支持国际化应用开发。</p>
+        </li>
+        <li>
+            <p><strong>数据交换</strong>：保证不同系统间的数据兼容性。</p>
+        </li>
+    </ul>
+    <h3>示例</h3>
+    <ul>
+        <li>
+            <p>字符 "A" 的 Unicode 码点是 U+0041。</p>
+        </li>
+        <li>
+            <p>汉字 "中" 的码点是 U+4E2D。</p>
+        </li>
+    </ul>
+    <h3>总结</h3>
+    <p>Unicode 是现代计算机处理多语言文本的基础，解决了字符编码不统一的问题，广泛应用于文本处理、软件开发和数据交换等领域。</p>			</div>
+        </div>
+	</div>
+
+</div>
+
+
+
+
+
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="encode-s1">[{"code": "\n\nvar encode_s1_editor1 = CodeMirror.fromTextArea(document.getElementById(\"encode1__code\"), {\n\tlineNumbers: true,\n\tmatchBrackets: true,\n\tmode: \"text/html\",\n\tindentUnit: 4,\n\tindentWithTabs: true,\n});\nvar encode_s1_editor2 = CodeMirror.fromTextArea(document.getElementById(\"encode1__compiler-textarea-result\"), {\n\tlineNumbers: true,\n\tlineWrapping: true,\n\tmatchBrackets: true,\n\tmode: \"text/html\",\n\tindentUnit: 4,\n\tindentWithTabs: true,\n});\n\n$(\"#encode1__submitBTN\").click(function() {\n\tvar str  = encode_s1_editor1.getValue();\n\tvar data=$('<div/>').text(str).html();\n\tencode_s1_editor2.getDoc().setValue(data);\n});\n\n$(\"#encode1__submitBTN2\").click(function() {\n\tvar str     = encode_s1_editor1.getValue();\n\tvar data=$('<div/>').html(str).text();\n\tencode_s1_editor2.getDoc().setValue(data);\n});\n\n"}]</script>
+<script type="application/json" data-tb-scripts="encode-s2">[{"code": "\n\nvar encode_s2_editor1 = CodeMirror.fromTextArea(document.getElementById(\"encode2__code\"), {\n\tlineNumbers: true,\n\tmatchBrackets: true,\n\tmode: \"text/html\",\n\tindentUnit: 4,\n\tindentWithTabs: true,\n});\nvar encode_s2_editor2 = CodeMirror.fromTextArea(document.getElementById(\"encode2__compiler-textarea-result\"), {\n\tlineNumbers: true,\n\tlineWrapping: true,\n\tmatchBrackets: true,\n\tmode: \"text/html\",\n\tindentUnit: 4,\n\tindentWithTabs: true,\n});\n\n$(\"#encode2__submitBTN\").click(function() {\n\tvar str  = encode_s2_editor1.getValue();\n\tvar data = encodeURIComponent(str)\n\tencode_s2_editor2.getDoc().setValue(data);\n});\n\n$(\"#encode2__submitBTN2\").click(function() {\n\tvar str     = encode_s2_editor1.getValue();\n\tvar data = decodeURIComponent(str)\n\tencode_s2_editor2.getDoc().setValue(data);\n});\nnew ClipboardJS('#copycode', {\n    text: function(trigger) {\n        return encode_s2_editor2.getDoc().getValue();\n    }\n}).on('success', function(e) {\n   $(\"#copycode\").text('已复制');\n   selectAll();\n   setTimeout(function() { \n      $(\"#copycode\").html('<i class=\"fa fa-copy\"><\/i> 复制代码')\n   }, 2000);\n   e.clearSelection();\n}).on('error', function(e) {\n    alert('Error!');\n});\n\nfunction selectAll() {\n  if (encode_s2_editor2) {\n    encode_s2_editor2.execCommand('selectAll'); \n  }\n}\nfunction clearAll() {\n  if (encode_s2_editor1 && encode_s2_editor2) {\n    encode_s2_editor1.setValue('');\n    encode_s2_editor2.setValue('');\n  }\n}\n"}]</script>
+<script type="application/json" data-tb-scripts="encode-s3">[{"code": "\n(function(){\n'use strict';\n\n/* 编辑器：主题提供 CodeMirror 时启用行号编辑器，否则回退为普通文本域 */\nvar editorConfig={lineNumbers:true,matchBrackets:true,lineWrapping:true,indentUnit:4,indentWithTabs:true};\nfunction makeEditor(el){\n\tif(window.CodeMirror){\n\t\tvar cm=CodeMirror.fromTextArea(el,editorConfig);\n\t\treturn {getValue:function(){return cm.getValue();},setValue:function(v){cm.setValue(v);},getWrapperElement:function(){return cm.getWrapperElement();}};\n\t}\n\tel.classList.add('ucs-ta-wrap');\n\treturn {getValue:function(){return el.value;},setValue:function(v){el.value=v;},getWrapperElement:function(){el.style.position='relative';return el;}};\n}\nvar editor1=makeEditor(document.getElementById(\"encode3__code\"));\nvar editor2=makeEditor(document.getElementById(\"encode3__compiler-textarea-result\"));\n\n/* 输入/结果区右上角复制按钮 */\nfunction addCopyButton(editor,label){\n\tvar wrapper=editor.getWrapperElement();\n\tvar btn=document.createElement('button');\n\tbtn.type='button';\n\tbtn.innerHTML='<i class=\"far fa-copy\" aria-hidden=\"true\"><\/i> 复制';\n\tbtn.className='cm-copy-btn';\n\tbtn.setAttribute('title','复制'+label+'内容');\n\twrapper.style.position='relative';\n\twrapper.appendChild(btn);\n\tbtn.addEventListener('click',function(e){\n\t\te.preventDefault();\n\t\tvar text=editor.getValue();\n\t\tif(!text)return;\n\t\tvar done=function(){\n\t\t\tvar original=btn.innerHTML;\n\t\t\tbtn.innerHTML='<i class=\"fas fa-check\" aria-hidden=\"true\"><\/i> 已复制';\n\t\t\tbtn.classList.add('active');\n\t\t\tsetTimeout(function(){btn.innerHTML=original;btn.classList.remove('active');},1800);\n\t\t};\n\t\tif(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done();});}\n\t\telse{fallbackCopy(text);done();}\n\t});\n}\nfunction fallbackCopy(text){\n\tvar aux=document.createElement('textarea');\n\taux.value=text;aux.style.cssText='position:fixed;opacity:0';\n\tdocument.body.appendChild(aux);aux.select();\n\ttry{document.execCommand('copy');}catch(e){}\n\taux.remove();\n}\naddCopyButton(editor1,'输入');\naddCopyButton(editor2,'结果');\n\n/* 转换逻辑 */\nfunction u2h(){\n\tvar text=editor1.getValue();\n\tvar res=text.replace(/\\\\u([0-9a-fA-F]{4})/g,function(match,hex){return String.fromCharCode(parseInt(hex,16));});\n\teditor2.setValue(res);\n}\nfunction h2u(){\n\tvar text=editor1.getValue();\n\tvar res=text.split('').map(function(c){return c.charCodeAt(0)>127?\"\\\\u\"+c.charCodeAt(0).toString(16).padStart(4,'0'):c;}).join('');\n\teditor2.setValue(res);\n}\ndocument.getElementById('btn-u2h').addEventListener('click',u2h);\ndocument.getElementById('btn-h2u').addEventListener('click',h2u);\ndocument.getElementById('asicctounicode').addEventListener('click',function(){\n\tvar src=editor1.getValue(),res='';\n\tfor(var i=0;i<src.length;i++)res+='&#'+src.charCodeAt(i)+';';\n\teditor2.setValue(res);\n});\ndocument.getElementById('unicodetoasicc').addEventListener('click',function(){\n\tvar res=editor1.getValue().replace(/&#(x?)([0-9a-fA-F]+);/g,function(match,hex,num){\n\t\treturn String.fromCharCode(parseInt(num,hex?16:10));\n\t});\n\teditor2.setValue(res);\n});\ndocument.getElementById('clear').addEventListener('click',function(){\n\teditor1.setValue('');\n\teditor2.setValue('');\n});\n})();\n"}]</script>
+
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

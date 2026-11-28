@@ -1,0 +1,5 @@
+{
+  "name": "随机生成器",
+  "description": "随机 UUID、密码、字符串、数字与 MAC 地址生成，可自定义长度与字符集。",
+  "icon": "icon.png"
+}

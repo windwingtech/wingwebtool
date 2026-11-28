@@ -1,0 +1,341 @@
+/* 听风网页工具箱 · 转换插件统一主题层
+   浅色保持原工具外观；深色覆盖页面与 Bootstrap 4 常用组件。 */
+
+:root {
+  --bg: #f4f6fb;
+  --panel: #ffffff;
+  --panel-2: #f7f9fd;
+  --border: #e2e8f2;
+  --text: #161b26;
+  --dim: #5b6579;
+  --accent: #5563ef;
+  --accent-2: #0d9488;
+  --on-accent: #ffffff;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --bg: #0f141a;
+  --panel: #161d26;
+  --panel-2: #1c2530;
+  --border: #26303d;
+  --text: #d6dee8;
+  --dim: #8a97a5;
+  --accent: #3fb3ff;
+  --accent-2: #2fb8a6;
+  --on-accent: #0b1020;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { min-height: 100%; }
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 26px 20px 44px;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.tool-body {
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  color: var(--text);
+}
+
+/* 原站 .container 固定宽度，这里改为全宽 */
+.tool-body .container,
+.tool-body .container-fluid { max-width: none; }
+
+.tool-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding: 6px 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--panel);
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.tool-back:hover,
+.tool-back:focus {
+  color: var(--text);
+  border-color: var(--dim);
+  text-decoration: none;
+}
+
+@media (max-width: 767.98px) {
+  body { padding: 16px 10px 30px; }
+}
+
+/* ---------------- 深色主题 ---------------- */
+
+html[data-theme="dark"] body {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+html[data-theme="dark"] body a:not(.btn):not(.nav-link):not(.dropdown-item):not(.badge):not(.page-link) { color: var(--accent); }
+html[data-theme="dark"] body a:not(.btn):not(.nav-link):not(.dropdown-item):not(.badge):not(.page-link):hover { color: var(--accent-2); }
+
+html[data-theme="dark"] hr { border-color: var(--border); }
+
+html[data-theme="dark"] ::selection {
+  background: rgba(63, 179, 255, 0.35);
+  color: #fff;
+}
+
+/* 卡片 / 面板 / 弹层 */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .jumbotron,
+html[data-theme="dark"] .modal-content,
+html[data-theme="dark"] .popover,
+html[data-theme="dark"] .toast,
+html[data-theme="dark"] .dropdown-menu,
+html[data-theme="dark"] .list-group-item,
+html[data-theme="dark"] .card-img-top {
+  background-color: var(--panel);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+html[data-theme="dark"] .card-header,
+html[data-theme="dark"] .card-footer,
+html[data-theme="dark"] .modal-header,
+html[data-theme="dark"] .modal-footer,
+html[data-theme="dark"] .popover-header,
+html[data-theme="dark"] .thead-light th,
+html[data-theme="dark"] .breadcrumb,
+html[data-theme="dark"] .progress {
+  background-color: var(--panel-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+html[data-theme="dark"] .card-body { color: var(--text); }
+
+html[data-theme="dark"] .popover-body { color: var(--text); }
+
+html[data-theme="dark"] .dropdown-item { color: var(--text); }
+html[data-theme="dark"] .dropdown-item:hover,
+html[data-theme="dark"] .dropdown-item:focus {
+  background-color: var(--panel-2);
+  color: var(--text);
+}
+html[data-theme="dark"] .dropdown-divider { border-color: var(--border); }
+
+html[data-theme="dark"] .list-group-item.active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+html[data-theme="dark"] .list-group-item-action:hover,
+html[data-theme="dark"] .list-group-item-action:focus {
+  background-color: var(--panel-2);
+  color: var(--text);
+}
+
+html[data-theme="dark"] .close {
+  color: var(--text);
+  text-shadow: none;
+  opacity: 0.7;
+}
+
+/* 表格 */
+html[data-theme="dark"] .table {
+  color: var(--text);
+  background-color: transparent;
+}
+html[data-theme="dark"] .table th,
+html[data-theme="dark"] .table td,
+html[data-theme="dark"] .table thead th,
+html[data-theme="dark"] .table tbody + tbody {
+  border-color: var(--border);
+}
+html[data-theme="dark"] .table-bordered,
+html[data-theme="dark"] .table-bordered th,
+html[data-theme="dark"] .table-bordered td { border-color: var(--border); }
+html[data-theme="dark"] .table-striped tbody tr:nth-of-type(odd) {
+  background-color: rgba(255, 255, 255, 0.035);
+}
+html[data-theme="dark"] .table-hover tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+}
+html[data-theme="dark"] .table .thead-dark th {
+  background-color: #0b1017;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+/* 表单 */
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .custom-select,
+html[data-theme="dark"] .custom-file-label,
+html[data-theme="dark"] .input-group-text {
+  background-color: var(--panel-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+html[data-theme="dark"] .form-control:focus,
+html[data-theme="dark"] .custom-select:focus {
+  background-color: var(--panel-2);
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: 0 0 0 0.2rem rgba(63, 179, 255, 0.18);
+}
+html[data-theme="dark"] .form-control::placeholder { color: var(--dim); opacity: 0.8; }
+html[data-theme="dark"] .form-control:disabled,
+html[data-theme="dark"] .form-control[readonly] {
+  background-color: #121821;
+  color: var(--dim);
+}
+html[data-theme="dark"] .input-group-text { color: var(--dim); }
+html[data-theme="dark"] select option { background-color: var(--panel); color: var(--text); }
+html[data-theme="dark"] .custom-control-label::before {
+  background-color: var(--panel-2);
+  border-color: var(--border);
+}
+html[data-theme="dark"] .custom-control-input:checked ~ .custom-control-label::before {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+html[data-theme="dark"] .custom-switch .custom-control-label::after { background-color: #8a97a5; }
+html[data-theme="dark"] .custom-range { background-color: transparent; }
+html[data-theme="dark"] .custom-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='4' height='5' viewBox='0 0 4 5'%3e%3cpath fill='%238a97a5' d='M2 0L0 2h4zm0 5L0 3h4z'/%3e%3c/svg%3e");
+}
+
+/* 按钮 */
+html[data-theme="dark"] .btn-light {
+  background-color: var(--panel-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+html[data-theme="dark"] .btn-outline-secondary,
+html[data-theme="dark"] .btn-outline-dark {
+  color: var(--text);
+  border-color: var(--border);
+}
+html[data-theme="dark"] .btn-outline-secondary:hover,
+html[data-theme="dark"] .btn-outline-dark:hover {
+  background-color: var(--panel-2);
+  border-color: var(--dim);
+  color: var(--text);
+}
+html[data-theme="dark"] .btn-dark {
+  background-color: var(--panel-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+html[data-theme="dark"] .btn-link { color: var(--accent); }
+
+/* 导航 */
+html[data-theme="dark"] .nav-tabs { border-color: var(--border); }
+html[data-theme="dark"] .nav-tabs .nav-link { color: var(--dim); }
+html[data-theme="dark"] .nav-tabs .nav-link.active {
+  background-color: var(--panel);
+  border-color: var(--border) var(--border) var(--panel);
+  color: var(--text);
+}
+html[data-theme="dark"] .nav-pills .nav-link { color: var(--dim); }
+html[data-theme="dark"] .nav-pills .nav-link.active {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* 提示条 */
+html[data-theme="dark"] .alert {
+  background-color: var(--panel-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+html[data-theme="dark"] .alert-primary { background-color: rgba(63, 179, 255, 0.14); border-color: rgba(63, 179, 255, 0.35); color: #cfe8ff; }
+html[data-theme="dark"] .alert-secondary { background-color: rgba(138, 151, 165, 0.14); border-color: rgba(138, 151, 165, 0.35); color: #dbe2ea; }
+html[data-theme="dark"] .alert-success { background-color: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.35); color: #b9f5dc; }
+html[data-theme="dark"] .alert-info { background-color: rgba(45, 212, 191, 0.14); border-color: rgba(45, 212, 191, 0.35); color: #b8f4ec; }
+html[data-theme="dark"] .alert-warning { background-color: rgba(251, 191, 36, 0.15); border-color: rgba(251, 191, 36, 0.38); color: #fde9b0; }
+html[data-theme="dark"] .alert-danger { background-color: rgba(248, 113, 113, 0.15); border-color: rgba(248, 113, 113, 0.38); color: #ffd0d0; }
+html[data-theme="dark"] .alert-link { color: inherit; font-weight: 600; }
+
+/* 徽标 / 分页 / 代码块 */
+html[data-theme="dark"] .badge-light { background-color: var(--panel-2); color: var(--text); }
+html[data-theme="dark"] .badge-secondary { background-color: #465264; }
+html[data-theme="dark"] .pagination .page-link {
+  background-color: var(--panel);
+  border-color: var(--border);
+  color: var(--accent);
+}
+html[data-theme="dark"] .pagination .page-item.active .page-link {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+html[data-theme="dark"] .pagination .page-item.disabled .page-link {
+  background-color: var(--panel-2);
+  border-color: var(--border);
+  color: var(--dim);
+}
+html[data-theme="dark"] pre {
+  background-color: #0c1219;
+  border-color: var(--border);
+  color: var(--text);
+}
+html[data-theme="dark"] pre code { color: inherit; }
+html[data-theme="dark"] code {
+  color: #f3a96b;
+  background-color: rgba(255, 255, 255, 0.055);
+}
+html[data-theme="dark"] kbd { background-color: #0b1017; color: var(--text); }
+
+/* 工具类 */
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-light { background-color: var(--panel) !important; }
+html[data-theme="dark"] .text-dark,
+html[data-theme="dark"] .text-body { color: var(--text) !important; }
+html[data-theme="dark"] .text-muted,
+html[data-theme="dark"] .text-secondary { color: var(--dim) !important; }
+html[data-theme="dark"] .border,
+html[data-theme="dark"] .border-top,
+html[data-theme="dark"] .border-right,
+html[data-theme="dark"] .border-bottom,
+html[data-theme="dark"] .border-left { border-color: var(--border) !important; }
+html[data-theme="dark"] .shadow,
+html[data-theme="dark"] .shadow-sm,
+html[data-theme="dark"] .shadow-lg {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* 滚动条 */
+html[data-theme="dark"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-theme="dark"] ::-webkit-scrollbar-track { background: var(--panel-2); }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #33404f;
+  border-radius: 6px;
+  border: 2px solid var(--panel-2);
+}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #43546a; }
+
+
+/* ---- 工具自身样式的深色补丁 ---- */
+html[data-theme="dark"] .tool-body .select-apple{background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] .tool-body .toggle-thumb{background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] .tool-body #output{background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] .tool-body #iframeResult{background-color:var(--panel)!important;color:var(--text)!important}

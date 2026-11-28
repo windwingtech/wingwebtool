@@ -1,0 +1,5 @@
+{
+  "name": "IP  地址查询",
+  "description": "查询 IP 归属地、运营商与时区，并在地图上定位；使用 ip-api.com / ipwho.is 等公共接口，无需 API Key。",
+  "icon": "icon.png"
+}

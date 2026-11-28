@@ -1,0 +1,86 @@
+/* SVG 编辑器宿主页：顶部工具条 + 占满剩余高度的 svgedit 画布 */
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  color: #24303f;
+  font: 13px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+#integration-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #f7f9fc;
+  border-bottom: 1px solid #d8dde6;
+}
+
+#integration-toolbar button {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #c9d2e0;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #24303f;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+#integration-toolbar button:hover:not(:disabled) {
+  border-color: #5563ef;
+  background: #f2f4ff;
+}
+
+#integration-toolbar button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+#integration-toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #5b6579;
+  font-size: 12px;
+}
+
+#integration-toolbar select {
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid #c9d2e0;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #24303f;
+  font: inherit;
+  font-size: 12px;
+}
+
+#integration-status {
+  margin-left: auto;
+  color: #6a7383;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+#integration-status.is-error {
+  color: #c0392b;
+}
+
+#container {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}

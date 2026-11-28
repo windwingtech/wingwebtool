@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线图表生成器 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<main class="tool-body">
+
+<style>
+.chart-container {
+	min-height: 400px;
+	background: white;
+	border-radius: 10px;
+	padding: 20px;
+	box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+</style>
+<div class="row">
+
+	<div class="col-md-12">
+		<div class="card">
+						<div class="card-header d-flex align-items-center justify-content-between flex-wrap">
+				<div class="d-flex align-items-center flex-wrap">
+					<button id="generateChartBtn" class="btn btn-primary mr-2">
+									<i class="fas fa-chart-area"></i> 生成图表
+					</button>
+					<button id="exportPngBtn" class="btn btn-success mr-2 export-btn">
+						<i class="fas fa-file-image"></i> 导出 PNG
+					</button>
+					<button id="exportJpegBtn" class="btn btn-warning export-btn">
+						<i class="fas fa-file-image"></i> 导出 JPEG
+					</button>
+					
+					
+				</div>
+				<div class="d-flex align-items-center">
+											<img src="assets/vendor/5027881_business_chart_finance_graph_money_icon-8b18873b.png" style="width:32px;height:32px;object-fit:cover;margin-right:10px;border-radius:4px;">
+										<label class="mb-0" style="font-size: 16px; font-weight: bold;">
+						在线图表生成器					</label>
+				</div>
+			</div>
+			<div class="card-body">
+				<div class="row">
+					<div class="col-md-4 mb-4">
+						<div class="card shadow-sm">
+							<div class="card-body">
+								<h5 class="card-title">
+									<i class="fas fa-cogs text-info"></i> 图表设置
+								</h5>
+								<form>
+									<div class="form-group">
+										<label for="chartType"><i class="fas fa-shapes"></i> 图表类型</label>
+										<select id="chartType" class="form-control">
+											<option value="bar"><i class="fas fa-chart-bar"></i> 柱状图</option>
+											<option value="line"><i class="fas fa-chart-line"></i> 折线图</option>
+											<option value="pie"><i class="fas fa-chart-pie"></i> 饼图</option>
+											<option value="doughnut"><i class="fas fa-dot-circle"></i> 环形图</option>
+											<option value="radar"><i class="fas fa-bullseye"></i> 雷达图</option>
+											<option value="polarArea"><i class="fas fa-circle-notch"></i> 极区图</option>
+										</select>
+									</div>
+                                    <div class="form-group">
+                                        <label for="chartTitle"><i class="fas fa-heading"></i> 图表标题</label>
+                                        <input type="text" id="chartTitle" class="form-control" value="2023年销售数据统计">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="chartHeight"><i class="fas fa-arrows-alt-v"></i> 图片高度 (px)</label>
+                                        <input type="number" id="chartHeight" class="form-control" value="400" min="100" max="2000">
+                                    </div>
+
+									<div class="form-group" style="display:none;">
+										<label for="backgroundColor"><i class="fas fa-fill-drip"></i> 背景颜色</label>
+										<input type="color" id="backgroundColor" class="form-control" value="#ffffff">
+									</div>
+								</form>
+								<hr>
+								<h5 class="card-title">
+									<i class="fas fa-table text-success"></i> 数据编辑
+								</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-sm mb-2">
+                                        <thead class="thead-light">
+                                            <tr>
+                                                <th><i class="fas fa-tag"></i> 标签</th>
+                                                <th><i class="fas fa-sort-numeric-up"></i> 数值</th>
+                                                <th><i class="fas fa-tools"></i> 操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dataTableBody">
+                                            <tr>
+                                                <td><input type="text" value="一月" class="form-control data-label"></td>
+                                                <td><input type="number" value="120" class="form-control data-value"></td>
+                                                <td><button class="btn btn-outline-danger btn-sm delete-row"><i class="fas fa-trash-alt"></i></button></td>
+                                            </tr>
+                                            <tr>
+                                                <td><input type="text" value="二月" class="form-control data-label"></td>
+                                                <td><input type="number" value="150" class="form-control data-value"></td>
+                                                <td><button class="btn btn-outline-danger btn-sm delete-row"><i class="fas fa-trash-alt"></i></button></td>
+                                            </tr>
+                                            <tr>
+                                                <td><input type="text" value="三月" class="form-control data-label"></td>
+                                                <td><input type="number" value="180" class="form-control data-value"></td>
+                                                <td><button class="btn btn-outline-danger btn-sm delete-row"><i class="fas fa-trash-alt"></i></button></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+								<button id="addDataBtn" class="btn btn-outline-primary btn-block mb-3">
+									<i class="fas fa-plus"></i> 添加数据行
+								</button>
+								<div class="form-group">
+									<label for="datasetLabel"><i class="fas fa-tags"></i> 数据集标签</label>
+									<input type="text" id="datasetLabel" class="form-control" value="销售额">
+								</div>
+								<hr>
+								<h5 class="card-title">
+									<i class="fas fa-palette text-warning"></i> 样式选项
+								</h5>
+								<div class="form-group">
+									<label for="colorScheme"><i class="fas fa-fill"></i> 颜色方案</label>
+									<select id="colorScheme" class="form-control">
+										<option value="default">默认方案</option>
+										<option value="vibrant">鲜艳配色</option>
+										<option value="pastel">柔和配色</option>
+										<option value="mono">单色系</option>
+									</select>
+								</div>
+								<div class="form-group">
+									<label for="borderWidth"><i class="fas fa-border-style"></i> 边框宽度</label>
+									<input type="range" id="borderWidth" class="custom-range" min="0" max="10" value="1">
+								</div>
+								<div class="form-group">
+									<label><i class="fas fa-align-center"></i> 图例位置</label>
+									<div class="btn-group btn-group-toggle d-flex" data-toggle="buttons">
+										<button type="button" class="btn btn-outline-secondary btn-sm legend-btn active flex-fill" data-position="top"><i class="fas fa-arrow-up"></i> 顶部</button>
+										<button type="button" class="btn btn-outline-secondary btn-sm legend-btn flex-fill" data-position="right"><i class="fas fa-arrow-right"></i> 右侧</button>
+										<button type="button" class="btn btn-outline-secondary btn-sm legend-btn flex-fill" data-position="bottom"><i class="fas fa-arrow-down"></i> 底部</button>
+										<button type="button" class="btn btn-outline-secondary btn-sm legend-btn flex-fill" data-position="left"><i class="fas fa-arrow-left"></i> 左侧</button>
+									</div>
+								</div>
+								
+							</div>
+						</div>
+					</div>
+					<div class="col-md-8">
+						<div class="card shadow-sm mb-4">
+							<div class="card-body chart-container">
+								<canvas id="chartCanvas"></canvas>
+							</div>
+						</div>
+						
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+</div>
+<script src="assets/vendor/chart.umd.min-53101bf3.js" ></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // DOM 元素
+    const chartCanvas = document.getElementById('chartCanvas');
+    const chartHeightInput = document.getElementById('chartHeight');
+    const generateChartBtn = document.getElementById('generateChartBtn');
+    const addDataBtn = document.getElementById('addDataBtn');
+    const dataTableBody = document.getElementById('dataTableBody');
+    const exportPngBtn = document.getElementById('exportPngBtn');
+    const exportJpegBtn = document.getElementById('exportJpegBtn');
+    let chart = null;
+
+    // 颜色方案
+    function getColors(scheme, count) {
+        const schemes = {
+            vibrant: [
+                'rgba(255,99,132,0.7)','rgba(54,162,235,0.7)','rgba(255,206,86,0.7)',
+                'rgba(75,192,192,0.7)','rgba(153,102,255,0.7)','rgba(255,159,64,0.7)'
+            ],
+            vibrantBorder: [
+                'rgba(255,99,132,1)','rgba(54,162,235,1)','rgba(255,206,86,1)',
+                'rgba(75,192,192,1)','rgba(153,102,255,1)','rgba(255,159,64,1)'
+            ],
+            pastel: [
+                'rgba(255,182,193,0.7)','rgba(173,216,230,0.7)','rgba(152,251,152,0.7)',
+                'rgba(255,228,196,0.7)','rgba(221,160,221,0.7)','rgba(240,230,140,0.7)'
+            ],
+            pastelBorder: [
+                'rgba(255,182,193,1)','rgba(173,216,230,1)','rgba(152,251,152,1)',
+                'rgba(255,228,196,1)','rgba(221,160,221,1)','rgba(240,230,140,1)'
+            ],
+            mono: [
+                'rgba(67,97,238,0.7)'
+            ],
+            monoBorder: [
+                'rgba(67,97,238,1)'
+            ],
+            default: [
+                'rgba(67,97,238,0.7)','rgba(76,201,240,0.7)','rgba(105,240,174,0.7)',
+                'rgba(255,203,107,0.7)','rgba(255,107,107,0.7)','rgba(198,107,255,0.7)'
+            ]
+        };
+        let bg, border;
+        switch(scheme) {
+            case 'vibrant':
+                bg = schemes.vibrant; border = schemes.vibrantBorder; break;
+            case 'pastel':
+                bg = schemes.pastel; border = schemes.pastelBorder; break;
+            case 'mono':
+                bg = Array(count).fill(schemes.mono[0]);
+                border = Array(count).fill(schemes.monoBorder[0]);
+                break;
+            default:
+                bg = schemes.default;
+                border = bg.map(c => c.replace('0.7','1'));
+        }
+        // 保证颜色数量与数据一致
+        if (bg.length < count) {
+            bg = Array(count).fill(bg[0]);
+            border = Array(count).fill(border[0]);
+        }
+        return {bg, border};
+    }
+
+    // 初始化图表
+    function initChart() {
+        const ctx = chartCanvas.getContext('2d');
+        const chartType = document.getElementById('chartType').value;
+        const chartTitle = document.getElementById('chartTitle').value;
+        const colorScheme = document.getElementById('colorScheme').value;
+        const borderWidth = parseInt(document.getElementById('borderWidth').value, 10) || 1;
+        const backgroundColor = document.getElementById('backgroundColor').value;
+        const datasetLabel = document.getElementById('datasetLabel').value;
+        const legendPosition = document.querySelector('.legend-btn.active').dataset.position;
+
+        // 数据
+        const labels = [];
+        const dataValues = [];
+        dataTableBody.querySelectorAll('tr').forEach(row => {
+            labels.push(row.querySelector('.data-label').value);
+            dataValues.push(parseFloat(row.querySelector('.data-value').value));
+        });
+
+        // 颜色
+        const {bg: backgroundColors, border: borderColors} = getColors(colorScheme, labels.length);
+
+        // 配置
+        const config = {
+            type: chartType,
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: datasetLabel,
+                    data: dataValues,
+                    backgroundColor: backgroundColors,
+                    borderColor: borderColors,
+                    borderWidth: borderWidth
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: chartTitle,
+                        font: { size: 18 }
+                    },
+                    legend: { position: legendPosition }
+                }
+            }
+        };
+
+        // 销毁旧图表
+        if (chart) chart.destroy();
+        chart = new Chart(ctx, config);
+
+        // 背景色
+        document.querySelector('.chart-container').style.backgroundColor = backgroundColor;
+    }
+
+    // 添加数据行
+    function addDataRow() {
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+            <td><input type="text" value="新数据" class="data-label"></td>
+            <td><input type="number" value="0" class="data-value"></td>
+            <td><button class="btn btn-outline-danger btn-sm delete-row"><i class="fas fa-trash-alt"></i></button></td>
+        `;
+        dataTableBody.appendChild(newRow);
+        bindDeleteRow(newRow.querySelector('.delete-row'));
+    }
+
+    // 删除行事件
+    function bindDeleteRow(btn) {
+        btn.addEventListener('click', function() {
+            if (dataTableBody.children.length > 1) {
+                this.closest('tr').remove();
+            } else {
+                alert('至少需要保留一行数据');
+            }
+        });
+    }
+
+    // 导出图片
+    function exportChart(format) {
+        if (!chart) {
+            alert('请先生成图表');
+            return;
+        }
+        const link = document.createElement('a');
+        link.download = `chart.${format}`;
+        link.href = chartCanvas.toDataURL(`image/${format}`);
+        link.click();
+    }
+
+    // 图例按钮事件
+    document.querySelectorAll('.legend-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.legend-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            if (chart) {
+                chart.options.plugins.legend.position = this.dataset.position;
+                chart.update();
+            }
+        });
+    });
+
+    // 删除行按钮初始绑定
+    dataTableBody.querySelectorAll('.delete-row').forEach(bindDeleteRow);
+
+    // 事件监听
+    generateChartBtn.addEventListener('click', initChart);
+    addDataBtn.addEventListener('click', addDataRow);
+    exportPngBtn.addEventListener('click', () => exportChart('png'));
+    exportJpegBtn.addEventListener('click', () => exportChart('jpeg'));
+
+    // 高度变化
+    if (chartHeightInput && chartCanvas) {
+        chartHeightInput.addEventListener('input', function() {
+            const h = parseInt(this.value, 10) || 400;
+            chartCanvas.height = h;
+            // 同步修改 chart-container 的 min-height 和 height
+            const chartContainer = chartCanvas.closest('.chart-container');
+            if (chartContainer) {
+                chartContainer.style.minHeight = h + 'px';
+                chartContainer.style.height = h + 'px';
+            }
+            if (typeof initChart === 'function') initChart();
+        });
+        chartCanvas.height = chartHeightInput.value;
+        // 初始化时同步 chart-container
+        const chartContainer = chartCanvas.closest('.chart-container');
+        if (chartContainer) {
+            chartContainer.style.minHeight = chartHeightInput.value + 'px';
+            chartContainer.style.height = chartHeightInput.value + 'px';
+        }
+    }
+
+    // 页面加载自动生成图表
+    window.addEventListener('load', initChart);
+});
+    </script>
+
+
+</main>
+</body>
+</html>

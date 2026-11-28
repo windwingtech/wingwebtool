@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS 生成器 · 听风网页工具箱</title>
+<link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/plugin-theme.js"></script>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/clipboard.min.js"></script>
+<script src="assets/bootstrap/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="assets/vendor/katex.min-56ad4993.css">
+<style>
+
+.tb-head { margin: 4px 0 16px; }
+.tb-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.tb-lead { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tb-tab {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background-color: var(--panel); color: var(--dim); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: 0.16s;
+}
+.tb-tab:hover { color: var(--text); border-color: var(--dim); }
+.tb-tab.is-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tb-pane { display: none; }
+.tb-pane.is-active { display: block; }
+
+/* ---------------- 各工具作用域样式 ---------------- */
+/* CSS3 代码 */
+:where(#pane-1-cssgen) .css3-tools {--cs-bg:#faf9f6;--cs-soft:#f3f3ef;--cs-border:#dfe4e1;--cs-text:#202a30;--cs-muted:#657176;--cs-accent:#526c60;--cs-accent-dark:#435b50;--cs-accent-soft:#e9ede9;--cs-blue:#3d6a94;color:var(--cs-text);font-size:14px}
+:where(#pane-1-cssgen) .css3-tools .card {background:var(--cs-bg);border:1px solid var(--cs-border);border-radius:14px;box-shadow:0 1px 3px rgba(32,42,48,.05);overflow:hidden}
+:where(#pane-1-cssgen) .css3-tools .card-header {background:#fff;border-bottom:1px solid var(--cs-border);padding:16px 22px}
+:where(#pane-1-cssgen) .css3-tools .card-header h4 {margin:0;font-size:17px;font-weight:600;line-height:1.5;display:flex;align-items:center;gap:10px}
+:where(#pane-1-cssgen) .cs-icon {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--cs-accent);color:#fff;flex:none}
+:where(#pane-1-cssgen) .cs-icon i {font-size:17px}
+:where(#pane-1-cssgen) .css3-tools .card-body {padding:22px;background:var(--cs-bg)}
+:where(#pane-1-cssgen) .control-group {background:#fff;border:1px solid var(--cs-border);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:none;transition:border-color .2s ease}
+:where(#pane-1-cssgen) .control-group:hover {border-color:#c6d2cc}
+:where(#pane-1-cssgen) .control-group h3 {color:var(--cs-text);margin:0 0 14px;font-size:15px;font-weight:600;border-bottom:1px solid var(--cs-border);padding-bottom:10px}
+:where(#pane-1-cssgen) .control-group h3 i {color:var(--cs-accent)}
+:where(#pane-1-cssgen) .css3-tools .nav-tabs {border-radius:10px;padding:5px;background:#fff;border:1px solid var(--cs-border)}
+:where(#pane-1-cssgen) .css3-tools .nav-tabs .nav-link {border:none;color:var(--cs-muted);font-weight:500;padding:10px 12px;text-align:center;font-size:14px;border-radius:8px}
+:where(#pane-1-cssgen) .css3-tools .nav-tabs .nav-link:hover {color:var(--cs-accent-dark)}
+:where(#pane-1-cssgen) .css3-tools .nav-tabs .nav-link.active {background:var(--cs-accent);color:#fff;box-shadow:none;border-radius:8px}
+:where(#pane-1-cssgen) .tab-content {padding:15px 0}
+:where(#pane-1-cssgen) .form-range-value {min-width:38px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;color:var(--cs-accent-dark);font-size:13px}
+:where(#pane-1-cssgen) .color-input {width:50px !important;height:40px;border:1px solid var(--cs-border) !important;border-radius:8px;cursor:pointer;padding:2px !important;background:#fff}
+:where(#pane-1-cssgen) .css3-tools label {color:#4c585e;font-size:13px}
+:where(#pane-1-cssgen) .css3-tools .form-control,
+:where(#pane-1-cssgen) .css3-tools .form-control-range {border-color:var(--cs-border);border-radius:8px;font-size:14px}
+:where(#pane-1-cssgen) .css3-tools .form-control:focus {border-color:var(--cs-accent);box-shadow:0 0 0 .2rem rgba(82,108,96,.15)}
+:where(#pane-1-cssgen) .css3-tools select.form-control {height:40px}
+:where(#pane-1-cssgen) .preview-box {width:200px;height:200px;background:linear-gradient(45deg,#ff9a9e,#fecfef);margin:20px auto;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:18px;text-shadow:0 2px 4px rgba(0,0,0,.3);transition:all .3s ease}
+:where(#pane-1-cssgen) .code-output {background:#2d3748;color:#e2e8f0;padding:16px;border-radius:10px;font-family:ui-monospace,Menlo,Consolas,'Courier New',monospace;font-size:13px;line-height:1.6;margin-top:16px;white-space:pre-wrap;max-height:300px;overflow-y:auto}
+:where(#pane-1-cssgen) .copy-btn {background:var(--cs-accent);color:#fff;border:none;padding:10px 24px;border-radius:8px;cursor:pointer;font-size:15px;font-weight:600;margin-top:14px;transition:background .2s ease;width:100%}
+:where(#pane-1-cssgen) .copy-btn:hover {background:var(--cs-accent-dark)}
+:where(#pane-1-cssgen) .copy-btn.is-ok {background:#2e7d32}
+@media (max-width:575.98px) {
+:where(#pane-1-cssgen) .css3-tools .card-body {padding:14px}
+:where(#pane-1-cssgen) .css3-tools .card-header {padding:12px 14px}
+}
+/* 按钮生成 */
+:where(#pane-2-cssgen) .cssbtn-tools {--cb-bg:#faf9f6;--cb-soft:#f3f3ef;--cb-border:#dfe4e1;--cb-text:#202a30;--cb-muted:#657176;--cb-accent:#526c60;--cb-accent-dark:#435b50;--cb-accent-soft:#e9ede9;--cb-blue:#3d6a94;color:var(--cb-text);font-size:14px}
+:where(#pane-2-cssgen) .cssbtn-tools .card {background:var(--cb-bg);border:1px solid var(--cb-border);border-radius:14px;box-shadow:0 1px 3px rgba(32,42,48,.05);overflow:hidden}
+:where(#pane-2-cssgen) .cssbtn-tools .card-header {background:#fff;border-bottom:1px solid var(--cb-border);padding:16px 22px}
+:where(#pane-2-cssgen) .cssbtn-tools .card-header h4 {margin:0;font-size:17px;font-weight:600;line-height:1.5;display:flex;align-items:center;gap:10px}
+:where(#pane-2-cssgen) .cssbtn-tools .cb-icon {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--cb-accent);color:#fff;flex:none}
+:where(#pane-2-cssgen) .cssbtn-tools .cb-icon i {font-size:16px}
+:where(#pane-2-cssgen) .cssbtn-tools .card-body {padding:22px;background:var(--cb-bg)}
+:where(#pane-2-cssgen) .cssbtn-tools .edit-link {display:block;margin-bottom:8px}
+:where(#pane-2-cssgen) .cssbtn-tools .btn {border-radius:8px;font-weight:500;box-shadow:none}
+:where(#pane-2-cssgen) .cssbtn-tools .btn:focus {outline:2px solid var(--cb-accent);outline-offset:2px;box-shadow:none}
+:where(#pane-2-cssgen) .cb-layout {display:grid;grid-template-columns:minmax(320px,.9fr) minmax(0,1.1fr);gap:20px;align-items:start}
+:where(#pane-2-cssgen) .cb-settings {min-width:0}
+:where(#pane-2-cssgen) .cb-preview-col {min-width:0}
+:where(#pane-2-cssgen) .cb-code-col {min-width:0;margin-top:16px}
+@media (max-width:991.98px) {
+:where(#pane-2-cssgen) .cb-layout {grid-template-columns:minmax(0,1fr)}
+}
+:where(#pane-2-cssgen) .cb-group {background:#fff;border:1px solid var(--cb-border);border-radius:12px;margin-bottom:12px;overflow:hidden}
+:where(#pane-2-cssgen) .cb-group>summary {display:flex;align-items:center;gap:8px;padding:11px 14px;font-weight:600;font-size:14px;color:var(--cb-accent-dark);cursor:pointer;list-style:none;background:var(--cb-accent-soft)}
+:where(#pane-2-cssgen) .cb-group>summary::-webkit-details-marker {display:none}
+:where(#pane-2-cssgen) .cb-group>summary::after {content:"+";margin-left:auto;font-size:16px;color:var(--cb-muted)}
+:where(#pane-2-cssgen) .cb-group[open]>summary::after {content:"−"}
+:where(#pane-2-cssgen) .cb-group>summary i {color:var(--cb-accent)}
+:where(#pane-2-cssgen) .cb-group-body {padding:14px}
+:where(#pane-2-cssgen) .cb-row {display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;align-items:center;padding:7px 0;border-top:1px dashed #eeeef0}
+:where(#pane-2-cssgen) .cb-row:first-child {border-top:0}
+:where(#pane-2-cssgen) .cb-row>label {font-size:13px;color:#4c585e;font-weight:500;margin:0}
+:where(#pane-2-cssgen) .cb-ctl {display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+:where(#pane-2-cssgen) .cssbtn-tools input[type=range] {flex:1 1 120px;min-width:0;accent-color:var(--cb-accent);height:22px}
+:where(#pane-2-cssgen) .cb-val {flex:none;min-width:44px;text-align:right;font-weight:600;font-size:13px;color:var(--cb-accent-dark);font-variant-numeric:tabular-nums}
+:where(#pane-2-cssgen) .cssbtn-tools input[type=color] {width:38px;height:32px;padding:2px;border:1px solid var(--cb-border);border-radius:8px;background:#fff;cursor:pointer}
+:where(#pane-2-cssgen) .cssbtn-tools input[type=text],
+:where(#pane-2-cssgen) .cssbtn-tools select {border:1px solid var(--cb-border);border-radius:8px;padding:6px 10px;font-size:14px;background:#fff;color:var(--cb-text);height:34px}
+:where(#pane-2-cssgen) .cssbtn-tools input[type=text] {flex:1 1 110px;min-width:0}
+:where(#pane-2-cssgen) .cssbtn-tools input[type=text]:focus,
+:where(#pane-2-cssgen) .cssbtn-tools select:focus {border-color:var(--cb-accent);box-shadow:0 0 0 .2rem rgba(82,108,96,.15);outline:none}
+:where(#pane-2-cssgen) .cssbtn-tools input[type=checkbox],
+:where(#pane-2-cssgen) .cssbtn-tools input[type=radio] {accent-color:var(--cb-accent);margin:0}
+:where(#pane-2-cssgen) .cb-check {display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#4c585e;cursor:pointer}
+:where(#pane-2-cssgen) .cb-sub {margin:4px 0 0 14px;padding-left:12px;border-left:2px solid var(--cb-border)}
+:where(#pane-2-cssgen) .cb-hint {font-size:12px;color:var(--cb-muted);line-height:1.75;margin:10px 0 0}
+:where(#pane-2-cssgen) .cb-panel {background:#fff;border:1px solid var(--cb-border);border-radius:12px;overflow:hidden}
+:where(#pane-2-cssgen) .cb-panel-title {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid var(--cb-border);font-weight:600;font-size:14px;color:var(--cb-accent-dark);background:var(--cb-accent-soft)}
+:where(#pane-2-cssgen) .cb-stage {padding:44px 20px;display:flex;justify-content:center;background:repeating-conic-gradient(#f5f6f3 0 25%,#fff 0 50%) 0 0/20px 20px;min-height:150px}
+:where(#pane-2-cssgen) #cb-preview-btn {display:inline-block;text-decoration:none;cursor:pointer}
+:where(#pane-2-cssgen) .cb-code {background:#2d3748;color:#e2e8f0;padding:16px;font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;max-height:340px;overflow-y:auto;margin:0}
+:where(#pane-2-cssgen) .cb-copy {color:#fff;background:var(--cb-blue);border:1px solid var(--cb-blue);font-size:13px;padding:6px 14px}
+:where(#pane-2-cssgen) .cb-copy:hover,
+:where(#pane-2-cssgen) .cb-copy:focus {background:#2c5480;border-color:#2c5480;color:#fff}
+:where(#pane-2-cssgen) .cb-copy.is-ok {background:#2e7d32;border-color:#2e7d32}
+@media (max-width:575.98px) {
+:where(#pane-2-cssgen) .cssbtn-tools .card-body {padding:14px}
+:where(#pane-2-cssgen) .cssbtn-tools .card-header {padding:12px 14px}
+:where(#pane-2-cssgen) .cb-row {grid-template-columns:104px minmax(0,1fr)}
+}
+/* 渐变生成 */
+:where(#pane-3-cssgen) .preview-box {
+    height: 350px;
+    border-radius: 15px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+    border: 3px solid rgba(255, 255, 255, 0.8);
+}
+:where(#pane-3-cssgen) .color-input-group {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+:where(#pane-3-cssgen) .color-input-group input[type="color"] {
+    width: 60px;
+    height: 45px;
+    padding: 0;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-right: 12px;
+    transition: border-color 0.2s;
+}
+:where(#pane-3-cssgen) .color-input-group input[type="color"]:hover {
+    border-color: #007bff;
+}
+:where(#pane-3-cssgen) .color-input-group input[type="text"] {
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-weight: 500;
+}
+:where(#pane-3-cssgen) .gradient-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    overflow: hidden;
+    border-radius: 12px;
+}
+:where(#pane-3-cssgen) .gradient-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+}
+:where(#pane-3-cssgen) .gradient-preview-mini {
+    height: 140px;
+    width: 100%;
+}
+:where(#pane-3-cssgen) .card-body {
+    padding: 15px;
+}
+:where(#pane-3-cssgen) .card-title {
+    font-size: 1rem;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #2c3e50;
+}
+:where(#pane-3-cssgen) .filter-btn {
+    margin: 5px;
+    border-radius: 25px;
+    padding: 8px 20px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+:where(#pane-3-cssgen) .filter-btn:hover {
+    transform: translateY(-2px);
+}
+:where(#pane-3-cssgen) .filter-btn.active {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+:where(#pane-3-cssgen) .code-output {
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 0.85rem;
+    background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+    color: #f8f8f2;
+    border: none;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    line-height: 1.6;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    position: relative;
+}
+:where(#pane-3-cssgen) .code-container {
+    position: relative;
+    margin-top: 20px;
+}
+:where(#pane-3-cssgen) .copy-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    transition: all 0.2s;
+}
+:where(#pane-3-cssgen) .share-btn {
+    position: absolute;
+    top: 15px;
+    right: 125px; /* 放在复制按钮左边 */
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    transition: all 0.2s;
+    color: #28a745;
+}
+:where(#pane-3-cssgen) .share-btn:hover {
+    background: white;
+    transform: scale(1.05);
+    color: #218838;
+}
+:where(#pane-3-cssgen) .copy-btn:hover {
+    background: white;
+    transform: scale(1.05);
+}
+:where(#pane-3-cssgen) .toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1050;
+}
+:where(#pane-3-cssgen) .settings-card {
+    border-radius: 15px;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+:where(#pane-3-cssgen) .settings-card .card-header {
+    border-radius: 15px 15px 0 0 !important;
+    padding: 15px 20px;
+}
+:where(#pane-3-cssgen) .settings-card .card-body {
+    padding: 25px;
+}
+:where(#pane-3-cssgen) .form-group label {
+    font-weight: 600;
+    color: #495057;
+    display: block;
+    margin-bottom: 8px;
+}
+:where(#pane-3-cssgen) .btn-outline-secondary,
+:where(#pane-3-cssgen) .btn-outline-danger {
+    border-radius: 8px;
+    font-weight: 500;
+}
+:where(#pane-3-cssgen) .preview-card {
+    border-radius: 15px;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    padding: 20px;
+    background: white;
+}
+:where(#pane-3-cssgen) .main-header {
+    padding: 20px;
+}
+:where(#pane-3-cssgen) .section-title {
+    text-align: center;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 25px;
+    font-size: 1.8rem;
+}
+:where(#pane-3-cssgen) #color-inputs {
+    margin-top: 10px;
+}
+:where(#pane-3-cssgen) .history-section {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px dashed #dee2e6;
+}
+:where(#pane-3-cssgen) .history-list {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+:where(#pane-3-cssgen) .history-item {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    transition: transform 0.2s;
+}
+:where(#pane-3-cssgen) .history-item:hover {
+    transform: scale(1.2);
+    border-color: #007bff;
+}
+/* Px ⇄ Rem */
+:where(#pane-4-cssgen) .converter-section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+}
+:where(#pane-4-cssgen) .root-setting-card {
+    background-color: #e9ecef;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 25px;
+}
+:where(#pane-4-cssgen) .input-box-group {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+    height: 100%;
+    transition: all 0.3s ease;
+}
+:where(#pane-4-cssgen) .input-box-group:hover {
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+:where(#pane-4-cssgen) .unit-label {
+    font-weight: bold;
+    color: #6c757d;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+}
+:where(#pane-4-cssgen) .big-input {
+    font-size: 2rem !important;
+    font-weight: bold;
+    text-align: center;
+    height: auto !important;
+    padding: 15px !important;
+    border: 2px solid #ced4da;
+}
+:where(#pane-4-cssgen) .big-input:focus {
+    border-color: #007bff;
+    box-shadow: none;
+}
+:where(#pane-4-cssgen) .arrow-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: #adb5bd;
+}
+@media (max-width: 768px) {
+:where(#pane-4-cssgen) .arrow-divider {
+        padding: 15px 0;
+        transform: rotate(90deg);
+    }
+}
+/* 深色补丁 · CSS3 代码 */
+html[data-theme="dark"] #pane-1-cssgen .css3-tools {--cs-bg:var(--panel);--cs-soft:var(--panel-2);--cs-border:var(--border);--cs-text:var(--text);--cs-muted:var(--dim)}
+html[data-theme="dark"] #pane-1-cssgen .css3-tools .card-header {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-cssgen .control-group {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-cssgen .css3-tools .nav-tabs {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-cssgen .color-input {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-1-cssgen .css3-tools label {color:var(--dim)!important}
+/* 深色补丁 · 按钮生成 */
+html[data-theme="dark"] #pane-2-cssgen .cssbtn-tools {--cb-bg:var(--panel);--cb-soft:var(--panel-2);--cb-border:var(--border);--cb-text:var(--text);--cb-muted:var(--dim)}
+html[data-theme="dark"] #pane-2-cssgen .cssbtn-tools .card-header {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-cssgen .cb-group {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-cssgen .cb-row>label {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-cssgen .cssbtn-tools input[type=color] {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-cssgen .cssbtn-tools input[type=text],
+html[data-theme="dark"] #pane-2-cssgen .cssbtn-tools select {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-2-cssgen .cb-check {color:var(--dim)!important}
+html[data-theme="dark"] #pane-2-cssgen .cb-panel {background-color:var(--panel)!important;color:var(--text)!important}
+/* 深色补丁 · 渐变生成 */
+html[data-theme="dark"] #pane-3-cssgen .card-title {color:var(--dim)!important}
+html[data-theme="dark"] #pane-3-cssgen .share-btn:hover {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-cssgen .copy-btn:hover {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-cssgen .form-group label {color:var(--dim)!important}
+html[data-theme="dark"] #pane-3-cssgen .preview-card {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-3-cssgen .section-title {color:var(--dim)!important}
+/* 深色补丁 · Px ⇄ Rem */
+html[data-theme="dark"] #pane-4-cssgen .converter-section-title {color:var(--dim)!important}
+html[data-theme="dark"] #pane-4-cssgen .root-setting-card {background-color:var(--panel-2)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-4-cssgen .input-box-group {background-color:var(--panel)!important;color:var(--text)!important}
+html[data-theme="dark"] #pane-4-cssgen .unit-label {color:var(--dim)!important}
+</style>
+</head>
+<body>
+<a class="back tool-back" href="/" target="_self">← 返回工具箱</a>
+<div class="tb-shell">
+  <header class="tb-head">
+    <h1>CSS 生成器</h1>
+    <p class="tb-lead">CSS3 属性、按钮样式、渐变背景代码生成，以及 Px 与 Rem 单位换算。</p>
+  </header>
+  <div class="tb-tabs" role="tablist">
+      <button type="button" class="tb-tab is-active" role="tab" data-pane="pane-1-cssgen">CSS3 代码</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-2-cssgen">按钮生成</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-3-cssgen">渐变生成</button>
+      <button type="button" class="tb-tab" role="tab" data-pane="pane-4-cssgen">Px ⇄ Rem</button>
+  </div>
+  <main class="tool-body">
+    <section class="tb-pane tool-body is-active" id="pane-1-cssgen" data-slug="cssgen-s1" role="tabpanel">
+
+
+
+
+
+<div class="row css3-tools">
+
+    <div class="col-md-12">
+
+                <div class="card">
+            <div class="card-header">
+                <h4><span class="cs-icon"><i class="fab fa-css3-alt" aria-hidden="true"></i></span> <span>CSS3 代码生成器</span></h4>
+            </div>
+            <div class="card-body">
+
+        <div class="row no-gutters">
+            <div class="col-md-6 border bg-light" data-css-controls>
+                <div class="p-4">
+                    <ul class="nav nav-tabs" id="myTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <a class="nav-link active" id="basic-tab" data-toggle="tab" href="#basic" role="tab" aria-controls="basic" aria-selected="true">
+                                <i class="fas fa-sliders-h mr-1"></i>基础样式
+                            </a>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <a class="nav-link" id="effects-tab" data-toggle="tab" href="#effects" role="tab" aria-controls="effects" aria-selected="false">
+                                <i class="fas fa-magic mr-1"></i>视觉效果
+                            </a>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <a class="nav-link" id="animation-tab" data-toggle="tab" href="#animation" role="tab" aria-controls="animation" aria-selected="false">
+                                <i class="fas fa-film mr-1"></i>动画效果
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="tab-content" id="myTabContent">
+                        <!-- 基础样式 -->
+                        <div class="tab-pane fade show active" id="basic" role="tabpanel" aria-labelledby="basic-tab">
+                            <div class="control-group">
+                                <h3><i class="fas fa-ruler-combined mr-2"></i>尺寸设置</h3>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">宽度 (px):</label>
+                                    <div class="col-sm-8">
+                                        <input type="number" class="form-control" id="width" value="200" min="50" max="500">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">高度 (px):</label>
+                                    <div class="col-sm-8">
+                                        <input type="number" class="form-control" id="height" value="200" min="50" max="500">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <h3><i class="fas fa-paint-brush mr-2"></i>背景设置</h3>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">背景颜色:</label>
+                                    <div class="col-sm-8">
+                                        <input type="color" class="form-control color-input" id="bgColor" value="#ff9a9e">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">渐变类型:</label>
+                                    <div class="col-sm-8">
+                                        <select class="form-control" id="gradientType">
+                                            <option value="linear">线性渐变</option>
+                                            <option value="radial">径向渐变</option>
+                                            <option value="none">无渐变</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">渐变颜色2:</label>
+                                    <div class="col-sm-8">
+                                        <input type="color" class="form-control color-input" id="bgColor2" value="#fecfef">
+                                    </div>
+                                </div>
+                                <div class="form-group row align-items-center">
+                                    <label class="col-sm-4 col-form-label">渐变角度:</label>
+                                    <div class="col-sm-6">
+                                        <input type="range" class="form-control-range w-100" id="gradientAngle" min="0" max="360" value="45">
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <span class="form-range-value" id="angleValue">45°</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <h3><i class="fas fa-border-style mr-2"></i>边框设置</h3>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">边框宽度 (px):</label>
+                                    <div class="col-sm-8">
+                                        <input type="number" class="form-control" id="borderWidth" value="0" min="0" max="20">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">边框颜色:</label>
+                                    <div class="col-sm-8">
+                                        <input type="color" class="form-control color-input" id="borderColor" value="#333333">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">边框样式:</label>
+                                    <div class="col-sm-8">
+                                        <select class="form-control" id="borderStyle">
+                                            <option value="solid">实线</option>
+                                            <option value="dashed">虚线</option>
+                                            <option value="dotted">点线</option>
+                                            <option value="double">双线</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">圆角 (px):</label>
+                                    <div class="col-sm-8">
+                                        <input type="number" class="form-control" id="borderRadius" value="10" min="0" max="50">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 视觉效果 -->
+                        <div class="tab-pane fade" id="effects" role="tabpanel" aria-labelledby="effects-tab">
+                            <div class="control-group">
+                                <h3><i class="fas fa-layer-group mr-2"></i>阴影效果</h3>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">阴影 X 偏移:</label>
+                                    <div class="col-sm-8">
+                                        <input type="number" class="form-control" id="shadowX" value="0" min="-20" max="20">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">阴影 Y 偏移:</label>
+                                    <div class="col-sm-8">
+                                        <input type="number" class="form-control" id="shadowY" value="5" min="-20" max="20">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">模糊半径:</label>
+                                    <div class="col-sm-8">
+                                        <input type="number" class="form-control" id="shadowBlur" value="15" min="0" max="50">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">阴影颜色:</label>
+                                    <div class="col-sm-8">
+                                        <input type="color" class="form-control color-input" id="shadowColor" value="#000000">
+                                    </div>
+                                </div>
+                                <div class="form-group row align-items-center">
+                                    <label class="col-sm-4 col-form-label">阴影透明度:</label>
+                                    <div class="col-sm-6">
+                                        <input type="range" class="form-control-range w-100" id="shadowOpacity" min="0" max="1" step="0.1" value="0.3">
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <span class="form-range-value" id="opacityValue">0.3</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <h3><i class="fas fa-expand mr-2"></i>变换效果</h3>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">旋转 (度):</label>
+                                    <div class="col-sm-8">
+                                        <input type="number" class="form-control" id="rotate" value="0" min="-180" max="180">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">缩放:</label>
+                                    <div class="col-sm-8">
+                                        <input type="number" class="form-control" id="scale" value="1" min="0.1" max="2" step="0.1">
+                                    </div>
+                                </div>
+                                <div class="form-group row align-items-center">
+                                    <label class="col-sm-4 col-form-label">透明度:</label>
+                                    <div class="col-sm-6">
+                                        <input type="range" class="form-control-range w-100" id="opacity" min="0" max="1" step="0.1" value="1">
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <span class="form-range-value" id="opacityDisplay">1</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <h3><i class="fas fa-adjust mr-2"></i>滤镜效果</h3>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">模糊 (px):</label>
+                                    <div class="col-sm-8">
+                                        <input type="number" class="form-control" id="blur" value="0" min="0" max="10">
+                                    </div>
+                                </div>
+                                <div class="form-group row align-items-center">
+                                    <label class="col-sm-4 col-form-label">亮度:</label>
+                                    <div class="col-sm-6">
+                                        <input type="range" class="form-control-range w-100" id="brightness" min="0" max="2" step="0.1" value="1">
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <span class="form-range-value" id="brightnessValue">1</span>
+                                    </div>
+                                </div>
+                                <div class="form-group row align-items-center">
+                                    <label class="col-sm-4 col-form-label">对比度:</label>
+                                    <div class="col-sm-6">
+                                        <input type="range" class="form-control-range w-100" id="contrast" min="0" max="2" step="0.1" value="1">
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <span class="form-range-value" id="contrastValue">1</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 动画效果 -->
+                        <div class="tab-pane fade" id="animation" role="tabpanel" aria-labelledby="animation-tab">
+                            <div class="control-group">
+                                <h3><i class="fas fa-spinner mr-2"></i>过渡动画</h3>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">过渡属性:</label>
+                                    <div class="col-sm-8">
+                                        <select class="form-control" id="transitionProperty">
+                                            <option value="all">全部属性</option>
+                                            <option value="transform">变换</option>
+                                            <option value="opacity">透明度</option>
+                                            <option value="background">背景</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">过渡时间 (秒):</label>
+                                    <div class="col-sm-8">
+                                        <input type="number" class="form-control" id="transitionDuration" value="0.3" min="0" max="5" step="0.1">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">缓动函数:</label>
+                                    <div class="col-sm-8">
+                                        <select class="form-control" id="transitionTiming">
+                                            <option value="ease">ease</option>
+                                            <option value="linear">linear</option>
+                                            <option value="ease-in">ease-in</option>
+                                            <option value="ease-out">ease-out</option>
+                                            <option value="ease-in-out">ease-in-out</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <h3><i class="fas fa-mouse-pointer mr-2"></i>悬停效果</h3>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">悬停缩放:</label>
+                                    <div class="col-sm-8">
+                                        <input type="number" class="form-control" id="hoverScale" value="1.1" min="0.5" max="2" step="0.1">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 col-form-label">悬停旋转:</label>
+                                    <div class="col-sm-8">
+                                        <input type="number" class="form-control" id="hoverRotate" value="0" min="-180" max="180">
+                                    </div>
+                                </div>
+                                <div class="form-group row align-items-center">
+                                    <label class="col-sm-4 col-form-label">悬停透明度:</label>
+                                    <div class="col-sm-6">
+                                        <input type="range" class="form-control-range w-100" id="hoverOpacity" min="0" max="1" step="0.1" value="0.8">
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <span class="form-range-value" id="hoverOpacityValue">0.8</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 border bg-light">
+                <div class="p-4 h-100">
+                    <h3 class="text-center text-dark mb-4"><i class="fas fa-eye mr-2"></i>实时预览</h3>
+                    <div class="preview-box" id="previewBox">
+                        CSS3 预览
+                    </div>
+
+                    <div class="code-output" id="codeOutput">
+/* CSS3 代码将在这里显示 */
+.preview-element {
+    width: 200px;
+    height: 200px;
+    background: linear-gradient(45deg, #ff9a9e, #fecfef);
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+                    </div>
+
+                    <button type="button" class="copy-btn" id="copyBtn">
+                        <i class="far fa-copy mr-2"></i>复制 CSS 代码
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-2-cssgen" data-slug="cssgen-s2" role="tabpanel">
+
+<div class="row cssbtn-tools">
+	<div class="col-md-12">
+		
+	
+	<div class="card">
+		<div class="card-header"><h4><span class="cb-icon" aria-hidden="true"><i class="fas fa-hand-pointer"></i></span> <span>CSS 按钮生成器</span></h4></div>
+		<div class="card-body">
+		<div class="cb-layout">
+
+			<section class="cb-settings" id="cb-settings">
+				<details class="cb-group" open>
+					<summary><i class="fas fa-font" aria-hidden="true"></i> 文字与字体</summary>
+					<div class="cb-group-body">
+						<div class="cb-row"><label for="cb-text">按钮文字</label><div class="cb-ctl"><input type="text" id="cb-text" value="Click me"></div></div>
+						<div class="cb-row"><label for="cb-font">字体</label><div class="cb-ctl"><select id="cb-font" style="flex:1 1 110px"><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Courier New">Courier New</option></select></div></div>
+						<div class="cb-row"><label for="cb-fsize">字号</label><div class="cb-ctl"><input type="range" id="cb-fsize" min="10" max="60" value="20"><span class="cb-val" data-val="cb-fsize">20px</span></div></div>
+						<div class="cb-row"><label for="cb-fcolor">文字颜色</label><div class="cb-ctl"><input type="color" id="cb-fcolor" value="#ffffff"></div></div>
+						<div class="cb-row"><label>文字阴影</label><div class="cb-ctl"><label class="cb-check"><input type="checkbox" id="cb-tshadow"> 启用</label></div></div>
+						<div class="cb-sub" id="cb-tshadow-box" hidden>
+							<div class="cb-row"><label for="cb-ts-color">颜色</label><div class="cb-ctl"><input type="color" id="cb-ts-color" value="#666666"></div></div>
+							<div class="cb-row"><label for="cb-ts-x">X / Y / 模糊</label><div class="cb-ctl"><input type="range" id="cb-ts-x" min="-10" max="10" value="1"><span class="cb-val" data-val="cb-ts-x">1</span><input type="range" id="cb-ts-y" min="-10" max="10" value="1"><span class="cb-val" data-val="cb-ts-y">1</span><input type="range" id="cb-ts-b" min="0" max="20" value="3"><span class="cb-val" data-val="cb-ts-b">3</span></div></div>
+						</div>
+					</div>
+				</details>
+
+				<details class="cb-group">
+					<summary><i class="fas fa-square" aria-hidden="true"></i> 阴影与内边距</summary>
+					<div class="cb-group-body">
+						<div class="cb-row"><label>盒阴影</label><div class="cb-ctl"><label class="cb-check"><input type="checkbox" id="cb-bshadow"> 启用</label></div></div>
+						<div class="cb-sub" id="cb-bshadow-box" hidden>
+							<div class="cb-row"><label for="cb-bs-color">颜色</label><div class="cb-ctl"><input type="color" id="cb-bs-color" value="#666666"></div></div>
+							<div class="cb-row"><label for="cb-bs-x">X / Y / 模糊</label><div class="cb-ctl"><input type="range" id="cb-bs-x" min="-15" max="15" value="0"><span class="cb-val" data-val="cb-bs-x">0</span><input type="range" id="cb-bs-y" min="-15" max="15" value="1"><span class="cb-val" data-val="cb-bs-y">1</span><input type="range" id="cb-bs-b" min="0" max="25" value="3"><span class="cb-val" data-val="cb-bs-b">3</span></div></div>
+						</div>
+						<div class="cb-row"><label for="cb-pad-v">内边距（上下）</label><div class="cb-ctl"><input type="range" id="cb-pad-v" min="0" max="40" value="10"><span class="cb-val" data-val="cb-pad-v">10px</span></div></div>
+						<div class="cb-row"><label for="cb-pad-h">内边距（左右）</label><div class="cb-ctl"><input type="range" id="cb-pad-h" min="0" max="60" value="20"><span class="cb-val" data-val="cb-pad-h">20px</span></div></div>
+						<div class="cb-row"><label>四边独立</label><div class="cb-ctl"><label class="cb-check"><input type="checkbox" id="cb-pad-side"> 逐边设置</label></div></div>
+						<div class="cb-sub" id="cb-pad-side-box" hidden>
+							<div class="cb-row"><label for="cb-pad-t">上 / 右</label><div class="cb-ctl"><input type="range" id="cb-pad-t" min="0" max="40" value="10"><span class="cb-val" data-val="cb-pad-t">10px</span><input type="range" id="cb-pad-r" min="0" max="60" value="20"><span class="cb-val" data-val="cb-pad-r">20px</span></div></div>
+							<div class="cb-row"><label for="cb-pad-b">下 / 左</label><div class="cb-ctl"><input type="range" id="cb-pad-b" min="0" max="40" value="10"><span class="cb-val" data-val="cb-pad-b">10px</span><input type="range" id="cb-pad-l" min="0" max="60" value="20"><span class="cb-val" data-val="cb-pad-l">20px</span></div></div>
+						</div>
+					</div>
+				</details>
+
+				<details class="cb-group" open>
+					<summary><i class="fas fa-border-style" aria-hidden="true"></i> 圆角与边框</summary>
+					<div class="cb-group-body">
+						<div class="cb-row"><label for="cb-radius">圆角</label><div class="cb-ctl"><input type="range" id="cb-radius" min="0" max="60" value="28"><span class="cb-val" data-val="cb-radius">28px</span></div></div>
+						<div class="cb-row"><label>边框</label><div class="cb-ctl"><label class="cb-check"><input type="checkbox" id="cb-border"> 启用</label></div></div>
+						<div class="cb-sub" id="cb-border-box" hidden>
+							<div class="cb-row"><label for="cb-bd-color">颜色</label><div class="cb-ctl"><input type="color" id="cb-bd-color" value="#1f628d"></div></div>
+							<div class="cb-row"><label for="cb-bd-style">样式</label><div class="cb-ctl"><select id="cb-bd-style" style="flex:1 1 110px"><option value="solid">实线 solid</option><option value="dotted">点线 dotted</option><option value="dashed">虚线 dashed</option><option value="double">双线 double</option></select></div></div>
+							<div class="cb-row"><label for="cb-bd-w">宽度</label><div class="cb-ctl"><input type="range" id="cb-bd-w" min="1" max="10" value="2"><span class="cb-val" data-val="cb-bd-w">2px</span></div></div>
+							<div class="cb-row"><label>四边独立</label><div class="cb-ctl"><label class="cb-check"><input type="checkbox" id="cb-bd-side"> 逐边设置</label></div></div>
+							<div class="cb-sub" id="cb-bd-side-box" hidden>
+								<div class="cb-row"><label for="cb-bdt-c">上边框</label><div class="cb-ctl"><input type="color" id="cb-bdt-c" value="#1f628d"><select id="cb-bdt-s" style="flex:1 1 90px"><option value="solid">solid</option><option value="dotted">dotted</option><option value="dashed">dashed</option><option value="double">double</option></select><input type="range" id="cb-bdt-w" min="1" max="10" value="2"><span class="cb-val" data-val="cb-bdt-w">2px</span></div></div>
+								<div class="cb-row"><label for="cb-bdr-c">右边框</label><div class="cb-ctl"><input type="color" id="cb-bdr-c" value="#1f628d"><select id="cb-bdr-s" style="flex:1 1 90px"><option value="solid">solid</option><option value="dotted">dotted</option><option value="dashed">dashed</option><option value="double">double</option></select><input type="range" id="cb-bdr-w" min="1" max="10" value="2"><span class="cb-val" data-val="cb-bdr-w">2px</span></div></div>
+								<div class="cb-row"><label for="cb-bdb-c">下边框</label><div class="cb-ctl"><input type="color" id="cb-bdb-c" value="#1f628d"><select id="cb-bdb-s" style="flex:1 1 90px"><option value="solid">solid</option><option value="dotted">dotted</option><option value="dashed">dashed</option><option value="double">double</option></select><input type="range" id="cb-bdb-w" min="1" max="10" value="2"><span class="cb-val" data-val="cb-bdb-w">2px</span></div></div>
+								<div class="cb-row"><label for="cb-bdl-c">左边框</label><div class="cb-ctl"><input type="color" id="cb-bdl-c" value="#1f628d"><select id="cb-bdl-s" style="flex:1 1 90px"><option value="solid">solid</option><option value="dotted">dotted</option><option value="dashed">dashed</option><option value="double">double</option></select><input type="range" id="cb-bdl-w" min="1" max="10" value="2"><span class="cb-val" data-val="cb-bdl-w">2px</span></div></div>
+							</div>
+						</div>
+					</div>
+				</details>
+
+				<details class="cb-group" open>
+					<summary><i class="fas fa-fill-drip" aria-hidden="true"></i> 背景</summary>
+					<div class="cb-group-body">
+						<div class="cb-row"><label>填充方式</label><div class="cb-ctl"><label class="cb-check"><input type="radio" name="cb-bg" value="gradient" checked> 渐变</label><label class="cb-check"><input type="radio" name="cb-bg" value="solid"> 纯色</label></div></div>
+						<div id="cb-bg-gradient">
+							<div class="cb-row"><label for="cb-bg1">起始色</label><div class="cb-ctl"><input type="color" id="cb-bg1" value="#3498db"></div></div>
+							<div class="cb-row"><label for="cb-bg2">结束色</label><div class="cb-ctl"><input type="color" id="cb-bg2" value="#2980b9"></div></div>
+						</div>
+						<div id="cb-bg-solid" hidden>
+							<div class="cb-row"><label for="cb-bgs">颜色</label><div class="cb-ctl"><input type="color" id="cb-bgs" value="#3498db"></div></div>
+						</div>
+					</div>
+				</details>
+
+				<details class="cb-group">
+					<summary><i class="fas fa-mouse-pointer" aria-hidden="true"></i> 悬停效果</summary>
+					<div class="cb-group-body">
+						<div class="cb-row"><label>悬停背景</label><div class="cb-ctl"><label class="cb-check"><input type="radio" name="cb-hbg" value="gradient" checked> 渐变</label><label class="cb-check"><input type="radio" name="cb-hbg" value="solid"> 纯色</label></div></div>
+						<div id="cb-hbg-gradient">
+							<div class="cb-row"><label for="cb-hbg1">起始色</label><div class="cb-ctl"><input type="color" id="cb-hbg1" value="#3cb0fd"></div></div>
+							<div class="cb-row"><label for="cb-hbg2">结束色</label><div class="cb-ctl"><input type="color" id="cb-hbg2" value="#3498db"></div></div>
+						</div>
+						<div id="cb-hbg-solid" hidden>
+							<div class="cb-row"><label for="cb-hbgs">颜色</label><div class="cb-ctl"><input type="color" id="cb-hbgs" value="#3cb0fd"></div></div>
+						</div>
+						<div class="cb-row"><label>悬停动效</label><div class="cb-ctl"><label class="cb-check"><input type="checkbox" id="cb-hmove" checked> 轻微上移</label><label class="cb-check"><input type="checkbox" id="cb-hscale"> 放大</label></div></div>
+						<div class="cb-sub" id="cb-hscale-box" hidden>
+							<div class="cb-row"><label for="cb-hscale-v">放大倍数</label><div class="cb-ctl"><input type="range" id="cb-hscale-v" min="1" max="1.5" step="0.05" value="1.1"><span class="cb-val" data-val="cb-hscale-v">1.1</span></div></div>
+						</div>
+					</div>
+				</details>
+				<p class="cb-hint">所有配置实时生成 CSS 代码，右上角“复制代码”即可取用。处理全程在浏览器本地完成。</p>
+			</section>
+
+			<div class="cb-preview-col">
+				<div class="cb-panel">
+					<div class="cb-panel-title"><span><i class="fas fa-eye" aria-hidden="true"></i> 按钮预览</span><span style="font-weight:400;font-size:12px;color:var(--cb-muted)">鼠标悬停试试</span></div>
+					<div class="cb-stage"><a id="cb-preview-btn" href="javascript:void(0)">Click me</a></div>
+				</div>
+
+				<div class="cb-code-col">
+					<div class="cb-panel">
+						<div class="cb-panel-title"><span><i class="fas fa-code" aria-hidden="true"></i> 生成的 CSS 代码</span><button type="button" class="btn cb-copy" id="cb-copy"><i class="fa fa-files-o" aria-hidden="true"></i> 复制代码</button></div>
+						<pre class="cb-code" id="cb-code"></pre>
+					</div>
+				</div>
+			</div>
+
+		</div>
+		</div>
+	</div>
+	</div>
+</div>
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-3-cssgen" data-slug="cssgen-s3" role="tabpanel">
+
+
+
+
+<div class="row">
+    <div class="col-md-12">
+                <div class="card">
+            <div class="card-header main-header">
+                <h4 class="mb-0"><i class="fab fa-css3-alt"></i> CSS 在线渐变色生成器</h4>
+            </div>
+            <div class="card-body">
+                <div class="card mb-4" style="background-color: #f8f9fa;">
+                    <div class="card-body">
+                        <div class="row mb-5">
+                            <div class="col-lg-5">
+                                <div class="settings-card shadow-sm">
+                                    <div class="card-header">
+                                        <h5 class="mb-0"><i class="fas fa-cog"></i> 生成器设置</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-group">
+                                            <label>渐变类型</label>
+                                            <select id="gradient-type" class="form-control form-control-lg">
+                                                <option value="linear">线性渐变 (Linear)</option>
+                                                <option value="radial">径向渐变 (Radial)</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group" id="angle-group">
+                                            <label>旋转角度: <span id="angle-value">90deg</span></label>
+                                            <input type="range" class="form-control-range" id="angle-input" min="0" max="360" value="90">
+                                        </div>
+
+                                        <div class="color-controls">
+                                            <label>配色方案</label>
+                                            <div id="color-inputs">
+                                                </div>
+                                            
+                                            <button class="btn  btn-outline-primary mt-3 ml-2" id="add-color-btn">
+                                                <i class="fas fa-plus"></i> 添加颜色
+                                            </button>
+                                            <button class="btn  btn-outline-danger mt-3 ml-2" id="remove-color-btn">
+                                                <i class="fas fa-minus"></i> 移除颜色
+                                            </button>
+                                            <button class="btn  btn-outline-warning mt-3" id="random-color-btn">
+                                                <i class="fas fa-magic"></i> 随机颜色
+                                            </button>
+                                        </div>
+
+                                        <div class="history-section" id="history-section" style="display:none;">
+                                            <label style="font-size: 0.9rem; color: #6c757d;">最近生成 (点击应用)</label>
+                                            <div class="history-list" id="history-list"></div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-7">
+                                <div class="preview-card">
+                                    <div id="preview-box" class="preview-box"></div>
+                                    
+                                    <div class="code-container">
+                                        <button class="btn btn-sm share-btn" id="share-link-btn" title="生成并复制分享链接">
+                                            <i class="fas fa-share-alt"></i> 分享链接
+                                        </button>
+
+                                        <button class="btn btn-sm copy-btn" id="copy-css-btn" title="复制到剪贴板">
+                                            <i class="fas fa-copy"></i> 复制代码
+                                        </button>
+                                        <pre id="css-output" class="code-output"></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="background-color: #f8f9fa;">
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h3 class="section-title">
+                                    <i class="fas fa-palette"></i> 渐变色预设
+                                </h3>
+                                <div id="filter-buttons" class="text-center mb-4">
+                                    </div>
+                            </div>
+                        </div>
+
+                        <div class="row" id="gradient-grid">
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container">
+    <div id="copy-toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true" data-delay="2000">
+        <div class="toast-header">
+            <strong class="mr-auto"><i class="fas fa-check-circle text-success"></i> 成功</strong>
+            <button type="button" class="ml-2 mb-1 close" data-dismiss="toast" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="toast-body">
+            内容已复制到剪贴板！
+        </div>
+    </div>
+</div>
+
+
+
+
+
+    </section>
+    <section class="tb-pane tool-body" id="pane-4-cssgen" data-slug="cssgen-s4" role="tabpanel">
+
+    
+
+
+
+<div class="row">
+    <div class="col-md-12">
+                
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="fas fa-exchange-alt mr-2"></i>在线 Px 转 Rem 转换工具</h4>
+                <button class="btn btn-sm btn-outline-danger" onclick="resetAll()"><i class="fas fa-redo"></i> 重置</button>
+            </div>
+            
+            <div class="card-body">
+                <div class="root-setting-card">
+                    <div class="form-row align-items-center justify-content-center">
+                        <div class="col-auto">
+                            <label class="mb-0 font-weight-bold" for="rootSize">
+                                <i class="fas fa-cog mr-1"></i> 基准字号 (Root Size):
+                            </label>
+                        </div>
+                        <div class="col-auto">
+                            <div class="input-group">
+                                <input type="number" id="rootSize" class="form-control" value="16" style="width: 80px;">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">px</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <small class="text-muted">通常浏览器默认为 16px</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row align-items-stretch">
+                    
+                    <div class="col-md-5">
+                        <div class="input-box-group">
+                            <div class="unit-label text-primary">像素 (Pixels)</div>
+                            <div class="form-group mb-0">
+                                <input type="number" id="pxInput" class="form-control big-input" placeholder="0" step="any">
+                            </div>
+                            <div class="text-center mt-2">
+                                <span class="badge badge-primary">输入 PX 自动转换</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2 arrow-divider">
+                        <i class="fas fa-arrows-alt-h d-none d-md-block"></i>
+                    </div>
+
+                    <div class="col-md-5">
+                        <div class="input-box-group">
+                            <div class="unit-label text-primary">相对单位 (Rem)</div>
+                            <div class="form-group mb-0">
+                                <input type="number" id="remInput" class="form-control big-input" placeholder="0" step="any">
+                            </div>
+                            <div class="text-center mt-2">
+                                <span class="badge badge-warning">输入 REM 自动转换</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div> <div class="mt-4 p-3 bg-light border-left border-info rounded">
+                    <h5 class="h6"><i class="fas fa-info-circle mr-1"></i> 计算公式：</h5>
+                    <p class="mb-0 text-secondary math">
+                        1. <strong>Px 转 Rem:</strong> \(rem = \frac{px}{rootSize}\)<br>
+                        2. <strong>Rem 转 Px:</strong> \(px = rem \times rootSize\)
+                    </p>
+                </div>
+            </div> </div> </div>
+     <div class="col-md-12 mt-2">
+        <div id="about" class="card">
+            <div class="card-header"><h3>概述</h3></div> 
+            <div class="card-body">
+                
+
+
+
+<p>在前端开发中，将 <strong>Px (Pixels)</strong> 转换为 <strong>Rem (Root Em)</strong> 是响应式设计的常见需求。</p>
+<p class="math">通常情况下，浏览器的默认根字体大小（Root Font Size）是 <strong>16px</strong>。在这个基准下，\(1\text{rem} = 16\text{px}\)。</p>
+<h3><a name="Px 转 Rem 对照表 (基准: 16px)"></a><span></span>Px 转 Rem 对照表 (基准: 16px)</h3>
+<p>下表列出了常用的像素值及其对应的 Rem 值，方便你快速查阅：</p><div class="table-responsive">
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>像素 (Px)</th>
+            <th>Rem 值 ( 基准)</th>
+            <th>常用场景建议</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>1px</td>
+            <td>0.0625rem</td>
+            <td>细边框</td>
+        </tr>
+        <tr>
+            <td>2px</td>
+            <td>0.125rem</td>
+            <td>装饰线</td>
+        </tr>
+        <tr>
+            <td>4px</td>
+            <td>0.25rem</td>
+            <td>极小间距</td>
+        </tr>
+        <tr>
+            <td>8px</td>
+            <td>0.5rem</td>
+            <td>小间距</td>
+        </tr>
+        <tr>
+            <td>10px</td>
+            <td>0.625rem</td>
+            <td>辅助文字</td>
+        </tr>
+        <tr>
+            <td>12px</td>
+            <td>0.75rem</td>
+            <td>次要文字</td>
+        </tr>
+        <tr>
+            <td>14px</td>
+            <td>0.875rem</td>
+            <td>正文内容</td>
+        </tr>
+        <tr>
+            <td><strong>16px</strong></td>
+            <td><strong>1rem</strong></td>
+            <td><strong>默认正文 / 根大小</strong></td>
+        </tr>
+        <tr>
+            <td>18px</td>
+            <td>1.125rem</td>
+            <td>小标题</td>
+        </tr>
+        <tr>
+            <td>20px</td>
+            <td>1.25rem</td>
+            <td>中标题</td>
+        </tr>
+        <tr>
+            <td>24px</td>
+            <td>1.5rem</td>
+            <td>大标题</td>
+        </tr>
+        <tr>
+            <td>32px</td>
+            <td>2rem</td>
+            <td>页面主标题</td>
+        </tr>
+        <tr>
+            <td>40px</td>
+            <td>2.5rem</td>
+            <td>超大标题</td>
+        </tr>
+        <tr>
+            <td>48px</td>
+            <td>3rem</td>
+            <td>英雄展位标题</td>
+        </tr>
+        <tr>
+            <td>64px</td>
+            <td>4rem</td>
+            <td>特殊排版</td>
+        </tr>
+    </tbody>
+</table></div>
+<hr>
+<h3>核心计算公式</h3>
+<p>如果你需要计算表格之外的数值，可以使用以下公式：</p>
+<p class="math">
+\[
+\text{Rem} = \frac{\text{目标像素值 (Px)}}{\text{根元素字体大小 (默认为 16)}}
+\]
+</p>
+<p class="math">
+例如，若要计算 \(28\text{px}\)：</p>
+<p class="math">
+\[
+\frac{28}{16} = 1.75\text{rem}
+\]
+</p>
+
+<h3>提高开发效率的建议</h3><p>
+<strong>设置 62.5% 技巧：</strong></p>
+<p class="math">
+在 CSS 中将 <span class="marked">html { font-size: 62.5%; }</span>。这样根字体大小就变成了 \(10\text{px}\) (\(16 \times 0.625\))。</p>
+<p class="math">
+好处：计算变得极其简单，只需将 Px 值除以 10 即可（例如\(14\text{px} = 1.4\text{rem}\)）。</p>
+<p><strong>
+使用 CSS 变量：</strong></p>
+<p>
+在根元素定义变量，方便全局调整。</p>
+<p><strong>
+构建工具：</strong></p>
+<p>
+如果你使用 Webpack 或 Vite，可以配置 postcss-pxtorem 插件，这样你只需在代码里写 Px，插件会自动帮你转换成 Rem。</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+    </section>
+  </main>
+</div>
+<script type="application/json" data-tb-scripts="cssgen-s1">[{"code": "\n    (function(){\n    'use strict';\n    var previewBox=document.getElementById('previewBox');\n\n    function v(id){return document.getElementById(id).value;}\n\n    function hexToRgba(hex,alpha){\n        var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);\n        if(isNaN(r)||isNaN(g)||isNaN(b))return hex;\n        return 'rgba('+r+', '+g+', '+b+', '+alpha+')';\n    }\n\n    function updatePreview(){\n        var styles='';\n        var cssCode='.preview-element {\\n';\n\n        /* 基础样式 */\n        var width=v('width'),height=v('height');\n        styles+='width: '+width+'px; height: '+height+'px; ';\n        cssCode+='    width: '+width+'px;\\n    height: '+height+'px;\\n';\n\n        /* 背景设置 */\n        var bgColor=v('bgColor'),bgColor2=v('bgColor2'),gradientType=v('gradientType'),gradientAngle=v('gradientAngle');\n        document.getElementById('angleValue').textContent=gradientAngle+'°';\n        if(gradientType==='linear'){\n            styles+='background: linear-gradient('+gradientAngle+'deg, '+bgColor+', '+bgColor2+'); ';\n            cssCode+='    background: linear-gradient('+gradientAngle+'deg, '+bgColor+', '+bgColor2+');\\n';\n        }else if(gradientType==='radial'){\n            styles+='background: radial-gradient(circle, '+bgColor+', '+bgColor2+'); ';\n            cssCode+='    background: radial-gradient(circle, '+bgColor+', '+bgColor2+');\\n';\n        }else{\n            styles+='background: '+bgColor+'; ';\n            cssCode+='    background: '+bgColor+';\\n';\n        }\n\n        /* 边框设置 */\n        var borderWidth=parseFloat(v('borderWidth')),borderColor=v('borderColor'),borderStyle=v('borderStyle'),borderRadius=v('borderRadius');\n        if(borderWidth>0){\n            styles+='border: '+borderWidth+'px '+borderStyle+' '+borderColor+'; ';\n            cssCode+='    border: '+borderWidth+'px '+borderStyle+' '+borderColor+';\\n';\n        }\n        styles+='border-radius: '+borderRadius+'px; ';\n        cssCode+='    border-radius: '+borderRadius+'px;\\n';\n\n        /* 阴影效果 */\n        var shadowX=v('shadowX'),shadowY=v('shadowY'),shadowBlur=v('shadowBlur'),shadowColor=v('shadowColor'),shadowOpacity=v('shadowOpacity');\n        document.getElementById('opacityValue').textContent=shadowOpacity;\n        if(parseFloat(shadowBlur)>0||parseFloat(shadowX)!==0||parseFloat(shadowY)!==0){\n            var shadowColorRgba=hexToRgba(shadowColor,shadowOpacity);\n            styles+='box-shadow: '+shadowX+'px '+shadowY+'px '+shadowBlur+'px '+shadowColorRgba+'; ';\n            cssCode+='    box-shadow: '+shadowX+'px '+shadowY+'px '+shadowBlur+'px '+shadowColorRgba+';\\n';\n        }\n\n        /* 变换效果 */\n        var rotate=v('rotate'),scale=v('scale'),opacity=v('opacity');\n        document.getElementById('opacityDisplay').textContent=opacity;\n        var transforms=[];\n        if(parseFloat(rotate)!==0)transforms.push('rotate('+rotate+'deg)');\n        if(parseFloat(scale)!==1)transforms.push('scale('+scale+')');\n        if(transforms.length>0){\n            styles+='transform: '+transforms.join(' ')+'; ';\n            cssCode+='    transform: '+transforms.join(' ')+';\\n';\n        }\n        styles+='opacity: '+opacity+'; ';\n        cssCode+='    opacity: '+opacity+';\\n';\n\n        /* 滤镜效果 */\n        var blur=v('blur'),brightness=v('brightness'),contrast=v('contrast');\n        document.getElementById('brightnessValue').textContent=brightness;\n        document.getElementById('contrastValue').textContent=contrast;\n        var filters=[];\n        if(parseFloat(blur)>0)filters.push('blur('+blur+'px)');\n        if(parseFloat(brightness)!==1)filters.push('brightness('+brightness+')');\n        if(parseFloat(contrast)!==1)filters.push('contrast('+contrast+')');\n        if(filters.length>0){\n            styles+='filter: '+filters.join(' ')+'; ';\n            cssCode+='    filter: '+filters.join(' ')+';\\n';\n        }\n\n        /* 过渡动画 */\n        var transitionProperty=v('transitionProperty'),transitionDuration=v('transitionDuration'),transitionTiming=v('transitionTiming');\n        styles+='transition: '+transitionProperty+' '+transitionDuration+'s '+transitionTiming+'; ';\n        cssCode+='    transition: '+transitionProperty+' '+transitionDuration+'s '+transitionTiming+';\\n';\n\n        /* 应用样式 */\n        previewBox.style.cssText=styles;\n\n        /* 悬停效果代码 */\n        var hoverScale=v('hoverScale'),hoverRotate=v('hoverRotate'),hoverOpacity=v('hoverOpacity');\n        document.getElementById('hoverOpacityValue').textContent=hoverOpacity;\n        cssCode+='}\\n\\n.preview-element:hover {\\n';\n        var hoverTransforms=[];\n        if(parseFloat(hoverScale)!==1)hoverTransforms.push('scale('+hoverScale+')');\n        if(parseFloat(hoverRotate)!==0)hoverTransforms.push('rotate('+hoverRotate+'deg)');\n        if(hoverTransforms.length>0){\n            cssCode+='    transform: '+hoverTransforms.join(' ')+';\\n';\n        }\n        cssCode+='    opacity: '+hoverOpacity+';\\n}';\n\n        document.getElementById('codeOutput').textContent=cssCode;\n    }\n\n    /* 事件委托：替代原 30+ 个内联 onchange */\n    var controls=document.querySelector('[data-css-controls]');\n    controls.addEventListener('input',updatePreview);\n    controls.addEventListener('change',updatePreview);\n\n    /* 复制（乐观反馈：先提示已复制，异步写入，失败静默回退） */\n    document.getElementById('copyBtn').addEventListener('click',function(){\n        var btn=this,text=document.getElementById('codeOutput').textContent,original=btn.innerHTML;\n        var write=function(){\n            if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).catch(function(){fallbackCopy(text);});}\n            else{fallbackCopy(text);}\n        };\n        write();\n        btn.classList.add('is-ok');\n        btn.innerHTML='<i class=\"fas fa-check mr-2\"><\/i>已复制!';\n        setTimeout(function(){btn.classList.remove('is-ok');btn.innerHTML=original;},1800);\n    });\n    function fallbackCopy(text){\n        var ta=document.createElement('textarea');\n        ta.value=text;ta.style.cssText='position:fixed;opacity:0';\n        document.body.appendChild(ta);ta.select();\n        try{document.execCommand('copy');}catch(e){}\n        ta.remove();\n    }\n\n    /* 初始化预览 */\n    updatePreview();\n\n    /* 预览框悬停效果 */\n    previewBox.addEventListener('mouseenter',function(){\n        var hoverScale=v('hoverScale'),hoverRotate=v('hoverRotate'),hoverOpacity=v('hoverOpacity');\n        var hoverTransforms=[];\n        if(parseFloat(hoverScale)!==1)hoverTransforms.push('scale('+hoverScale+')');\n        if(parseFloat(hoverRotate)!==0)hoverTransforms.push('rotate('+hoverRotate+'deg)');\n        if(hoverTransforms.length>0){\n            this.style.transform=hoverTransforms.join(' ');\n        }\n        this.style.opacity=hoverOpacity;\n    });\n    previewBox.addEventListener('mouseleave',function(){\n        var rotate=v('rotate'),scale=v('scale'),opacity=v('opacity');\n        var transforms=[];\n        if(parseFloat(rotate)!==0)transforms.push('rotate('+rotate+'deg)');\n        if(parseFloat(scale)!==1)transforms.push('scale('+scale+')');\n        this.style.transform=transforms.length>0?transforms.join(' '):'';\n        this.style.opacity=opacity;\n    });\n    })();\n"}]</script>
+<script type="application/json" data-tb-scripts="cssgen-s2">[{"code": "\n(function(){\n'use strict';\nvar $=function(s){return document.querySelector(s);};\nvar $$=function(s){return document.querySelectorAll(s);};\nvar settings=$('#cb-settings'),preview=$('#cb-preview-btn'),codeEl=$('#cb-code');\n\n/* 悬停样式通过动态 style 标签注入，让 :hover 真实生效 */\nvar hoverStyle=document.createElement('style');\ndocument.head.appendChild(hoverStyle);\n\nfunction v(id){return document.getElementById(id).value;}\nfunction on(id){return document.getElementById(id).checked;}\nfunction hexToRgba(hex,a){\n\tvar r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);\n\tif(isNaN(r)||isNaN(g)||isNaN(b))return hex;\n\treturn 'rgba('+r+', '+g+', '+b+', '+a+')';\n}\nfunction bgCss(prefix){\n\tif($('input[name=\"'+prefix+'\"]:checked').value==='gradient'){\n\t\tvar s=$('#'+(prefix==='cb-bg'?'cb-bg1':'cb-hbg1')).value,e=$('#'+(prefix==='cb-bg'?'cb-bg2':'cb-hbg2')).value;\n\t\treturn 'linear-gradient(180deg, '+s+', '+e+')';\n\t}\n\treturn $('#'+(prefix==='cb-bg'?'cb-bgs':'cb-hbgs')).value;\n}\n\nfunction update(){\n\t/* 数值徽章 */\n\t$$('.cb-val').forEach(function(el){var src=document.getElementById(el.getAttribute('data-val'));var u=(src.id==='cb-fsize'||src.id==='cb-radius'||src.id==='cb-pad-v'||src.id==='cb-pad-h'||src.id==='cb-pad-t'||src.id==='cb-pad-r'||src.id==='cb-pad-b'||src.id==='cb-pad-l'||src.id==='cb-bd-w'||src.id==='cb-bdt-w'||src.id==='cb-bdr-w'||src.id==='cb-bdb-w'||src.id==='cb-bdl-w')?'px':'';el.textContent=src.value+u;});\n\t/* 显示联动 */\n\tdocument.getElementById('cb-tshadow-box').hidden=!on('cb-tshadow');\n\tdocument.getElementById('cb-bshadow-box').hidden=!on('cb-bshadow');\n\tdocument.getElementById('cb-border-box').hidden=!on('cb-border');\n\tdocument.getElementById('cb-pad-side-box').hidden=!on('cb-pad-side');\n\tdocument.getElementById('cb-bd-side-box').hidden=!on('cb-bd-side');\n\tdocument.getElementById('cb-bg-gradient').hidden=$('input[name=\"cb-bg\"]:checked').value!=='gradient';\n\tdocument.getElementById('cb-bg-solid').hidden=$('input[name=\"cb-bg\"]:checked').value!=='solid';\n\tdocument.getElementById('cb-hbg-gradient').hidden=$('input[name=\"cb-hbg\"]:checked').value!=='gradient';\n\tdocument.getElementById('cb-hbg-solid').hidden=$('input[name=\"cb-hbg\"]:checked').value!=='solid';\n\tdocument.getElementById('cb-hscale-box').hidden=!on('cb-hscale');\n\n\tvar text=v('cb-text');\n\tpreview.textContent=text;\n\t/* 内边距与边框（统一或逐边） */\n\tvar pad=on('cb-pad-side')\n\t\t?v('cb-pad-t')+'px '+v('cb-pad-r')+'px '+v('cb-pad-b')+'px '+v('cb-pad-l')+'px'\n\t\t:v('cb-pad-v')+'px '+v('cb-pad-h')+'px';\n\tvar borderCss='';\n\tvar borderPrev='';\n\tif(on('cb-border')){\n\t\tif(on('cb-bd-side')){\n\t\t\t[['t','top'],['r','right'],['b','bottom'],['l','left']].forEach(function(s){\n\t\t\t\tvar line='border-'+s[1]+': '+v('cb-bd'+s[0]+'-w')+'px '+v('cb-bd'+s[0]+'-s')+' '+v('cb-bd'+s[0]+'-c')+';';\n\t\t\t\tborderCss+='  '+line+'\\n';\n\t\t\t\tborderPrev+=line;\n\t\t\t});\n\t\t}else{\n\t\t\tborderPrev='border: '+v('cb-bd-w')+'px '+v('cb-bd-style')+' '+v('cb-bd-color')+';';\n\t\t\tborderCss='  '+borderPrev+'\\n';\n\t\t}\n\t}\n\tvar css='/* 生成的按钮样式 */\\n.btn-generated {\\n';\n\tcss+='  display: inline-block;\\n';\n\tcss+='  padding: '+pad+';\\n';\n\tcss+='  font-family: '+v('cb-font')+', sans-serif;\\n';\n\tcss+='  font-size: '+v('cb-fsize')+'px;\\n';\n\tcss+='  color: '+v('cb-fcolor')+';\\n';\n\tcss+='  text-decoration: none;\\n';\n\tcss+='  text-align: center;\\n';\n\tcss+='  cursor: pointer;\\n';\n\tcss+='  background: '+bgCss('cb-bg')+';\\n';\n\tcss+='  border-radius: '+v('cb-radius')+'px;\\n';\n\tcss+=borderCss;\n\tif(on('cb-tshadow'))css+='  text-shadow: '+v('cb-ts-x')+'px '+v('cb-ts-y')+'px '+v('cb-ts-b')+'px '+hexToRgba(v('cb-ts-color'),0.6)+';\\n';\n\tif(on('cb-bshadow'))css+='  box-shadow: '+v('cb-bs-x')+'px '+v('cb-bs-y')+'px '+v('cb-bs-b')+'px '+hexToRgba(v('cb-bs-color'),0.5)+';\\n';\n\tcss+='  transition: all 0.2s ease;\\n}\\n';\n\t/* 基础样式应用到预览 */\n\tpreview.style.cssText='padding:'+pad+';'\n\t\t+'font-family:\"'+v('cb-font')+'\",sans-serif;font-size:'+v('cb-fsize')+'px;color:'+v('cb-fcolor')+';'\n\t\t+'background:'+bgCss('cb-bg')+';border-radius:'+v('cb-radius')+'px;'\n\t\t+borderPrev\n\t\t+(on('cb-tshadow')?'text-shadow:'+v('cb-ts-x')+'px '+v('cb-ts-y')+'px '+v('cb-ts-b')+'px '+hexToRgba(v('cb-ts-color'),0.6)+';':'')\n\t\t+(on('cb-bshadow')?'box-shadow:'+v('cb-bs-x')+'px '+v('cb-bs-y')+'px '+v('cb-bs-b')+'px '+hexToRgba(v('cb-bs-color'),0.5)+';':'')\n\t\t+'transition:all 0.2s ease;';\n\t/* 悬停规则 */\n\tvar hsel='#cb-preview-btn:hover';\n\tvar hcss=[];\n\thcss.push('background:'+bgCss('cb-hbg')+';');\n\tvar ht=[];\n\tif(on('cb-hmove'))ht.push('translateY(-2px)');\n\tif(on('cb-hscale'))ht.push('scale('+v('cb-hscale-v')+')');\n\tif(ht.length)hcss.push('transform:'+ht.join(' ')+';');\n\thoverStyle.textContent=hsel+'{'+hcss.join('')+'}';\n\tcss+='\\n.btn-generated:hover {\\n';\n\thcss.forEach(function(line){css+='  '+line+'\\n';});\n\tcss+='}';\n\tcodeEl.textContent=css;\n}\n\n/* 事件委托：一次绑定覆盖全部控件 */\nsettings.addEventListener('input',update);\nsettings.addEventListener('change',update);\n\n/* 复制 */\n$('#cb-copy').addEventListener('click',function(){\n\tvar btn=this,text=codeEl.textContent,original=btn.innerHTML;\n\tif(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).catch(function(){fallbackCopy(text);});}\n\telse{fallbackCopy(text);}\n\tbtn.classList.add('is-ok');\n\tbtn.innerHTML='<i class=\"fa fa-check\" aria-hidden=\"true\"><\/i> 已复制';\n\tsetTimeout(function(){btn.classList.remove('is-ok');btn.innerHTML=original;},1800);\n});\nfunction fallbackCopy(text){\n\tvar ta=document.createElement('textarea');\n\tta.value=text;ta.style.cssText='position:fixed;opacity:0';\n\tdocument.body.appendChild(ta);ta.select();\n\ttry{document.execCommand('copy');}catch(e){}\n\tta.remove();\n}\n\nupdate();\n})();\n"}]</script>
+<script type="application/json" data-tb-scripts="cssgen-s3">[{"code": "\nconst gradients = [\n    // Warm / Red / Orange / Yellow 🌞 (18 组)\n    { name: \"Ver\", colors: [\"#FFE000\", \"#799F0C\"], category: \"warm\" }, // 暖黄偏绿\n    { name: \"Mango\", colors: [\"#ffe259\", \"#ffa751\"], category: \"warm\" },\n    { name: \"Rea\", colors: [\"#FFE000\", \"#799F0C\"], category: \"warm\" }, // (与 Ver 颜色相同)\n    { name: \"DIMIGO\", colors: [\"#ec008c\", \"#fc6767\"], category: \"warm\" }, // 偏红\n    { name: \"Blooker20\", colors: [\"#e65c00\", \"#F9D423\"], category: \"warm\" },\n    { name: \"YouTube\", colors: [\"#e52d27\", \"#b31217\"], category: \"warm\" },\n    { name: \"Playing with Reds\", colors: [\"#D31027\", \"#EA384D\"], category: \"warm\" },\n    { name: \"Mango Pulp\", colors: [\"#F09819\", \"#EDDE5D\"], category: \"warm\" },\n    { name: \"Bloody Mary\", colors: [\"#FF512F\", \"#DD2476\"], category: \"warm\" },\n    { name: \"Sunrise\", colors: [\"#FF512F\", \"#F09819\"], category: \"warm\" },\n    { name: \"Cherry\", colors: [\"#EB3349\", \"#F45C43\"], category: \"warm\" },\n    { name: \"Juicy Orange\", colors: [\"#FF8008\", \"#FFC837\"], category: \"warm\" },\n    { name: \"Passion\", colors: [\"#e53935\", \"#e35d5b\"], category: \"warm\" },\n    { name: \"Master Card\", colors: [\"#f46b45\", \"#eea849\"], category: \"warm\" },\n    { name: \"Back to the Future\", colors: [\"#C02425\", \"#F0CB35\"], category: \"warm\" },\n    { name: \"Sunkist\", colors: [\"#F2994A\", \"#F2C94C\"], category: \"warm\" },\n    { name: \"Burning Orange\", colors: [\"#FF416C\", \"#FF4B2B\"], category: \"warm\" },\n    { name: \"Flare\", colors: [\"#f12711\", \"#f5af19\"], category: \"warm\" },\n\n    // Cool / Blue / Cyan / Teal 💧 (34 组)\n    { name: \"Royal Blue\", colors: [\"#536976\", \"#292E49\"], category: \"cool\" },\n    { name: \"Petrol\", colors: [\"#BBD2C5\", \"#536976\"], category: \"cool\" }, // 冷灰绿/蓝\n    { name: \"Sky\", colors: [\"#076585\", \"#fff\"], category: \"cool\" },\n    { name: \"Sel\", colors: [\"#00467F\", \"#A5CC82\"], category: \"cool\" }, // 蓝绿\n    { name: \"Skyline\", colors: [\"#1488CC\", \"#2B32B2\"], category: \"cool\" },\n    { name: \"Sexy Blue\", colors: [\"#2193b0\", \"#6dd5ed\"], category: \"cool\" },\n    { name: \"Sea Blue\", colors: [\"#2b5876\", \"#4e4376\"], category: \"cool\" },\n    { name: \"Nimvelo\", colors: [\"#314755\", \"#26a0da\"], category: \"cool\" },\n    { name: \"Green Beach\", colors: [\"#02AAB0\", \"#00CDAC\"], category: \"cool\" }, // 青色/绿\n    { name: \"Emerald Water\", colors: [\"#348F50\", \"#56B4D3\"], category: \"cool\" }, // 绿蓝\n    { name: \"Horizon\", colors: [\"#003973\", \"#E5E5BE\"], category: \"cool\" }, // 深蓝/米黄\n    { name: \"Aqua Marine\", colors: [\"#1A2980\", \"#26D0CE\"], category: \"cool\" },\n    { name: \"Sea Weed\", colors: [\"#4CB8C4\", \"#3CD3AD\"], category: \"cool\" },\n    { name: \"Mirage\", colors: [\"#16222A\", \"#3A6073\"], category: \"cool\" }, // 深蓝\n    { name: \"Electric Violet\", colors: [\"#4776E6\", \"#8E54E9\"], category: \"cool\" },\n    { name: \"Venice Blue\", colors: [\"#085078\", \"#85D8CE\"], category: \"cool\" },\n    { name: \"Moss\", colors: [\"#134E5E\", \"#71B280\"], category: \"cool\" }, // 蓝绿\n    { name: \"Sea Blizz\", colors: [\"#1CD8D2\", \"#93EDC7\"], category: \"cool\" },\n    { name: \"Mantle\", colors: [\"#24C6DC\", \"#514A9D\"], category: \"cool\" },\n    { name: \"Stellar\", colors: [\"#7474BF\", \"#348AC7\"], category: \"cool\" },\n    { name: \"Calm Darya\", colors: [\"#5f2c82\", \"#49a09d\"], category: \"cool\" }, // 紫青\n    { name: \"Facebook Messenger\", colors: [\"#00c6ff\", \"#0072ff\"], category: \"cool\" },\n    { name: \"Endless River\", colors: [\"#43cea2\", \"#185a9d\"], category: \"cool\" },\n    { name: \"Turquoise flow\", colors: [\"#136a8a\", \"#267871\"], category: \"cool\" },\n    { name: \"Nighthawk\", colors: [\"#2980b9\", \"#2c3e50\"], category: \"cool\" },\n    { name: \"Superman\", colors: [\"#0099F7\", \"#F11712\"], category: \"cool\" },\n    { name: \"Decent\", colors: [\"#4CA1AF\", \"#C4E0E5\"], category: \"cool\" },\n    { name: \"Ali\", colors: [\"#ff4b1f\", \"#1fddff\"], category: \"cool\" }, // 橙蓝\n    { name: \"Bright Vault\", colors: [\"#00d2ff\", \"#928DAB\"], category: \"cool\" },\n    { name: \"Solid Vault\", colors: [\"#3a7bd5\", \"#3a6073\"], category: \"cool\" },\n    { name: \"Frost\", colors: [\"#000428\", \"#004e92\"], category: \"cool\" },\n    { name: \"Blue Raspberry\", colors: [\"#00B4DB\", \"#0083B0\"], category: \"cool\" },\n    { name: \"Blue Skies\", colors: [\"#56CCF2\", \"#2F80ED\"], category: \"cool\" },\n    { name: \"Cool Blues\", colors: [\"#2193b0\",\"#6dd5ed\"], category: \"cool\" },\n\n    // Green / Nature 🌿 (7 组)\n    { name: \"Reaqua\", colors: [\"#799F0C\", \"#ACBB78\"], category: \"green\" },\n    { name: \"Lemon Twist\", colors: [\"#3CA55C\", \"#B5AC49\"], category: \"green\" },\n    { name: \"Mojito\", colors: [\"#1D976C\", \"#93F9B9\"], category: \"green\" },\n    { name: \"Little Leaf\", colors: [\"#76b852\", \"#8DC26F\"], category: \"green\" },\n    { name: \"Parklife\", colors: [\"#ADD100\", \"#7B920A\"], category: \"green\" },\n    { name: \"EasyMed\", colors: [\"#DCE35B\", \"#45B649\"], category: \"green\" },\n    { name: \"Ohhappiness\", colors: [\"#00b09b\", \"#96c93d\"], category: \"green\" },\n\n    // Purple / Pink 🌸 (17 组)\n    { name: \"Purple Love\", colors: [\"#cc2b5e\", \"#753a88\"], category: \"purple\" },\n    { name: \"Intuitive Purple\", colors: [\"#DA22FF\", \"#9733EE\"], category: \"purple\" },\n    { name: \"Rose Water\", colors: [\"#E55D87\", \"#5FC3E4\"], category: \"pink\" },\n    { name: \"Aubergine\", colors: [\"#AA076B\", \"#61045F\"], category: \"purple\" },\n    { name: \"Pinky\", colors: [\"#DD5E89\", \"#F7BB97\"], category: \"pink\" },\n    { name: \"Kashmir\", colors: [\"#614385\", \"#516395\"], category: \"purple\" },\n    { name: \"Amethyst\", colors: [\"#9D50BB\", \"#6E48AA\"], category: \"purple\" },\n    { name: \"Blush\", colors: [\"#B24592\", \"#F15F79\"], category: \"pink\" },\n    { name: \"Purplin\", colors: [\"#6a3093\", \"#a044ff\"], category: \"purple\" },\n    { name: \"Haikus\", colors: [\"#fd746c\", \"#ff9068\"], category: \"pink\" },\n    { name: \"Suzy\", colors: [\"#834d9b\", \"#d04ed6\"], category: \"purple\" },\n    { name: \"Purpink\", colors: [\"#7F00FF\", \"#E100FF\"], category: \"purple\" },\n    { name: \"Pink Flavour\", colors: [\"#800080\", \"#ffc0cb\"], category: \"pink\" },\n    { name: \"Bighead\", colors: [\"#c94b4b\", \"#4b134f\"], category: \"purple\" }, // 红紫\n    { name: \"Shifter\", colors: [\"#bc4e9c\", \"#f80759\"], category: \"pink\" },\n    { name: \"Crimson Tide\", colors: [\"#642B73\", \"#C6426E\"], category: \"purple\" },\n    { name: \"Neuromancer\", colors: [\"#f953c6\", \"#b91d73\"], category: \"pink\" },\n\n    // Dark / Night 🌑 (18 组)\n    { name: \"Anwar\", colors: [\"#334d50\", \"#cbcaa5\"], category: \"dark\" }, // 深青/浅灰\n    { name: \"Royal Blue\", colors: [\"#536976\", \"#292E49\"], category: \"dark\" },\n    { name: \"Cool Brown\", colors: [\"#603813\", \"#b29f94\"], category: \"dark\" },\n    { name: \"Frozen\", colors: [\"#403B4A\", \"#E7E9BB\"], category: \"dark\" }, // 深灰/浅黄\n    { name: \"Steel Gray\", colors: [\"#1F1C2C\", \"#928DAB\"], category: \"dark\" },\n    { name: \"Titanium\", colors: [\"#283048\", \"#859398\"], category: \"dark\" },\n    { name: \"Dracula\", colors: [\"#DC2424\", \"#4A569D\"], category: \"dark\" }, // 红紫/深蓝\n    { name: \"Influenza\", colors: [\"#C04848\", \"#480048\"], category: \"dark\" }, // 深红/深紫\n    { name: \"Pinot Noir\", colors: [\"#4b6cb7\", \"#182848\"], category: \"dark\" },\n    { name: \"Namn\", colors: [\"#a73737\", \"#7a2828\"], category: \"dark\" },\n    { name: \"The Strain\", colors: [\"#870000\", \"#190A05\"], category: \"dark\" },\n    { name: \"Ash\", colors: [\"#606c88\", \"#3f4c6b\"], category: \"dark\" },\n    { name: \"Red Mist\", colors: [\"#000000\", \"#e74c3c\"], category: \"dark\" },\n    { name: \"Man of Steel\", colors: [\"#780206\", \"#061161\"], category: \"dark\" },\n    { name: \"Witching Hour\", colors: [\"#c31432\", \"#240b36\"], category: \"dark\" },\n    { name: \"Midnight City\", colors: [\"#232526\", \"#414345\"], category: \"dark\" },\n    { name: \"Royal\", colors: [\"#141E30\", \"#243B55\"], category: \"dark\" },\n    { name: \"Deep Space\", colors: [\"#000000\", \"#434343\"], category: \"dark\" },\n\n    // Light / Pastel ☁️ (7 组)\n    { name: \"Dirty Fog\", colors: [\"#B993D6\", \"#8CA6DB\"], category: \"light\" }, // 浅紫蓝\n    { name: \"Earthly\", colors: [\"#649173\", \"#DBD5A4\"], category: \"light\" }, // 浅绿黄\n    { name: \"Autumn\", colors: [\"#DAD299\", \"#B0DAB9\"], category: \"light\" },\n    { name: \"Aqualicious\", colors: [\"#50C9C3\", \"#96DEDA\"], category: \"light\" },\n    { name: \"Cocoaa Ice\", colors: [\"#c0c0aa\", \"#1cefff\"], category: \"light\" },\n    { name: \"Digital Water\", colors: [\"#74ebd5\",\"#ACB6E5\"], category: \"light\" },\n    { name: \"50 Shades of Grey\", colors: [\"#bdc3c7\", \"#2c3e50\"], category: \"light\" }, // 浅灰/深灰\n\n    // Complex (多色渐变，3色及以上) 🌈 (15 组)\n    { name: \"Combi\", colors: [\"#00416A\", \"#799F0C\", \"#FFE000\"], category: \"complex\" }, // 蓝绿黄\n    { name: \"Bluelagoo\", colors: [\"#0052D4\", \"#4364F7\", \"#6FB1FC\"], category: \"complex\" }, // 三蓝\n    { name: \"Lunada\", colors: [\"#5433FF\", \"#20BDFF\", \"#A5FECB\"], category: \"complex\" }, // 紫蓝绿\n    { name: \"Royal Blue + Petrol\", colors: [\"#BBD2C5\", \"#536976\", \"#292E49\"], category: \"complex\" },\n    { name: \"Hazel\", colors: [\"#77A1D3\", \"#79CBCA\", \"#E684AE\"], category: \"complex\" }, // 蓝青粉\n    { name: \"Stripe\", colors: [\"#1FA2FF\", \"#12D8FA\", \"#A6FFCB\"], category: \"complex\" }, // 三青\n    { name: \"Atlas\", colors: [\"#FEAC5E\", \"#C779D0\", \"#4BC0C8\"], category: \"complex\" }, // 橙紫青\n    { name: \"Instagram\", colors: [\"#833ab4\", \"#fd1d1d\", \"#fcb045\"], category: \"complex\" }, // 紫红黄\n    { name: \"Radar\", colors: [\"#A770EF\", \"#CF8BF3\", \"#FDB99B\"], category: \"complex\" }, // 三紫/粉\n    { name: \"Jodhpur\", colors: [\"#9CECFB\", \"#65C7F7\", \"#0052D4\"], category: \"complex\" }, // 三蓝\n    { name: \"Relay\", colors: [\"#3A1C71\", \"#D76D77\", \"#FFAF7B\"], category: \"complex\" }, // 紫红橙\n    { name: \"Subu\", colors: [\"#0cebeb\", \"#20e3b2\", \"#29ffc6\"], category: \"complex\" }, // 三青绿\n    { name: \"King Yna\", colors: [\"#1a2a6c\", \"#b21f1f\", \"#fdbb2d\"], category: \"complex\" }, // 深蓝红黄\n    { name: \"Hydrogen\", colors: [\"#667db6\", \"#0082c8\", \"#0082c8\", \"#667db6\"], category: \"complex\" }, // 四蓝\n    { name: \"Argon\", colors: [\"#03001e\", \"#7303c0\", \"#ec38bc\", \"#fdeff9\"], category: \"complex\" }, // 四色（暗-亮）\n    \n    // Uncategorized / Miscellaneous (39 组)\n    { name: \"Copper\", colors: [\"#B79891\", \"#94716B\"], category: \"dark\" }, // 偏棕，归入深色\n    { name: \"Shroom Haze\", colors: [\"#5C258D\", \"#4389A2\"], category: \"purple\" }, // 紫蓝，归入紫色\n    { name: \"Peach\", colors: [\"#ED4264\", \"#FFEDBC\"], category: \"pink\" }, // 归入粉色\n    { name: \"Bourbon\", colors: [\"#EC6F66\", \"#F3A183\"], category: \"warm\" }, // 归入暖色\n    { name: \"Shrimpy\", colors: [\"#e43a15\", \"#e65245\"], category: \"warm\" }, // 归入暖色\n    { name: \"Army\", colors: [\"#414d0b\", \"#727a17\"], category: \"green\" }, // 归入自然绿\n    { name: \"Miaka\", colors: [\"#FC354C\", \"#0ABFBC\"], category: \"complex\" }, // 红青，归入多彩\n    { name: \"Day Tripper\", colors: [\"#f857a6\", \"#ff5858\"], category: \"pink\" }, // 归入粉色\n    { name: \"Blurry Beach\", colors: [\"#d53369\", \"#cbad6d\"], category: \"complex\" }, // 玫红/土黄，归入多彩\n    { name: \"Vasily\", colors: [\"#e9d362\", \"#333333\"], category: \"dark\" }, // 黄/黑，归入深色\n    { name: \"A Lost Memory\", colors: [\"#DE6262\", \"#FFB88C\"], category: \"warm\" }, // 归入暖色\n    { name: \"Petrichor\", colors: [\"#666600\", \"#999966\"], category: \"green\" }, // 归入自然绿\n    { name: \"Kyoto\", colors: [\"#c21500\", \"#ffc500\"], category: \"warm\" }, // 归入暖色\n    { name: \"Moor\", colors: [\"#616161\", \"#9bc5c3\"], category: \"cool\" }, // 灰青，归入冷色\n    { name: \"Forever Lost\", colors: [\"#5D4157\", \"#A8CABA\"], category: \"complex\" }, // 深紫/浅青，归入多彩\n    { name: \"Nelson\", colors: [\"#f2709c\", \"#ff9472\"], category: \"pink\" }, // 归入粉色\n    { name: \"Reef\", colors: [\"#00d2ff\", \"#3a7bd5\"], category: \"cool\" }, // 归入冷色\n    { name: \"Dance To Forget\", colors: [\"#FF4E50\", \"#F9D423\"], category: \"warm\" }, // 归入暖色\n    { name: \"Starfall\", colors: [\"#F0C27B\", \"#4B1248\"], category: \"complex\" }, // 橙黄/深紫，归入多彩\n    { name: \"Cheer Up Emo Kid\", colors: [\"#556270\", \"#FF6B6B\"], category: \"complex\" }, // 灰/红，归入多彩\n    { name: \"SoundCloud\", colors: [\"#fe8c00\", \"#f83600\"], category: \"warm\" }, // 归入暖色\n    { name: \"Behongo\", colors: [\"#52c234\", \"#061700\"], category: \"green\" }, // 归入自然绿\n    { name: \"ServQuick\", colors: [\"#485563\", \"#29323c\"], category: \"dark\" }, // 归入深色\n    { name: \"Friday\", colors: [\"#83a4d4\", \"#b6fbff\"], category: \"light\" }, // 归入浅色\n    { name: \"Crazy Orange I\", colors: [\"#D38312\", \"#A83279\"], category: \"complex\" }, // 橙/紫，归入多彩\n    { name: \"Hersheys\", colors: [\"#1e130c\", \"#9a8478\"], category: \"dark\" }, // 归入深色\n    { name: \"Talking To Mice Elf\", colors: [\"#948E99\", \"#2E1437\"], category: \"dark\" }, // 归入深色\n    { name: \"Purple Bliss\", colors: [\"#360033\", \"#0b8793\"], category: \"complex\" }, // 深紫/青，归入多彩\n    { name: \"Predawn\", colors: [\"#FFA17F\", \"#00223E\"], category: \"complex\" }, // 橙/深蓝，归入多彩\n    { name: \"Pastel Orange at the Sun\", colors: [\"#ffb347\", \"#ffcc33\"], category: \"warm\" }, // 归入暖色\n    { name: \"Twitch\", colors: [\"#6441A5\", \"#2a0845\"], category: \"purple\" }, // 归入紫色\n    { name: \"Flickr\", colors: [\"#ff0084\", \"#33001b\"], category: \"pink\" }, // 归入粉色\n    { name: \"Vine\", colors: [\"#00bf8f\", \"#001510\"], category: \"green\" }, // 归入自然绿\n    { name: \"Koko Caramel\", colors: [\"#D1913C\", \"#FFD194\"], category: \"warm\" }, // 归入暖色\n    { name: \"Green to dark\", colors: [\"#6A9113\", \"#141517\"], category: \"green\" }, // 归入自然绿\n    { name: \"Curiosity blue\", colors: [\"#525252\", \"#3d72b4\"], category: \"cool\" }, // 归入冷色\n    { name: \"Dark Knight\", colors: [\"#BA8B02\", \"#181818\"], category: \"dark\" }, // 归入深色\n    { name: \"Lizard\", colors: [\"#304352\", \"#d7d2cc\"], category: \"dark\" }, // 归入深色\n    { name: \"Between Night and Day\", colors: [\"#2c3e50\", \"#3498db\"], category: \"cool\" }, // 归入冷色\n    { name: \"Timber\", colors: [\"#fc00ff\", \"#00dbde\"], category: \"complex\" }, // 品红/青，归入多彩\n    { name: \"Clear Sky\", colors: [\"#005C97\", \"#363795\"], category: \"cool\" }, // 归入冷色\n    { name: \"Deep Purple\", colors: [\"#673AB7\", \"#512DA8\"], category: \"purple\" }, // 归入紫色\n    { name: \"Netflix\", colors: [\"#8E0E00\", \"#1F1C18\"], category: \"dark\" }, // 归入深色\n    { name: \"Light Orange\", colors: [\"#FFB75E\", \"#ED8F03\"], category: \"warm\" }, // 归入暖色\n    { name: \"Poncho\", colors: [\"#403A3E\", \"#BE5869\"], category: \"complex\" }, // 灰/红，归入多彩\n    { name: \"Inbox\", colors: [\"#457fca\", \"#5691c8\"], category: \"cool\" }, // 归入冷色\n    { name: \"Pale Wood\", colors: [\"#eacda3\", \"#d6ae7b\"], category: \"light\" }, // 归入浅色\n    { name: \"Pizelex\", colors: [\"#114357\", \"#F29492\"], category: \"complex\" }, // 深蓝/浅红，归入多彩\n    { name: \"Joomla\", colors: [\"#1e3c72\", \"#2a5298\"], category: \"cool\" }, // 归入冷色\n    { name: \"Christmas\", colors: [\"#2F7336\", \"#AA3A38\"], category: \"complex\" }, // 绿红，归入多彩\n    { name: \"Miami Dolphins\", colors: [\"#4DA0B0\", \"#D39D38\"], category: \"complex\" }, // 青黄，归入多彩\n    { name: \"Forest\", colors: [\"#5A3F37\", \"#2C7744\"], category: \"green\" }, // 归入自然绿\n    { name: \"Dark Skies\", colors: [\"#4B79A1\", \"#283E51\"], category: \"dark\" }, // 归入深色\n    { name: \"Shahabi\", colors: [\"#a80077\", \"#66ff00\"], category: \"complex\" }, // 紫红/绿，归入多彩\n    { name: \"Red Ocean\", colors: [\"#1D4350\", \"#A43931\"], category: \"complex\" }, // 深蓝/红，归入多彩\n    { name: \"Transfile\", colors: [\"#16BFFD\", \"#CB3066\"], category: \"complex\" }, // 青/红，归入多彩\n    { name: \"Sylvia\", colors: [\"#ff4b1f\", \"#ff9068\"], category: \"warm\" }, // 归入暖色\n    { name: \"Sweet Morning\", colors: [\"#FF5F6D\", \"#FFC371\"], category: \"warm\" }, // 归入暖色\n    { name: \"Politics\", colors: [\"#2196f3\", \"#f44336\"], category: \"complex\" }, // 蓝红，归入多彩\n    { name: \"Sunset\", colors: [\"#0B486B\", \"#F56217\"], category: \"complex\" }, // 蓝橙，归入多彩\n    { name: \"Grapefruit Sunset\", colors: [\"#e96443\", \"#904e95\"], category: \"complex\" }, // 橙紫，归入多彩\n    { name: \"Deep Sea Space\", colors: [\"#2C3E50\", \"#4CA1AF\"], category: \"cool\" }, // 归入冷色\n    { name: \"Dusk\", colors: [\"#2C3E50\", \"#FD746C\"], category: \"complex\" }, // 蓝红，归入多彩\n    { name: \"Minimal Red\", colors: [\"#F00000\", \"#DC281E\"], category: \"warm\" }, // 归入暖色\n    { name: \"Mauve\", colors: [\"#42275a\", \"#734b6d\"], category: \"purple\" }, // 归入紫色\n    { name: \"Lush\", colors: [\"#56ab2f\", \"#a8e063\"], category: \"green\" }, // 归入自然绿\n    { name: \"Firewatch\", colors: [\"#cb2d3e\", \"#ef473a\"], category: \"warm\" }, // 归入暖色\n    { name: \"Sherbert\", colors: [\"#f79d00\", \"#64f38c\"], category: \"complex\" }, // 橙绿，归入多彩\n    { name: \"Blood Red\", colors: [\"#f85032\", \"#e73827\"], category: \"warm\" }, // 归入暖色\n    { name: \"IIIT Delhi\", colors: [\"#808080\", \"#3fada8\"], category: \"cool\" }, // 灰青，归入冷色\n    { name: \"Jupiter\", colors: [\"#ffd89b\", \"#19547b\"], category: \"complex\" }, // 橙蓝，归入多彩\n    { name: \"Dania\", colors: [\"#BE93C5\", \"#7BC6CC\"], category: \"complex\" }, // 紫青，归入多彩\n    { name: \"Disco\", colors: [\"#4ECDC4\", \"#556270\"], category: \"complex\" }, // 青灰，归入多彩\n    { name: \"Love Couple\", colors: [\"#3a6186\", \"#89253e\"], category: \"complex\" }, // 蓝红，归入多彩\n    { name: \"Azure Pop\", colors: [\"#ef32d9\", \"#89fffd\"], category: \"complex\" }, // 紫青，归入多彩\n    { name: \"Nepal\", colors: [\"#de6161\", \"#2657eb\"], category: \"complex\" }, // 红蓝，归入多彩\n    { name: \"Cosmic Fusion\", colors: [\"#ff00cc\", \"#333399\"], category: \"complex\" }, // 紫蓝，归入多彩\n    { name: \"Ed's Sunset Gradient\", colors: [\"#ff7e5f\", \"#feb47b\"], category: \"warm\" }, // 归入暖色\n    { name: \"80's Purple\", colors: [\"#41295a\", \"#2F0743\"], category: \"purple\" }, // 归入紫色\n    { name: \"Ibiza Sunset\", colors: [\"#ee0979\", \"#ff6a00\"], category: \"complex\" }, // 红橙，归入多彩\n    { name: \"Dawn\", colors: [\"#F3904F\", \"#3B4371\"], category: \"complex\" }, // 橙蓝，归入多彩\n    { name: \"Mild\", colors: [\"#67B26F\", \"#4ca2cd\"], category: \"complex\" }, // 绿蓝，归入多彩\n    { name: \"Vice City\", colors: [\"#3494E6\", \"#EC6EAD\"], category: \"complex\" }, // 蓝粉，归入多彩\n    { name: \"Under the Lake\", colors: [\"#093028\", \"#237A57\"], category: \"green\" }, // 归入自然绿\n    { name: \"The Blue Lagoon\", colors: [\"#43C6AC\", \"#191654\"], category: \"complex\" }, // 青深蓝，归入多彩\n    { name: \"Can You Feel The Love Tonight\", colors: [\"#4568DC\", \"#B06AB3\"], category: \"complex\" }, // 蓝紫，归入多彩\n    { name: \"Very Blue\", colors: [\"#0575E6\", \"#021B79\"], category: \"cool\" }, // 归入冷色\n    { name: \"Love and Liberty\", colors: [\"#200122\", \"#6f0000\"], category: \"dark\" }, // 归入深色\n    { name: \"Orca\", colors: [\"#44A08D\", \"#093637\"], category: \"green\" }, // 归入自然绿\n    { name: \"Venice\", colors: [\"#6190E8\", \"#A7BFE8\"], category: \"cool\" }, // 归入冷色\n    { name: \"Pacific Dream\", colors: [\"#34e89e\", \"#0f3443\"], category: \"complex\" }, // 青蓝，归入多彩\n    { name: \"Learning and Leading\", colors: [\"#F7971E\", \"#FFD200\"], category: \"warm\" }, // 归入暖色\n    { name: \"Celestial\", colors: [\"#C33764\", \"#1D2671\"], category: \"complex\" }, // 红紫/深蓝，归入多彩\n    { name: \"Purplepine\", colors: [\"#20002c\", \"#cbb4d4\"], category: \"purple\" }, // 归入紫色\n    { name: \"Sha la la\", colors: [\"#D66D75\", \"#E29587\"], category: \"pink\" }, // 归入粉色\n    { name: \"Mini\", colors: [\"#30E8BF\", \"#FF8235\"], category: \"complex\" }, // 青橙，归入多彩\n    { name: \"Html\", colors: [\"#E44D26\", \"#F16529\"], category: \"warm\" }, // 归入暖色\n    { name: \"Coal\", colors: [\"#EB5757\", \"#000000\"], category: \"dark\" }, // 归入深色\n    { name: \"Chitty Chitty Bang Bang\", colors: [\"#007991\", \"#78ffd6\"], category: \"cool\" }, // 归入冷色\n    { name: \"Visions of Grandeur\", colors: [\"#000046\", \"#1CB5E0\"], category: \"cool\" }, // 归入冷色\n    { name: \"Crystal Clear\", colors: [\"#159957\", \"#155799\"], category: \"complex\" }, // 绿蓝，归入多彩\n    { name: \"Mello\", colors: [\"#c0392b\", \"#8e44ad\"], category: \"complex\" }, // 红紫，归入多彩\n    { name: \"Meridian\", colors: [\"#283c86\", \"#45a247\"], category: \"complex\" }, // 蓝绿，归入多彩\n    { name: \"Alive\", colors: [\"#CB356B\", \"#BD3F32\"], category: \"warm\" }, // 归入暖色\n    { name: \"Scooter\", colors: [\"#36D1DC\", \"#5B86E5\"], category: \"cool\" }, // 归入冷色\n    { name: \"Terminal\", colors: [\"#000000\", \"#0f9b0f\"], category: \"dark\" }, // 归入深色\n    { name: \"Socialive\", colors: [\"#06beb6\", \"#48b1bf\"], category: \"cool\" }, // 归入冷色\n    { name: \"Kimoby Is The New Blue\", colors: [\"#396afc\", \"#2948ff\"], category: \"cool\" }, // 归入冷色\n    { name: \"Orange Coral\", colors: [\"#ff9966\", \"#ff5e62\"], category: \"warm\" }, // 归入暖色\n    { name: \"Summer\", colors: [\"#22c1c3\", \"#fdbb2d\"], category: \"complex\" }, // 青黄，归入多彩\n    { name: \"Orange Fun\", colors: [\"#fc4a1a\", \"#f7b733\"], category: \"warm\" }, // 归入暖色\n    { name: \"Rainbow Blue\", colors: [\"#00F260\", \"#0575E6\"], category: \"complex\" }, // 绿蓝，归入多彩\n    { name: \"Selenium\", colors: [\"#3C3B3F\", \"#605C3C\"], category: \"dark\" }, // 归入深色\n    { name: \"Lawrencium\", colors: [\"#0f0c29\", \"#302b63\", \"#24243e\"], category: \"dark\" }, // 归入深色\n    { name: \"Taran Tado\", colors: [\"#23074d\", \"#cc5333\"], category: \"complex\" }, // 紫橙，归入多彩\n    { name: \"Sublime Vivid\", colors: [\"#FC466B\", \"#3F5EFB\"], category: \"complex\" }, // 红蓝，归入多彩\n    { name: \"Sublime Light\", colors: [\"#FC5C7D\", \"#6A82FB\"], category: \"complex\" }, // 粉蓝，归入多彩\n    { name: \"Pun Yeta\", colors: [\"#108dc7\", \"#ef8e38\"], category: \"complex\" }, // 蓝橙，归入多彩\n    { name: \"Quepal\", colors: [\"#11998e\", \"#38ef7d\"], category: \"green\" }, // 归入自然绿\n    { name: \"Sand to Blue\", colors: [\"#3E5151\", \"#DECBA4\"], category: \"dark\" }, // 归入深色\n    { name: \"Red Sunset\", colors: [\"#355C7D\", \"#6C5B7B\", \"#C06C84\"], category: \"complex\" }, // 蓝紫红，归入多彩\n    { name: \"Moon Purple\", colors: [\"#4e54c8\", \"#8f94fb\"], category: \"purple\" }, // 归入紫色\n    { name: \"Pure Lust\", colors: [\"#333333\", \"#dd1818\"], category: \"dark\" }, // 归入深色\n    { name: \"Slight Ocean View\", colors: [\"#a8c0ff\", \"#3f2b96\"], category: \"cool\" }, // 归入冷色\n    { name: \"eXpresso\", colors: [\"#ad5389\", \"#3c1053\"], category: \"purple\" }, // 归入紫色\n    { name: \"Shifty\", colors: [\"#636363\", \"#a2ab58\"], category: \"complex\" }, // 灰绿，归入多彩\n    { name: \"Vanusa\", colors: [\"#DA4453\", \"#89216B\"], category: \"complex\" }, // 红紫，归入多彩\n    { name: \"Blue Raspberry\", colors: [\"#00B4DB\", \"#0083B0\"], category: \"cool\" }, // 归入冷色\n    { name: \"Citrus Peel\", colors: [\"#FDC830\", \"#F37335\"], category: \"warm\" }, // 归入暖色\n    { name: \"Sin City Red\", colors: [\"#ED213A\", \"#93291E\"], category: \"warm\" }, // 归入暖色\n    { name: \"By Design\", colors: [\"#009FFF\", \"#ec2F4B\"], category: \"complex\" }, // 蓝红，归入多彩\n    { name: \"Kyoo Tah\", colors: [\"#544a7d\", \"#ffd452\"], category: \"complex\" }, // 紫黄，归入多彩\n    { name: \"Kye Meh\", colors: [\"#8360c3\", \"#2ebf91\"], category: \"complex\" }, // 紫绿，归入多彩\n    { name: \"Metapolis\", colors: [\"#659999\", \"#f4791f\"], category: \"complex\" }, // 青橙，归入多彩\n    { name: \"Harvey\", colors: [\"#1f4037\", \"#99f2c8\"], category: \"green\" }, // 归入自然绿\n    { name: \"Amin\", colors: [\"#8E2DE2\", \"#4A00E0\"], category: \"purple\" }, // 归入紫色\n    { name: \"Yoda\", colors: [\"#FF0099\", \"#493240\"], category: \"complex\" }, // 粉深紫，归入多彩\n    { name: \"Dark Ocean\", colors: [\"#373B44\", \"#4286f4\"], category: \"cool\" }, // 归入冷色\n    { name: \"Evening Sunshine\", colors: [\"#b92b27\", \"#1565C0\"], category: \"complex\" }, // 红蓝，归入多彩\n    { name: \"Grade Grey\", colors: [\"#bdc3c7\",\"#2c3e50\"], category: \"light\" }, // 归入浅色\n    { name: \"dashing sonam red\", colors: [\"#FF0C0C\",\"#282323\"], category: \"dark\" }, // 归入深色\n    \n    // Complex - 更多颜色（3/4色）\n    { name: \"Wiretap\", colors: [\"#8A2387\", \"#E94057\", \"#F27121\"], category: \"complex\" }, // 紫红橙\n    { name: \"Azur Lane\", colors: [\"#7F7FD5\", \"#86A8E7\", \"#91EAE4\"], category: \"complex\" }, // 三蓝/紫\n    { name: \"Memariani\", colors: [\"#aa4b6b\", \"#6b6b83\" , \"#3b8d99\"], category: \"complex\" }, // 紫灰青\n    { name: \"JShine\", colors: [\"#12c2e9\",\"#c471ed\",\"#f64f59\"], category: \"complex\" }, // 青紫红\n    { name: \"Moonlit Asteroid\", colors: [\"#0F2027\", \"#203A43\", \"#2C5364\"], category: \"dark\" }, // 三深蓝/灰，归入深色\n    { name: \"Magic\", colors: [\"#59C173\", \"#a17fe0\", \"#5D26C1\"], category: \"complex\" } // 绿紫\n];\n\n// 保持 categories 数组不变\nconst categories = [\n    { id: \"all\", name: \"全部\" },\n    { id: \"warm\", name: \"暖色系\" },\n    { id: \"cool\", name: \"冷色系\" },\n    { id: \"green\", name: \"自然绿\" },\n    { id: \"pink\", name: \"浪漫粉\" },\n    { id: \"purple\", name: \"神秘紫\" },\n    { id: \"dark\", name: \"深色系\" },\n    { id: \"light\", name: \"浅色系\" },\n    { id: \"complex\", name: \"多彩\" }\n];\nfunction getRandomHexColor() {\n    const letters = '0123456789ABCDEF';\n    let color = '#';\n    for (let i = 0; i < 6; i++) {\n        color += letters[Math.floor(Math.random() * 16)];\n    }\n    return color;\n}\n\n$(document).ready(function () {\n    // --- Generator State ---\n    let currentColors = [\"#ff512f\", \"#dd2476\"];\n    let currentAngle = 90;\n    let currentType = \"linear\";\n\n    // --- 新增功能：检查 URL 参数 ---\n    function checkUrlParams() {\n        const urlParams = new URLSearchParams(window.location.search);\n        const colorsParam = urlParams.get('colors');\n        \n        if (colorsParam) {\n            // 假设格式为 #ff0000,#00ff00 (会被 encode)\n            const decodedColors = colorsParam.split(',');\n            // 简单的校验，确保是有效的颜色代码\n            const isValid = decodedColors.every(c => /^#[0-9A-F]{6}$/i.test(c));\n            \n            if (isValid && decodedColors.length >= 2) {\n                currentColors = decodedColors;\n            }\n        }\n    }\n\n    // --- 新增功能：历史记录管理 ---\n    const MAX_HISTORY = 5;\n    \n    function loadHistory() {\n        const history = localStorage.getItem('gradient_history');\n        return history ? JSON.parse(history) : [];\n    }\n\n    function saveToHistory() {\n        let history = loadHistory();\n        const currentString = JSON.stringify(currentColors);\n        \n        // 避免重复保存最近的一条\n        if (history.length > 0 && JSON.stringify(history[0]) === currentString) {\n            return;\n        }\n\n        // 添加到头部\n        history.unshift(currentColors);\n        \n        // 保持 5 条\n        if (history.length > MAX_HISTORY) {\n            history = history.slice(0, MAX_HISTORY);\n        }\n\n        localStorage.setItem('gradient_history', JSON.stringify(history));\n        renderHistory();\n    }\n\n    function renderHistory() {\n        const history = loadHistory();\n        const container = $(\"#history-list\");\n        \n        if (history.length === 0) {\n            $(\"#history-section\").hide();\n            return;\n        }\n\n        $(\"#history-section\").show();\n        container.empty();\n\n        history.forEach(colors => {\n            const gradientString = `linear-gradient(135deg, ${colors.join(\", \")})`;\n            const item = $(`<div class=\"history-item\" title=\"应用此配色: ${colors.join(', ')}\"><\/div>`);\n            item.css(\"background\", gradientString);\n            \n            item.click(function() {\n                currentColors = [...colors];\n                renderColorInputs();\n                updatePreview();\n            });\n            \n            container.append(item);\n        });\n    }\n\n    // --- Initialization ---\n    checkUrlParams(); // 先检查 URL\n    initGenerator();\n    renderFilters();\n    renderGradients(\"all\");\n    renderHistory(); // 渲染历史记录\n\n    // --- Generator Functions ---\n\n    function initGenerator() {\n        renderColorInputs();\n        updatePreview();\n    }\n\n    function renderColorInputs() {\n        const container = $(\"#color-inputs\");\n        container.empty();\n\n        currentColors.forEach((color, index) => {\n            const inputGroup = $(`\n                <div class=\"color-input-group\">\n                    <input type=\"color\" value=\"${color}\" data-index=\"${index}\">\n                    <input type=\"text\" class=\"form-control form-control-lg\" value=\"${color}\" data-index=\"${index}\">\n                <\/div>\n            `);\n            container.append(inputGroup);\n        });\n\n        // Bind events\n        container.find('input[type=\"color\"]').on('input', function () {\n            const index = $(this).data('index');\n            const value = $(this).val();\n            currentColors[index] = value;\n            $(this).next('input[type=\"text\"]').val(value);\n            updatePreview();\n        });\n\n        container.find('input[type=\"text\"]').on('change', function () {\n            const index = $(this).data('index');\n            const value = $(this).val();\n            currentColors[index] = value;\n            $(this).prev('input[type=\"color\"]').val(value);\n            updatePreview();\n        });\n    }\n\n    function updatePreview() {\n        let gradientString = \"\";\n        if (currentType === \"linear\") {\n            gradientString = `linear-gradient(${currentAngle}deg, ${currentColors.join(\", \")})`;\n            $(\"#angle-group\").show();\n        } else {\n            gradientString = `radial-gradient(circle, ${currentColors.join(\", \")})`;\n            $(\"#angle-group\").hide();\n        }\n\n        $(\"#preview-box\").css(\"background\", gradientString);\n\n        const cssCode = `background: ${currentColors[0]}; \nbackground: -webkit-${gradientString}; \nbackground: ${gradientString};`;\n\n        $(\"#css-output\").text(cssCode);\n    }\n\n    // --- Event Listeners for Generator ---\n\n    $(\"#gradient-type\").change(function () {\n        currentType = $(this).val();\n        updatePreview();\n    });\n\n    $(\"#angle-input\").on('input', function () {\n        currentAngle = $(this).val();\n        $(\"#angle-value\").text(currentAngle + \"deg\");\n        updatePreview();\n    });\n\n    $(\"#add-color-btn\").click(function () {\n        currentColors.push(\"#ffffff\");\n        renderColorInputs();\n        updatePreview();\n    });\n\n    $(\"#remove-color-btn\").click(function () {\n        if (currentColors.length > 2) {\n            currentColors.pop();\n            renderColorInputs();\n            updatePreview();\n        } else {\n            alert(\"至少需要保留 2 种颜色\");\n        }\n    });\n\n    $(\"#random-color-btn\").click(function () {\n        currentColors = currentColors.map(() => getRandomHexColor());\n        renderColorInputs();\n        updatePreview();\n    });\n    \n    // --- 修改：点击复制时，保存到历史记录 ---\n    $(\"#copy-css-btn\").click(function () {\n        const copyText = document.getElementById(\"css-output\");\n        const textArea = document.createElement(\"textarea\");\n        textArea.value = copyText.textContent;\n        document.body.appendChild(textArea);\n        textArea.select();\n        document.execCommand(\"copy\");\n        document.body.removeChild(textArea);\n\n        saveToHistory(); // 保存历史\n        \n        $(\".toast-body\").text(\"CSS 代码已复制到剪贴板！\"); // 恢复默认提示\n        $(\"#copy-toast\").toast('show');\n    });\n\n    // --- 新增功能：点击分享链接按钮 ---\n    $(\"#share-link-btn\").click(function () {\n        // 构建参数\n        const colorParam = currentColors.join(',');\n        \n        // 构建新的 URL\n        const newUrl = window.location.protocol + \"//\" + window.location.host + window.location.pathname + '?colors=' + encodeURIComponent(colorParam);\n        \n        // 复制 URL 到剪贴板\n        const textArea = document.createElement(\"textarea\");\n        textArea.value = newUrl;\n        document.body.appendChild(textArea);\n        textArea.select();\n        document.execCommand(\"copy\");\n        document.body.removeChild(textArea);\n\n        saveToHistory(); // 分享时也保存到历史\n        \n        // 显示 Toast，修改提示文字\n        $(\".toast-body\").text(\"分享链接已复制！包含当前渐变色值。\");\n        $(\"#copy-toast\").toast('show');\n    });\n\n    // --- List & Filter Functions ---\n\n    function renderFilters() {\n        // ... 保持原有逻辑 ...\n        const container = $(\"#filter-buttons\");\n        categories.forEach(cat => {\n            const btn = $(`<button class=\"btn btn-outline-dark filter-btn\" data-filter=\"${cat.id}\">${cat.name}<\/button>`);\n            container.append(btn);\n        });\n\n        $(\".filter-btn\").click(function () {\n            $(\".filter-btn\").removeClass(\"active\");\n            $(this).addClass(\"active\");\n            const filter = $(this).data(\"filter\");\n            renderGradients(filter);\n        });\n\n        $(`.filter-btn[data-filter=\"all\"]`).addClass(\"active\");\n    }\n\n    function renderGradients(filter) {\n        // ... 保持原有逻辑 ...\n        const container = $(\"#gradient-grid\");\n        container.empty();\n\n        const filteredGradients = filter === \"all\"\n            ? gradients\n            : gradients.filter(g => g.category === filter);\n\n        filteredGradients.forEach(g => {\n            const gradientString = `linear-gradient(to right, ${g.colors.join(\", \")})`;\n            const card = $(`\n                <div class=\"col-md-4 col-sm-6 mb-4\">\n                    <div class=\"card gradient-card shadow-sm\" title=\"点击加载此渐变\">\n                        <div class=\"gradient-preview-mini\" style=\"background: ${gradientString};\"><\/div>\n                        <div class=\"card-body\">\n                            <h6 class=\"card-title\">${g.name}<\/h6>\n                            <small class=\"text-muted\">${g.colors.join(\" → \")}<\/small>\n                        <\/div>\n                    <\/div>\n                <\/div>\n            `);\n\n            card.click(function () {\n                loadGradient(g);\n                $('html, body').animate({\n                    scrollTop: $(\"#gradient-type\").offset().top - 100\n                }, 500);\n            });\n\n            container.append(card);\n        });\n    }\n\n    function loadGradient(gradientObj) {\n        currentColors = [...gradientObj.colors];\n        currentAngle = 90;\n        currentType = \"linear\";\n        $(\"#gradient-type\").val(\"linear\");\n        $(\"#angle-input\").val(90);\n        $(\"#angle-value\").text(\"90deg\");\n\n        renderColorInputs();\n        updatePreview();\n        \n        // 预设不需要立即保存到历史，用户点击复制或分享时再保存\n    }\n});\n"}]</script>
+<script type="application/json" data-tb-scripts="cssgen-s4">[{"code": "\n$(function() {\n   $('.math').each(function() {\n        renderMathInElement(this, {\n            // 自定义选项，如果需要的话\n            delimiters: [\n                { left: \"\\\\(\", right: \"\\\\)\", display: false },\n                { left: \"\\\\[\", right: \"\\\\]\", display: true }\n            ]\n        });\n\n    });\n});\n"}, {"code": "\n    const pxInput = document.getElementById('pxInput');\n    const remInput = document.getElementById('remInput');\n    const rootSizeInput = document.getElementById('rootSize');\n\n    // 格式化数字，保留最多 4 位小数，且去掉末尾多余的 0\n    function formatNumber(num) {\n        return parseFloat(num.toFixed(4));\n    }\n\n    // Px 转 Rem 逻辑\n    pxInput.addEventListener('input', function() {\n        const pxValue = parseFloat(this.value);\n        const rootSize = parseFloat(rootSizeInput.value);\n\n        if (!isNaN(pxValue) && rootSize > 0) {\n            remInput.value = formatNumber(pxValue / rootSize);\n        } else {\n            remInput.value = '';\n        }\n    });\n\n    // Rem 转 Px 逻辑\n    remInput.addEventListener('input', function() {\n        const remValue = parseFloat(this.value);\n        const rootSize = parseFloat(rootSizeInput.value);\n\n        if (!isNaN(remValue) && rootSize > 0) {\n            pxInput.value = formatNumber(remValue * rootSize);\n        } else {\n            pxInput.value = '';\n        }\n    });\n\n    // 基准字号改变时重新计算\n    rootSizeInput.addEventListener('input', function() {\n        const pxValue = parseFloat(pxInput.value);\n        const rootSize = parseFloat(this.value);\n\n        if (!isNaN(pxValue) && rootSize > 0) {\n            remInput.value = formatNumber(pxValue / rootSize);\n        }\n    });\n\n    // 重置\n    function resetAll() {\n        pxInput.value = '';\n        remInput.value = '';\n        rootSizeInput.value = '16';\n    }\n"}]</script>
+<script src="assets/vendor/katex.min-bb8459ba.js"></script>
+<script src="assets/vendor/auto-render.min-6cced5c5.js"></script>
+<script>
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tb-tab'));
+  var loaded = {};
+  var origAdd = document.addEventListener;
+
+  function runItems(items) {
+    var i = 0;
+    function next() {
+      if (i >= items.length) return;
+      var item = items[i++];
+      var s = document.createElement('script');
+      if (item.src) {
+        s.src = item.src;
+        s.onload = next;
+        s.onerror = next;
+        document.body.appendChild(s);
+        return;
+      }
+      if (item.type) s.type = item.type;
+      s.text = item.code;
+      document.addEventListener = function (t, f, o) {
+        if (t === 'DOMContentLoaded' || t === 'load') {
+          try { f(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+          return;
+        }
+        return origAdd.call(this, t, f, o);
+      };
+      document.body.appendChild(s);
+      document.addEventListener = origAdd;
+      next();
+    }
+    next();
+  }
+
+  function loadPane(pane) {
+    var slug = pane.getAttribute('data-slug');
+    if (!slug || loaded[slug]) return;
+    loaded[slug] = true;
+    var holder = document.querySelector('[data-tb-scripts="' + slug + '"]');
+    if (!holder) return;
+    var data;
+    try { data = JSON.parse(holder.textContent); } catch (e) { return; }
+    runItems(data);
+  }
+
+  function activate(tab) {
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    var id = tab.getAttribute('data-pane');
+    var pane = document.getElementById(id);
+    if (!pane) return;
+    document.querySelectorAll('.tb-pane').forEach(function (p) {
+      p.classList.toggle('is-active', p === pane);
+    });
+    loadPane(pane);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activate(tab); });
+  });
+  if (tabs.length) activate(tabs[0]);
+})();
+
+</script>
+</body>
+</html>

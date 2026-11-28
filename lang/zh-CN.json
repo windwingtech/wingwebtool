@@ -1,0 +1,63 @@
+{
+  "name": "简体中文",
+  "strings": {
+    "page": {
+      "title": "听风网页工具箱"
+    },
+    "brand": {
+      "title": "听风网页工具箱",
+      "subtitle": "本地插件集合 · 即开即用"
+    },
+    "search": {
+      "placeholder": "搜索工具名称、描述或分组…",
+      "label": "搜索插件"
+    },
+    "filters": {
+      "label": "按分组筛选",
+      "all": "全部"
+    },
+    "status": {
+      "loading": "正在加载…",
+      "failed": "加载失败",
+      "none": "暂无插件",
+      "total": "共 {total} 个工具",
+      "filtered": "筛选出 {visible} 个 · 共 {total} 个"
+    },
+    "hint": {
+      "meta": "支持多选分组 · 输入即筛选"
+    },
+    "card": {
+      "launch": "启动",
+      "noDescription": "暂无描述"
+    },
+    "empty": {
+      "noPluginsTitle": "还没有插件",
+      "noPluginsMessage": "在 plugins/ 下按「分组/插件」创建目录，放入 index.html 与 manifest.json 后刷新页面。",
+      "noMatchTitle": "没有匹配的工具",
+      "noMatchMessage": "换一个关键词试试，或取消当前的分组筛选。",
+      "errorTitle": "插件加载失败",
+      "errorMessage": "无法读取插件列表，请确认服务仍在运行，然后重试。",
+      "retry": "重新加载"
+    },
+    "list": {
+      "label": "插件列表"
+    },
+    "actions": {
+      "window": "独立窗口",
+      "windowOn": "独立窗口：已开启，启动插件时打开独立窗口",
+      "windowOff": "独立窗口：关闭时在当前页面打开插件"
+    },
+    "theme": {
+      "label": "切换主题",
+      "toLight": "切换到浅色主题",
+      "toDark": "切换到深色主题"
+    },
+    "language": {
+      "label": "切换语言"
+    },
+    "footer": {
+      "hint": "把插件放进 <code>plugins/&lt;分组&gt;/&lt;插件名&gt;/</code>，刷新页面即自动接入"
+    }
+  },
+  "groups": {}
+}
